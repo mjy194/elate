@@ -1,0 +1,56 @@
+digraph core_class_diagram {
+  graph [rankdir=TB, bgcolor="#f6f8fc", pad=0.25, nodesep=0.34, ranksep=0.48,
+         fontname="Noto Sans CJK SC", fontsize=22, fontcolor="#14233e", labelloc=t,
+         label="Elate Core 类图｜当前实现"];
+  node [shape=plain, fontname="Noto Sans CJK SC", fontsize=13, fontcolor="#182946"];
+  edge [fontname="Noto Sans CJK SC", fontsize=11, color="#576988", fontcolor="#384f71",
+        arrowsize=0.8, penwidth=1.2];
+  subgraph cluster_core {
+    label="elt::core"; labelloc=t; labeljust=l; fontsize=14; color="#9aafd3";
+    style="rounded,filled"; fillcolor="#eef3fc"; margin=20;
+    uitree [label=<
+      <TABLE BORDER="1" COLOR="#7592c1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#dce8fb"><B>uitree</B></TD></TR>
+        <TR><TD ALIGN="LEFT">− _nodes: map&lt;node_id, entry&gt;<BR ALIGN="LEFT"/>− _last_id: uint64_t</TD></TR>
+        <HR/><TR><TD ALIGN="LEFT">+ create(kind, ctrl), read(id)<BR ALIGN="LEFT"/>+ insert(parent, child, index), remove(id)<BR ALIGN="LEFT"/>+ set_text(id, text), set_enabled(id, enabled)<BR ALIGN="LEFT"/>+ weak_control(id), id_of(ctrl)</TD></TR>
+      </TABLE>>];
+    entry [label=<
+      <TABLE BORDER="1" COLOR="#9aafd3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#e8effa"><B>uitree::entry</B> · private</TD></TR>
+        <TR><TD ALIGN="LEFT">+ _state: node_state<BR ALIGN="LEFT"/>+ _control: shared_ptr&lt;ctrl&gt;</TD></TR>
+      </TABLE>>];
+    State [label=<
+      <TABLE BORDER="1" COLOR="#9aafd3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#e8effa"><B>node_state</B> · struct</TD></TR>
+        <TR><TD ALIGN="LEFT">+ _kind: node_kind<BR ALIGN="LEFT"/>+ _text: string<BR ALIGN="LEFT"/>+ _enabled: bool<BR ALIGN="LEFT"/>+ _parent: optional&lt;node_id&gt;<BR ALIGN="LEFT"/>+ _children: vector&lt;node_id&gt;</TD></TR>
+      </TABLE>>];
+    Id [label=<
+      <TABLE BORDER="1" COLOR="#9aafd3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#e8effa"><B>node_id</B> · enum class</TD></TR>
+        <TR><TD>uint64_t · 树内唯一、不复用</TD></TR>
+      </TABLE>>];
+    node_kind [label=<
+      <TABLE BORDER="1" COLOR="#9aafd3" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#e8effa"><B>node_kind</B> · enum class</TD></TR>
+        <TR><TD>view · text · button · column</TD></TR>
+      </TABLE>>];
+    uitree -> entry [dir=back, arrowtail=diamond, label=" 0..*"];
+    entry -> State [dir=back, arrowtail=diamond, label=" 1"];
+    State -> Id [style=dashed, label=" 父子用 ID 引用"];
+    State -> node_kind [style=dashed, label=" 节点类型"];
+    {rank=same; Id; node_kind;}
+  }
+  Host [label=<
+      <TABLE BORDER="1" COLOR="#94a2b8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
+        <TR><TD BGCOLOR="#e9edf4"><B>runtime::quickjs_host</B> · Core 外</TD></TR>
+        <TR><TD>impl 持有 uitree 和根 node_id<BR/>React 的不透明句柄持有 weak_ptr&lt;ctrl&gt;</TD></TR>
+      </TABLE>>];
+  Window [label=<
+      <TABLE BORDER="1" STYLE="DASHED" COLOR="#9a8a67" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#fffbef">
+        <TR><TD BGCOLOR="#f8edce"><B>ui::wnd</B> · Core 外</TD></TR>
+        <TR><TD>窗口、DPI、原生输入<BR/>不持有 uitree，也不派发控件事件</TD></TR>
+      </TABLE>>];
+  {rank=same; Host; Window;}
+  Host -> uitree [dir=back, arrowtail=diamond, label=" 通过 impl 持有"];
+  Window -> uitree [style=invis];
+}

@@ -1,0 +1,132 @@
+# 目录与边界
+
+| 目录 | 职责 |
+| --- | --- |
+| `include/elt` | 公共 C++ 头文件 |
+| `src/fund` | 通用基础能力：几何、Unicode、内存、时间、通用平台适配 |
+| `src/core` | 控件树、节点身份、属性和事件，不依赖 JS |
+| `include/elt/core/controls` | 控件协议，不管理树或节点身份 |
+| `src/ui/{controls,layout,style}` | 控件、布局、样式 |
+| `src/gfx` | 绘制接口及命令描述 |
+| `src/render` | 绘制执行、设备、表面和呈现，含渲染相关的平台适配 |
+| `src/runtime` | UI 线程循环、任务调度、原生窗口宿主、QuickJS 接入 |
+| `src/runtime/{win32,x11}` | 私有原生窗口、等待和收取系统事件、窗口消息与 DPI |
+| `3rdparty/quickjs` | QuickJS 上游源码 |
+| `packages/react` | React 自定义 renderer 与绑定类型 |
+| `examples/inspector` | 未来的 HexView 与 React 属性面板示例 |
+
+Core 可以独立于脚本构建。节点以仅限当前树使用的 ID 标识，移动时 ID 不变；删除子树会使所有相关 ID 失效。点击测试直接调用控件场景的同步事件入口，不包含系统鼠标输入。可选的 React 适配层将修改提交到同一棵树，不执行绘制，也不需要另一棵原生控件树。
+
+无窗口测试直接驱动 QuickJS 宿主；Win32 和 X11 的 Counter 使用同一个
+`run_uiloop()`。Runtime 每轮先处理有限数量的原生事件，再执行已到期的
+QuickJS 任务，并处理待提交的一帧。没有工作时，通过平台 pump 等待系统消息、
+唤醒信号或任务截止时间。Core 不接触平台 pump；Render 不驱动事件循环。两端的 `uiloop.cpp` 后端只实现等待、消息泵和唤醒。控件树、输入分发、QuickJS、布局及渲染共享同一 UI 线程。后台工作只投递数据，由 UI 线程消费。
+
+Win32 只创建一个顶层 HWND。`src/runtime/win32/` 管窗口生命周期、DPI 和消息循环，
+通过回调交付消息；`src/render/win32/` 只管 GDI 缓冲及呈现。
+Linux 只创建一个顶层 X11 窗口，`src/runtime/x11/` 管窗口生命周期和事件循环，
+`src/render/x11/` 管 Xlib 绘制和双缓冲呈现。不依赖 Wayland 原生协议，
+可由桌面上的 XWayland 提供 X11。两端的原生窗口适配与渲染后端都不依赖控件树、
+React、QuickJS 或示例。
+
+`examples/counter/` 拥有应用 JSX、bundle 构建和桌面入口。
+两端共用 `elt::wnd::create(bundle)` → `show()` → `elt::run(wnd)`。
+`runtime/wnd_scene` 把窗口输入、DPI、标题栏和布局绘制接到控件场景，
+可选的 `Elate::react_desktop` 再接入 QuickJS；库不引用示例。
+原生自测和平台驱动位于 `tests/desktop/`。
+
+## 基础几何
+
+公共几何类型定义在 `<elt/fund/geometry.hpp>`，不依赖 UI、绘制或平台 API。
+布局与绘制使用整数客户区像素（`fund::pt`、`fund::sz`、`fund::rect`）；
+窗口尺寸、指针事件及标题栏命中回调仍使用浮点逻辑坐标（`fund::ptf`、`fund::szf`）。
+坐标单位由接口约定，DPI 换算仍在宿主及平台边界执行。
+矩形采用左上包含、右下不包含，布局裁剪和命中使用同一套定义。
+
+## 控件与布局（已接通）
+
+- Core 的 `ctrl` 定义共同的测量、排列、绘制和输入接口。`uitree` 的节点以 `shared_ptr<ctrl>` 持有控件。
+  移动不重建控件；删除先撤销树归属和控件事件，正在执行的回调可以持有临时强引用，退出后才析构。具体控件由 UI 工厂创建，不由 Core 选实现。
+- `ui/layout` 定义布局约束与子项接口；`column` 决定子控件的可用尺寸和位置。
+  `btn` 只测量期望大小，服从布局的最终矩形，不知道父容器的类型。
+  `ctrl_scene` 生成用于绘制与命中的同一份布局结果，不建立第二棵控件树。
+- `btn` 自己处理按下、移出、释放和取消。场景在控件方法返回后才把点击交回宿主，
+  允许 React 的 `onClick` 改动甚至删除该节点。Win32/X11 将原生键归一为
+  `event::wnd::key`，`ctrl_scene` 按已布局的可见顺序遍历焦点，
+  只把普通按键送给当前焦点控件。按钮的鼠标、Enter 和 Space 共用同一个
+  `core::event::ctrl::click`。文本输入、IME 和通用快捷键尚未接入。
+- React 的 `<button>` 创建 `btn`，`<column padding={20} gap={8}>` 创建列容器。
+  普通 `<view>` 仍可用，是零间距的列容器。不接 HTML、CSS 或原生系统按钮。
+
+## 类型化事件
+
+控件实例与应用广播范围共用 Core 的类型化订阅机制，各自拥有
+订阅生命周期。Runtime 可把后台投递的事件排到 UI 线程派发，
+不把自定义事件放进窗口事件的 `variant`。见 [事件与生命周期](event.md)。
+
+## React 与 JS API
+
+`packages/react/react_adapter.js` 把 React 的结构与属性更新交给原生桥接。私有桥接不作为应用 API。
+QuickJS 宿主在 bundle 求值前安装 `setTimeout`、`clearTimeout`、`performance.now()`，
+`uiloop` 根据到期时间运行任务以及 Promise 队列。公开的 `elt.window.configure(title, decorations)`
+不依赖 React，设置单窗口的创建选项；不公开系统 timer 句柄。
+
+## 窗口装饰与绘制边界
+
+参考 SDL 的做法，窗口后端负责原生窗口、事件与非客户区命中；
+绘制后端只消费 `gfx::painter` 原语，不持有 React 或控件树。
+GDI 和 Xlib 现在共用计数器的绘制逻辑，而不是各写一份控件绘制。
+两端字体实现暂不统一，X11 的核心字体目前只用于 ASCII 示例。
+
+React 的单窗口入口通过 `<Window title="..." decorations="system|custom|none">`
+设置创建选项，默认自绘。系统模式交给窗口管理器；自绘模式由 `ui::window_chrome` 画
+标题栏和按钮，命中返回拖动、缩放或客户区；无装饰模式不画标题栏。
+窗口创建后暂不支持切换这些属性；不限制未来扩展成多窗口。
+Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器协议请求操作，
+并按窗口允许的动作决定显示哪些按钮。WM 可以拒绝请求，例如 i3 平铺窗口
+不会像浮动窗口那样响应拖动。Windows 11 的 Snap 菜单不在这版范围内。
+
+参考：[SDL 窗口命中接口](https://wiki.libsdl.org/SDL3/SDL_SetWindowHitTest)、
+[Win32 窗口实现](https://github.com/libsdl-org/SDL/blob/main/src/video/windows/SDL_windowswindow.c)、
+[X11 窗口实现](https://github.com/libsdl-org/SDL/blob/main/src/video/x11/SDL_x11window.c)。
+未引入 SDL 依赖。Wayland 原生后端暂不实现。
+
+## 公共窗口接口
+
+见 [wnd 接口与验收边界](wnd.md)。`ui::wnd` 暴露窗口生命周期、状态、能力和带逻辑坐标的
+事件；`runtime::run_desktop()` 驱动窗口和帧准备。Windows 的同步非客户区查询留在窗口过程。
+
+## 帧准备与呈现
+
+- 两端共用 Runtime 帧阶段：收取原生事件 → 执行到期任务 → 处理内容失效、
+  执行应用绘制回调并记录一份 `gfx::display_list` → 提交给原生后端。
+  尺寸或比例变更会准备新帧；内容没有变时，原生重绘只重放已提交的命令。
+- 命令列表由 gfx 定义，Runtime 保留每窗一份已提交的帧，并不为每个控件保存像素。
+  Win32 的 `WM_PAINT` 只回放 GDI，不运行布局或 JavaScript；X11 的 Expose
+  也只重放。React 提交期间不根据半更新的树准备新帧；提交结束才恢复录制。Render 不收取输入，也不持有 UI 状态。
+
+## Core 原型类图（现状）
+
+[Graphviz 源文件](core-class-diagram.dot)。生成预览：
+`dot -Tsvg docs/core-class-diagram.dot -o core-class-diagram.svg`。
+
+这张图对应当前 `include/elt/core/uitree.hpp`。
+`uitree` 拥有内部节点记录；父子关系通过 `node_id` 表达，`read()` 返回快照。
+每个节点都持有一个实际控件；父控件的 `accepts_children()` 决定能否挂子节点，与 `node_kind` 无关。移动保留 ID，删除子树会让相关 ID 失效。
+`ctrl::on<T>()` 订阅控件事件；场景只有确认控件仍挂载、且祖先均启用时才派发点击。
+宿主向 React 提供不透明的 `weak_ptr<ctrl>` 句柄，JS 不延长控件寿命，也不传数字 ID。
+未提交的候选子树由 QuickJS 终结通知在宿主安全边界回收。
+目前没有通用事件路由、独立布局树或样式引擎。布局、绘制和按钮命中已迁到 UI 库；
+`wnd` 接在 Runtime，仍独立于 Core。
+
+## Core 目标类图（设计基线）
+
+[图源](core-target-class-diagram.dot)，基于 12 月 1 日的
+[《轻量跨平台 UI 库设计文档 v0.1》](https://chatgpt.com/c/6b0e6b16-439c-83ee-a382-ec1b44d1f123?messageId=1ad67d4f-6ff0-54c8-b44b-c4a5fd814833)
+第 3、4 节及接口附录。按后续决定，首版用 React 接入，不画 XML Tree Loader。
+图中接口是设计草案，使用当前 snake_case 命名，不代表已实现或已定签名。
+
+- 后续若引入 `uictx`，它只组织 UI 上下文和更新协调。`uitree` 持有控件，包括创建后未挂载的控件；
+  移动保留身份，删除解除树归属。树内 ID 不跨 React 桥接，React 持有控件的弱句柄。
+- `type_registry` 按类型共享属性描述；节点用具体字段存常用值。清除本地属性后，由 `ui/style` 决定生效值。Core 只收集变更影响并合并更新，批次不是回滚事务。
+- Core 提供类型化事件和派发基础。命中、焦点和捕获需要在接入层明确分工，不为它们提前引入通用管理器；销毁时清理节点关联。布局与样式算法属于 UI，窗口、绘制后端、JS 运行时都不进入 Core 的依赖。

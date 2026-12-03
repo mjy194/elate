@@ -1,0 +1,152 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0a00
+#endif
+#include <windowsx.h>
+
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+#include <win32/native_wnd.hpp>
+
+namespace elt::runtime::win32 {
+    namespace {
+        constexpr wchar_t class_name[] = L"ElateNativeWindow";
+    }
+
+    RECT native_wnd::client(HWND hwnd) {
+        RECT result{};
+        GetClientRect(hwnd, &result);
+        return result;
+    }
+
+    native_wnd::native_wnd(HINSTANCE module, const wnd_config &options, int width, int height, handler handler,
+                           hit_test hit)
+        : _module(module), _handler(std::move(handler)), _decorations(options._decorations), _hit(std::move(hit)) {
+        std::wstring title;
+        if (!options._title.empty()) {
+            const int length =
+                MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, options._title.c_str(), -1, nullptr, 0);
+            if (length <= 0)
+                throw std::invalid_argument("invalid UTF-8 window title");
+            title.resize(length);
+            MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, options._title.c_str(), -1, title.data(), length);
+        }
+        WNDCLASSW wc{};
+        wc.lpfnWndProc = procedure;
+        wc.hInstance = _module;
+        wc.lpszClassName = class_name;
+        wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
+        if (!RegisterClassW(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
+            throw std::runtime_error("RegisterClassW failed");
+        // The custom chrome owns the caption. Keep native resize and window actions,
+        // but never create a Win32 caption as well.
+        const DWORD style = _decorations == wnd_decor::system   ? WS_OVERLAPPEDWINDOW
+                            : _decorations == wnd_decor::custom ? (WS_OVERLAPPEDWINDOW & ~WS_CAPTION)
+                                                                : WS_POPUP;
+        _handle = CreateWindowExW(0, class_name, title.c_str(), style, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
+                                  nullptr, nullptr, _module, this);
+        if (!_handle) {
+            rethrow_callback_error();
+            throw std::runtime_error("CreateWindowExW failed");
+        }
+        if (_decorations == wnd_decor::custom &&
+            (!SetWindowPos(_handle, nullptr, 0, 0, 0, 0,
+                           SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED) ||
+             _error)) {
+            DestroyWindow(_handle);
+            rethrow_callback_error();
+            throw std::runtime_error("Could not apply the custom window frame");
+        }
+    }
+
+    native_wnd::~native_wnd() {
+        if (_handle)
+            DestroyWindow(_handle);
+    }
+
+    void native_wnd::rethrow_callback_error() const {
+        if (_error)
+            std::rethrow_exception(_error);
+    }
+
+    LRESULT CALLBACK native_wnd::procedure(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {
+        auto *self = reinterpret_cast<native_wnd *>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (msg == WM_NCCREATE) {
+            self = static_cast<native_wnd *>(reinterpret_cast<const CREATESTRUCTW *>(lp)->lpCreateParams);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+            return DefWindowProcW(hwnd, msg, wp, lp);
+        }
+        if (!self)
+            return DefWindowProcW(hwnd, msg, wp, lp);
+        if (msg == WM_NCDESTROY) {
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+            self->_handle = nullptr;
+            const auto result = DefWindowProcW(hwnd, msg, wp, lp);
+            try {
+                if (!self->_error && self->_handler)
+                    self->_handler(hwnd, msg, wp, lp);
+            } catch (...) {
+                self->_error = std::current_exception();
+                PostQuitMessage(1);
+            }
+            return result;
+        }
+        if (self->_error)
+            return DefWindowProcW(hwnd, msg, wp, lp);
+        try {
+            if (self->_decorations == wnd_decor::custom) {
+                if (msg == WM_NCCALCSIZE) {
+                    if (IsZoomed(hwnd)) {
+                        MONITORINFO info{sizeof(info)};
+                        if (GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &info))
+                            (wp ? reinterpret_cast<NCCALCSIZE_PARAMS *>(lp)->rgrc[0] : *reinterpret_cast<RECT *>(lp)) =
+                                info.rcWork;
+                    }
+                    return 0;
+                }
+                if (msg == WM_NCHITTEST && self->_hit) {
+                    POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+                    ScreenToClient(hwnd, &p);
+                    switch (self->_hit(hwnd, p.x, p.y)) {
+                        case wnd_hit::drag:
+                            return HTCAPTION;
+                        case wnd_hit::left:
+                            return HTLEFT;
+                        case wnd_hit::right:
+                            return HTRIGHT;
+                        case wnd_hit::top:
+                            return HTTOP;
+                        case wnd_hit::bottom:
+                            return HTBOTTOM;
+                        case wnd_hit::top_left:
+                            return HTTOPLEFT;
+                        case wnd_hit::top_right:
+                            return HTTOPRIGHT;
+                        case wnd_hit::bottom_left:
+                            return HTBOTTOMLEFT;
+                        case wnd_hit::bottom_right:
+                            return HTBOTTOMRIGHT;
+                        case wnd_hit::client:
+                            return HTCLIENT;
+                    }
+                }
+            }
+            if (msg == WM_DPICHANGED) {
+                const auto &r = *reinterpret_cast<const RECT *>(lp);
+                SetWindowPos(hwnd, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top,
+                             SWP_NOZORDER | SWP_NOACTIVATE);
+                InvalidateRect(hwnd, nullptr, FALSE);
+            }
+            if (self->_handler) {
+                if (auto result = self->_handler(hwnd, msg, wp, lp))
+                    return *result;
+            }
+        } catch (...) {
+            self->_error = std::current_exception();
+            PostQuitMessage(1);
+            return msg == WM_CREATE ? -1 : 0;
+        }
+        return msg == WM_DPICHANGED ? 0 : DefWindowProcW(hwnd, msg, wp, lp);
+    }
+
+}  // namespace elt::runtime::win32

@@ -1,0 +1,140 @@
+#include <algorithm>
+#include <cmath>
+#include <elt/ui/controls/btn.hpp>
+#include <elt/wnd.hpp>
+#include <iostream>
+#include <stdexcept>
+
+#include "counter_test.hpp"
+#include "driver.hpp"
+
+namespace {
+    using namespace elt;
+    namespace ev = ui::event::wnd;
+    namespace driver = test::desktop;
+    using core::input::key_code;
+
+    void require(bool pass, const char *message) {
+        if (!pass)
+            throw std::runtime_error(message);
+    }
+
+    void verify_default_close(std::string_view bundle) {
+        auto wnd = elt::wnd::create(bundle);
+        int closed = 0;
+        auto sub = wnd.on<ev::closed>([&](const auto &) {
+            ++closed;
+        });
+        auto policy = wnd.on<ev::close_req>([](const auto &) {
+            throw std::runtime_error("an unsubscribed close policy was called");
+        });
+        policy.reset();
+        wnd.show();
+        wnd.req_close();
+        require(elt::run(wnd) == 0 && closed == 1, "default close with unrelated listener failed");
+        wnd.close();
+        require(closed == 1, "closed was delivered twice");
+    }
+}  // namespace
+
+int test_counter_wnd(std::string_view bundle, std::string_view mode) {
+    using ui::wnd_decor;
+    const auto decor = mode == "--system" ? wnd_decor::system : mode == "--none" ? wnd_decor::none : wnd_decor::custom;
+    std::string source = decor == wnd_decor::system ? "globalThis.elateDemoDecorations='system';\n"
+                         : decor == wnd_decor::none ? "globalThis.elateDemoDecorations='none';\n"
+                                                    : "";
+    source.append(bundle);
+    auto wnd = elt::wnd::create(source);
+    require(wnd.title() == "Elate | React Counter", "create(bundle) ignored JSX title");
+    constexpr std::string_view title = "Elate window API test";
+    wnd.set_title(title);
+    const auto pixel = [&](int value) {
+        return static_cast<int>(std::lround(value * wnd.scale()));
+    };
+    const auto bar = [&] {
+        return decor == wnd_decor::custom ? std::max(20, pixel(32)) : 0;
+    };
+    const auto x = [&] {
+        return pixel(24);
+    };
+    const auto first = [&] {
+        return bar() + pixel(24);
+    };
+    const auto second = [&] {
+        return first() + pixel(38) + pixel(8);
+    };
+    const auto original = wnd.client_sz();
+    int stage = 0, closes = 0, closed = 0, second_listener = 0;
+    auto redraw = wnd.on<ev::redraw>([&](const auto &) {
+        if (stage == 0) {
+            stage = 1;
+            driver::verify_decor(title, decor);
+            driver::key(title, key_code::tab, true);
+            driver::key(title, key_code::tab, false);
+            driver::button(title, true, x(), second());
+            driver::button(title, false, 0, 0);
+            driver::button(title, true, x(), second());
+            driver::button(title, false, x(), second());
+        } else if (stage == 1) {
+            stage = 2;
+            driver::key(title, key_code::enter, true);
+            driver::key(title, key_code::enter, true, true);
+            driver::key(title, key_code::enter, false);
+        } else if (stage == 3) {
+            stage = 4;
+            driver::key(title, key_code::space, false);
+        } else if (stage == 6) {
+            stage = 7;
+            if (decor == wnd_decor::custom) {
+                const auto close_x = pixel(static_cast<int>(wnd.client_sz()._w)) - pixel(12);
+                driver::button(title, true, close_x, pixel(12));
+                driver::button(title, false, close_x, pixel(12));
+            } else
+                driver::close(title);
+        }
+    });
+    auto key = wnd.on<ev::key>([&](const auto &event) {
+        if (stage == 4 && event._input._code == key_code::space && event._input._phase == core::input::key_phase::up) {
+            require(driver::pixel(title, x(), second(), ui::btn::normal_fill),
+                    "keyboard did not activate the same React handler exactly once");
+            driver::resize(title, pixel(520), pixel(380));
+            return;
+        }
+        if (stage != 2 || event._input._code != key_code::enter || event._input._phase != core::input::key_phase::up)
+            return;
+        require(driver::pixel(title, x(), first(), ui::btn::normal_fill) &&
+                    !driver::pixel(title, x(), second(), ui::btn::normal_fill),
+                "React button did not move after a single click");
+        stage = 3;
+    });
+    auto metrics = wnd.on<ev::metrics_changed>([&](const auto &) {
+        if (stage != 4)
+            return;
+        require(wnd.client_sz() != original, "metrics notification had old dimensions");
+        stage = 5;
+        driver::close(title);
+    });
+    auto closing = wnd.on<ev::close_req>([&](const auto &) {
+        ++closes;
+        require(stage == (closes == 1 ? 5 : 7), "unexpected close request");
+        if (closes == 1) {
+            stage = 6;
+            wnd.req_redraw();
+        } else
+            wnd.close();
+    });
+    auto also_closing = wnd.on<ev::close_req>([&](const auto &) {
+        require(!closed, "closed arrived before close_req handlers finished");
+        ++second_listener;
+    });
+    auto closed_sub = wnd.on<ev::closed>([&](const auto &) {
+        ++closed;
+        wnd.close();
+    });
+    wnd.show();
+    require(elt::run(wnd) == 0 && closes == 2 && second_listener == 2 && closed == 1,
+            "close refusal or final notification failed");
+    verify_default_close(bundle);
+    std::cout << "Window API: create/show/run, input, close refusal, default close and subscriptions passed\n";
+    return 0;
+}

@@ -1,0 +1,126 @@
+#include "wnd_scene.hpp"
+
+#include <cmath>
+
+namespace elt::runtime {
+
+    namespace wnd_ev = ui::event::wnd;
+    using core::ptr_phase;
+
+    wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
+        : _wnd(window), _scene(scene), _decor(decor) {}
+
+    fund::pt wnd_scene::pixels(fund::ptf pos) const {
+        const auto scale = _wnd.scale();
+        return {static_cast<int>(std::lround(pos._x * scale)), static_cast<int>(std::lround(pos._y * scale))};
+    }
+
+    fund::rect wnd_scene::bounds() const {
+        const auto size = _wnd.client_sz();
+        const auto end = pixels({size._w, size._h});
+        return {0, 0, end._x, end._y};
+    }
+
+    unsigned wnd_scene::dpi() const {
+        return static_cast<unsigned>(std::lround(_wnd.scale() * 96));
+    }
+
+    ui::window_chrome wnd_scene::chrome(fund::rect area) const {
+        return {area.width(), area.height(), ui::layout::scaled(32, dpi()), _wnd.caps(),
+                _wnd.state() == ui::wnd_state::maximized};
+    }
+
+    ui::wnd_hit wnd_scene::hit(fund::ptf pos) const {
+        if (!custom())
+            return ui::wnd_hit::client;
+        const auto point = pixels(pos);
+        return chrome(bounds()).hit(point._x, point._y);
+    }
+
+    void wnd_scene::layout(fund::rect area) {
+        if (custom())
+            area._top = chrome(area).content_top();
+        _scene.layout(area, dpi());
+    }
+
+    void wnd_scene::paint(gfx::painter &target, fund::rect area) {
+        layout(area);
+        _scene.paint(target);
+        if (custom())
+            chrome(area).paint(target, _wnd.title(), _armed);
+    }
+
+    void wnd_scene::apply(ui::input_result result) {
+        if (result._click)
+            _scene.dispatch_click(*result._click);
+        if (result._handled)
+            _wnd.req_redraw();
+    }
+
+    void wnd_scene::act(ui::wnd_action action) {
+        using ui::wnd_action;
+        switch (action) {
+            case wnd_action::close:
+                _wnd.req_close();
+                break;
+            case wnd_action::minimize:
+                static_cast<void>(_wnd.req_minimize());
+                break;
+            case wnd_action::maximize_restore:
+                if (_wnd.state() == ui::wnd_state::maximized)
+                    static_cast<void>(_wnd.req_restore());
+                else
+                    static_cast<void>(_wnd.req_maximize());
+                break;
+        }
+    }
+
+    void wnd_scene::pointer(const wnd_ev::ptr &event) {
+        if (event._btn != wnd_ev::btn::none && event._btn != wnd_ev::btn::left)
+            return;
+        const auto pos = pixels(event._pos);
+        if (event._phase == wnd_ev::ptr_phase::cancel) {
+            const auto had_chrome = _armed.has_value();
+            _armed.reset();
+            apply(_scene.pointer(ptr_phase::cancel));
+            if (had_chrome)
+                _wnd.req_redraw();
+            return;
+        }
+        const auto area = bounds();
+        if (event._phase == wnd_ev::ptr_phase::down && custom()) {
+            _armed = chrome(area).action_at(pos._x, pos._y);
+            if (_armed) {
+                _wnd.req_redraw();
+                return;
+            }
+        }
+        if (_armed) {
+            if (event._phase != wnd_ev::ptr_phase::up)
+                return;
+            const auto action = *std::exchange(_armed, std::nullopt);
+            if (chrome(area).action_at(pos._x, pos._y) == action)
+                act(action);
+            _wnd.req_redraw();
+            return;
+        }
+        layout(area);
+        const auto phase = event._phase == wnd_ev::ptr_phase::down ? ptr_phase::down
+                           : event._phase == wnd_ev::ptr_phase::up ? ptr_phase::up
+                                                                   : ptr_phase::move;
+        apply(_scene.pointer(phase, pos));
+    }
+
+    void wnd_scene::route(const ui::wnd_event &event) {
+        if (const auto *mouse = std::get_if<wnd_ev::ptr>(&event))
+            pointer(*mouse);
+        else if (const auto *key = std::get_if<wnd_ev::key>(&event)) {
+            layout(bounds());
+            apply(_scene.key(key->_input));
+        } else if (const auto *focus = std::get_if<wnd_ev::focus>(&event)) {
+            if (_scene.window_focus(focus->_focused))
+                _wnd.req_redraw();
+        }
+    }
+
+}  // namespace elt::runtime

@@ -1,0 +1,383 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0a00
+#endif
+#include "wnd_backend.hpp"
+
+#include <windowsx.h>
+
+#include <cmath>
+#include <elt/render/gdi.hpp>
+#include <stdexcept>
+#include <utility>
+
+#include "win32/native_wnd.hpp"
+#include "win32/uiloop.hpp"
+
+namespace elt::runtime {
+    namespace {
+        namespace wnd_ev = elt::ui::event::wnd;
+        using namespace ui;
+
+        namespace input = core::input;
+
+        std::optional<input::key_code> key_code(WPARAM vk) {
+            using enum input::key_code;
+            switch (vk) {
+                case VK_TAB:
+                    return tab;
+                case VK_RETURN:
+                    return enter;
+                case VK_SPACE:
+                    return space;
+                case VK_ESCAPE:
+                    return escape;
+                case VK_LEFT:
+                    return left;
+                case VK_RIGHT:
+                    return right;
+                case VK_UP:
+                    return up;
+                case VK_DOWN:
+                    return down;
+                case VK_HOME:
+                    return home;
+                case VK_END:
+                    return end;
+                case VK_PRIOR:
+                    return page_up;
+                case VK_NEXT:
+                    return page_down;
+                case VK_BACK:
+                    return backspace;
+                case VK_DELETE:
+                    return del;
+                default:
+                    return std::nullopt;
+            }
+        }
+
+        bool key_down(int vk) {
+            return (GetKeyState(vk) & 0x8000) != 0;
+        }
+
+        class win32_wnd_backend final : public wnd_backend {
+            public:
+                win32_wnd_backend(const wnd_opts &opts, wnd_backend_hooks hooks)
+                    : _hooks(std::move(hooks)), _decor(opts._decor) {
+                    win32::dpi_scope dpi;
+                    _native = std::make_unique<win32::native_wnd>(
+                        GetModuleHandleW(nullptr), wnd_config{opts._title, opts._decor},
+                        static_cast<int>(std::lround(opts._client_sz._w)),
+                        static_cast<int>(std::lround(opts._client_sz._h)),
+                        [this](HWND w, UINT msg, WPARAM wp, LPARAM lp) {
+                            return message(w, msg, wp, lp);
+                        },
+                        [this](HWND, int x, int y) {
+                            if (!_ready)
+                                return wnd_hit::client;
+                            const auto hit = _hooks._hit(logical(x, y));
+                            return (hit == wnd_hit::drag ? _caps._move : _caps._resize) ? hit : wnd_hit::client;
+                        });
+                    const auto w = handle();
+                    const auto client = win32::native_wnd::client(w);
+                    RECT outer{};
+                    const auto dpi_value = GetDpiForWindow(w);
+                    _scale = dpi_value ? dpi_value / 96.0f : 1.0f;
+                    if (!GetWindowRect(w, &outer) ||
+                        !SetWindowPos(w, nullptr, 0, 0,
+                                      static_cast<int>(std::lround(opts._client_sz._w * _scale)) +
+                                          (outer.right - outer.left) - client.right,
+                                      static_cast<int>(std::lround(opts._client_sz._h * _scale)) +
+                                          (outer.bottom - outer.top) - client.bottom,
+                                      SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
+                        throw std::runtime_error("could not set window client size");
+                    refresh(w);
+                    _ready = true;
+                }
+
+                ~win32_wnd_backend() override {
+                    _ready = false;
+                    _native.reset();
+                }
+
+                void show() override {
+                    if (const auto w = handle())
+                        ShowWindow(w, SW_SHOWNORMAL);
+                    check();
+                }
+
+                void req_close() override {
+                    if (const auto w = handle()) {
+                        if (!PostMessageW(w, WM_CLOSE, 0, 0))
+                            throw std::runtime_error("could not queue close");
+                    }
+                }
+
+                void close() override {
+                    const auto w = handle();
+                    if (!w || _closing)
+                        return;
+                    _closing = true;
+                    cancel(w);
+                    if (!DestroyWindow(w)) {
+                        _closing = false;
+                        throw std::runtime_error("could not close Win32 window");
+                    }
+                    check();
+                }
+
+                void title(std::string_view title) override {
+                    const auto w = handle();
+                    if (!w)
+                        return;
+                    const auto count = static_cast<int>(title.size());
+                    const int length =
+                        count ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, title.data(), count, nullptr, 0) : 0;
+                    if (count && length <= 0)
+                        throw std::runtime_error("could not convert window title");
+                    std::wstring utf16(static_cast<std::size_t>(length), L'\0');
+                    if (length)
+                        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, title.data(), count, utf16.data(), length);
+                    if (!SetWindowTextW(w, utf16.c_str()))
+                        throw std::runtime_error("could not update window title");
+                }
+
+                fund::szf client_sz() const override {
+                    return _size;
+                }
+
+                float scale() const override {
+                    return _scale;
+                }
+
+                wnd_state state() const override {
+                    return _state;
+                }
+
+                wnd_caps caps() const override {
+                    return _caps;
+                }
+
+                bool minimize() override {
+                    return action(_caps._minimize, SW_MINIMIZE);
+                }
+
+                bool maximize() override {
+                    return action(_caps._maximize, SW_MAXIMIZE);
+                }
+
+                bool restore() override {
+                    return action(_state != wnd_state::normal, SW_RESTORE);
+                }
+
+                std::optional<fund::rect> surface() const override {
+                    const auto w = handle();
+                    if (!w || _closing || !IsWindowVisible(w) || IsIconic(w))
+                        return std::nullopt;
+                    const auto area = win32::native_wnd::client(w);
+                    if (area.right <= 0 || area.bottom <= 0)
+                        return std::nullopt;
+                    return fund::rect{0, 0, area.right, area.bottom};
+                }
+
+                void present() override {
+                    if (const auto w = handle(); w && !_closing) {
+                        InvalidateRect(w, nullptr, FALSE);
+                        UpdateWindow(w);
+                        check();
+                    }
+                }
+
+                std::unique_ptr<uiloop_backend> make_uiloop() override {
+                    return std::make_unique<win32::uiloop>();
+                }
+
+                void check_events() const override {
+                    check();
+                }
+
+            private:
+                HWND handle() const noexcept {
+                    return _native ? _native->handle() : nullptr;
+                }
+
+                void check() const {
+                    if (_native)
+                        _native->rethrow_callback_error();
+                }
+
+                bool action(bool allowed, int command) {
+                    const auto w = handle();
+                    if (!allowed || !w || _closing)
+                        return false;
+                    ShowWindow(w, command);
+                    check();
+                    return true;
+                }
+
+                fund::ptf logical(int x, int y) const noexcept {
+                    return {x / _scale, y / _scale};
+                }
+
+                void refresh(HWND w) {
+                    const auto pixels = win32::native_wnd::client(w);
+                    const auto dpi = GetDpiForWindow(w);
+                    const auto next_scale = dpi ? dpi / 96.0f : 1.0f;
+                    const fund::szf next_sz{pixels.right / next_scale, pixels.bottom / next_scale};
+                    const wnd_state next_state = IsIconic(w)   ? wnd_state::minimized
+                                                 : IsZoomed(w) ? wnd_state::maximized
+                                                               : wnd_state::normal;
+                    const auto style = GetWindowLongPtrW(w, GWL_STYLE);
+                    const wnd_caps next_caps{(style & WS_MINIMIZEBOX) != 0, (style & WS_MAXIMIZEBOX) != 0,
+                                             _decor != wnd_decor::none, (style & WS_THICKFRAME) != 0};
+                    const bool metrics_changed = next_sz != _size || next_scale != _scale;
+                    const bool state_changed = next_state != _state || next_caps != _caps;
+                    _size = next_sz;
+                    _scale = next_scale;
+                    _state = next_state;
+                    _caps = next_caps;
+                    if (!_ready)
+                        return;
+                    if (metrics_changed)
+                        _hooks._event(wnd_ev::metrics_changed{});
+                    if (handle() && state_changed)
+                        _hooks._event(wnd_ev::state_changed{});
+                }
+
+                void cancel(HWND w) {
+                    if (!_buttons)
+                        return;
+                    const auto buttons = std::exchange(_buttons, 0u);
+                    if (GetCapture() == w)
+                        ReleaseCapture();
+                    for (auto btn : {wnd_ev::btn::left, wnd_ev::btn::middle, wnd_ev::btn::right}) {
+                        if (buttons & mask(btn))
+                            _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::cancel, _last_pos, btn});
+                    }
+                }
+
+                static unsigned mask(wnd_ev::btn btn) {
+                    return 1u << static_cast<unsigned>(btn);
+                }
+
+                void pointer(HWND w, UINT msg, LPARAM lp) {
+                    _last_pos = logical(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
+                    if (msg == WM_MOUSEMOVE) {
+                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::move, _last_pos, wnd_ev::btn::none});
+                        return;
+                    }
+                    const auto btn = msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP   ? wnd_ev::btn::left
+                                     : msg == WM_MBUTTONDOWN || msg == WM_MBUTTONUP ? wnd_ev::btn::middle
+                                                                                    : wnd_ev::btn::right;
+                    const bool down = msg == WM_LBUTTONDOWN || msg == WM_MBUTTONDOWN || msg == WM_RBUTTONDOWN;
+                    const auto bit = mask(btn);
+                    if (down) {
+                        if (_buttons & bit)
+                            return;
+                        if (!_buttons)
+                            SetCapture(w);
+                        _buttons |= bit;
+                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::down, _last_pos, btn});
+                        if (_buttons && GetCapture() != w)
+                            cancel(w);
+                    } else if (_buttons & bit) {
+                        _buttons &= ~bit;
+                        if (!_buttons && GetCapture() == w)
+                            ReleaseCapture();
+                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::up, _last_pos, btn});
+                    }
+                }
+
+                std::optional<LRESULT> message(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
+                    if (!_ready)
+                        return std::nullopt;
+                    if (msg == WM_NCDESTROY) {
+                        _closing = true;
+                        cancel(w);
+                        _hooks._event(wnd_ev::closed{});
+                        return 0;
+                    }
+                    if (_closing)
+                        return std::nullopt;
+                    switch (msg) {
+                        case WM_CLOSE:
+                            _hooks._event(wnd_ev::close_req{});
+                            return 0;
+                        case WM_SIZE:
+                        case WM_STYLECHANGED:
+                        case WM_DPICHANGED:
+                            refresh(w);
+                            return std::nullopt;
+                        case WM_SETFOCUS:
+                            _hooks._event(wnd_ev::focus{true});
+                            return std::nullopt;
+                        case WM_KILLFOCUS:
+                            cancel(w);
+                            if (handle())
+                                _hooks._event(wnd_ev::focus{false});
+                            return std::nullopt;
+                        case WM_CANCELMODE:
+                        case WM_CAPTURECHANGED:
+                            cancel(w);
+                            return std::nullopt;
+                        case WM_LBUTTONDOWN:
+                        case WM_MBUTTONDOWN:
+                        case WM_RBUTTONDOWN:
+                        case WM_LBUTTONUP:
+                        case WM_MBUTTONUP:
+                        case WM_RBUTTONUP:
+                        case WM_MOUSEMOVE:
+                            pointer(w, msg, lp);
+                            return 0;
+                        case WM_KEYDOWN:
+                        case WM_KEYUP:
+                            if (const auto key = key_code(wp)) {
+                                const bool down = msg == WM_KEYDOWN;
+                                _hooks._event(
+                                    wnd_ev::key{{*key,
+                                                 down ? input::key_phase::down : input::key_phase::up,
+                                                 {key_down(VK_SHIFT), key_down(VK_CONTROL), key_down(VK_MENU),
+                                                  key_down(VK_LWIN) || key_down(VK_RWIN)},
+                                                 down && (static_cast<unsigned long>(lp) & (1ul << 30)) != 0}});
+                                return 0;
+                            }
+                            return std::nullopt;
+                        case WM_ERASEBKGND:
+                            return 1;
+                        case WM_PAINT: {
+                            const auto area = win32::native_wnd::client(w);
+                            render::gdi::paint_window(w, area.right, area.bottom, [&](HDC dc) {
+                                render::gdi::painter painter(dc);
+                                _hooks._replay(painter, {0, 0, area.right, area.bottom});
+                            });
+                            return 0;
+                        }
+                        case WM_PRINTCLIENT: {
+                            const auto area = win32::native_wnd::client(w);
+                            render::gdi::painter painter(reinterpret_cast<HDC>(wp));
+                            _hooks._replay(painter, {0, 0, area.right, area.bottom});
+                            return 0;
+                        }
+                        default:
+                            return std::nullopt;
+                    }
+                }
+
+                wnd_backend_hooks _hooks;
+                wnd_decor _decor;
+                fund::szf _size{};
+                wnd_caps _caps{};
+                wnd_state _state{wnd_state::normal};
+                float _scale{1};
+                bool _ready{}, _closing{};
+                fund::ptf _last_pos{};
+                unsigned _buttons{};
+                std::unique_ptr<win32::native_wnd> _native;
+        };
+
+    }  // namespace
+
+    std::unique_ptr<wnd_backend> make_wnd_backend(const ui::wnd_opts &opts, wnd_backend_hooks hooks) {
+        return std::make_unique<win32_wnd_backend>(opts, std::move(hooks));
+    }
+}  // namespace elt::runtime

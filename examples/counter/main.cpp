@@ -1,0 +1,109 @@
+#include <elt/runtime/quickjs_host.hpp>
+#include <elt/ui/controls/btn.hpp>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <stdexcept>
+#include <string>
+#include <thread>
+
+using namespace elt::core;
+
+void check(bool good, const char *message) {
+    if (!good)
+        throw std::runtime_error(message);
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2)
+        return 2;
+    try {
+        std::ifstream file(argv[1], std::ios::binary);
+        check(static_cast<bool>(file), "cannot open React bundle");
+        const std::string script{std::istreambuf_iterator<char>{file}, {}};
+        elt::runtime::quickjs_host ui;
+        const auto &tree = ui.uitree();
+        ui.evaluate(script);
+        const auto roots = tree.read(ui.root())->_children;
+        check(roots.size() == 1, "React did not mount a single root");
+        const auto view = roots.front();
+        check(tree.read(view)->_kind == node_kind::column, "React did not create a column");
+        const auto nodes = tree.read(view)->_children;
+        check(nodes.size() == 2, "React did not mount two controls");
+        const auto [text, button] = std::pair{nodes[0], nodes[1]};
+        check(tree.read(text)->_kind == node_kind::text && tree.read(text)->_text == "0", "bad initial text");
+        check(tree.read(button)->_kind == node_kind::button && tree.read(button)->_text == "+1", "bad button");
+        const auto *object = dynamic_cast<const elt::ui::btn *>(tree.control(button));
+        check(object, "React button was not backed by a native ctrl");
+        auto &scene = ui.controls();
+        for (int count = 1; count <= 2; ++count) {
+            scene.layout({0, 0, 120, 180}, 96);
+            const int y = count == 1 ? 68 : 22;
+            check(scene.hit({99, y}) == button && !scene.hit({100, y}), "expected an 80 px slot");
+            check(scene.pointer(elt::core::ptr_phase::down, {99, y})._handled, "button refused pointer down");
+            const auto result = scene.pointer(elt::core::ptr_phase::up, {99, y});
+            check(result._click == button && ui.click(*result._click), "C++ click was not dispatched");
+            const auto state = tree.read(text);
+            check(state && state->_text == std::to_string(count), "React did not update the original C++ text node");
+            const auto order = count % 2 ? std::vector{button, text} : nodes;
+            check(tree.read(view)->_children == order && tree.control(button) == object,
+                  "React recreated a keyed native button");
+        }
+        ui.evaluate(R"(
+            const cancelled = setTimeout(() => { throw Error('cancelled timer fired'); }, 0);
+            clearTimeout(cancelled);
+            var timerFired = false;
+            setTimeout(() => { timerFired = true; }, 15);
+        )");
+        if (const auto delay = ui.next_task_delay()) {
+            std::this_thread::sleep_for(*delay);
+            ui.drain_ready_tasks();
+        }
+        ui.evaluate("if (!timerFired) throw Error('host did not wake its pending timer')");
+        check(!ui.next_task_delay(), "timer queue did not become idle");
+        ui.evaluate("unmountCounter()");
+        check(tree.read(ui.root())->_children.empty(), "React did not clear the root");
+        check(!tree.read(view) && !tree.read(text) && !ui.click(button) && !tree.control(button),
+              "React left stale native nodes");
+        check(tree.size() == 1, "React unmount left native controls");
+        ui.evaluate(R"(
+            var elateProbe = globalThis.__elateReactHost;
+            if (typeof elateProbe.root !== 'object' || typeof setTimeout !== 'function'
+                  || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function')
+                throw Error('expected an opaque React bridge and independent host APIs');
+
+            (() => {
+                const column = elateProbe.create('column');
+                const button = elateProbe.create('button');
+                elateProbe.move(column, button);
+                column.probe = () => column;
+                button.probe = () => button;
+                let rejected = false;
+                try { elateProbe.onClick(button, () => button); }
+                catch (_) { rejected = true; }
+                if (!rejected) throw Error('rooted handler on an abandoned candidate');
+            })();
+
+            var liveHandle = elateProbe.create('button');
+            elateProbe.beginCommit();
+            elateProbe.move(elateProbe.root, liveHandle);
+        )");
+        check(ui.committing(), "host did not preserve the active commit boundary");
+        ui.evaluate("elateProbe.endCommit()");
+        ui.collect_garbage();
+        check(!ui.committing() && tree.size() == 2 && tree.read(ui.root())->_children.size() == 1,
+              "abandoned subtree was not reclaimed or mounted control was lost");
+        ui.evaluate(R"(
+            elateProbe.remove(elateProbe.root, liveHandle);
+            let staleRejected = false;
+            try { elateProbe.text(liveHandle, 'invalid'); }
+            catch (_) { staleRejected = true; }
+            if (!staleRejected) throw Error('old QuickJS handle survived removal');
+        )");
+        check(tree.size() == 1, "weak JS handle kept a removed control alive");
+        std::cout << "QuickJS + React: 0 -> 1 -> 2; keyed native nodes reused; unmount passed\n";
+    } catch (const std::exception &e) {
+        std::cerr << e.what() << '\n';
+        return 1;
+    }
+}

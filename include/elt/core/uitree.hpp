@@ -1,0 +1,72 @@
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <elt/core/controls/ctrl.hpp>
+#include <elt/core/event/ctrl.hpp>
+#include <elt/core/event/scope.hpp>
+#include <elt/core/node_id.hpp>
+#include <functional>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace elt::core {
+
+    enum class node_kind { view, text, button, column };
+
+    struct node_state {
+            node_kind _kind;
+            std::string _text;
+            bool _enabled = true;
+            std::optional<node_id> _parent;
+            std::vector<node_id> _children;
+    };
+
+    // Single-threaded; IDs are scoped to a tree and never reused in that tree.
+    class uitree {
+        public:
+            uitree() = default;
+            ~uitree();
+            uitree(const uitree &) = delete;
+            uitree &operator=(const uitree &) = delete;
+
+            // Requires a non-null control. The new node starts detached.
+            node_id create(node_kind kind, std::unique_ptr<ctrl> object);
+            std::optional<node_state> read(node_id id) const;  // Copy; no borrowed state.
+
+            // Borrowed until node removal. Use read() for an independent snapshot.
+            const node_state *inspect(node_id id) const;
+            ctrl *control(node_id id);
+            const ctrl *control(node_id id) const;
+
+            // Reparent or reorder. Index is measured after removing child from its old parent.
+            // Omit index to append. Invalid IDs, indices and cycles leave the tree unchanged.
+            bool insert(node_id parent, node_id child, std::optional<std::size_t> index = {});
+            bool remove(node_id id);  // Destroys the entire subtree and invalidates its IDs.
+            bool set_text(node_id id, std::string text);
+            bool set_enabled(node_id id, bool enabled);
+            std::weak_ptr<ctrl> weak_control(node_id id) const noexcept;
+            std::optional<node_id> id_of(const ctrl &object) const noexcept;
+            bool attached(node_id root, node_id id) const;
+            bool accepts_input(node_id root, node_id id) const;
+
+            std::size_t size() const noexcept {
+                return _nodes.size();
+            }
+
+        private:
+            struct entry {
+                    node_state _state;
+                    std::shared_ptr<ctrl> _control;
+            };
+
+            entry *find(node_id id);
+            const entry *find(node_id id) const;
+            std::map<node_id, entry> _nodes;
+            std::uint64_t _last_id = 0;
+    };
+
+}  // namespace elt::core

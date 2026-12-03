@@ -1,0 +1,32 @@
+digraph core_target {
+graph [rankdir=TB,bgcolor="#f6f8fc",pad=.27,nodesep=.27,ranksep=.52,fontname="Noto Sans CJK SC",fontsize=22,fontcolor="#14233e",labelloc=t,label="Elate Core 类图｜v0.1 目标设计"];
+node [shape=plain,fontname="Noto Sans CJK SC",fontsize=12,fontcolor="#172742"];
+edge [fontname="Noto Sans CJK SC",fontsize=10,fontcolor="#405474",color="#657798",arrowsize=.75,penwidth=1.2];
+subgraph cluster_core {
+ label="elt::core"; labeljust=l; fontsize=14; style="rounded,filled"; fillcolor="#eef3fb"; color="#a3b6d5"; margin=20;
+ ctx [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>uictx</B></TD></TR><TR><TD>UI 上下文与更新协调 · 草案</TD></TR></TABLE>>];
+nd [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>node</B></TD></TR><TR><TD><FONT COLOR="#465b7c">持久化对象</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ _id / _type</TD></TR><TR><TD ALIGN="LEFT">+ _parent / _children（单父节点）</TD></TR><TR><TD ALIGN="LEFT">+ 具体属性字段；扩展状态按需分配</TD></TR></TABLE>>];
+tree [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>uitree</B></TD></TR><TR><TD>持有挂载和未挂载控件 · 仅 UI 线程</TD></TR><TR><TD>创建、挂载、重排、删除</TD></TR></TABLE>>];
+id [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>node_id</B></TD></TR><TR><TD><FONT COLOR="#465b7c">node_id｜仅树内索引</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ 树内单调递增、不复用</TD></TR><TR><TD ALIGN="LEFT">+ 访问时校验所属上下文与存活状态</TD></TR></TABLE>>];
+registry [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>type_registry</B></TD></TR><TR><TD><FONT COLOR="#465b7c">type_registry｜共享类型描述</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ type_id → 工厂 + 属性描述表</TD></TR><TR><TD ALIGN="LEFT">+ 由 runtime 显式注册控件类型</TD></TR></TABLE>>];
+prop [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>prop_desc</B></TD></TR><TR><TD><FONT COLOR="#465b7c">共享属性描述</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ id / 值类型 / 读写与清除</TD></TR><TR><TD ALIGN="LEFT">+ 影响标记：布局 / 绘制 / 命中等</TD></TR></TABLE>>];
+batch [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>update_batch</B></TD></TR><TR><TD><FONT COLOR="#465b7c">update_batch｜作用域对象</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ 合并通知、脏标记和待更新节点</TD></TR><TR><TD ALIGN="LEFT">+ 结束后安排固定更新阶段；不回滚</TD></TR></TABLE>>];
+evt [label=<<TABLE BORDER="1" COLOR="#7f99c5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#dce8fb"><B>typed_event / listener</B></TD></TR><TR><TD><FONT COLOR="#465b7c">配套类型｜不是全局事件总线</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">+ 由控件实例持有订阅范围</TD></TR><TR><TD ALIGN="LEFT">+ 派发持有效句柄；安全边界回收</TD></TR></TABLE>>];
+ {rank=same; tree; nd; registry;}
+ {rank=same; id; evt; prop;}
+ tree -> nd [dir=back,arrowtail=diamond,label=" 持有节点和控件"];
+ ctx -> tree [style=dashed,label=" 协调"];
+ ctx -> registry [style=dashed,label=" 按类型创建"];
+ ctx -> batch [style=dashed,label=" 开始批次"];
+ nd -> id [style=dashed,label=" 父子索引"];
+ nd -> evt [style=dashed,label=" 对应控件持有"];
+ registry -> prop [dir=back,arrowtail=diamond,label=" 按类型共享"];
+}
+adapter [label=<<TABLE BORDER="1" COLOR="#a4acbc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#e8edf5"><B>React / QuickJS 适配</B></TD></TR><TR><TD><FONT COLOR="#465b7c">Core 外</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">以 weak_ptr&lt;ctrl&gt; 提交结构和属性修改</TD></TR></TABLE>>];
+window [label=<<TABLE BORDER="1" COLOR="#a4acbc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#e8edf5"><B>ui::wnd</B></TD></TR><TR><TD><FONT COLOR="#465b7c">Core 外</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">原生窗口、DPI 和输入；由 runtime 接线</TD></TR></TABLE>>];
+ui [label=<<TABLE BORDER="1" COLOR="#a4acbc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#ffffff"><TR><TD BGCOLOR="#e8edf5"><B>ui::controls / layout / style</B></TD></TR><TR><TD><FONT COLOR="#465b7c">Core 外</FONT></TD></TR><HR/><TR><TD ALIGN="LEFT">具体控件、布局算法、样式有效值</TD></TR></TABLE>>];
+{rank=same; adapter; window; ui;}
+adapter -> tree [style=dashed,label=" commit"];
+window -> ctx [style=invis];
+ui -> registry [style=dashed,label=" runtime 注册"];
+}
