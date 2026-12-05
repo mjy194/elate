@@ -35,6 +35,10 @@ React、QuickJS 或示例。
 可选的 `Elate::react_desktop` 再接入 QuickJS；库不引用示例。
 原生自测和平台驱动位于 `tests/desktop/`。
 
+## 渲染头文件
+
+控件只依赖公共的 `<elt/gfx/painter.hpp>`。GDI、X11 的具体 Painter 声明随实现放在 `src/render` 内部，仅供后端与 Runtime 使用，不透出原生句柄。
+
 ## 基础几何
 
 公共几何类型定义在 `<elt/core/geometry.hpp>`，只依赖标准库。Gfx、Render 和平台后端可以包含此头文件，不需要链接控件树或事件实现。

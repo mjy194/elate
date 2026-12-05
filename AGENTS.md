@@ -20,7 +20,7 @@
 - `include/elt/core/geometry.hpp`：公共值类型 `elt::pt`、`elt::sz`、`elt::ptf`、`elt::szf` 和 `elt::rect`。只依赖标准库；使用它不需要链接 Core。
 - `src/core`：保留式控件树、节点身份和生命周期、属性变更、类型化事件派发。不依赖操作系统消息泵、渲染后端或 QuickJS。`uitree` 与 `node_id` 直接放在 `core`，是控件树的基础结构；事件范围由控件持有，树不提供点击接口；`ctrl.hpp` 控件协议留在 `include/elt/core/controls`，按钮等具体控件仍归 `ui/controls`。
 - `src/ui`：控件行为、布局、样式和自绘标题栏。窗口的公共能力与平台无关；默认自绘，React 可在创建时选择系统标题栏。控件只描述怎么画，不为每个控件分配画布 或保存一份像素。
-- `src/gfx` 定义 `painter` 等绘制接口和命令；`src/render` 执行绘制，管理渲染设备、表面、缓冲和呈现。Render 不读取控件树、不算 UI 布局、不收输入，也不驱动事件循环。Win32 的 `BeginPaint/EndPaint` 属于 GDI 绘制事务，与消息泵分开。
+- `src/gfx` 定义 `painter` 等绘制接口和命令；`src/render` 执行绘制，管理渲染设备、表面、缓冲和呈现。Render 不读取控件树、不算 UI 布局、不收输入，也不驱动事件循环。Win32 的 `BeginPaint/EndPaint` 属于 GDI 绘制事务，与消息泵分开。 GDI/X11 的头文件就近放在 `src/render/{win32,x11}`，不通过 `include/elt` 暴露平台类型。
 - `src/runtime` 的 `uiloop` 是唯一 UI 循环；树、事件、JS、布局、渲染同线程。通用调度在 `src/runtime/uiloop.cpp`，平台等待、取消息和唤醒在 `src/runtime/{win32,x11}/uiloop.cpp`，不保留 runner 层。原生窗口和同步消息仍由平台窗口实现处理。不新建顶层 `src/window` 或 `src/platform` 来装这些实现。
 - Win32/X11 后端对上交付同一套窗口事件和逻辑坐标。应用和普通示例不直接处理 `HWND`、`WM_*` 或 `XEvent`；专门的后端测试除外。`WM_NCHITTEST` 等必须同步答复的查询由后端读取已提交的窗口状态或命中区域，不进异步队列，也不调用 JS。布局、重绘失效和准备新帧走共用逻辑；实际呈现保留平台各自的方式。
 - V1 只做 Win32 和 X11；不添加 Wayland 或 SDL 依赖。第三方 QuickJS 放 `3rdparty/quickjs`，宿主接入放 `src/runtime`，React 适配放 `packages/react/react_adapter.js`，桥接只传指向实际控件的弱句柄；公共 JS API 使用 `elt`，标准计时器由宿主安装。React 是 V1 唯一的声明式入口，不引入 XML、HTML、DOM 或 WebView；C++ Core 仍可独立构建。

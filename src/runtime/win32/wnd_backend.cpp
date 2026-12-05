@@ -6,10 +6,10 @@
 #include <windowsx.h>
 
 #include <cmath>
-#include <elt/render/gdi.hpp>
 #include <stdexcept>
 #include <utility>
 
+#include "render/win32/gdi.hpp"
 #include "win32/native_wnd.hpp"
 #include "win32/uiloop.hpp"
 

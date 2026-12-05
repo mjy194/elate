@@ -1,5 +1,6 @@
+#include "painter.hpp"
+
 #include <bit>
-#include <elt/render/x11.hpp>
 #include <stdexcept>
 
 namespace elt::render::x11 {

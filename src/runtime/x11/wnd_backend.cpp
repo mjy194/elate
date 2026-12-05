@@ -5,9 +5,9 @@
 
 #include <bitset>
 #include <cmath>
-#include <elt/render/x11.hpp>
 #include <utility>
 
+#include "render/x11/painter.hpp"
 #include "x11/native_wnd.hpp"
 #include "x11/uiloop.hpp"
 

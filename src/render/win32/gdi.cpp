@@ -1,4 +1,5 @@
-#include <elt/render/gdi.hpp>
+#include "gdi.hpp"
+
 #include <string>
 
 namespace elt::render::gdi {
