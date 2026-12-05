@@ -1,5 +1,5 @@
-#include <elt/ui/controls/btn.hpp>
-#include <elt/ui/controls/factory.hpp>
+#include <elt/ui/ctrl/btn.hpp>
+#include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <stdexcept>
 

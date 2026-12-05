@@ -25,7 +25,7 @@ namespace elt::runtime {
         return static_cast<unsigned>(std::lround(_wnd.scale() * 96));
     }
 
-    ui::window_chrome wnd_scene::chrome(elt::rect area) const {
+    ui::frame wnd_scene::make_frame(elt::rect area) const {
         return {area.width(), area.height(), ui::layout::scaled(32, dpi()), _wnd.caps(),
                 _wnd.state() == ui::wnd_state::maximized};
     }
@@ -34,12 +34,12 @@ namespace elt::runtime {
         if (!custom())
             return ui::wnd_hit::client;
         const auto point = pixels(pos);
-        return chrome(bounds()).hit(point._x, point._y);
+        return make_frame(bounds()).hit(point._x, point._y);
     }
 
     void wnd_scene::layout(elt::rect area) {
         if (custom())
-            area._top = chrome(area).content_top();
+            area._top = make_frame(area).content_top();
         _scene.layout(area, dpi());
     }
 
@@ -47,7 +47,7 @@ namespace elt::runtime {
         layout(area);
         _scene.paint(target);
         if (custom())
-            chrome(area).paint(target, _wnd.title(), _armed);
+            make_frame(area).paint(target, _wnd.title(), _armed);
     }
 
     void wnd_scene::apply(ui::input_result result) {
@@ -80,16 +80,16 @@ namespace elt::runtime {
             return;
         const auto pos = pixels(event._pos);
         if (event._phase == wnd_ev::ptr_phase::cancel) {
-            const auto had_chrome = _armed.has_value();
+            const auto had_frame_action = _armed.has_value();
             _armed.reset();
             apply(_scene.pointer(ptr_phase::cancel));
-            if (had_chrome)
+            if (had_frame_action)
                 _wnd.req_redraw();
             return;
         }
         const auto area = bounds();
         if (event._phase == wnd_ev::ptr_phase::down && custom()) {
-            _armed = chrome(area).action_at(pos._x, pos._y);
+            _armed = make_frame(area).action_at(pos._x, pos._y);
             if (_armed) {
                 _wnd.req_redraw();
                 return;
@@ -99,7 +99,7 @@ namespace elt::runtime {
             if (event._phase != wnd_ev::ptr_phase::up)
                 return;
             const auto action = *std::exchange(_armed, std::nullopt);
-            if (chrome(area).action_at(pos._x, pos._y) == action)
+            if (make_frame(area).action_at(pos._x, pos._y) == action)
                 act(action);
             _wnd.req_redraw();
             return;

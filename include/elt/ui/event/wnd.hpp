@@ -1,8 +1,8 @@
 #pragma once
 
 #include <elt/core/input/key.hpp>
-#include <elt/core/geometry.hpp>
-#include <elt/ui/wnd_config.hpp>
+#include <elt/core/geom.hpp>
+#include <elt/ui/wnd_cfg.hpp>
 #include <variant>
 
 namespace elt::ui::event::wnd {

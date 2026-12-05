@@ -1,7 +1,7 @@
 #pragma once
 
 #include <chrono>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <functional>
 #include <optional>

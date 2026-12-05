@@ -73,7 +73,7 @@ namespace elt::runtime {
                       _decor(opts._decor),
                       _size{static_cast<float>(std::lround(opts._client_sz._w)),
                             static_cast<float>(std::lround(opts._client_sz._h))},
-                      _native(wnd_config{opts._title, opts._decor}, static_cast<int>(_size._w),
+                      _native(wnd_cfg{opts._title, opts._decor}, static_cast<int>(_size._w),
                               static_cast<int>(_size._h)) {
                     Bool supported = False;
                     _detectable_repeat = XkbSetDetectableAutoRepeat(_native.display(), True, &supported) && supported;

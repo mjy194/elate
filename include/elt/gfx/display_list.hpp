@@ -1,6 +1,6 @@
 #pragma once
 
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <string>
 #include <variant>

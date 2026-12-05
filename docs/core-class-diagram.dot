@@ -42,7 +42,7 @@ digraph core_class_diagram {
   }
   Host [label=<
       <TABLE BORDER="1" COLOR="#94a2b8" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#ffffff">
-        <TR><TD BGCOLOR="#e9edf4"><B>runtime::quickjs_host</B> · Core 外</TD></TR>
+        <TR><TD BGCOLOR="#e9edf4"><B>runtime::qjs_host</B> · Core 外</TD></TR>
         <TR><TD>impl 持有 uitree 和根 node_id<BR/>React 的不透明句柄持有 weak_ptr&lt;ctrl&gt;</TD></TR>
       </TABLE>>];
   Window [label=<

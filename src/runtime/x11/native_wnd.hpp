@@ -7,7 +7,7 @@
 
 namespace elt::runtime::x11 {
     using ui::wnd_caps;
-    using ui::wnd_config;
+    using ui::wnd_cfg;
     using ui::wnd_decor;
     using ui::wnd_hit;
 
@@ -16,7 +16,7 @@ namespace elt::runtime::x11 {
         public:
             using handler = std::function<void(const XEvent &)>;
 
-            native_wnd(const wnd_config &, int width, int height);
+            native_wnd(const wnd_cfg &, int width, int height);
             ~native_wnd();
             native_wnd(const native_wnd &) = delete;
             native_wnd &operator=(const native_wnd &) = delete;

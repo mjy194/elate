@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <limits>
 
 namespace elt::ui::layout {

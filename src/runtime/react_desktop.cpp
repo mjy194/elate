@@ -1,5 +1,5 @@
 #include <elt/runtime/desktop.hpp>
-#include <elt/runtime/quickjs_host.hpp>
+#include <elt/runtime/qjs_host.hpp>
 
 #include "wnd_scene.hpp"
 
@@ -11,7 +11,7 @@ namespace elt::runtime {
                 _host.evaluate(bundle);
             }
 
-            quickjs_host _host;
+            qjs_host _host;
             std::optional<wnd_scene> _scene;
     };
 

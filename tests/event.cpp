@@ -1,6 +1,6 @@
 #include <elt/core/event/queue.hpp>
 #include <elt/core/uitree.hpp>
-#include <elt/ui/controls/factory.hpp>
+#include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <memory>
 #include <stdexcept>

@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <cmath>
-#include <elt/ui/controls/btn.hpp>
+#include <elt/ui/ctrl/btn.hpp>
 #include <elt/wnd.hpp>
 #include <iostream>
 #include <stdexcept>

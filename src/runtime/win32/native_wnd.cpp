@@ -19,7 +19,7 @@ namespace elt::runtime::win32 {
         return result;
     }
 
-    native_wnd::native_wnd(HINSTANCE module, const wnd_config &options, int width, int height, handler handler,
+    native_wnd::native_wnd(HINSTANCE module, const wnd_cfg &options, int width, int height, handler handler,
                            hit_test hit)
         : _module(module), _handler(std::move(handler)), _decorations(options._decorations), _hit(std::move(hit)) {
         std::wstring title;

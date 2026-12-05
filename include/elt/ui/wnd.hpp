@@ -1,9 +1,9 @@
 #pragma once
 
 #include <elt/core/event/scope.hpp>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/ui/event/wnd.hpp>
-#include <elt/ui/wnd_config.hpp>
+#include <elt/ui/wnd_cfg.hpp>
 #include <functional>
 #include <memory>
 #include <string>

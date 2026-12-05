@@ -66,7 +66,7 @@ namespace elt::runtime {
                     : _hooks(std::move(hooks)), _decor(opts._decor) {
                     win32::dpi_scope dpi;
                     _native = std::make_unique<win32::native_wnd>(
-                        GetModuleHandleW(nullptr), wnd_config{opts._title, opts._decor},
+                        GetModuleHandleW(nullptr), wnd_cfg{opts._title, opts._decor},
                         static_cast<int>(std::lround(opts._client_sz._w)),
                         static_cast<int>(std::lround(opts._client_sz._h)),
                         [this](HWND w, UINT msg, WPARAM wp, LPARAM lp) {

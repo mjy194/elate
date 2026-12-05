@@ -3,10 +3,10 @@
 | 目录 | 职责 |
 | --- | --- |
 | `include/elt` | 公共 C++ 头文件 |
-| `include/elt/core/geometry.hpp` | 共享几何值类型，不引入 Core 链接依赖 |
+| `include/elt/core/geom.hpp` | 共享几何值类型，不引入 Core 链接依赖 |
 | `src/core` | 控件树、节点身份、属性和事件，不依赖 JS |
-| `include/elt/core/controls` | 控件协议，不管理树或节点身份 |
-| `src/ui/{controls,layout,style}` | 控件、布局、样式 |
+| `include/elt/core/ctrl` | 控件协议，不管理树或节点身份 |
+| `src/ui/{ctrl,layout,style}` | 控件、布局、样式 |
 | `src/gfx` | 绘制接口及命令描述 |
 | `src/render` | 绘制执行、设备、表面和呈现，含渲染相关的平台适配 |
 | `src/runtime` | UI 线程循环、任务调度、原生窗口宿主、QuickJS 接入 |
@@ -41,7 +41,7 @@ React、QuickJS 或示例。
 
 ## 基础几何
 
-公共几何类型定义在 `<elt/core/geometry.hpp>`，只依赖标准库。Gfx、Render 和平台后端可以包含此头文件，不需要链接控件树或事件实现。
+公共几何类型定义在 `<elt/core/geom.hpp>`，只依赖标准库。Gfx、Render 和平台后端可以包含此头文件，不需要链接控件树或事件实现。
 布局与绘制使用整数客户区像素（`elt::pt`、`elt::sz`、`elt::rect`）；
 窗口尺寸、指针事件及标题栏命中回调仍使用浮点逻辑坐标（`elt::ptf`、`elt::szf`）。
 坐标单位由接口约定，DPI 换算仍在宿主及平台边界执行。
@@ -83,7 +83,7 @@ GDI 和 Xlib 现在共用计数器的绘制逻辑，而不是各写一份控件�
 两端字体实现暂不统一，X11 的核心字体目前只用于 ASCII 示例。
 
 React 的单窗口入口通过 `<Window title="..." decorations="system|custom|none">`
-设置创建选项，默认自绘。系统模式交给窗口管理器；自绘模式由 `ui::window_chrome` 画
+设置创建选项，默认自绘。系统模式交给窗口管理器；自绘模式由 `ui::frame` 画
 标题栏和按钮，命中返回拖动、缩放或客户区；无装饰模式不画标题栏。
 窗口创建后暂不支持切换这些属性；不限制未来扩展成多窗口。
 Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器协议请求操作，

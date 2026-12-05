@@ -3,7 +3,7 @@
 #include <elt/core/event/scope.hpp>
 #include <elt/core/input/key.hpp>
 #include <elt/core/node_id.hpp>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/layout/constraints.hpp>
 #include <string_view>

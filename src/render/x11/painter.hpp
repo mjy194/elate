@@ -2,7 +2,7 @@
 
 #include <X11/Xlib.h>
 
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <functional>
 #include <string_view>

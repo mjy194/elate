@@ -2,15 +2,15 @@
 
 #include <algorithm>
 #include <array>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/wnd.hpp>
 #include <optional>
 
 namespace elt::ui {
-    class window_chrome {
+    class frame {
         public:
-            window_chrome(int width, int height, int scale32, ui::wnd_caps caps, bool maximized)
+            frame(int width, int height, int scale32, ui::wnd_caps caps, bool maximized)
                 : _width(width),
                   _height(height),
                   _bar(std::max(20, scale32)),
@@ -74,17 +74,17 @@ namespace elt::ui {
             }
 
         private:
-            struct chrome_button {
+            struct frame_btn {
                     elt::rect _rect;
                     ui::wnd_action _action;
             };
 
-            auto buttons() const -> std::array<chrome_button, 3> {
+            auto buttons() const -> std::array<frame_btn, 3> {
                 using ui::wnd_action;
                 int right = std::max(0, _width);
                 const auto make = [&](wnd_action action, bool visible) {
                     const auto left = std::max(0, right - (visible ? _bar : 0));
-                    const chrome_button button{{left, 0, right, std::min(_bar, _height)}, action};
+                    const frame_btn button{{left, 0, right, std::min(_bar, _height)}, action};
                     right = left;
                     return button;
                 };

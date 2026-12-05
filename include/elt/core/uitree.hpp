@@ -2,7 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <elt/core/controls/ctrl.hpp>
+#include <elt/core/ctrl/ctrl.hpp>
 #include <elt/core/event/ctrl.hpp>
 #include <elt/core/event/scope.hpp>
 #include <elt/core/node_id.hpp>

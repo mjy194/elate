@@ -1,7 +1,7 @@
 #include <cmath>
 #include <elt/core/event/queue.hpp>
 #include <elt/runtime/desktop.hpp>
-#include <elt/ui/window_chrome.hpp>
+#include <elt/ui/frame.hpp>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -67,7 +67,7 @@ namespace {
         constexpr std::string_view title = "Elate commit frame test";
         constexpr gfx::color before{40, 65, 100}, after{140, 75, 45};
         wnd window({std::string(title), {120, 80}, wnd_decor::none});
-        runtime::quickjs_host host;
+        runtime::qjs_host host;
         const auto &tree = host.uitree();
         host.evaluate(R"(
         var bridge = globalThis.__elateReactHost;
@@ -133,9 +133,9 @@ namespace {
     }
 
     struct app {
-            runtime::quickjs_host _ui;
-            std::optional<wnd_action> _chrome_armed;
-            wnd_config _options;
+            runtime::qjs_host _ui;
+            std::optional<wnd_action> _frame_armed;
+            wnd_cfg _options;
             wnd *_wnd{};
             bool _test{}, _tab_seen{};
             int _stage{}, _close_requests{}, _closed{};
@@ -156,14 +156,14 @@ namespace {
                 return {0, 0, pixels(size._w), pixels(size._h)};
             }
 
-            window_chrome chrome() const {
+            frame make_frame() const {
                 const auto area = bounds();
                 return {area.width(), area.height(), pixels(32), _wnd->caps(), _wnd->state() == wnd_state::maximized};
             }
 
             void layout(elt::rect area) {
                 if (custom())
-                    area._top = chrome().content_top();
+                    area._top = make_frame().content_top();
                 const auto dpi = static_cast<unsigned>(std::lround(_wnd->scale() * 96));
                 _ui.controls().layout(area, dpi);
             }
@@ -174,7 +174,7 @@ namespace {
                 layout(area);
                 paint_page(painter, area, _ui.controls());
                 if (custom())
-                    chrome().paint(painter, _options._title, _chrome_armed);
+                    make_frame().paint(painter, _options._title, _frame_armed);
             }
 
             void pointer(const wnd_ev::ptr &event) {
@@ -182,25 +182,25 @@ namespace {
                     return;
                 const int x = pixels(event._pos._x), y = pixels(event._pos._y);
                 if (event._phase == wnd_ev::ptr_phase::cancel) {
-                    const bool had_chrome = _chrome_armed.has_value();
-                    _chrome_armed.reset();
-                    if (_ui.controls().pointer(ptr_phase::cancel)._handled || had_chrome)
+                    const bool had_frame_action = _frame_armed.has_value();
+                    _frame_armed.reset();
+                    if (_ui.controls().pointer(ptr_phase::cancel)._handled || had_frame_action)
                         _wnd->req_redraw();
                     return;
                 }
                 if (event._phase == wnd_ev::ptr_phase::down && custom()) {
-                    _chrome_armed = chrome().action_at(x, y);
-                    if (_chrome_armed) {
+                    _frame_armed = make_frame().action_at(x, y);
+                    if (_frame_armed) {
                         _wnd->req_redraw();
                         return;
                     }
                 }
-                if (_chrome_armed) {
+                if (_frame_armed) {
                     if (event._phase != wnd_ev::ptr_phase::up)
                         return;
-                    const auto action = *_chrome_armed;
-                    _chrome_armed.reset();
-                    if (chrome().action_at(x, y) == action) {
+                    const auto action = *_frame_armed;
+                    _frame_armed.reset();
+                    if (make_frame().action_at(x, y) == action) {
                         switch (action) {
                             case wnd_action::close:
                                 _wnd->req_close();
@@ -361,7 +361,7 @@ namespace {
                                 on_event(event);
                             },
                             [this](elt::ptf pos) {
-                                return _wnd && custom() ? chrome().hit(pixels(pos._x), pixels(pos._y))
+                                return _wnd && custom() ? make_frame().hit(pixels(pos._x), pixels(pos._y))
                                                         : wnd_hit::client;
                             }});
                 _wnd = &window;

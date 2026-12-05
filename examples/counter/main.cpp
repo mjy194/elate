@@ -1,5 +1,5 @@
-#include <elt/runtime/quickjs_host.hpp>
-#include <elt/ui/controls/btn.hpp>
+#include <elt/runtime/qjs_host.hpp>
+#include <elt/ui/ctrl/btn.hpp>
 #include <fstream>
 #include <iostream>
 #include <iterator>
@@ -21,7 +21,7 @@ int main(int argc, char **argv) {
         std::ifstream file(argv[1], std::ios::binary);
         check(static_cast<bool>(file), "cannot open React bundle");
         const std::string script{std::istreambuf_iterator<char>{file}, {}};
-        elt::runtime::quickjs_host ui;
+        elt::runtime::qjs_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);
         const auto roots = tree.read(ui.root())->_children;

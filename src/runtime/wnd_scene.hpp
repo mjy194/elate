@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/ui/ctrl_scene.hpp>
-#include <elt/ui/window_chrome.hpp>
+#include <elt/ui/frame.hpp>
 
 namespace elt::runtime {
 
@@ -18,7 +18,7 @@ namespace elt::runtime {
             elt::pt pixels(elt::ptf) const;
             elt::rect bounds() const;
             unsigned dpi() const;
-            ui::window_chrome chrome(elt::rect) const;
+            ui::frame make_frame(elt::rect) const;
             void layout(elt::rect);
             void pointer(const ui::event::wnd::ptr &);
             void apply(ui::input_result);

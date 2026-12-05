@@ -24,7 +24,7 @@ target_include_directories(elate_gfx PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_S
 set_target_properties(elate_gfx PROPERTIES CXX_EXTENSIONS OFF)
 
 add_library(elate_ui STATIC
-    src/ui/controls/btn.cpp src/ui/controls/factory.cpp
+    src/ui/ctrl/btn.cpp src/ui/ctrl/factory.cpp
     src/ui/layout/column.cpp src/ui/layout/ctrl_scene.cpp)
 add_library(Elate::ui ALIAS elate_ui)
 target_link_libraries(elate_ui PUBLIC Elate::elate)
@@ -100,7 +100,7 @@ option(ELATE_ENABLE_REACT "Build the optional QuickJS host" OFF)
 if(ELATE_ENABLE_REACT)
     enable_language(C)
     add_subdirectory(3rdparty/quickjs)
-    add_library(elate_runtime STATIC src/runtime/quickjs_host.cpp)
+    add_library(elate_runtime STATIC src/runtime/qjs_host.cpp)
     target_link_libraries(elate_runtime PUBLIC Elate::ui PRIVATE elate_quickjs)
     if(TARGET elate_desktop)
         add_library(elate_react_desktop STATIC src/runtime/react_desktop.cpp)

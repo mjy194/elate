@@ -1,6 +1,6 @@
 #include <cstdlib>
 #include <elt/core/uitree.hpp>
-#include <elt/ui/controls/factory.hpp>
+#include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <iostream>
 #include <stdexcept>

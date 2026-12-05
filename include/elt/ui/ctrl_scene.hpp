@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/uitree.hpp>
-#include <elt/core/geometry.hpp>
+#include <elt/core/geom.hpp>
 
 namespace elt::ui {
 

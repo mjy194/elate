@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
-#include <elt/runtime/quickjs_host.hpp>
-#include <elt/ui/controls/factory.hpp>
+#include <elt/runtime/qjs_host.hpp>
+#include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <limits>
 #include <stdexcept>
@@ -13,7 +13,7 @@
 namespace elt::runtime {
     using namespace core;
 
-    struct quickjs_host::impl {
+    struct qjs_host::impl {
             using clock = std::chrono::steady_clock;
 
             struct timer {
@@ -29,7 +29,7 @@ namespace elt::runtime {
             std::map<int, timer> _timers;
             int _timer_id = 0;
             std::string _reported_error;
-            ui::wnd_config _window_options{"Elate"};
+            ui::wnd_cfg _window_options{"Elate"};
             bool _window_sealed = false;
             const clock::time_point _start = clock::now();
 
@@ -397,7 +397,7 @@ namespace elt::runtime {
                                 mode = ui::wnd_decor::none;
                             else if (name != "system")
                                 throw std::invalid_argument("invalid window decorations");
-                            ui::wnd_config next{string(ctx, arg(0)), mode};
+                            ui::wnd_cfg next{string(ctx, arg(0)), mode};
                             if (next._title.find('\0') != std::string::npos)
                                 throw std::invalid_argument("window title contains a NUL");
                             if (self._window_sealed && next != self._window_options)
@@ -447,55 +447,55 @@ namespace elt::runtime {
             }
     };
 
-    quickjs_host::quickjs_host() : _impl(std::make_unique<impl>()) {}
+    qjs_host::qjs_host() : _impl(std::make_unique<impl>()) {}
 
-    quickjs_host::~quickjs_host() = default;
+    qjs_host::~qjs_host() = default;
 
-    const core::uitree &quickjs_host::uitree() const {
+    const core::uitree &qjs_host::uitree() const {
         return _impl->_uitree;
     }
 
-    node_id quickjs_host::root() const {
+    node_id qjs_host::root() const {
         return _impl->_root;
     }
 
-    ui::ctrl_scene &quickjs_host::controls() {
+    ui::ctrl_scene &qjs_host::controls() {
         return _impl->_controls;
     }
 
-    void quickjs_host::evaluate(std::string_view trusted_script) {
+    void qjs_host::evaluate(std::string_view trusted_script) {
         const std::string source(trusted_script);
         impl::js_value result{_impl->_ctx, _impl->checked(JS_Eval(_impl->_ctx, source.c_str(), source.size(),
                                                                   "elate.js", JS_EVAL_TYPE_GLOBAL))};
         drain_ready_tasks();
     }
 
-    ui::wnd_config quickjs_host::take_window_options() {
+    ui::wnd_cfg qjs_host::take_window_options() {
         _impl->_window_sealed = true;
         return _impl->_window_options;
     }
 
-    bool quickjs_host::click(node_id id) {
+    bool qjs_host::click(node_id id) {
         const auto invoked = _impl->_controls.dispatch_click(id);
         drain_ready_tasks();
         return invoked;
     }
 
-    void quickjs_host::collect_garbage() {
+    void qjs_host::collect_garbage() {
         JS_RunGC(_impl->_runtime);
         if (!_impl->_committing)
             _impl->reclaim_candidates();
     }
 
-    bool quickjs_host::committing() const noexcept {
+    bool qjs_host::committing() const noexcept {
         return _impl->_committing;
     }
 
-    void quickjs_host::drain_ready_tasks() {
+    void qjs_host::drain_ready_tasks() {
         _impl->drain();
     }
 
-    std::optional<std::chrono::milliseconds> quickjs_host::next_task_delay() const {
+    std::optional<std::chrono::milliseconds> qjs_host::next_task_delay() const {
         using namespace std::chrono;
         if ((_impl->_reclaim && !_impl->_committing) || JS_IsJobPending(_impl->_runtime) ||
             !_impl->_reported_error.empty())

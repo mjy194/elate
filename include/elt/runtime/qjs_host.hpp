@@ -3,26 +3,26 @@
 #include <chrono>
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl_scene.hpp>
-#include <elt/ui/wnd_config.hpp>
+#include <elt/ui/wnd_cfg.hpp>
 #include <memory>
 #include <string_view>
 
 namespace elt::runtime {
 
     // Single UI thread. Caller owns the host event loop.
-    class quickjs_host {
+    class qjs_host {
         public:
-            quickjs_host();
-            ~quickjs_host();
-            quickjs_host(const quickjs_host &) = delete;
-            quickjs_host &operator=(const quickjs_host &) = delete;
+            qjs_host();
+            ~qjs_host();
+            qjs_host(const qjs_host &) = delete;
+            qjs_host &operator=(const qjs_host &) = delete;
 
             const core::uitree &uitree() const;
             core::node_id root() const;
             ui::ctrl_scene &controls();
             void evaluate(std::string_view trusted_script);
             // The V1 host has one native window; its creation options then become immutable.
-            ui::wnd_config take_window_options();
+            ui::wnd_cfg take_window_options();
             bool click(core::node_id id);
             void collect_garbage();  // At a host boundary, never inside a JS callback.
             bool committing() const noexcept;

@@ -1,4 +1,4 @@
-#include <elt/ui/controls/btn.hpp>
+#include <elt/ui/ctrl/btn.hpp>
 #include <utility>
 
 namespace elt::ui {

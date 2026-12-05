@@ -7,7 +7,7 @@
 
 namespace elt::runtime::x11 {
 
-    native_wnd::native_wnd(const wnd_config &options, int width, int height) {
+    native_wnd::native_wnd(const wnd_cfg &options, int width, int height) {
         if (width <= 0 || height <= 0)
             throw std::invalid_argument("invalid window size");
         _display = XOpenDisplay(nullptr);
