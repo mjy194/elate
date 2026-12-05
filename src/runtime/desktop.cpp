@@ -63,7 +63,7 @@ namespace elt::ui {
             bool _asking_close{};
             bool _close_after_request{};
             gfx::display_list _frame;
-            std::optional<fund::rect> _frame_area;
+            std::optional<elt::rect> _frame_area;
             // Destroy the backend first: native teardown may still reach its private adapter.
             std::unique_ptr<runtime::wnd_backend> _backend;
 
@@ -76,11 +76,11 @@ namespace elt::ui {
                 _backend = runtime::make_wnd_backend(opts, {[this](const wnd_event &event) {
                                                                 dispatch(event);
                                                             },
-                                                            [this](fund::ptf pt) {
+                                                            [this](elt::ptf pt) {
                                                                 return _hooks._hit_test ? _hooks._hit_test(pt)
                                                                                         : wnd_hit::client;
                                                             },
-                                                            [this](gfx::painter &painter, fund::rect area) {
+                                                            [this](gfx::painter &painter, elt::rect area) {
                                                                 replay(painter, area);
                                                             },
                                                             [this] {
@@ -131,7 +131,7 @@ namespace elt::ui {
                     event);
             }
 
-            void replay(gfx::painter &painter, fund::rect area) const {
+            void replay(gfx::painter &painter, elt::rect area) const {
                 // Win32 may ask for paint inside a native resize loop before Runtime can
                 // prepare new geometry. Reuse and clip the old content to the current surface.
                 if (_frame_area != area)
@@ -249,7 +249,7 @@ namespace elt::ui {
         _impl->_route_event = std::move(route_event);
     }
 
-    fund::szf wnd::client_sz() const {
+    elt::szf wnd::client_sz() const {
         return _impl->_backend->client_sz();
     }
 

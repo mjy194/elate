@@ -29,7 +29,7 @@ namespace elt::ui {
     }
 
     wnd::wnd(std::shared_ptr<runtime::react_window> session, wnd_opts opts)
-        : wnd(opts, {{}, [session](fund::ptf pos) {
+        : wnd(opts, {{}, [session](elt::ptf pos) {
                          return session->_scene ? session->_scene->hit(pos) : wnd_hit::client;
                      }}) {
         // The binding is owned by this window; callbacks into it run on the UI thread.
@@ -41,7 +41,7 @@ namespace elt::ui {
                           session->_host.drain_ready_tasks();
                           req_redraw();
                       },
-                      [session](gfx::painter &painter, fund::rect area) {
+                      [session](gfx::painter &painter, elt::rect area) {
                           session->_scene->paint(painter, area);
                       },
                       nullptr,

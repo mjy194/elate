@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/gfx/painter.hpp>
 #include <functional>
 
@@ -13,8 +13,8 @@ namespace elt::render::gdi {
             ~painter() override;
             painter(const painter &) = delete;
             painter &operator=(const painter &) = delete;
-            void fill(fund::rect, gfx::color) override;
-            void text_centered(fund::rect, std::string_view, gfx::color) override;
+            void fill(elt::rect, gfx::color) override;
+            void text_centered(elt::rect, std::string_view, gfx::color) override;
 
         private:
             HDC _dc;

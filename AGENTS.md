@@ -17,7 +17,7 @@
 
 ## 分层和目录
 
-- `src/fund`：几何、Unicode、时间等通用基础能力；不收只服务于窗口或渲染后端的实现。
+- `include/elt/core/geometry.hpp`：公共值类型 `elt::pt`、`elt::sz`、`elt::ptf`、`elt::szf` 和 `elt::rect`。只依赖标准库；使用它不需要链接 Core。
 - `src/core`：保留式控件树、节点身份和生命周期、属性变更、类型化事件派发。不依赖操作系统消息泵、渲染后端或 QuickJS。`uitree` 与 `node_id` 直接放在 `core`，是控件树的基础结构；事件范围由控件持有，树不提供点击接口；`ctrl.hpp` 控件协议留在 `include/elt/core/controls`，按钮等具体控件仍归 `ui/controls`。
 - `src/ui`：控件行为、布局、样式和自绘标题栏。窗口的公共能力与平台无关；默认自绘，React 可在创建时选择系统标题栏。控件只描述怎么画，不为每个控件分配画布 或保存一份像素。
 - `src/gfx` 定义 `painter` 等绘制接口和命令；`src/render` 执行绘制，管理渲染设备、表面、缓冲和呈现。Render 不读取控件树、不算 UI 布局、不收输入，也不驱动事件循环。Win32 的 `BeginPaint/EndPaint` 属于 GDI 绘制事务，与消息泵分开。

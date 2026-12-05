@@ -3,7 +3,7 @@
 #include <elt/core/event/scope.hpp>
 #include <elt/core/input/key.hpp>
 #include <elt/core/node_id.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/layout/constraints.hpp>
 #include <string_view>
@@ -45,12 +45,12 @@ namespace elt::core {
                 return false;
             }
 
-            virtual fund::sz measure(ctrl_props, ui::layout::constraints, unsigned dpi,
+            virtual elt::sz measure(ctrl_props, ui::layout::constraints, unsigned dpi,
                                      ui::layout::children &) const = 0;
 
-            virtual void arrange(fund::rect, unsigned dpi, ui::layout::children &) const {}
+            virtual void arrange(elt::rect, unsigned dpi, ui::layout::children &) const {}
 
-            virtual void on_paint(gfx::painter &, ctrl_props, fund::rect, unsigned dpi) const {}
+            virtual void on_paint(gfx::painter &, ctrl_props, elt::rect, unsigned dpi) const {}
 
             virtual bool focusable() const noexcept {
                 return false;

@@ -3,11 +3,11 @@
 
 namespace elt::ui {
 
-    fund::sz btn::measure(core::ctrl_props, layout::constraints room, unsigned dpi, layout::children &) const {
+    elt::sz btn::measure(core::ctrl_props, layout::constraints room, unsigned dpi, layout::children &) const {
         return room.fit({layout::scaled(120, dpi), layout::scaled(38, dpi)});
     }
 
-    void btn::on_paint(gfx::painter &painter, core::ctrl_props props, fund::rect bounds, unsigned dpi) const {
+    void btn::on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds, unsigned dpi) const {
         auto fill = bounds;
         if (props._focused && props._enabled) {
             const auto line = std::min(layout::scaled(2, dpi), std::min(bounds.width(), bounds.height()) / 3);

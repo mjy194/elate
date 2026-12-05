@@ -1,6 +1,6 @@
 #pragma once
 
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/runtime/quickjs_host.hpp>
 #include <elt/ui/controls/btn.hpp>
 
@@ -8,7 +8,7 @@ namespace elt::example::counter {
 
     inline constexpr gfx::color surface{248, 249, 252};
 
-    inline void paint_page(gfx::painter &painter, fund::rect client, const ui::ctrl_scene &scene) {
+    inline void paint_page(gfx::painter &painter, elt::rect client, const ui::ctrl_scene &scene) {
         painter.fill(client, surface);
         scene.paint(painter);
     }
@@ -17,7 +17,7 @@ namespace elt::example::counter {
     struct observed_ctrl {
             core::node_id _id{};
             core::node_kind _kind{};
-            fund::rect _rect{};
+            elt::rect _rect{};
             std::string _text;
     };
 

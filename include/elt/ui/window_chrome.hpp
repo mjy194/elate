@@ -2,7 +2,7 @@
 
 #include <algorithm>
 #include <array>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/wnd.hpp>
 #include <optional>
@@ -31,7 +31,7 @@ namespace elt::ui {
 
             ui::wnd_hit hit(int x, int y) const {
                 using ui::wnd_hit;
-                if (!fund::rect{0, 0, _width, _height}.contains({x, y}) || action_at(x, y))
+                if (!elt::rect{0, 0, _width, _height}.contains({x, y}) || action_at(x, y))
                     return wnd_hit::client;
                 if (_caps._resize && !_maximized) {
                     const bool left = x < _edge, right = x >= _width - _edge;
@@ -75,7 +75,7 @@ namespace elt::ui {
 
         private:
             struct chrome_button {
-                    fund::rect _rect;
+                    elt::rect _rect;
                     ui::wnd_action _action;
             };
 

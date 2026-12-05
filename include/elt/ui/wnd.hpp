@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/event/scope.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/ui/event/wnd.hpp>
 #include <elt/ui/wnd_config.hpp>
 #include <functional>
@@ -30,7 +30,7 @@ namespace elt::ui {
     struct wnd_opts {
             std::string _title{"Elate"};  // UTF-8
             // Client size in logical units, not device pixels.
-            fund::szf _client_sz{640, 480};
+            elt::szf _client_sz{640, 480};
             wnd_decor _decor{wnd_decor::custom};  // Creation-time only.
     };
 
@@ -44,7 +44,7 @@ namespace elt::ui {
 
     struct wnd_hooks {
             std::function<void(const wnd_event &)> _on_event;
-            std::function<wnd_hit(fund::ptf)>
+            std::function<wnd_hit(elt::ptf)>
                 _hit_test;  // Logical client coordinates; synchronous, no window mutations.
     };
 
@@ -77,7 +77,7 @@ namespace elt::ui {
 
             void set_title(std::string_view utf8);
             [[nodiscard]] std::string_view title() const noexcept;
-            [[nodiscard]] fund::szf client_sz() const;
+            [[nodiscard]] elt::szf client_sz() const;
             [[nodiscard]] float scale() const;
             [[nodiscard]] wnd_state state() const;
             [[nodiscard]] wnd_caps caps() const;

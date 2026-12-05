@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/controls/ctrl.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 
 namespace elt::ui {
 
@@ -9,8 +9,8 @@ namespace elt::ui {
         public:
             static constexpr gfx::color normal_fill{34, 76, 171};
 
-            fund::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
-            void on_paint(gfx::painter &, core::ctrl_props, fund::rect, unsigned dpi) const override;
+            elt::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
+            void on_paint(gfx::painter &, core::ctrl_props, elt::rect, unsigned dpi) const override;
 
             bool focusable() const noexcept override {
                 return true;

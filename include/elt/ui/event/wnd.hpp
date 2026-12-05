@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/input/key.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/ui/wnd_config.hpp>
 #include <variant>
 
@@ -26,7 +26,7 @@ namespace elt::ui::event::wnd {
 
     struct ptr {
             ptr_phase _phase{};
-            fund::ptf _pos{};     // Logical client coordinates.
+            elt::ptf _pos{};     // Logical client coordinates.
             btn _btn{btn::none};  // Changed button, not the full button state.
     };
 

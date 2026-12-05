@@ -6,14 +6,14 @@ using namespace elt::gfx;
 namespace {
     class probe final : public painter {
         public:
-            void fill(elt::fund::rect area, color pigment) override {
-                if (area != elt::fund::rect{1, 2, 10, 20} || pigment._red != 10)
+            void fill(elt::rect area, color pigment) override {
+                if (area != elt::rect{1, 2, 10, 20} || pigment._red != 10)
                     throw std::logic_error("incorrect fill command");
                 _steps += 'f';
             }
 
-            void text_centered(elt::fund::rect area, std::string_view content, color pigment) override {
-                if (area != elt::fund::rect{2, 3, 9, 19} || content != "hello" || pigment._green != 20)
+            void text_centered(elt::rect area, std::string_view content, color pigment) override {
+                if (area != elt::rect{2, 3, 9, 19} || content != "hello" || pigment._green != 20)
                     throw std::logic_error("incorrect or borrowed text command");
                 _steps += 't';
             }

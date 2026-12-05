@@ -1,6 +1,6 @@
 #pragma once
 
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <string_view>
 
 namespace elt::gfx {
@@ -12,7 +12,7 @@ namespace elt::gfx {
     class painter {
         public:
             virtual ~painter() = default;
-            virtual void fill(fund::rect, color) = 0;
-            virtual void text_centered(fund::rect, std::string_view utf8, color) = 0;
+            virtual void fill(elt::rect, color) = 0;
+            virtual void text_centered(elt::rect, std::string_view utf8, color) = 0;
     };
 }  // namespace elt::gfx

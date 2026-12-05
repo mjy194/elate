@@ -54,7 +54,7 @@ namespace elt::render::x11 {
         XFlush(_display);
     }
 
-    void painter::fill(fund::rect r, rgb rgb) {
+    void painter::fill(elt::rect r, rgb rgb) {
         const auto x = r._left, y = r._top, width = r.width(), height = r.height();
         if (width <= 0 || height <= 0)
             return;
@@ -62,7 +62,7 @@ namespace elt::render::x11 {
         XFillRectangle(_display, _buffer, _gc, x, y, width, height);
     }
 
-    void painter::text_centered(fund::rect r, std::string_view ascii, rgb rgb) {
+    void painter::text_centered(elt::rect r, std::string_view ascii, rgb rgb) {
         const auto x = r._left, y = r._top, width = r.width(), height = r.height();
         if (width <= 0 || height <= 0 || ascii.empty())
             return;

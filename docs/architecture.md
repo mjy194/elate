@@ -3,7 +3,7 @@
 | 目录 | 职责 |
 | --- | --- |
 | `include/elt` | 公共 C++ 头文件 |
-| `src/fund` | 通用基础能力：几何、Unicode、内存、时间、通用平台适配 |
+| `include/elt/core/geometry.hpp` | 共享几何值类型，不引入 Core 链接依赖 |
 | `src/core` | 控件树、节点身份、属性和事件，不依赖 JS |
 | `include/elt/core/controls` | 控件协议，不管理树或节点身份 |
 | `src/ui/{controls,layout,style}` | 控件、布局、样式 |
@@ -37,9 +37,9 @@ React、QuickJS 或示例。
 
 ## 基础几何
 
-公共几何类型定义在 `<elt/fund/geometry.hpp>`，不依赖 UI、绘制或平台 API。
-布局与绘制使用整数客户区像素（`fund::pt`、`fund::sz`、`fund::rect`）；
-窗口尺寸、指针事件及标题栏命中回调仍使用浮点逻辑坐标（`fund::ptf`、`fund::szf`）。
+公共几何类型定义在 `<elt/core/geometry.hpp>`，只依赖标准库。Gfx、Render 和平台后端可以包含此头文件，不需要链接控件树或事件实现。
+布局与绘制使用整数客户区像素（`elt::pt`、`elt::sz`、`elt::rect`）；
+窗口尺寸、指针事件及标题栏命中回调仍使用浮点逻辑坐标（`elt::ptf`、`elt::szf`）。
 坐标单位由接口约定，DPI 换算仍在宿主及平台边界执行。
 矩形采用左上包含、右下不包含，布局裁剪和命中使用同一套定义。
 

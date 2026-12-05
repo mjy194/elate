@@ -2,7 +2,7 @@
 
 #include <X11/Xlib.h>
 
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/gfx/painter.hpp>
 #include <functional>
 #include <string_view>
@@ -20,9 +20,9 @@ namespace elt::render::x11 {
             painter &operator=(const painter &) = delete;
 
             void paint(int width, int height, const std::function<void(painter &)> &);
-            void fill(fund::rect, rgb) override;
+            void fill(elt::rect, rgb) override;
             // X11 core font: sufficient for the ASCII counter, not a Unicode text engine.
-            void text_centered(fund::rect, std::string_view ascii, rgb) override;
+            void text_centered(elt::rect, std::string_view ascii, rgb) override;
             unsigned long pixel(rgb) const noexcept;
 
         private:

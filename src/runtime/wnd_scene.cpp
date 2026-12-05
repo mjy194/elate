@@ -10,12 +10,12 @@ namespace elt::runtime {
     wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
         : _wnd(window), _scene(scene), _decor(decor) {}
 
-    fund::pt wnd_scene::pixels(fund::ptf pos) const {
+    elt::pt wnd_scene::pixels(elt::ptf pos) const {
         const auto scale = _wnd.scale();
         return {static_cast<int>(std::lround(pos._x * scale)), static_cast<int>(std::lround(pos._y * scale))};
     }
 
-    fund::rect wnd_scene::bounds() const {
+    elt::rect wnd_scene::bounds() const {
         const auto size = _wnd.client_sz();
         const auto end = pixels({size._w, size._h});
         return {0, 0, end._x, end._y};
@@ -25,25 +25,25 @@ namespace elt::runtime {
         return static_cast<unsigned>(std::lround(_wnd.scale() * 96));
     }
 
-    ui::window_chrome wnd_scene::chrome(fund::rect area) const {
+    ui::window_chrome wnd_scene::chrome(elt::rect area) const {
         return {area.width(), area.height(), ui::layout::scaled(32, dpi()), _wnd.caps(),
                 _wnd.state() == ui::wnd_state::maximized};
     }
 
-    ui::wnd_hit wnd_scene::hit(fund::ptf pos) const {
+    ui::wnd_hit wnd_scene::hit(elt::ptf pos) const {
         if (!custom())
             return ui::wnd_hit::client;
         const auto point = pixels(pos);
         return chrome(bounds()).hit(point._x, point._y);
     }
 
-    void wnd_scene::layout(fund::rect area) {
+    void wnd_scene::layout(elt::rect area) {
         if (custom())
             area._top = chrome(area).content_top();
         _scene.layout(area, dpi());
     }
 
-    void wnd_scene::paint(gfx::painter &target, fund::rect area) {
+    void wnd_scene::paint(gfx::painter &target, elt::rect area) {
         layout(area);
         _scene.paint(target);
         if (custom())

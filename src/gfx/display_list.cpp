@@ -2,11 +2,11 @@
 
 namespace elt::gfx {
 
-    void display_list::fill(fund::rect area, color color) {
+    void display_list::fill(elt::rect area, color color) {
         _commands.emplace_back(fill_cmd{area, color});
     }
 
-    void display_list::text_centered(fund::rect area, std::string_view text, color color) {
+    void display_list::text_centered(elt::rect area, std::string_view text, color color) {
         _commands.emplace_back(text_cmd{area, color, std::string(text)});
     }
 

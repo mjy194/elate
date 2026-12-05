@@ -40,13 +40,13 @@ namespace elt::render::gdi {
             RestoreDC(_dc, _saved);
     }
 
-    void painter::fill(fund::rect r, gfx::color c) {
+    void painter::fill(elt::rect r, gfx::color c) {
         RECT native{r._left, r._top, r._right, r._bottom};
         SetDCBrushColor(_dc, RGB(c._red, c._green, c._blue));
         FillRect(_dc, &native, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
     }
 
-    void painter::text_centered(fund::rect r, std::string_view text, gfx::color c) {
+    void painter::text_centered(elt::rect r, std::string_view text, gfx::color c) {
         if (text.empty() || r.width() <= 0 || r.height() <= 0)
             return;
         const auto n = static_cast<int>(text.size());

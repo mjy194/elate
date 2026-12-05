@@ -104,7 +104,7 @@ namespace elt::runtime {
                         _native.set_title(title);
                 }
 
-                fund::szf client_sz() const override {
+                elt::szf client_sz() const override {
                     return _size;
                 }
 
@@ -136,10 +136,10 @@ namespace elt::runtime {
                     return _state == wnd_state::maximized && _native.maximize(false);
                 }
 
-                std::optional<fund::rect> surface() const override {
+                std::optional<elt::rect> surface() const override {
                     if (!_native.alive() || !_native.mapped() || _closing)
                         return std::nullopt;
-                    return fund::rect{0, 0, static_cast<int>(_size._w), static_cast<int>(_size._h)};
+                    return elt::rect{0, 0, static_cast<int>(_size._w), static_cast<int>(_size._h)};
                 }
 
                 void present() override {
@@ -271,7 +271,7 @@ namespace elt::runtime {
                                 _hooks._damage();
                             break;
                         case ConfigureNotify: {
-                            const fund::szf next{static_cast<float>(event.xconfigure.width),
+                            const elt::szf next{static_cast<float>(event.xconfigure.width),
                                                  static_cast<float>(event.xconfigure.height)};
                             if (next != _size) {
                                 _size = next;
@@ -318,12 +318,12 @@ namespace elt::runtime {
 
                 wnd_backend_hooks _hooks;
                 wnd_decor _decor;
-                fund::szf _size;
+                elt::szf _size;
                 wnd_caps _caps{};
                 wnd_state _state{wnd_state::normal};
                 bool _closing{}, _detectable_repeat{};
                 std::bitset<256> _keys;
-                fund::ptf _last_pos{};
+                elt::ptf _last_pos{};
                 unsigned _buttons{};
                 x11::native_wnd _native;
                 std::unique_ptr<render::x11::painter> _painter;

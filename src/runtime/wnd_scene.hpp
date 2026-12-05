@@ -11,15 +11,15 @@ namespace elt::runtime {
             wnd_scene(ui::wnd &, ui::ctrl_scene &, ui::wnd_decor);
 
             void route(const ui::wnd_event &);
-            void paint(gfx::painter &, fund::rect);
-            ui::wnd_hit hit(fund::ptf) const;
+            void paint(gfx::painter &, elt::rect);
+            ui::wnd_hit hit(elt::ptf) const;
 
         private:
-            fund::pt pixels(fund::ptf) const;
-            fund::rect bounds() const;
+            elt::pt pixels(elt::ptf) const;
+            elt::rect bounds() const;
             unsigned dpi() const;
-            ui::window_chrome chrome(fund::rect) const;
-            void layout(fund::rect);
+            ui::window_chrome chrome(elt::rect) const;
+            void layout(elt::rect);
             void pointer(const ui::event::wnd::ptr &);
             void apply(ui::input_result);
             void act(ui::wnd_action);

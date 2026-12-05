@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <limits>
 
 namespace elt::ui::layout {
@@ -12,7 +12,7 @@ namespace elt::ui::layout {
     struct constraints {
             int _max_w{}, _max_h{};
 
-            fund::sz fit(fund::sz desired) const noexcept {
+            elt::sz fit(elt::sz desired) const noexcept {
                 return {std::clamp(desired._w, 0, std::max(0, _max_w)), std::clamp(desired._h, 0, std::max(0, _max_h))};
             }
     };
@@ -28,8 +28,8 @@ namespace elt::ui::layout {
         public:
             virtual ~children() = default;
             virtual std::size_t count() const noexcept = 0;
-            virtual fund::sz measure(std::size_t index, constraints room) = 0;
-            virtual void arrange(std::size_t index, fund::rect bounds) = 0;
+            virtual elt::sz measure(std::size_t index, constraints room) = 0;
+            virtual void arrange(std::size_t index, elt::rect bounds) = 0;
     };
 
 }  // namespace elt::ui::layout

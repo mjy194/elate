@@ -10,14 +10,14 @@ namespace elt::ui {
         class child_pass final : public layout::children {
             public:
                 child_pass(const core::uitree &tree, const node_state &state, std::vector<arranged_ctrl> &frame,
-                           unsigned dpi, fund::rect parent = {}, bool enabled = true)
+                           unsigned dpi, elt::rect parent = {}, bool enabled = true)
                     : _uitree(tree), _state(state), _frame(frame), _dpi(dpi), _parent(parent), _enabled(enabled) {}
 
                 std::size_t count() const noexcept override {
                     return _state._children.size();
                 }
 
-                fund::sz measure(std::size_t index, layout::constraints room) override {
+                elt::sz measure(std::size_t index, layout::constraints room) override {
                     const auto id = _state._children.at(index);
                     const auto *state = _uitree.inspect(id);
                     const auto *object = _uitree.control(id);
@@ -27,12 +27,12 @@ namespace elt::ui {
                     return room.fit(object->measure({state->_text, state->_enabled}, room, _dpi, pass));
                 }
 
-                void arrange(std::size_t index, fund::rect bounds) override {
+                void arrange(std::size_t index, elt::rect bounds) override {
                     place(_uitree, _state._children.at(index), _frame, _dpi, bounds.intersect(_parent), _enabled);
                 }
 
                 static void place(const core::uitree &tree, node_id id, std::vector<arranged_ctrl> &frame, unsigned dpi,
-                                  fund::rect bounds, bool enabled) {
+                                  elt::rect bounds, bool enabled) {
                     const auto *state = tree.inspect(id);
                     const auto *object = tree.control(id);
                     if (!state || !object || bounds.empty())
@@ -48,13 +48,13 @@ namespace elt::ui {
                 const node_state &_state;
                 std::vector<arranged_ctrl> &_frame;
                 unsigned _dpi;
-                fund::rect _parent;
+                elt::rect _parent;
                 bool _enabled;
         };
 
     }  // namespace
 
-    void ctrl_scene::layout(fund::rect viewport, unsigned dpi) {
+    void ctrl_scene::layout(elt::rect viewport, unsigned dpi) {
         std::vector<arranged_ctrl> next;
         next.reserve(_frame.size());
         child_pass::place(_uitree, _root, next, dpi, viewport, true);
@@ -86,7 +86,7 @@ namespace elt::ui {
         }
     }
 
-    std::optional<node_id> ctrl_scene::hit(fund::pt pos) const {
+    std::optional<node_id> ctrl_scene::hit(elt::pt pos) const {
         for (auto it = _frame.rbegin(); it != _frame.rend(); ++it) {
             if (!it->_enabled || !it->_bounds.contains(pos))
                 continue;
@@ -96,7 +96,7 @@ namespace elt::ui {
         return std::nullopt;
     }
 
-    pointer_result ctrl_scene::pointer(core::ptr_phase phase, fund::pt pos) {
+    pointer_result ctrl_scene::pointer(core::ptr_phase phase, elt::pt pos) {
         using core::ptr_phase;
         _ptr_pos = pos;
         if (phase == ptr_phase::down) {

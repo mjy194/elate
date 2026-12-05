@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/controls/ctrl.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 
 namespace elt::ui {
 
@@ -12,8 +12,8 @@ namespace elt::ui {
             }
 
             void set_spacing(int padding, int gap) noexcept;
-            fund::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
-            void arrange(fund::rect, unsigned dpi, layout::children &) const override;
+            elt::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
+            void arrange(elt::rect, unsigned dpi, layout::children &) const override;
 
         private:
             int _padding{};

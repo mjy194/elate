@@ -1,7 +1,7 @@
 #pragma once
 
 #include <chrono>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 #include <elt/gfx/painter.hpp>
 #include <functional>
 #include <optional>
@@ -21,7 +21,7 @@ namespace elt::runtime {
             std::function<void()> _run_tasks;
             // Records a new frame after native events and ready tasks. Units are pixels.
             // The painter is borrowed for this call; native repaints only replay the result.
-            std::function<void(gfx::painter &, fund::rect)> _paint;
+            std::function<void(gfx::painter &, elt::rect)> _paint;
             // Borrowed for the duration of run_desktop; must not be destroyed inside a callback.
             core::event_queue *_events{};
             std::function<bool()> _commit_pending{};

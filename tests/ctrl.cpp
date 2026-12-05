@@ -22,27 +22,27 @@ namespace {
                 return 0;
             }
 
-            fund::sz measure(std::size_t, layout::constraints) override {
+            elt::sz measure(std::size_t, layout::constraints) override {
                 throw std::logic_error("unexpected child");
             }
 
-            void arrange(std::size_t, fund::rect) override {
+            void arrange(std::size_t, elt::rect) override {
                 throw std::logic_error("unexpected child");
             }
     };
 
     class recording_painter final : public gfx::painter {
         public:
-            void fill(fund::rect area, gfx::color color) override {
+            void fill(elt::rect area, gfx::color color) override {
                 _fill = area;
                 _color = color;
             }
 
-            void text_centered(fund::rect area, std::string_view, gfx::color) override {
+            void text_centered(elt::rect area, std::string_view, gfx::color) override {
                 _text = area;
             }
 
-            std::optional<fund::rect> _fill, _text;
+            std::optional<elt::rect> _fill, _text;
             gfx::color _color{};
     };
 
@@ -125,7 +125,7 @@ namespace {
               "attach focus targets");
         storage.set_enabled(disabled, false);
         ctrl_scene scene(storage, root);
-        const fund::rect viewport{0, 0, 160, 150};
+        const elt::rect viewport{0, 0, 160, 150};
         scene.layout(viewport, 96);
         const key_event tab{key_code::tab, key_phase::down};
         const key_event back_tab{key_code::tab, key_phase::down, {._shift = true}};

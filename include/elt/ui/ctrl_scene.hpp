@@ -1,13 +1,13 @@
 #pragma once
 
 #include <elt/core/uitree.hpp>
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 
 namespace elt::ui {
 
     struct arranged_ctrl {
             core::node_id _id;
-            fund::rect _bounds;
+            elt::rect _bounds;
             bool _enabled;
     };
 
@@ -27,10 +27,10 @@ namespace elt::ui {
             ctrl_scene(const ctrl_scene &) = delete;
             ctrl_scene &operator=(const ctrl_scene &) = delete;
 
-            void layout(fund::rect viewport, unsigned dpi);
+            void layout(elt::rect viewport, unsigned dpi);
             void paint(gfx::painter &) const;
-            std::optional<core::node_id> hit(fund::pt pos) const;
-            pointer_result pointer(core::ptr_phase phase, fund::pt pos = {});
+            std::optional<core::node_id> hit(elt::pt pos) const;
+            pointer_result pointer(core::ptr_phase phase, elt::pt pos = {});
             bool dispatch_click(core::node_id);
             input_result key(const core::input::key_event &);
             std::optional<core::node_id> focused() const;
@@ -50,7 +50,7 @@ namespace elt::ui {
             unsigned _dpi{96};
             std::optional<core::node_id> _pressed, _focused;
             bool _window_focused{true};
-            fund::pt _ptr_pos{};
+            elt::pt _ptr_pos{};
     };
 
 }  // namespace elt::ui

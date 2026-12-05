@@ -8,12 +8,12 @@ namespace elt::ui {
 
         class label final : public core::ctrl {
             public:
-                fund::sz measure(core::ctrl_props, layout::constraints room, unsigned dpi,
+                elt::sz measure(core::ctrl_props, layout::constraints room, unsigned dpi,
                                  layout::children &) const override {
                     return room.fit({room._max_w, layout::scaled(38, dpi)});
                 }
 
-                void on_paint(gfx::painter &painter, core::ctrl_props props, fund::rect bounds,
+                void on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds,
                               unsigned) const override {
                     if (!props._text.empty())
                         painter.text_centered(bounds, props._text, {23, 33, 52});

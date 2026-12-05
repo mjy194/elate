@@ -25,7 +25,7 @@ namespace {
                 return _accepts;
             }
 
-            elt::fund::sz measure(ctrl_props, elt::ui::layout::constraints, unsigned,
+            elt::sz measure(ctrl_props, elt::ui::layout::constraints, unsigned,
                                   elt::ui::layout::children &) const override {
                 return {};
             }

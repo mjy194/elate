@@ -1,6 +1,6 @@
-#include <elt/fund/geometry.hpp>
+#include <elt/core/geometry.hpp>
 
-using namespace elt::fund;
+using namespace elt;
 
 static_assert(pt{} == pt{0, 0} && ptf{1.25f, 2.5f} == ptf{1.25f, 2.5f});
 static_assert(sz{10, 20} == sz{10, 20} && szf{10.5f, 20.5f} != szf{10.f, 20.f});

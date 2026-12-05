@@ -50,7 +50,7 @@ namespace {
         const auto result = runtime::run_desktop(
             window, {{},
                      {},
-                     [&](gfx::painter &painter, fund::rect area) {
+                     [&](gfx::painter &painter, elt::rect area) {
                          painter.fill(area, surface);
                          if (worker.joinable())
                              return;
@@ -114,7 +114,7 @@ namespace {
                  }
                  ++task_stage;
              },
-             [&](gfx::painter &painter, fund::rect area) {
+             [&](gfx::painter &painter, elt::rect area) {
                  const auto root = tree.inspect(host.root());
                  require(root && root->_children.size() == 1, "frame traversed a partial tree");
                  const auto label = tree.inspect(root->_children.front())->_text;
@@ -141,7 +141,7 @@ namespace {
             int _stage{}, _close_requests{}, _closed{};
             int _recorded{}, _before_expose{};
             observed_ctrl _first_button{}, _first_label{};
-            fund::szf _original{};
+            elt::szf _original{};
 
             bool custom() const {
                 return _options._decorations == wnd_decor::custom;
@@ -151,7 +151,7 @@ namespace {
                 return static_cast<int>(std::lround(units * _wnd->scale()));
             }
 
-            fund::rect bounds() const {
+            elt::rect bounds() const {
                 const auto size = _wnd->client_sz();
                 return {0, 0, pixels(size._w), pixels(size._h)};
             }
@@ -161,14 +161,14 @@ namespace {
                 return {area.width(), area.height(), pixels(32), _wnd->caps(), _wnd->state() == wnd_state::maximized};
             }
 
-            void layout(fund::rect area) {
+            void layout(elt::rect area) {
                 if (custom())
                     area._top = chrome().content_top();
                 const auto dpi = static_cast<unsigned>(std::lround(_wnd->scale() * 96));
                 _ui.controls().layout(area, dpi);
             }
 
-            void paint(gfx::painter &painter, fund::rect area) {
+            void paint(gfx::painter &painter, elt::rect area) {
                 if (_test)
                     ++_recorded;
                 layout(area);
@@ -360,7 +360,7 @@ namespace {
                            {[this](const wnd_event &event) {
                                 on_event(event);
                             },
-                            [this](fund::ptf pos) {
+                            [this](elt::ptf pos) {
                                 return _wnd && custom() ? chrome().hit(pixels(pos._x), pixels(pos._y))
                                                         : wnd_hit::client;
                             }});
@@ -401,7 +401,7 @@ namespace {
                          }
                          _wnd->req_redraw();
                      },
-                     [this](gfx::painter &painter, fund::rect area) {
+                     [this](gfx::painter &painter, elt::rect area) {
                          paint(painter, area);
                          after_paint();
                      }});
@@ -423,7 +423,7 @@ namespace {
                                      {}});
                     paint_close.show();
                     const int paint_result = runtime::run_desktop(
-                        paint_close, {{}, {}, [&](gfx::painter &painter, fund::rect area) {
+                        paint_close, {{}, {}, [&](gfx::painter &painter, elt::rect area) {
                                           paint_close.close();
                                           painter.fill(
                                               area, surface);  // The recorder stays valid until this callback returns.

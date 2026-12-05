@@ -7,7 +7,7 @@ namespace elt::ui {
         _gap = std::max(0, gap);
     }
 
-    fund::sz column::measure(core::ctrl_props, layout::constraints room, unsigned dpi,
+    elt::sz column::measure(core::ctrl_props, layout::constraints room, unsigned dpi,
                              layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
         const int pad = layout::scaled(_padding, dpi);
@@ -27,7 +27,7 @@ namespace elt::ui {
         return {width + px * 2, height + py * 2};
     }
 
-    void column::arrange(fund::rect bounds, unsigned dpi, layout::children &children) const {
+    void column::arrange(elt::rect bounds, unsigned dpi, layout::children &children) const {
         const int pad = layout::scaled(_padding, dpi);
         const int px = std::min(pad, bounds.width() / 2);
         const int py = std::min(pad, bounds.height() / 2);

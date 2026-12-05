@@ -142,7 +142,7 @@ namespace elt::runtime {
                         throw std::runtime_error("could not update window title");
                 }
 
-                fund::szf client_sz() const override {
+                elt::szf client_sz() const override {
                     return _size;
                 }
 
@@ -170,14 +170,14 @@ namespace elt::runtime {
                     return action(_state != wnd_state::normal, SW_RESTORE);
                 }
 
-                std::optional<fund::rect> surface() const override {
+                std::optional<elt::rect> surface() const override {
                     const auto w = handle();
                     if (!w || _closing || !IsWindowVisible(w) || IsIconic(w))
                         return std::nullopt;
                     const auto area = win32::native_wnd::client(w);
                     if (area.right <= 0 || area.bottom <= 0)
                         return std::nullopt;
-                    return fund::rect{0, 0, area.right, area.bottom};
+                    return elt::rect{0, 0, area.right, area.bottom};
                 }
 
                 void present() override {
@@ -215,7 +215,7 @@ namespace elt::runtime {
                     return true;
                 }
 
-                fund::ptf logical(int x, int y) const noexcept {
+                elt::ptf logical(int x, int y) const noexcept {
                     return {x / _scale, y / _scale};
                 }
 
@@ -223,7 +223,7 @@ namespace elt::runtime {
                     const auto pixels = win32::native_wnd::client(w);
                     const auto dpi = GetDpiForWindow(w);
                     const auto next_scale = dpi ? dpi / 96.0f : 1.0f;
-                    const fund::szf next_sz{pixels.right / next_scale, pixels.bottom / next_scale};
+                    const elt::szf next_sz{pixels.right / next_scale, pixels.bottom / next_scale};
                     const wnd_state next_state = IsIconic(w)   ? wnd_state::minimized
                                                  : IsZoomed(w) ? wnd_state::maximized
                                                                : wnd_state::normal;
@@ -365,12 +365,12 @@ namespace elt::runtime {
 
                 wnd_backend_hooks _hooks;
                 wnd_decor _decor;
-                fund::szf _size{};
+                elt::szf _size{};
                 wnd_caps _caps{};
                 wnd_state _state{wnd_state::normal};
                 float _scale{1};
                 bool _ready{}, _closing{};
-                fund::ptf _last_pos{};
+                elt::ptf _last_pos{};
                 unsigned _buttons{};
                 std::unique_ptr<win32::native_wnd> _native;
         };

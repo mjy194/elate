@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace elt::fund {
+namespace elt {
 
     template <class t>
     struct basic_pt {
@@ -49,4 +49,4 @@ namespace elt::fund {
             }
     };
 
-}  // namespace elt::fund
+}  // namespace elt
