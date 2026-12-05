@@ -2,13 +2,12 @@
 
 #include <windows.h>
 
-#include <elt/ui/wnd_cfg.hpp>
+#include <elt/ui/wnd.hpp>
 #include <exception>
 #include <functional>
 #include <optional>
 
 namespace elt::runtime::win32 {
-    using ui::wnd_cfg;
     using ui::wnd_decor;
     using ui::wnd_hit;
 
@@ -18,7 +17,7 @@ namespace elt::runtime::win32 {
             using handler = std::function<std::optional<LRESULT>(HWND, UINT, WPARAM, LPARAM)>;
 
             using hit_test = std::function<wnd_hit(HWND, int, int)>;
-            native_wnd(HINSTANCE module, const wnd_cfg &, int width, int height, handler handler, hit_test hit = {});
+            native_wnd(HINSTANCE module, wnd_decor, int width, int height, handler handler, hit_test hit = {});
             ~native_wnd();
             native_wnd(const native_wnd &) = delete;
             native_wnd &operator=(const native_wnd &) = delete;

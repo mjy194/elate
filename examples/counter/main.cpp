@@ -24,6 +24,15 @@ int main(int argc, char **argv) {
         elt::runtime::qjs_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);
+        check(ui.take_window_decor() == elt::ui::wnd_decor::custom && ui.window_title() == "Elate | React Counter",
+              "React window did not provide the title and default custom frame");
+        ui.evaluate(R"(
+            elt.window.configure('Elate | React Counter', 'custom');
+            let changeRejected = false;
+            try { elt.window.configure('Elate | React Counter', 'system'); }
+            catch (_) { changeRejected = true; }
+            if (!changeRejected) throw Error('decoration changed after native creation');
+        )");
         const auto roots = tree.read(ui.root())->_children;
         check(roots.size() == 1, "React did not mount a single root");
         const auto view = roots.front();

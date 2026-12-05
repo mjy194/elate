@@ -8,6 +8,8 @@
 #include <optional>
 
 namespace elt::ui {
+    enum class wnd_action { close, minimize, maximize_restore };
+
     class frame {
         public:
             frame(int width, int height, int scale32, ui::wnd_caps caps, bool maximized)

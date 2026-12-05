@@ -29,7 +29,8 @@ namespace elt::runtime {
             std::map<int, timer> _timers;
             int _timer_id = 0;
             std::string _reported_error;
-            ui::wnd_cfg _window_options{"Elate"};
+            std::string _window_title{"Elate"};
+            ui::wnd_decor _window_decor{ui::wnd_decor::custom};
             bool _window_sealed = false;
             const clock::time_point _start = clock::now();
 
@@ -397,13 +398,14 @@ namespace elt::runtime {
                                 mode = ui::wnd_decor::none;
                             else if (name != "system")
                                 throw std::invalid_argument("invalid window decorations");
-                            ui::wnd_cfg next{string(ctx, arg(0)), mode};
-                            if (next._title.find('\0') != std::string::npos)
+                            auto title = string(ctx, arg(0));
+                            if (title.find('\0') != std::string::npos)
                                 throw std::invalid_argument("window title contains a NUL");
-                            if (self._window_sealed && next != self._window_options)
+                            if (self._window_sealed && (title != self._window_title || mode != self._window_decor))
                                 throw std::logic_error(
                                     "changing window creation options after opening is not supported");
-                            self._window_options = std::move(next);
+                            self._window_title = std::move(title);
+                            self._window_decor = mode;
                             return JS_UNDEFINED;
                         }
                         case report:
@@ -470,9 +472,13 @@ namespace elt::runtime {
         drain_ready_tasks();
     }
 
-    ui::wnd_cfg qjs_host::take_window_options() {
+    ui::wnd_decor qjs_host::take_window_decor() {
         _impl->_window_sealed = true;
-        return _impl->_window_options;
+        return _impl->_window_decor;
+    }
+
+    std::string_view qjs_host::window_title() const noexcept {
+        return _impl->_window_title;
     }
 
     bool qjs_host::click(node_id id) {

@@ -34,7 +34,8 @@ namespace {
 
         core::event_scope workspace;
         core::event_queue queue;
-        wnd window({"Elate worker event test", {120, 80}, wnd_decor::none});
+        wnd window(wnd_decor::none, {}, {120, 80});
+        window.set_title("Elate worker event test");
         const auto ui_thread = std::this_thread::get_id();
         int status_count = 0, log_count = 0;
         auto status = workspace.on<saved>([&](const saved &event) {
@@ -66,7 +67,8 @@ namespace {
     void verify_commit_frame() {
         constexpr std::string_view title = "Elate commit frame test";
         constexpr gfx::color before{40, 65, 100}, after{140, 75, 45};
-        wnd window({std::string(title), {120, 80}, wnd_decor::none});
+        wnd window(wnd_decor::none, {}, {120, 80});
+        window.set_title(title);
         runtime::qjs_host host;
         const auto &tree = host.uitree();
         host.evaluate(R"(
@@ -135,7 +137,8 @@ namespace {
     struct app {
             runtime::qjs_host _ui;
             std::optional<wnd_action> _frame_armed;
-            wnd_cfg _options;
+            std::string _title;
+            wnd_decor _decor{wnd_decor::custom};
             wnd *_wnd{};
             bool _test{}, _tab_seen{};
             int _stage{}, _close_requests{}, _closed{};
@@ -144,7 +147,7 @@ namespace {
             elt::szf _original{};
 
             bool custom() const {
-                return _options._decorations == wnd_decor::custom;
+                return _decor == wnd_decor::custom;
             }
 
             int pixels(float units) const {
@@ -174,7 +177,7 @@ namespace {
                 layout(area);
                 paint_page(painter, area, _ui.controls());
                 if (custom())
-                    make_frame().paint(painter, _options._title, _frame_armed);
+                    make_frame().paint(painter, _title, _frame_armed);
             }
 
             void pointer(const wnd_ev::ptr &event) {
@@ -269,7 +272,7 @@ namespace {
                             "Enter did not trigger the same React handler exactly once");
                     _stage = 4;
                     const auto area = bounds();
-                    driver::resize(_options._title, area.width() + 48, area.height() + 30);
+                    driver::resize(_title, area.width() + 48, area.height() + 30);
                 }
             }
 
@@ -310,9 +313,9 @@ namespace {
             void after_paint() {
                 if (!_test)
                     return;
-                const auto &title = _options._title;
+                const auto &title = _title;
                 if (_stage == 0) {
-                    driver::verify_decor(title, _options._decorations);
+                    driver::verify_decor(title, _decor);
                     const auto rows = observe(_ui);
                     require(rows.size() == 2 && rows[0]._text == "0" && rows[1]._kind == core::node_kind::button,
                             "initial Counter layout");
@@ -339,8 +342,8 @@ namespace {
                 require(rows.size() == 2 && rows[0]._id == _first_button._id, "wrong repaint snapshot");
                 const auto now = rows[0]._rect;
                 const auto before = _first_button._rect;
-                require(driver::pixel(_options._title, now._left + 4, now._top + 4, btn::normal_fill) &&
-                            driver::pixel(_options._title, before._left + 4, before._top + 4, surface),
+                require(driver::pixel(_title, now._left + 4, now._top + 4, btn::normal_fill) &&
+                            driver::pixel(_title, before._left + 4, before._top + 4, surface),
                         "button was not repainted at its new location");
             }
 
@@ -351,26 +354,28 @@ namespace {
                 if (mode == "--none")
                     _ui.evaluate("globalThis.elateDemoDecorations='none'");
                 _ui.evaluate(bundle);
-                _options = _ui.take_window_options();
+                _decor = _ui.take_window_decor();
+                _title = _ui.window_title();
                 const auto expected = mode == "--system" ? wnd_decor::system
                                       : mode == "--none" ? wnd_decor::none
                                                          : wnd_decor::custom;
-                require(_options._decorations == expected, "React did not apply the requested decorations");
-                wnd window({_options._title, {340, 235}, _options._decorations},
+                require(_decor == expected, "React did not apply the requested decorations");
+                wnd window(_decor,
                            {[this](const wnd_event &event) {
                                 on_event(event);
                             },
                             [this](elt::ptf pos) {
                                 return _wnd && custom() ? make_frame().hit(pixels(pos._x), pixels(pos._y))
                                                         : wnd_hit::client;
-                            }});
+                            }},
+                           {340, 235});
                 _wnd = &window;
                 if (_test) {
-                    _options._title += _options._decorations == wnd_decor::system ? " [system test]"
-                                       : _options._decorations == wnd_decor::none ? " [none test]"
-                                                                                  : " [custom test]";
-                    window.set_title(_options._title);
+                    _title += _decor == wnd_decor::system ? " [system test]"
+                              : _decor == wnd_decor::none ? " [none test]"
+                                                          : " [custom test]";
                 }
+                window.set_title(_title);
                 window.show();
                 const auto result = runtime::run_desktop(
                     window,
@@ -383,7 +388,7 @@ namespace {
                              _ui.evaluate("if (!globalThis.elateTimerRan) throw new Error('idle timer did not run')");
                              _before_expose = _recorded;
                              verify_pixels();
-                             driver::damage(_options._title);
+                             driver::damage(_title);
                              _ui.evaluate("setTimeout(() => { globalThis.elateExposed = true; }, 30)");
                              _stage = 8;
                              return;
@@ -394,9 +399,9 @@ namespace {
                              verify_pixels();
                              require(_recorded == _before_expose, "native exposure unexpectedly recorded a frame");
                              _stage = 9;
-                             driver::key(_options._title, input::key_code::enter, true);
-                             driver::key(_options._title, input::key_code::enter, true, true);
-                             driver::key(_options._title, input::key_code::enter, false);
+                             driver::key(_title, input::key_code::enter, true);
+                             driver::key(_title, input::key_code::enter, true, true);
+                             driver::key(_title, input::key_code::enter, false);
                              return;
                          }
                          _wnd->req_redraw();
@@ -408,19 +413,22 @@ namespace {
                 if (_test) {
                     require(result == 0 && _stage == 7 && _tab_seen && _close_requests == 2 && _closed == 1,
                             "wrong close sequence");
-                    wnd default_close({"Elate default close test", {120, 80}, wnd_decor::none});
+                    wnd default_close(wnd_decor::none, {}, {120, 80});
+                    require(default_close.title() == "Elate", "plain window lost its default title");
                     default_close.req_close();
                     require(runtime::run_desktop(default_close) == 0, "default close did not end the loop");
                     require(
                         !default_close.req_minimize() && !default_close.req_maximize() && !default_close.req_restore(),
                         "closed window accepted another action");
                     int paint_closed = 0;
-                    wnd paint_close({"Elate paint close test", {120, 80}, wnd_decor::none},
+                    wnd paint_close(wnd_decor::none,
                                     {[&](const wnd_event &event) {
                                          if (std::holds_alternative<wnd_ev::closed>(event))
                                              ++paint_closed;
                                      },
-                                     {}});
+                                     {}},
+                                    {120, 80});
+                    paint_close.set_title("Elate paint close test");
                     paint_close.show();
                     const int paint_result = runtime::run_desktop(
                         paint_close, {{}, {}, [&](gfx::painter &painter, elt::rect area) {

@@ -36,7 +36,7 @@ namespace elt::runtime {
             virtual void check_events() const {}
     };
 
-    std::unique_ptr<wnd_backend> make_wnd_backend(const ui::wnd_opts &, wnd_backend_hooks);
+    std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor, elt::szf, wnd_backend_hooks);
     void validate_wnd_title(std::string_view);
 
 }  // namespace elt::runtime

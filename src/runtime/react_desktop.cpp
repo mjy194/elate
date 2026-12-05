@@ -21,19 +21,18 @@ namespace elt::ui {
 
     wnd wnd::create(std::string_view bundle) {
         auto session = std::make_shared<runtime::react_window>(bundle);
-        auto config = session->_host.take_window_options();
-        wnd_opts opts;
-        opts._title = std::move(config._title);
-        opts._decor = config._decorations;
-        return wnd(std::move(session), std::move(opts));
+        const auto decor = session->_host.take_window_decor();
+        return wnd(std::move(session), decor);
     }
 
-    wnd::wnd(std::shared_ptr<runtime::react_window> session, wnd_opts opts)
-        : wnd(opts, {{}, [session](elt::ptf pos) {
-                         return session->_scene ? session->_scene->hit(pos) : wnd_hit::client;
-                     }}) {
+    wnd::wnd(std::shared_ptr<runtime::react_window> session, wnd_decor decor)
+        : wnd(decor, {{}, [session](elt::ptf pos) {
+                          return session->_scene ? session->_scene->hit(pos) : wnd_hit::client;
+                      }}) {
+        if (title() != session->_host.window_title())
+            set_title(session->_host.window_title());
         // The binding is owned by this window; callbacks into it run on the UI thread.
-        session->_scene.emplace(*this, session->_host.controls(), opts._decor);
+        session->_scene.emplace(*this, session->_host.controls(), decor);
         bind_desktop({[session] {
                           return session->_host.next_task_delay();
                       },

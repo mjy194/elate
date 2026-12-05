@@ -7,7 +7,7 @@
 
 namespace elt::runtime::x11 {
 
-    native_wnd::native_wnd(const wnd_cfg &options, int width, int height) {
+    native_wnd::native_wnd(wnd_decor decor, int width, int height) {
         if (width <= 0 || height <= 0)
             throw std::invalid_argument("invalid window size");
         _display = XOpenDisplay(nullptr);
@@ -24,7 +24,6 @@ namespace elt::runtime::x11 {
         const auto atom = [&](const char *name) {
             return XInternAtom(_display, name, False);
         };
-        set_title(options._title);
         _supported = atom("_NET_SUPPORTED");
         _allowed = atom("_NET_WM_ALLOWED_ACTIONS");
         _move_resize = atom("_NET_WM_MOVERESIZE");
@@ -32,7 +31,7 @@ namespace elt::runtime::x11 {
         _wm_state = atom("WM_STATE");
         _max_h = atom("_NET_WM_STATE_MAXIMIZED_HORZ");
         _max_v = atom("_NET_WM_STATE_MAXIMIZED_VERT");
-        if (options._decorations != wnd_decor::system) {
+        if (decor != wnd_decor::system) {
             const auto motif = atom("_MOTIF_WM_HINTS");
             // Xlib uses native longs as storage for protocol fields of format 32.
             const unsigned long hints[]{1UL << 1, 0, 0, 0, 0};

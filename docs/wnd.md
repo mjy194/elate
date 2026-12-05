@@ -16,14 +16,18 @@ wnd.show();
 return elt::run(wnd);
 ```
 
-`create(bundle)` 执行受信任的 JS、读取 JSX 的 `<Window>` 配置并创建隐藏窗口；
+C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区为 640×480 逻辑单位。
+用 `wnd.set_title("Elate")` 设置标题，用 `wnd.title()` 读取，不需要构造一个配置对象。
+如需原生标题栏，在创建时显式传入 `wnd_decor::system`。
+
+`create(bundle)` 执行受信任的 JS、读取 JSX 的 `<Window>` 标题和装饰模式并创建隐藏窗口；
 窗口持有 QuickJS 与控件场景的绑定。`show()` 不启动事件循环；`elt::run(wnd)`
 借用主窗口，在实际关闭后返回。没有全局注册，不支持多窗口会话。
 窗口事件定义于 `<elt/ui/event/wnd.hpp>`。保留 `on<T>()` 的返回值才能持续接收，
 销毁订阅即退订。每个窗口独立派发。输入仍由库路由到控件；事件订阅不替换这个过程。
 `event::wnd::key` 不承载字符或 IME 文本。
 
-原生嵌入可继续链接 `Elate::desktop`，用低层 `wnd(opts, hooks)` 和
+原生嵌入可继续链接 `Elate::desktop`，用低层 `wnd(decor, hooks, client_sz)` 和
 `runtime::run_desktop(wnd, hooks)` 自行提供内容及调度，不会拉进 QuickJS。
 
 - **窗口请求不是窗口状态。** `req_maximize()` 返回 true 表示已请求，不表示已最大化。

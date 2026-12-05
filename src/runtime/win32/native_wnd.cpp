@@ -19,18 +19,8 @@ namespace elt::runtime::win32 {
         return result;
     }
 
-    native_wnd::native_wnd(HINSTANCE module, const wnd_cfg &options, int width, int height, handler handler,
-                           hit_test hit)
-        : _module(module), _handler(std::move(handler)), _decorations(options._decorations), _hit(std::move(hit)) {
-        std::wstring title;
-        if (!options._title.empty()) {
-            const int length =
-                MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, options._title.c_str(), -1, nullptr, 0);
-            if (length <= 0)
-                throw std::invalid_argument("invalid UTF-8 window title");
-            title.resize(length);
-            MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, options._title.c_str(), -1, title.data(), length);
-        }
+    native_wnd::native_wnd(HINSTANCE module, wnd_decor decor, int width, int height, handler handler, hit_test hit)
+        : _module(module), _handler(std::move(handler)), _decorations(decor), _hit(std::move(hit)) {
         WNDCLASSW wc{};
         wc.lpfnWndProc = procedure;
         wc.hInstance = _module;
@@ -43,8 +33,8 @@ namespace elt::runtime::win32 {
         const DWORD style = _decorations == wnd_decor::system   ? WS_OVERLAPPEDWINDOW
                             : _decorations == wnd_decor::custom ? (WS_OVERLAPPEDWINDOW & ~WS_CAPTION)
                                                                 : WS_POPUP;
-        _handle = CreateWindowExW(0, class_name, title.c_str(), style, CW_USEDEFAULT, CW_USEDEFAULT, width, height,
-                                  nullptr, nullptr, _module, this);
+        _handle = CreateWindowExW(0, class_name, L"", style, CW_USEDEFAULT, CW_USEDEFAULT, width, height, nullptr,
+                                  nullptr, _module, this);
         if (!_handle) {
             rethrow_callback_error();
             throw std::runtime_error("CreateWindowExW failed");

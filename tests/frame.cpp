@@ -9,7 +9,6 @@ void require(bool condition) {
 }
 
 int main() {
-    require(ui::wnd_cfg{}._decorations == ui::wnd_decor::custom);
     using ui::wnd_action;
     using ui::wnd_hit;
     const ui::frame all(340, 235, 32, {true, true, true, true}, false);

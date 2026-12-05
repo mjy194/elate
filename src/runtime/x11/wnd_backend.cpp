@@ -68,13 +68,12 @@ namespace elt::runtime {
 
         class x11_wnd_backend final : public wnd_backend {
             public:
-                x11_wnd_backend(const wnd_opts &opts, wnd_backend_hooks hooks)
+                x11_wnd_backend(wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks)
                     : _hooks(std::move(hooks)),
-                      _decor(opts._decor),
-                      _size{static_cast<float>(std::lround(opts._client_sz._w)),
-                            static_cast<float>(std::lround(opts._client_sz._h))},
-                      _native(wnd_cfg{opts._title, opts._decor}, static_cast<int>(_size._w),
-                              static_cast<int>(_size._h)) {
+                      _decor(decor),
+                      _size{static_cast<float>(std::lround(client_sz._w)),
+                            static_cast<float>(std::lround(client_sz._h))},
+                      _native(decor, static_cast<int>(_size._w), static_cast<int>(_size._h)) {
                     Bool supported = False;
                     _detectable_repeat = XkbSetDetectableAutoRepeat(_native.display(), True, &supported) && supported;
                 }
@@ -272,7 +271,7 @@ namespace elt::runtime {
                             break;
                         case ConfigureNotify: {
                             const elt::szf next{static_cast<float>(event.xconfigure.width),
-                                                 static_cast<float>(event.xconfigure.height)};
+                                                static_cast<float>(event.xconfigure.height)};
                             if (next != _size) {
                                 _size = next;
                                 _hooks._event(wnd_ev::metrics_changed{});
@@ -331,7 +330,7 @@ namespace elt::runtime {
 
     }  // namespace
 
-    std::unique_ptr<wnd_backend> make_wnd_backend(const ui::wnd_opts &opts, wnd_backend_hooks hooks) {
-        return std::make_unique<x11_wnd_backend>(opts, std::move(hooks));
+    std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks) {
+        return std::make_unique<x11_wnd_backend>(decor, client_sz, std::move(hooks));
     }
 }  // namespace elt::runtime

@@ -3,7 +3,7 @@
 #include <chrono>
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl_scene.hpp>
-#include <elt/ui/wnd_cfg.hpp>
+#include <elt/ui/wnd.hpp>
 #include <memory>
 #include <string_view>
 
@@ -22,7 +22,8 @@ namespace elt::runtime {
             ui::ctrl_scene &controls();
             void evaluate(std::string_view trusted_script);
             // The V1 host has one native window; its creation options then become immutable.
-            ui::wnd_cfg take_window_options();
+            ui::wnd_decor take_window_decor();
+            std::string_view window_title() const noexcept;
             bool click(core::node_id id);
             void collect_garbage();  // At a host boundary, never inside a JS callback.
             bool committing() const noexcept;

@@ -62,13 +62,12 @@ namespace elt::runtime {
 
         class win32_wnd_backend final : public wnd_backend {
             public:
-                win32_wnd_backend(const wnd_opts &opts, wnd_backend_hooks hooks)
-                    : _hooks(std::move(hooks)), _decor(opts._decor) {
+                win32_wnd_backend(wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks)
+                    : _hooks(std::move(hooks)), _decor(decor) {
                     win32::dpi_scope dpi;
                     _native = std::make_unique<win32::native_wnd>(
-                        GetModuleHandleW(nullptr), wnd_cfg{opts._title, opts._decor},
-                        static_cast<int>(std::lround(opts._client_sz._w)),
-                        static_cast<int>(std::lround(opts._client_sz._h)),
+                        GetModuleHandleW(nullptr), decor, static_cast<int>(std::lround(client_sz._w)),
+                        static_cast<int>(std::lround(client_sz._h)),
                         [this](HWND w, UINT msg, WPARAM wp, LPARAM lp) {
                             return message(w, msg, wp, lp);
                         },
@@ -85,9 +84,9 @@ namespace elt::runtime {
                     _scale = dpi_value ? dpi_value / 96.0f : 1.0f;
                     if (!GetWindowRect(w, &outer) ||
                         !SetWindowPos(w, nullptr, 0, 0,
-                                      static_cast<int>(std::lround(opts._client_sz._w * _scale)) +
+                                      static_cast<int>(std::lround(client_sz._w * _scale)) +
                                           (outer.right - outer.left) - client.right,
-                                      static_cast<int>(std::lround(opts._client_sz._h * _scale)) +
+                                      static_cast<int>(std::lround(client_sz._h * _scale)) +
                                           (outer.bottom - outer.top) - client.bottom,
                                       SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE))
                         throw std::runtime_error("could not set window client size");
@@ -377,7 +376,7 @@ namespace elt::runtime {
 
     }  // namespace
 
-    std::unique_ptr<wnd_backend> make_wnd_backend(const ui::wnd_opts &opts, wnd_backend_hooks hooks) {
-        return std::make_unique<win32_wnd_backend>(opts, std::move(hooks));
+    std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks) {
+        return std::make_unique<win32_wnd_backend>(decor, client_sz, std::move(hooks));
     }
 }  // namespace elt::runtime

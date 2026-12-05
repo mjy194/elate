@@ -50,7 +50,7 @@ namespace elt::ui {
 
     struct wnd::impl {
             wnd_hooks _hooks;
-            std::string _title;
+            std::string _title{"Elate"};
             core::event_scope _subscriptions;
             runtime::desktop_hooks _bound_desktop;
             std::function<void(const wnd_event &)> _route_event;
@@ -67,25 +67,25 @@ namespace elt::ui {
             // Destroy the backend first: native teardown may still reach its private adapter.
             std::unique_ptr<runtime::wnd_backend> _backend;
 
-            impl(const wnd_opts &opts, wnd_hooks hooks) : _hooks(std::move(hooks)), _title(opts._title) {
-                runtime::validate_wnd_title(opts._title);
-                if (!std::isfinite(opts._client_sz._w) || !std::isfinite(opts._client_sz._h) ||
-                    opts._client_sz._w < 1 || opts._client_sz._h < 1 || opts._client_sz._w > 16383 ||
-                    opts._client_sz._h > 16383)
+            impl(wnd_decor decor, wnd_hooks hooks, elt::szf client_sz) : _hooks(std::move(hooks)) {
+                if (!std::isfinite(client_sz._w) || !std::isfinite(client_sz._h) || client_sz._w < 1 ||
+                    client_sz._h < 1 || client_sz._w > 16383 || client_sz._h > 16383)
                     throw std::invalid_argument("window size must be 1–16383 logical units");
-                _backend = runtime::make_wnd_backend(opts, {[this](const wnd_event &event) {
-                                                                dispatch(event);
-                                                            },
-                                                            [this](elt::ptf pt) {
-                                                                return _hooks._hit_test ? _hooks._hit_test(pt)
-                                                                                        : wnd_hit::client;
-                                                            },
-                                                            [this](gfx::painter &painter, elt::rect area) {
-                                                                replay(painter, area);
-                                                            },
-                                                            [this] {
-                                                                _present_pending = true;
-                                                            }});
+                _backend =
+                    runtime::make_wnd_backend(decor, client_sz,
+                                              {[this](const wnd_event &event) {
+                                                   dispatch(event);
+                                               },
+                                               [this](elt::ptf pt) {
+                                                   return _hooks._hit_test ? _hooks._hit_test(pt) : wnd_hit::client;
+                                               },
+                                               [this](gfx::painter &painter, elt::rect area) {
+                                                   replay(painter, area);
+                                               },
+                                               [this] {
+                                                   _present_pending = true;
+                                               }});
+                _backend->title(_title);
             }
 
             void dispatch(const wnd_event &event) {
@@ -208,7 +208,8 @@ namespace elt::ui {
             }
     };
 
-    wnd::wnd(wnd_opts opts, wnd_hooks hooks) : _impl(std::make_unique<impl>(opts, std::move(hooks))) {}
+    wnd::wnd(wnd_decor decor, wnd_hooks hooks, elt::szf client_sz)
+        : _impl(std::make_unique<impl>(decor, std::move(hooks), client_sz)) {}
 
     wnd::~wnd() = default;
 

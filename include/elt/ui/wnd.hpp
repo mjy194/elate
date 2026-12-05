@@ -3,7 +3,6 @@
 #include <elt/core/event/scope.hpp>
 #include <elt/core/geom.hpp>
 #include <elt/ui/event/wnd.hpp>
-#include <elt/ui/wnd_cfg.hpp>
 #include <functional>
 #include <memory>
 #include <string>
@@ -27,12 +26,8 @@ namespace elt::ui {
 
     enum class wnd_state { normal, minimized, maximized };
 
-    struct wnd_opts {
-            std::string _title{"Elate"};  // UTF-8
-            // Client size in logical units, not device pixels.
-            elt::szf _client_sz{640, 480};
-            wnd_decor _decor{wnd_decor::custom};  // Creation-time only.
-    };
+    enum class wnd_decor { system, custom, none };
+    enum class wnd_hit { client, drag, left, right, top, bottom, top_left, top_right, bottom_left, bottom_right };
 
     struct wnd_caps {
             bool _minimize{};
@@ -52,7 +47,8 @@ namespace elt::ui {
     // Drive notifications with runtime::run_desktop(). Native handles stay in the backend.
     class wnd final {
         public:
-            explicit wnd(wnd_opts, wnd_hooks = {});  // Starts hidden; no callbacks during construction.
+            // Starts hidden; size is in logical units. No callbacks during construction.
+            explicit wnd(wnd_decor decor = wnd_decor::custom, wnd_hooks hooks = {}, elt::szf client_sz = {640, 480});
             // Creates a hidden React-backed window. Link Elate::react_desktop.
             [[nodiscard]] static wnd create(std::string_view bundle);
 
@@ -91,7 +87,7 @@ namespace elt::ui {
 
         private:
             friend int elt::run(wnd &);
-            wnd(std::shared_ptr<runtime::react_window>, wnd_opts);
+            wnd(std::shared_ptr<runtime::react_window>, wnd_decor);
             void bind_desktop(runtime::desktop_hooks, std::function<void(const wnd_event &)>);
             core::event_target event_target() const noexcept;
 
