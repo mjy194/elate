@@ -7,11 +7,13 @@
 #include <elt/core/event/scope.hpp>
 #include <elt/core/node_id.hpp>
 #include <elt/core/prop.hpp>
+#include <elt/core/type_registry.hpp>
 #include <functional>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace elt::core {
@@ -35,13 +37,14 @@ namespace elt::core {
             uitree &operator=(const uitree &) = delete;
 
             // Requires a non-null control. The new node starts detached.
-            node_id create(node_kind kind, std::unique_ptr<ctrl> object);
+            node_id create(node_kind kind, std::unique_ptr<ctrl> object, type_id type = 0);
             std::optional<node_state> read(node_id id) const;  // Copy; no borrowed state.
 
             // Borrowed until node removal. Use read() for an independent snapshot.
             const node_state *inspect(node_id id) const;
             ctrl *control(node_id id);
             const ctrl *control(node_id id) const;
+            type_id type_of(node_id id) const noexcept;
 
             // Reparent or reorder. Index is measured after removing child from its old parent.
             // Omit index to append. Invalid IDs, indices and cycles leave the tree unchanged.
@@ -49,7 +52,7 @@ namespace elt::core {
             bool remove(node_id id);  // Destroys the entire subtree and invalidates its IDs.
             bool set_text(node_id id, std::string text);
             bool set_enabled(node_id id, bool enabled);
-            bool apply_prop(node_id id, const prop_desc &prop, const prop_value &value);
+            bool set_prop(const type_registry &registry, node_id id, std::string_view name, const prop_value &value);
             std::weak_ptr<ctrl> weak_control(node_id id) const noexcept;
             std::optional<node_id> id_of(const ctrl &object) const noexcept;
             bool attached(node_id root, node_id id) const;
@@ -71,6 +74,7 @@ namespace elt::core {
             struct entry {
                     node_state _state;
                     std::shared_ptr<ctrl> _control;
+                    type_id _type{};
             };
 
             void bump(dirty_flag impact) noexcept;

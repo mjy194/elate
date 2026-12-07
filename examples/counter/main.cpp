@@ -116,7 +116,7 @@ int main(int argc, char **argv) {
             var elateProbe = globalThis.__elateReactHost;
             if (typeof elateProbe.root !== 'object' || typeof setTimeout !== 'function'
                     || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function'
-                    || typeof elateProbe.setProp !== 'function')
+                    || typeof elateProbe.setProp !== 'function' || typeof elateProbe.setProps !== 'function')
                 throw Error('expected an opaque React bridge and independent host APIs');
 
             (() => {
@@ -127,6 +127,8 @@ int main(int argc, char **argv) {
                 for (const bad of [
                     () => elateProbe.setProp(column, 'unknown', 1),
                     () => elateProbe.setProp(column, 'padding', -1),
+                    () => elateProbe.setProp(column, 'padding', -0.25),
+                    () => elateProbe.setProp(column, 'padding', 32767.25),
                     () => elateProbe.setProp(button, 'padding', 4),
                 ]) {
                     let badPropRejected = false;
@@ -143,6 +145,21 @@ int main(int argc, char **argv) {
                 if (!rejected) throw Error('rooted handler on an abandoned candidate');
             })();
 
+            var atomicCol = elateProbe.create('column');
+            var atomicBtn = elateProbe.create('button');
+            elateProbe.setProps(atomicCol, { padding: 10, gap: 0 });
+            elateProbe.move(atomicCol, atomicBtn);
+            elateProbe.move(elateProbe.root, atomicCol);
+            let atomicRejected = false;
+            try { elateProbe.setProps(atomicCol, { padding: 20, gap: -1 }); }
+            catch (_) { atomicRejected = true; }
+            if (!atomicRejected) throw Error('invalid batch setProps was accepted');
+        )");
+        scene.layout({0, 0, 200, 120}, 96);
+        check(scene.frame().size() == 3 && scene.frame()[2]._bounds._left == 10 && scene.frame()[2]._bounds._top == 10,
+              "failed setProps partially mutated column padding");
+        ui.evaluate(R"(
+            elateProbe.remove(elateProbe.root, atomicCol);
             var liveHandle = elateProbe.create('button');
             elateProbe.beginCommit();
             elateProbe.move(elateProbe.root, liveHandle);

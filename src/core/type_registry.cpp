@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <elt/core/type_registry.hpp>
 #include <limits>
 #include <set>
@@ -22,6 +23,8 @@ namespace elt::core {
                 throw std::invalid_argument("Elate property name cannot be empty");
             if (!prop._apply)
                 throw std::invalid_argument("Elate property requires an apply callback");
+            if (std::isnan(prop._min) || std::isnan(prop._max) || prop._min > prop._max)
+                throw std::invalid_argument("invalid Elate property range");
             if (!seen.insert(prop._name).second)
                 throw std::invalid_argument("duplicate Elate property name");
         }
@@ -32,7 +35,7 @@ namespace elt::core {
             stored._props.reserve(desc._props.size());
             for (const auto &prop : desc._props) {
                 const auto &owned_name = stored._prop_names.emplace_back(prop._name);
-                stored._props.push_back({owned_name, prop._kind, prop._impact, prop._apply});
+                stored._props.push_back({owned_name, prop._kind, prop._impact, prop._apply, prop._min, prop._max});
             }
             stored._desc = {stored._name, desc._create, stored._props};
             const auto id = static_cast<type_id>(_entries.size());

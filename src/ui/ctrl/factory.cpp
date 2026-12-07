@@ -20,22 +20,17 @@ namespace elt::ui {
                 }
         };
 
-        int check_spacing(const core::prop_value &value) {
-            const int length = std::get<int>(value);
-            if (length < 0 || length > 32767)
-                throw std::invalid_argument("spacing must be between 0 and 32767");
-            return length;
-        }
-
         constexpr core::prop_desc column_props[] = {
             {"padding", core::prop_kind::integer, core::dirty_flag::layout,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<column &>(object).set_padding(check_spacing(value));
-             }},
+                 return static_cast<column &>(object).set_padding(std::get<int>(value));
+             },
+             0.0, 32767.0},
             {"gap", core::prop_kind::integer, core::dirty_flag::layout,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<column &>(object).set_gap(check_spacing(value));
-             }},
+                 return static_cast<column &>(object).set_gap(std::get<int>(value));
+             },
+             0.0, 32767.0},
         };
 
     }  // namespace

@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <elt/core/uitree.hpp>
 #include <limits>
 #include <stdexcept>
@@ -33,7 +34,7 @@ namespace elt::core {
         return it == _nodes.end() ? nullptr : &it->second;
     }
 
-    node_id uitree::create(node_kind kind, std::unique_ptr<ctrl> object) {
+    node_id uitree::create(node_kind kind, std::unique_ptr<ctrl> object, type_id type) {
         if (!object)
             throw std::invalid_argument("Elate node requires a control");
         if (_last_id == std::numeric_limits<std::uint64_t>::max()) {
@@ -42,7 +43,7 @@ namespace elt::core {
         const auto id = node_id{_last_id + 1};
         object->_id = id;
         object->_revisions = &_revisions;
-        _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object)});
+        _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object), type});
         ++_last_id;
         bump(dirty_flag::layout);
         return id;
@@ -66,6 +67,11 @@ namespace elt::core {
     const ctrl *uitree::control(node_id id) const {
         const auto *node = find(id);
         return node ? node->_control.get() : nullptr;
+    }
+
+    type_id uitree::type_of(node_id id) const noexcept {
+        const auto *node = find(id);
+        return node ? node->_type : 0;
     }
 
     bool uitree::insert(node_id parent, node_id child, std::optional<std::size_t> index) {
@@ -154,17 +160,33 @@ namespace elt::core {
         return true;
     }
 
-    bool uitree::apply_prop(node_id id, const prop_desc &prop, const prop_value &value) {
-        if (!prop._apply)
-            throw std::invalid_argument("Elate property has no apply callback");
-        if (!prop_matches(prop._kind, value))
-            throw std::invalid_argument("Elate property value type mismatch");
+    bool uitree::set_prop(const type_registry &registry, node_id id, std::string_view name, const prop_value &value) {
         auto *node = find(id);
         if (!node)
             return false;
+        const auto *prop = registry.find_prop(node->_type, name);
+        if (!prop)
+            throw std::invalid_argument("unsupported Elate property: " + std::string(name));
+        if (!prop_matches(prop->_kind, value))
+            throw std::invalid_argument("Elate property value type mismatch");
+        if (prop->_kind == prop_kind::integer) {
+            if (!prop_in_range(*prop, static_cast<double>(std::get<int>(value))))
+                throw std::invalid_argument("Elate property value out of range");
+        } else if (prop->_kind == prop_kind::number) {
+            const double raw = std::get<double>(value);
+            if (!std::isfinite(raw) || !prop_in_range(*prop, raw))
+                throw std::invalid_argument("Elate property value out of range");
+        }
         const auto before = _revisions;
-        if (prop._apply(*node->_control, value) && _revisions == before)
-            bump(prop._impact);
+        if (prop->_apply(*node->_control, value)) {
+            if (has_flag(prop->_impact, dirty_flag::layout)) {
+                if (_revisions._layout == before._layout)
+                    ++_revisions._layout;
+                if (_revisions._paint == before._paint)
+                    ++_revisions._paint;
+            } else if (has_flag(prop->_impact, dirty_flag::paint) && _revisions._paint == before._paint)
+                ++_revisions._paint;
+        }
         return true;
     }
 

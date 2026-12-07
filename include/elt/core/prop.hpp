@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <elt/gfx/painter.hpp>
+#include <limits>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -59,6 +60,12 @@ namespace elt::core {
             prop_kind _kind;
             dirty_flag _impact{dirty_flag::paint};
             bool (*_apply)(ctrl &, const prop_value &){};
+            double _min{-std::numeric_limits<double>::infinity()};
+            double _max{std::numeric_limits<double>::infinity()};
     };
+
+    constexpr bool prop_in_range(const prop_desc &prop, double value) noexcept {
+        return value >= prop._min && value <= prop._max;
+    }
 
 }  // namespace elt::core

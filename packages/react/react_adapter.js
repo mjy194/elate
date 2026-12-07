@@ -18,10 +18,7 @@ function label(kind, props) {
 
 function apply(handle, kind, props) {
   if (kind === 'text' || kind === 'button') host.text(handle, label(kind, props));
-  if (kind === 'column') {
-    host.setProp(handle, 'padding', props.padding ?? 0);
-    host.setProp(handle, 'gap', props.gap ?? 0);
-  }
+  if (kind === 'column') host.setProps(handle, { padding: props.padding ?? 0, gap: props.gap ?? 0 });
   host.enabled(handle, !props.disabled);
 }
 

@@ -47,6 +47,22 @@ namespace {
                 return true;
             }
 
+            bool set_size_marking_paint_only(int size) noexcept {
+                if (_size == size)
+                    return false;
+                _size = size;
+                mark_dirty(dirty_flag::paint);
+                return true;
+            }
+
+            bool set_size_marking_layout(int size) noexcept {
+                if (_size == size)
+                    return false;
+                _size = size;
+                mark_dirty(dirty_flag::layout);
+                return true;
+            }
+
             int _tint{};
             int _size{16};
     };
@@ -59,6 +75,14 @@ namespace {
         {"size", prop_kind::integer, dirty_flag::layout,
          [](ctrl &object, const prop_value &value) {
              return static_cast<probe_ctrl &>(object).set_size(std::get<int>(value));
+         }},
+        {"size_paint_only", prop_kind::integer, dirty_flag::layout,
+         [](ctrl &object, const prop_value &value) {
+             return static_cast<probe_ctrl &>(object).set_size_marking_paint_only(std::get<int>(value));
+         }},
+        {"size_self_layout", prop_kind::integer, dirty_flag::layout,
+         [](ctrl &object, const prop_value &value) {
+             return static_cast<probe_ctrl &>(object).set_size_marking_layout(std::get<int>(value));
          }},
     };
 
@@ -88,6 +112,22 @@ namespace {
                                         bad_null});
             },
             "null prop callback accepted");
+        constexpr prop_desc bad_range[] = {
+            {"x", prop_kind::integer, dirty_flag::paint,
+             [](ctrl &, const prop_value &) {
+                 return false;
+             },
+             10.0, 5.0},
+        };
+        expect_invalid(
+            [&] {
+                registry.register_type({"bad_range",
+                                        []() -> std::unique_ptr<ctrl> {
+                                            return std::make_unique<probe_ctrl>();
+                                        },
+                                        bad_range});
+            },
+            "inverted prop range accepted");
         constexpr prop_desc dup_props[] = {
             {"dup", prop_kind::integer, dirty_flag::paint,
              [](ctrl &, const prop_value &) {
@@ -133,29 +173,50 @@ namespace {
                                                             return std::make_unique<probe_ctrl>();
                                                         },
                                                         probe_props});
-        const auto *tint_prop = registry.find_prop(probe_type, "tint");
-        const auto *size_prop = registry.find_prop(probe_type, "size");
-        check(tint_prop && size_prop && registry.find_prop(probe_type, "missing") == nullptr, "prop lookup failed");
+        check(registry.find_prop(probe_type, "missing") == nullptr, "unexpected prop lookup hit");
 
         uitree tree;
-        const auto id = tree.create(node_kind::view, registry.get(probe_type)->_create());
-        const auto start = tree.revisions();
-        check(tree.apply_prop(id, *tint_prop, 42), "paint prop apply failed");
-        check(tree.revisions()._paint == start._paint + 1 && tree.revisions()._layout == start._layout,
-              "paint-only prop bumped layout revision");
-        check(tree.apply_prop(id, *tint_prop, 42), "no-op paint prop failed");
-        check(tree.revisions()._paint == start._paint + 1 && tree.revisions()._layout == start._layout,
-              "no-op paint prop bumped revisions");
-        check(tree.apply_prop(id, *size_prop, 32), "layout prop apply failed");
-        check(tree.revisions()._layout == start._layout + 1 && tree.revisions()._paint == start._paint + 2,
-              "layout prop did not bump both layout and paint revisions");
+        const auto id = tree.create(node_kind::view, registry.get(probe_type)->_create(), probe_type);
+        const auto untyped = tree.create(node_kind::view, registry.get(probe_type)->_create());
         expect_invalid(
             [&] {
-                tree.apply_prop(id, *tint_prop, std::string("wrong"));
+                tree.set_prop(registry, untyped, "tint", 1);
+            },
+            "untyped node accepted set_prop");
+
+        const auto start = tree.revisions();
+        check(tree.set_prop(registry, id, "tint", 42), "paint prop apply failed");
+        check(tree.revisions()._paint == start._paint + 1 && tree.revisions()._layout == start._layout,
+              "paint-only prop bumped layout revision");
+        check(tree.set_prop(registry, id, "tint", 42), "no-op paint prop failed");
+        check(tree.revisions()._paint == start._paint + 1 && tree.revisions()._layout == start._layout,
+              "no-op paint prop bumped revisions");
+
+        check(tree.set_prop(registry, id, "size", 32), "layout prop apply failed");
+        check(tree.revisions()._layout == start._layout + 1 && tree.revisions()._paint == start._paint + 2,
+              "layout prop did not bump both layout and paint revisions");
+
+        // Layout descriptor + setter that only marks paint must still advance layout without double-bumping paint.
+        const auto before_paint_only = tree.revisions();
+        check(tree.set_prop(registry, id, "size_paint_only", 48), "paint-only setter layout prop failed");
+        check(tree.revisions()._layout == before_paint_only._layout + 1 &&
+                  tree.revisions()._paint == before_paint_only._paint + 1,
+              "layout descriptor with paint-only setter did not advance layout cleanly");
+
+        // Layout descriptor + setter that already marks layout must not double-bump either counter.
+        const auto before_self_layout = tree.revisions();
+        check(tree.set_prop(registry, id, "size_self_layout", 64), "self-layout setter prop failed");
+        check(tree.revisions()._layout == before_self_layout._layout + 1 &&
+                  tree.revisions()._paint == before_self_layout._paint + 1,
+              "self-layout setter double-bumped revisions");
+
+        const auto before_invalid = tree.revisions();
+        expect_invalid(
+            [&] {
+                tree.set_prop(registry, id, "tint", std::string("wrong"));
             },
             "wrong prop value type accepted");
-        check(tree.revisions()._layout == start._layout + 1 && tree.revisions()._paint == start._paint + 2,
-              "failed prop apply mutated revisions");
+        check(tree.revisions() == before_invalid, "failed prop apply mutated revisions");
     }
 
     void verify_builtin_column_props() {
@@ -164,26 +225,35 @@ namespace {
         const auto col_type = registry.find("column");
         const auto btn_type = registry.find("button");
         check(col_type && btn_type && registry.find("view") && registry.find("text"), "missing builtin types");
-        const auto *padding_prop = registry.find_prop(*col_type, "padding");
-        const auto *gap_prop = registry.find_prop(*col_type, "gap");
-        check(padding_prop && gap_prop, "missing column props");
 
         uitree tree;
-        const auto col = tree.create(node_kind::column, registry.get(*col_type)->_create());
-        const auto btn = tree.create(node_kind::button, registry.get(*btn_type)->_create());
+        const auto col = tree.create(node_kind::column, registry.get(*col_type)->_create(), *col_type);
+        const auto btn = tree.create(node_kind::button, registry.get(*btn_type)->_create(), *btn_type);
         check(tree.insert(col, btn), "column attach failed");
+        expect_invalid(
+            [&] {
+                tree.set_prop(registry, btn, "padding", 4);
+            },
+            "wrong control type accepted column prop");
+
         const auto before = tree.revisions();
-        check(tree.apply_prop(col, *padding_prop, 24), "padding apply failed");
+        check(tree.set_prop(registry, col, "padding", 24), "padding apply failed");
         check(tree.revisions()._layout == before._layout + 1 && tree.revisions()._paint == before._paint + 1,
               "padding apply double-bumped or missed revision");
-        check(tree.apply_prop(col, *padding_prop, 24), "no-op padding apply failed");
+        check(tree.set_prop(registry, col, "padding", 24), "no-op padding apply failed");
         check(tree.revisions() == tree_revisions{before._layout + 1, before._paint + 1},
               "no-op padding apply bumped revision");
         expect_invalid(
             [&] {
-                tree.apply_prop(col, *gap_prop, -1);
+                tree.set_prop(registry, col, "gap", -1);
             },
             "negative gap accepted");
+        expect_invalid(
+            [&] {
+                tree.set_prop(registry, col, "padding", 32768);
+            },
+            "overflow padding accepted");
+
         elt::ui::ctrl_scene scene(tree, col);
         scene.layout({0, 0, 200, 120}, 96);
         check(scene.frame().size() == 2 && scene.frame()[1]._bounds._left == 24 && scene.frame()[1]._bounds._top == 24,
