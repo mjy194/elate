@@ -48,6 +48,7 @@ namespace elt::core {
             bool remove(node_id id);  // Destroys the entire subtree and invalidates its IDs.
             bool set_text(node_id id, std::string text);
             bool set_enabled(node_id id, bool enabled);
+            void touch() noexcept;
             std::weak_ptr<ctrl> weak_control(node_id id) const noexcept;
             std::optional<node_id> id_of(const ctrl &object) const noexcept;
             bool attached(node_id root, node_id id) const;
@@ -55,6 +56,10 @@ namespace elt::core {
 
             std::size_t size() const noexcept {
                 return _nodes.size();
+            }
+
+            std::uint64_t revision() const noexcept {
+                return _revision;
             }
 
         private:
@@ -67,6 +72,7 @@ namespace elt::core {
             const entry *find(node_id id) const;
             std::map<node_id, entry> _nodes;
             std::uint64_t _last_id = 0;
+            std::uint64_t _revision = 0;
     };
 
 }  // namespace elt::core

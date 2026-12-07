@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/frame.hpp>
 
@@ -32,6 +33,9 @@ namespace elt::runtime {
             ui::ctrl_scene &_scene;
             ui::wnd_decor _decor;
             std::optional<ui::wnd_action> _armed;
+            std::optional<elt::rect> _layout_area;
+            unsigned _layout_dpi{};
+            std::uint64_t _layout_rev{};
     };
 
 }  // namespace elt::runtime

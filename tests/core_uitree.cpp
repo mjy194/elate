@@ -8,12 +8,12 @@
 
 using namespace elt::core;
 
-#define CHECK(...)                                                                      \
-    do {                                                                                \
-        if (!(__VA_ARGS__)) {                                                           \
-            std::cerr << "Failed at line " << __LINE__ << ": " << #__VA_ARGS__ << '\n'; \
-            std::exit(1);                                                               \
-        }                                                                               \
+#define CHECK(...)                                                                                     \
+    do {                                                                                               \
+        if (!(__VA_ARGS__)) {                                                                          \
+            std::cerr << "Failed at line " << __LINE__ << ": " << #__VA_ARGS__ << '\n';                \
+            std::exit(1);                                                                              \
+        }                                                                                              \
     } while (false)
 
 namespace {
@@ -26,7 +26,7 @@ namespace {
             }
 
             elt::sz measure(ctrl_props, elt::ui::layout::constraints, unsigned,
-                                  elt::ui::layout::children &) const override {
+                            elt::ui::layout::children &) const override {
                 return {};
             }
 
@@ -42,7 +42,7 @@ namespace {
         } catch (const std::invalid_argument &) {
             rejected = true;
         }
-        CHECK(rejected && tree.size() == 0);
+        CHECK(rejected && tree.size() == 0 && tree.revision() == 0);
 
         // Deliberately disagree with the kind tags: only the actual ctrl decides.
         const auto parent = tree.create(node_kind::text, std::make_unique<parent_probe>(true));
@@ -58,24 +58,45 @@ namespace {
 void uitree_operations() {
     parent_capability();
     uitree controls;
+    CHECK(controls.revision() == 0);
     const auto root = controls.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
     const auto panel = controls.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
     const auto text = controls.create(node_kind::text, elt::ui::make_ctrl(node_kind::text));
+    CHECK(controls.revision() == 3);
     CHECK(!controls.read(text)->_parent);
     CHECK(controls.insert(root, panel));
     CHECK(controls.insert(root, text, 0));
     CHECK(controls.read(root)->_children == std::vector{text, panel});
+    auto rev = controls.revision();
+    CHECK(controls.insert(root, text, 0));  // No-op move to the same slot.
+    CHECK(controls.revision() == rev);
     CHECK(controls.insert(root, text));  // Move within the same parent.
+    CHECK(controls.revision() == rev + 1);
     CHECK(controls.read(root)->_children == std::vector{panel, text});
+    rev = controls.revision();
     CHECK(!controls.insert(panel, root));
     CHECK(!controls.insert(text, text));
     CHECK(!controls.insert(text, panel));  // Leaf cannot parent children.
     CHECK(!controls.insert(panel, text, 1));
+    CHECK(controls.revision() == rev);
     CHECK(controls.read(root)->_children == std::vector{panel, text});
     CHECK(controls.insert(panel, text));  // Reparent without changing identity.
+    CHECK(controls.revision() == rev + 1);
     CHECK(controls.read(root)->_children == std::vector{panel});
     CHECK(controls.read(text)->_parent == panel);
+    rev = controls.revision();
+    CHECK(controls.set_text(text, "hello"));
+    CHECK(controls.revision() == rev + 1);
+    CHECK(controls.set_text(text, "hello"));  // No-op text write.
+    CHECK(controls.revision() == rev + 1);
+    CHECK(controls.set_enabled(text, true));  // No-op enabled write.
+    CHECK(controls.revision() == rev + 1);
+    CHECK(controls.set_enabled(text, false));
+    CHECK(controls.revision() == rev + 2);
+    controls.touch();
+    CHECK(controls.revision() == rev + 3);
     CHECK(controls.remove(panel));
+    CHECK(controls.revision() == rev + 4);
     CHECK(controls.read(root)->_children.empty());
     CHECK(!controls.read(panel) && !controls.read(text));
     CHECK(!controls.set_text(text, "stale") && !controls.insert(root, text) && !controls.remove(text));

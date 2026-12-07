@@ -40,7 +40,14 @@ namespace elt::runtime {
     void wnd_scene::layout(elt::rect area) {
         if (custom())
             area._top = make_frame(area).content_top();
-        _scene.layout(area, dpi());
+        const unsigned current_dpi = dpi();
+        const std::uint64_t current_rev = _scene.uitree().revision();
+        if (_layout_area == area && _layout_dpi == current_dpi && _layout_rev == current_rev)
+            return;
+        _scene.layout(area, current_dpi);
+        _layout_area = area;
+        _layout_dpi = current_dpi;
+        _layout_rev = current_rev;
     }
 
     void wnd_scene::paint(gfx::painter &target, elt::rect area) {

@@ -33,6 +33,7 @@ namespace elt::core {
         object->_id = id;
         _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object)});
         ++_last_id;
+        ++_revision;
         return id;
     }
 
@@ -76,6 +77,11 @@ namespace elt::core {
         const auto position = index.value_or(size_after_detach);
         if (position > size_after_detach)
             return false;
+        if (same_parent) {
+            const auto current = std::find(target.begin(), target.end(), child);
+            if (current != target.end() && static_cast<std::size_t>(current - target.begin()) == position)
+                return true;
+        }
         if (!same_parent && target.size() == target.capacity()) {
             // Make room before changing the source list; grow geometrically.
             const auto available = target.max_size() - target.size();
@@ -87,6 +93,7 @@ namespace elt::core {
             std::erase(find(*owner)->_state._children, child);
         target.insert(target.begin() + static_cast<std::ptrdiff_t>(position), child);
         owner = parent;
+        ++_revision;
         return true;
     }
 
@@ -108,6 +115,7 @@ namespace elt::core {
             retired.push_back(std::move(_nodes.extract(*it).mapped()._control));
         for (const auto &control : retired)
             control->_events.close();
+        ++_revision;
         return true;
     }
 
@@ -115,7 +123,10 @@ namespace elt::core {
         auto *node = find(id);
         if (!node)
             return false;
-        node->_state._text = std::move(text);
+        if (node->_state._text != text) {
+            node->_state._text = std::move(text);
+            ++_revision;
+        }
         return true;
     }
 
@@ -123,8 +134,15 @@ namespace elt::core {
         auto *node = find(id);
         if (!node)
             return false;
-        node->_state._enabled = enabled;
+        if (node->_state._enabled != enabled) {
+            node->_state._enabled = enabled;
+            ++_revision;
+        }
         return true;
+    }
+
+    void uitree::touch() noexcept {
+        ++_revision;
     }
 
     std::weak_ptr<ctrl> uitree::weak_control(node_id id) const noexcept {

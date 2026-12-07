@@ -2,13 +2,18 @@
 
 namespace elt::ui {
 
-    void column::set_spacing(int padding, int gap) noexcept {
-        _padding = std::max(0, padding);
-        _gap = std::max(0, gap);
+    bool column::set_spacing(int padding, int gap) noexcept {
+        const int next_padding = std::max(0, padding);
+        const int next_gap = std::max(0, gap);
+        if (_padding == next_padding && _gap == next_gap)
+            return false;
+        _padding = next_padding;
+        _gap = next_gap;
+        return true;
     }
 
     elt::sz column::measure(core::ctrl_props, layout::constraints room, unsigned dpi,
-                             layout::children &children) const {
+                            layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
         const int pad = layout::scaled(_padding, dpi);
         const int px = std::min(pad, room._max_w / 2);

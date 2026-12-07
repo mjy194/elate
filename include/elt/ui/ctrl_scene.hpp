@@ -1,7 +1,7 @@
 #pragma once
 
-#include <elt/core/uitree.hpp>
 #include <elt/core/geom.hpp>
+#include <elt/core/uitree.hpp>
 
 namespace elt::ui {
 
@@ -35,6 +35,10 @@ namespace elt::ui {
             input_result key(const core::input::key_event &);
             std::optional<core::node_id> focused() const;
             bool window_focus(bool active);
+
+            const core::uitree &uitree() const noexcept {
+                return _uitree;
+            }
 
             const std::vector<arranged_ctrl> &frame() const noexcept {
                 return _frame;

@@ -37,8 +37,10 @@ namespace elt::ui {
                           return session->_host.next_task_delay();
                       },
                       [this, session] {
+                          const auto before = session->_host.uitree().revision();
                           session->_host.drain_ready_tasks();
-                          req_redraw();
+                          if (session->_host.uitree().revision() != before)
+                              req_redraw();
                       },
                       [session](gfx::painter &painter, elt::rect area) {
                           session->_scene->paint(painter, area);
