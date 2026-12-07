@@ -12,6 +12,13 @@ namespace elt::gfx {
     // A window frame's drawing commands, not an image or a per-control cache.
     class display_list final : public painter {
         public:
+            display_list() = default;
+            display_list(const display_list &);
+            display_list &operator=(const display_list &);
+            display_list(display_list &&) noexcept;
+            display_list &operator=(display_list &&) noexcept;
+            ~display_list() override = default;
+
             void fill(elt::rect, color) override;
             void stroke_rect(elt::rect, color, int width = 1) override;
             void draw_line(elt::pt, elt::pt, color, int width = 1) override;

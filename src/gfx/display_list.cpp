@@ -1,9 +1,33 @@
-#include <elt/gfx/display_list.hpp>
-
 #include <algorithm>
+#include <elt/gfx/display_list.hpp>
 #include <type_traits>
+#include <utility>
 
 namespace elt::gfx {
+
+    display_list::display_list(const display_list &other) : _open_clips(other._open_clips) {
+        _commands.reserve(other._commands.size() + other._open_clips);
+        _commands.assign(other._commands.begin(), other._commands.end());
+    }
+
+    display_list &display_list::operator=(const display_list &other) {
+        if (this == &other)
+            return *this;
+        display_list copy(other);
+        *this = std::move(copy);
+        return *this;
+    }
+
+    display_list::display_list(display_list &&other) noexcept
+        : _commands(std::move(other._commands)), _open_clips(std::exchange(other._open_clips, 0)) {}
+
+    display_list &display_list::operator=(display_list &&other) noexcept {
+        if (this == &other)
+            return *this;
+        _commands = std::move(other._commands);
+        _open_clips = std::exchange(other._open_clips, 0);
+        return *this;
+    }
 
     void display_list::reserve_for(std::size_t extra) {
         const std::size_t needed = _commands.size() + extra + _open_clips;
