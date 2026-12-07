@@ -8,17 +8,14 @@ namespace elt::ui {
     }
 
     void btn::on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds, unsigned dpi) const {
-        auto fill = bounds;
+        painter.fill(bounds, !props._enabled           ? gfx::color{204, 210, 222}
+                             : (_pressed || _key_held) ? gfx::color{23, 53, 124}
+                                                       : normal_fill);
         if (props._focused && props._enabled) {
             const auto line = std::min(layout::scaled(2, dpi), std::min(bounds.width(), bounds.height()) / 3);
-            if (line > 0) {
-                painter.fill(bounds, {243, 195, 61});
-                fill = {bounds._left + line, bounds._top + line, bounds._right - line, bounds._bottom - line};
-            }
+            if (line > 0)
+                painter.stroke_rect(bounds, {243, 195, 61}, line);
         }
-        painter.fill(fill, !props._enabled           ? gfx::color{204, 210, 222}
-                           : (_pressed || _key_held) ? gfx::color{23, 53, 124}
-                                                     : normal_fill);
         const int padding = std::min(layout::scaled(12, dpi), bounds.width() / 2);
         bounds._left += padding;
         bounds._right -= padding;

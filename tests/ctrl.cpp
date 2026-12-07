@@ -38,12 +38,25 @@ namespace {
                 _color = color;
             }
 
-            void text_centered(elt::rect area, std::string_view, gfx::color) override {
+            void stroke_rect(elt::rect area, gfx::color color, int width) override {
+                _stroke = area;
+                _stroke_color = color;
+                _stroke_width = width;
+            }
+
+            void draw_line(elt::pt, elt::pt, gfx::color, int) override {}
+
+            void draw_text(elt::rect area, std::string_view, gfx::color, gfx::text_align) override {
                 _text = area;
             }
 
-            std::optional<elt::rect> _fill, _text;
-            gfx::color _color{};
+            void push_clip(elt::rect) override {}
+
+            void pop_clip() override {}
+
+            std::optional<elt::rect> _fill, _stroke, _text;
+            gfx::color _color{}, _stroke_color{};
+            int _stroke_width = 0;
     };
 
     void constrained_btn() {
@@ -62,12 +75,15 @@ namespace {
         recording_painter painter;
         scene.paint(painter);
         check(painter._fill && painter._fill->_left == 10 && painter._fill->width() == 80, "paint uses arranged width");
+        check(!painter._stroke, "unfocused button has no focus ring");
         check(painter._text && painter._text->width() == 56, "12 px of padding per side");
         check(scene.hit({89, 10}) == id && !scene.hit({90, 10}), "right edge must be half-open");
 
         check(scene.pointer(ptr_phase::down, {89, 10})._handled, "pointer down");
         scene.paint(painter);
         check(painter._color._blue != btn::normal_fill._blue, "native button tracks press");
+        check(painter._stroke && *painter._stroke == *painter._fill && painter._stroke_width == 2,
+              "focused button strokes focus ring");
         scene.pointer(ptr_phase::move, {90, 10});
         scene.paint(painter);
         check(painter._color._blue == btn::normal_fill._blue, "moving outside clears visual press");

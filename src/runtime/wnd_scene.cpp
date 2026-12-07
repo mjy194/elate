@@ -52,7 +52,13 @@ namespace elt::runtime {
 
     void wnd_scene::paint(gfx::painter &target, elt::rect area) {
         layout(area);
-        _scene.paint(target);
+        elt::rect content = area;
+        if (custom())
+            content._top = make_frame(area).content_top();
+        {
+            const gfx::clip_guard clip(target, content);
+            _scene.paint(target);
+        }
         if (custom())
             make_frame(area).paint(target, _wnd.title(), _armed);
     }

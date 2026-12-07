@@ -12,7 +12,11 @@ namespace elt::gfx {
     class display_list final : public painter {
         public:
             void fill(elt::rect, color) override;
-            void text_centered(elt::rect, std::string_view, color) override;
+            void stroke_rect(elt::rect, color, int width = 1) override;
+            void draw_line(elt::pt, elt::pt, color, int width = 1) override;
+            void draw_text(elt::rect, std::string_view, color, text_align = text_align::left) override;
+            void push_clip(elt::rect) override;
+            void pop_clip() override;
             void replay(painter &) const;
 
         private:
@@ -21,13 +25,34 @@ namespace elt::gfx {
                     color _color;
             };
 
+            struct stroke_rect_cmd {
+                    elt::rect _area;
+                    color _color;
+                    int _width;
+            };
+
+            struct line_cmd {
+                    elt::pt _from;
+                    elt::pt _to;
+                    color _color;
+                    int _width;
+            };
+
             struct text_cmd {
                     elt::rect _area;
                     color _color;
+                    text_align _align;
                     std::string _text;
             };
 
-            std::vector<std::variant<fill_cmd, text_cmd>> _commands;
+            struct push_clip_cmd {
+                    elt::rect _area;
+            };
+
+            struct pop_clip_cmd {};
+
+            using command = std::variant<fill_cmd, stroke_rect_cmd, line_cmd, text_cmd, push_clip_cmd, pop_clip_cmd>;
+            std::vector<command> _commands;
     };
 
 }  // namespace elt::gfx
