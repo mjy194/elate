@@ -2,18 +2,19 @@
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/layout/column.hpp>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
 
 using namespace elt::core;
 
-#define CHECK(...)                                                                                     \
-    do {                                                                                               \
-        if (!(__VA_ARGS__)) {                                                                          \
-            std::cerr << "Failed at line " << __LINE__ << ": " << #__VA_ARGS__ << '\n';                \
-            std::exit(1);                                                                              \
-        }                                                                                              \
+#define CHECK(...)                                                                      \
+    do {                                                                                \
+        if (!(__VA_ARGS__)) {                                                           \
+            std::cerr << "Failed at line " << __LINE__ << ": " << #__VA_ARGS__ << '\n'; \
+            std::exit(1);                                                               \
+        }                                                                               \
     } while (false)
 
 namespace {
@@ -93,10 +94,22 @@ void uitree_operations() {
     CHECK(controls.revision() == rev + 1);
     CHECK(controls.set_enabled(text, false));
     CHECK(controls.revision() == rev + 2);
-    controls.touch();
-    CHECK(controls.revision() == rev + 3);
+    const auto col = controls.create(node_kind::column, elt::ui::make_ctrl(node_kind::column));
+    auto *col_ctrl = dynamic_cast<elt::ui::column *>(controls.control(col));
+    const auto col_weak = controls.weak_control(col);
+    CHECK(col_ctrl != nullptr);
+    rev = controls.revision();
+    CHECK(col_ctrl->set_spacing(40, 8));
+    CHECK(controls.revision() == rev + 1);
+    CHECK(!col_ctrl->set_spacing(40, 8));  // No-op spacing write.
+    CHECK(controls.revision() == rev + 1);
+    const auto col_hold = col_weak.lock();
+    CHECK(controls.remove(col));
+    rev = controls.revision();
+    CHECK(static_cast<elt::ui::column *>(col_hold.get())->set_spacing(10, 4));
+    CHECK(controls.revision() == rev);  // Retired control must not touch the tree.
     CHECK(controls.remove(panel));
-    CHECK(controls.revision() == rev + 4);
+    CHECK(controls.revision() == rev + 1);
     CHECK(controls.read(root)->_children.empty());
     CHECK(!controls.read(panel) && !controls.read(text));
     CHECK(!controls.set_text(text, "stale") && !controls.insert(root, text) && !controls.remove(text));

@@ -9,8 +9,10 @@ namespace elt::core {
     uitree::~uitree() {
         decltype(_nodes) nodes;
         nodes.swap(_nodes);
-        for (auto &[id, node] : nodes)
+        for (auto &[id, node] : nodes) {
+            node._control->_revision = nullptr;
             node._control->_events.close();
+        }
     }
 
     uitree::entry *uitree::find(node_id id) {
@@ -31,6 +33,7 @@ namespace elt::core {
         }
         const auto id = node_id{_last_id + 1};
         object->_id = id;
+        object->_revision = &_revision;
         _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object)});
         ++_last_id;
         ++_revision;
@@ -113,8 +116,10 @@ namespace elt::core {
             std::erase(find(*root->_state._parent)->_state._children, id);
         for (auto it = pending.rbegin(); it != pending.rend(); ++it)
             retired.push_back(std::move(_nodes.extract(*it).mapped()._control));
-        for (const auto &control : retired)
+        for (const auto &control : retired) {
+            control->_revision = nullptr;
             control->_events.close();
+        }
         ++_revision;
         return true;
     }
@@ -139,10 +144,6 @@ namespace elt::core {
             ++_revision;
         }
         return true;
-    }
-
-    void uitree::touch() noexcept {
-        ++_revision;
     }
 
     std::weak_ptr<ctrl> uitree::weak_control(node_id id) const noexcept {

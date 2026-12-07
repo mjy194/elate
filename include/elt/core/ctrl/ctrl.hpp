@@ -1,9 +1,10 @@
 #pragma once
 
+#include <cstdint>
 #include <elt/core/event/scope.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/core/input/key.hpp>
 #include <elt/core/node_id.hpp>
-#include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/layout/constraints.hpp>
 #include <string_view>
@@ -46,7 +47,7 @@ namespace elt::core {
             }
 
             virtual elt::sz measure(ctrl_props, ui::layout::constraints, unsigned dpi,
-                                     ui::layout::children &) const = 0;
+                                    ui::layout::children &) const = 0;
 
             virtual void arrange(elt::rect, unsigned dpi, ui::layout::children &) const {}
 
@@ -72,10 +73,17 @@ namespace elt::core {
                 return false;
             }
 
+        protected:
+            void mark_dirty() noexcept {
+                if (_revision)
+                    ++(*_revision);
+            }
+
         private:
             friend class uitree;
             event_scope _events;
             node_id _id{};
+            std::uint64_t *_revision{};
     };
 
 }  // namespace elt::core

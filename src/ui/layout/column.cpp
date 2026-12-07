@@ -9,6 +9,7 @@ namespace elt::ui {
             return false;
         _padding = next_padding;
         _gap = next_gap;
+        mark_dirty();
         return true;
     }
 
