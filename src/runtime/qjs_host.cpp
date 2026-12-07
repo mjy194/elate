@@ -5,7 +5,6 @@
 #include <cmath>
 #include <elt/runtime/qjs_host.hpp>
 #include <elt/ui/ctrl/factory.hpp>
-#include <elt/ui/layout/column.hpp>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -24,9 +23,11 @@ namespace elt::runtime {
 
             JSRuntime *_runtime = nullptr;
             JSContext *_ctx = nullptr;
+            core::type_registry _registry;
             core::uitree _uitree;
             node_id _root = _uitree.create(node_kind::view, ui::make_ctrl(node_kind::view));
             ui::ctrl_scene _controls{_uitree, _root};
+            std::map<node_id, core::type_id> _node_types;
             std::map<int, timer> _timers;
             std::set<std::pair<clock::time_point, int>> _schedule;
             int _timer_id = 0;
@@ -49,7 +50,7 @@ namespace elt::runtime {
                 cancel,
                 report,
                 configure_window,
-                spacing,
+                set_prop,
                 on_click,
                 begin_commit,
                 end_commit
@@ -92,6 +93,8 @@ namespace elt::runtime {
             };
 
             impl() {
+                ui::register_builtin_ctrls(_registry);
+                _node_types.emplace(_root, *_registry.find("view"));
                 _runtime = JS_NewRuntime();
                 if (!_runtime)
                     throw std::bad_alloc{};
@@ -159,7 +162,7 @@ namespace elt::runtime {
                 register_fn(bridge._value, "text", 2, text);
                 register_fn(bridge._value, "enabled", 2, enabled);
                 register_fn(bridge._value, "reportError", 1, report);
-                register_fn(bridge._value, "spacing", 3, spacing);
+                register_fn(bridge._value, "setProp", 3, set_prop);
                 register_fn(bridge._value, "onClick", 2, on_click);
                 register_fn(bridge._value, "beginCommit", 0, begin_commit);
                 register_fn(bridge._value, "endCommit", 0, end_commit);
@@ -236,7 +239,7 @@ namespace elt::runtime {
                     // An uncommitted subtree is reclaimed from its root, regardless
                     // of the order in which QuickJS finalized its child wrappers.
                     if (id && *id != _root && !_uitree.inspect(*id)->_parent)
-                        _uitree.remove(*id);
+                        remove_subtree(*id);
                 }
             }
 
@@ -247,8 +250,10 @@ namespace elt::runtime {
                         children.push_back(child);
                 }
                 _uitree.remove(id);
-                for (const auto child : children)
+                for (const auto child : children) {
                     _clicks.erase(child);
+                    _node_types.erase(child);
+                }
             }
 
             static JSValue bridge_call(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) {
@@ -260,21 +265,19 @@ namespace elt::runtime {
                     switch (op) {
                         case create: {
                             const auto name = string(ctx, arg(0));
-                            node_kind kind;
-                            if (name == "view")
-                                kind = node_kind::view;
-                            else if (name == "text")
-                                kind = node_kind::text;
-                            else if (name == "button")
-                                kind = node_kind::button;
-                            else if (name == "column")
-                                kind = node_kind::column;
-                            else
+                            const auto type = self._registry.find(name);
+                            if (!type)
                                 throw std::invalid_argument("unsupported Elate control: " + name);
-                            const auto id = self._uitree.create(kind, ui::make_ctrl(kind));
+                            const auto kind = name == "view"     ? node_kind::view
+                                              : name == "text"   ? node_kind::text
+                                              : name == "button" ? node_kind::button
+                                                                 : node_kind::column;
+                            const auto id = self._uitree.create(kind, self._registry.get(*type)->_create());
                             try {
+                                self._node_types.emplace(id, *type);
                                 return self.wrap(id);
                             } catch (...) {
+                                self._node_types.erase(id);
                                 self._uitree.remove(id);
                                 throw;
                             }
@@ -333,21 +336,51 @@ namespace elt::runtime {
                         case end_commit:
                             self._committing = false;
                             return JS_UNDEFINED;
-                        case spacing: {
-                            auto read_length = [&](int index) {
-                                double value{};
-                                if (JS_ToFloat64(ctx, &value, arg(index)) < 0)
-                                    fail(ctx);
-                                if (!std::isfinite(value) || value < 0 || value > 32767)
-                                    throw std::invalid_argument("spacing must be between 0 and 32767");
-                                return static_cast<int>(std::round(value));
-                            };
-                            const int padding = read_length(1);
-                            const int gap = read_length(2);
-                            auto *object = dynamic_cast<ui::column *>(self._uitree.control(self.read_control(arg(0))));
-                            if (!object)
-                                throw std::invalid_argument("spacing requires a column");
-                            object->set_spacing(padding, gap);
+                        case set_prop: {
+                            const auto id = self.read_control(arg(0));
+                            const auto prop_name = string(ctx, arg(1));
+                            const auto type_it = self._node_types.find(id);
+                            const auto *prop = type_it == self._node_types.end()
+                                                   ? nullptr
+                                                   : self._registry.find_prop(type_it->second, prop_name);
+                            if (!prop)
+                                throw std::invalid_argument("unsupported Elate property: " + prop_name);
+                            prop_value value = false;
+                            switch (prop->_kind) {
+                                case prop_kind::boolean: {
+                                    const auto flag = JS_ToBool(ctx, arg(2));
+                                    if (flag < 0)
+                                        return JS_EXCEPTION;
+                                    value = (flag != 0);
+                                    break;
+                                }
+                                case prop_kind::integer: {
+                                    double raw{};
+                                    if (JS_ToFloat64(ctx, &raw, arg(2)) < 0)
+                                        return JS_EXCEPTION;
+                                    const double lo = static_cast<double>(std::numeric_limits<int>::min());
+                                    const double hi = static_cast<double>(std::numeric_limits<int>::max());
+                                    if (!std::isfinite(raw) || raw < lo || raw > hi)
+                                        throw std::invalid_argument("integer property out of range");
+                                    value = static_cast<int>(std::round(raw));
+                                    break;
+                                }
+                                case prop_kind::number: {
+                                    double raw{};
+                                    if (JS_ToFloat64(ctx, &raw, arg(2)) < 0)
+                                        return JS_EXCEPTION;
+                                    if (!std::isfinite(raw))
+                                        throw std::invalid_argument("numeric property must be finite");
+                                    value = raw;
+                                    break;
+                                }
+                                case prop_kind::text:
+                                    value = string(ctx, arg(2));
+                                    break;
+                                case prop_kind::color:
+                                    throw std::invalid_argument("color property conversion not yet supported in JS");
+                            }
+                            self._uitree.apply_prop(id, *prop, value);
                             return JS_UNDEFINED;
                         }
                         case text: {
