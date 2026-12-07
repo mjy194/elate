@@ -7,6 +7,7 @@
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <limits>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -27,6 +28,7 @@ namespace elt::runtime {
             node_id _root = _uitree.create(node_kind::view, ui::make_ctrl(node_kind::view));
             ui::ctrl_scene _controls{_uitree, _root};
             std::map<int, timer> _timers;
+            std::set<std::pair<clock::time_point, int>> _schedule;
             int _timer_id = 0;
             std::string _reported_error;
             std::string _window_title{"Elate"};
@@ -343,7 +345,8 @@ namespace elt::runtime {
                             auto *object = dynamic_cast<ui::column *>(self._uitree.control(self.read_control(arg(0))));
                             if (!object)
                                 throw std::invalid_argument("spacing requires a column");
-                            object->set_spacing(padding, gap);
+                            if (object->set_spacing(padding, gap))
+                                self._uitree.touch();
                             return JS_UNDEFINED;
                         }
                         case text: {
@@ -373,10 +376,15 @@ namespace elt::runtime {
                             if (self._timer_id == std::numeric_limits<int>::max())
                                 throw std::overflow_error("timer ID exhausted");
                             const auto id = ++self._timer_id;
-                            self._timers.emplace(
-                                id,
-                                timer{clock::now() + std::chrono::milliseconds(static_cast<int>(ms)), JS_UNDEFINED});
-                            self._timers.at(id)._callback = JS_DupValue(ctx, arg(0));
+                            const auto due = clock::now() + std::chrono::milliseconds(static_cast<int>(ms));
+                            auto it = self._timers.emplace(id, timer{due, JS_UNDEFINED}).first;
+                            try {
+                                self._schedule.emplace(due, id);
+                            } catch (...) {
+                                self._timers.erase(it);
+                                throw;
+                            }
+                            it->second._callback = JS_DupValue(ctx, arg(0));
                             return JS_NewInt32(ctx, id);
                         }
                         case cancel: {
@@ -384,6 +392,7 @@ namespace elt::runtime {
                             if (JS_ToInt32(ctx, &id, arg(0)) < 0)
                                 return JS_EXCEPTION;
                             if (auto item = self._timers.find(id); item != self._timers.end()) {
+                                self._schedule.erase({item->second._due, id});
                                 JS_FreeValue(ctx, item->second._callback);
                                 self._timers.erase(item);
                             }
@@ -420,12 +429,6 @@ namespace elt::runtime {
                 return JS_ThrowInternalError(ctx, "unknown Elate bridge operation");
             }
 
-            auto next_timer() const {
-                return std::min_element(_timers.begin(), _timers.end(), [](const auto &a, const auto &b) {
-                    return a.second._due < b.second._due;
-                });
-            }
-
             void drain() {
                 for (unsigned steps = 0; steps < 10000; ++steps) {
                     if (!_committing)
@@ -438,9 +441,10 @@ namespace elt::runtime {
                         fail(job_ctx);
                     if (job > 0)
                         continue;
-                    const auto next = next_timer();
-                    if (next == _timers.end() || next->second._due > clock::now())
+                    if (_schedule.empty() || _schedule.begin()->first > clock::now())
                         return;
+                    const auto next = _timers.find(_schedule.begin()->second);
+                    _schedule.erase(_schedule.begin());
                     js_value callback{_ctx, next->second._callback};
                     _timers.erase(next);
                     js_value result{_ctx, checked(JS_Call(_ctx, callback._value, JS_UNDEFINED, 0, nullptr))};
@@ -506,10 +510,10 @@ namespace elt::runtime {
         if ((_impl->_reclaim && !_impl->_committing) || JS_IsJobPending(_impl->_runtime) ||
             !_impl->_reported_error.empty())
             return milliseconds::zero();
-        const auto next = _impl->next_timer();
-        if (next == _impl->_timers.end())
+        if (_impl->_schedule.empty())
             return std::nullopt;
-        return std::max(milliseconds::zero(), ceil<milliseconds>(next->second._due - impl::clock::now()));
+        return std::max(milliseconds::zero(),
+                        ceil<milliseconds>(_impl->_schedule.begin()->first - impl::clock::now()));
     }
 
 }  // namespace elt::runtime
