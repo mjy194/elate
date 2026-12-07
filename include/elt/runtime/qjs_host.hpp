@@ -4,6 +4,7 @@
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/wnd.hpp>
+#include <functional>
 #include <memory>
 #include <string_view>
 
@@ -21,9 +22,11 @@ namespace elt::runtime {
             core::node_id root() const;
             ui::ctrl_scene &controls();
             void evaluate(std::string_view trusted_script);
-            // The V1 host has one native window; its creation options then become immutable.
+            // The V1 host has one native window; creation-only options then become immutable.
             ui::wnd_decor take_window_decor();
             std::string_view window_title() const noexcept;
+            elt::szf window_client_sz() const noexcept;
+            void on_window_title(std::function<void(std::string_view)>);
             bool click(core::node_id id);
             void collect_garbage();  // At a host boundary, never inside a JS callback.
             bool committing() const noexcept;

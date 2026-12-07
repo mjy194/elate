@@ -34,7 +34,6 @@ const report = error => {
 ${error.stack}` : message);
 };
 
-
 const renderer = Reconciler({
   rendererPackageName: 'elate',
   rendererVersion: '0.1.0',
@@ -104,11 +103,13 @@ const renderer = Reconciler({
 });
 
 const container = renderer.createContainer(host.root, ConcurrentRoot, null, false, null, '',
-                                             report, report, report, noop);
+                                           report, report, report, noop);
 export function render(element) { renderer.updateContainer(element, container, null, null); }
 
 // One top-level native window per host in V1. Apply options only after the render commits.
-export function Window({ title = 'Elate', decorations = 'custom', children }) {
-  useLayoutEffect(() => { elt.window.configure(title, decorations); }, [title, decorations]);
+export function Window({ title = 'Elate', decorations = 'custom', width, height, children }) {
+  useLayoutEffect(() => {
+    elt.window.configure(title, decorations, width, height);
+  }, [title, decorations, width, height]);
   return children;
 }

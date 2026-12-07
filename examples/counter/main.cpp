@@ -24,15 +24,52 @@ int main(int argc, char **argv) {
         elt::runtime::qjs_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);
-        check(ui.take_window_decor() == elt::ui::wnd_decor::custom && ui.window_title() == "Elate | React Counter",
-              "React window did not provide the title and default custom frame");
+        check(ui.take_window_decor() == elt::ui::wnd_decor::custom && ui.window_title() == "Elate | React Counter" &&
+                  ui.window_client_sz() == elt::szf{640, 480},
+              "React window did not provide the title, default size and custom frame");
+        std::string observed_title;
+        int title_updates = 0;
+        ui.on_window_title([&](std::string_view next_title) {
+            observed_title = std::string(next_title);
+            ++title_updates;
+        });
         ui.evaluate(R"(
             elt.window.configure('Elate | React Counter', 'custom');
-            let changeRejected = false;
-            try { elt.window.configure('Elate | React Counter', 'system'); }
-            catch (_) { changeRejected = true; }
-            if (!changeRejected) throw Error('decoration changed after native creation');
+            elt.window.configure('Elate | Dynamic Title', 'custom');
+            elt.window.configure('Elate | Dynamic Title', 'custom', 640, 480);
+            let decorRejected = false;
+            try { elt.window.configure('Elate | Dynamic Title', 'system'); }
+            catch (_) { decorRejected = true; }
+            if (!decorRejected) throw Error('decoration changed after native creation');
+            let sizeRejected = false;
+            try { elt.window.configure('Elate | Dynamic Title', 'custom', 800, 600); }
+            catch (_) { sizeRejected = true; }
+            if (!sizeRejected) throw Error('initial size changed after native creation');
         )");
+        check(ui.window_title() == "Elate | Dynamic Title" && observed_title == "Elate | Dynamic Title" &&
+                  title_updates == 1,
+              "dynamic window title update did not propagate exactly once");
+        {
+            elt::runtime::qjs_host sized;
+            sized.evaluate(R"(
+                elt.window.configure('Sized Window', 'system', 800, 600);
+                for (const bad of [
+                    () => elt.window.configure('Bad', 'system', 800),
+                    () => elt.window.configure('Bad', 'system', undefined, 600),
+                    () => elt.window.configure('Bad', 'system', 0, 600),
+                    () => elt.window.configure('Bad', 'system', 800, 20000),
+                    () => elt.window.configure('Bad', 'system', NaN, 600),
+                ]) {
+                    let rejected = false;
+                    try { bad(); }
+                    catch (_) { rejected = true; }
+                    if (!rejected) throw Error('invalid window size was accepted');
+                }
+            )");
+            check(sized.take_window_decor() == elt::ui::wnd_decor::system && sized.window_title() == "Sized Window" &&
+                      sized.window_client_sz() == elt::szf{800, 600},
+                  "custom initial window size was not preserved");
+        }
         const auto roots = tree.read(ui.root())->_children;
         check(roots.size() == 1, "React did not mount a single root");
         const auto view = roots.front();
@@ -78,7 +115,7 @@ int main(int argc, char **argv) {
         ui.evaluate(R"(
             var elateProbe = globalThis.__elateReactHost;
             if (typeof elateProbe.root !== 'object' || typeof setTimeout !== 'function'
-                  || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function')
+                    || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function')
                 throw Error('expected an opaque React bridge and independent host APIs');
 
             (() => {

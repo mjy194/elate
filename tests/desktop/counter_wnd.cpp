@@ -35,6 +35,22 @@ namespace {
         wnd.close();
         require(closed == 1, "closed was delivered twice");
     }
+
+    void verify_window_config() {
+        auto wnd = elt::wnd::create(R"(
+            elt.window.configure('Elate Initial Size', 'none', 320, 200);
+            setTimeout(() => elt.window.configure('Elate Dynamic Title', 'none', 320, 200), 10);
+        )");
+        require(wnd.title() == "Elate Initial Size" && wnd.client_sz() == elt::szf{320, 200},
+                "create(bundle) ignored initial window size or title");
+        auto redraw = wnd.on<ev::redraw>([&](const auto &) {
+            if (wnd.title() == "Elate Dynamic Title")
+                wnd.close();
+        });
+        wnd.show();
+        require(elt::run(wnd) == 0 && wnd.title() == "Elate Dynamic Title",
+                "dynamic JS title update did not reach native window");
+    }
 }  // namespace
 
 int test_counter_wnd(std::string_view bundle, std::string_view mode) {
@@ -135,6 +151,7 @@ int test_counter_wnd(std::string_view bundle, std::string_view mode) {
     require(elt::run(wnd) == 0 && closes == 2 && second_listener == 2 && closed == 1,
             "close refusal or final notification failed");
     verify_default_close(bundle);
+    verify_window_config();
     std::cout << "Window API: create/show/run, input, close refusal, default close and subscriptions passed\n";
     return 0;
 }

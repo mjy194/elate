@@ -87,7 +87,7 @@ namespace elt::ui {
 
         private:
             friend int elt::run(wnd &);
-            wnd(std::shared_ptr<runtime::react_window>, wnd_decor);
+            wnd(std::shared_ptr<runtime::react_window>, wnd_decor, elt::szf);
             void bind_desktop(runtime::desktop_hooks, std::function<void(const wnd_event &)>);
             core::event_target event_target() const noexcept;
 
