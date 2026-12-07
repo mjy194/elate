@@ -345,8 +345,7 @@ namespace elt::runtime {
                             auto *object = dynamic_cast<ui::column *>(self._uitree.control(self.read_control(arg(0))));
                             if (!object)
                                 throw std::invalid_argument("spacing requires a column");
-                            if (object->set_spacing(padding, gap))
-                                self._uitree.touch();
+                            object->set_spacing(padding, gap);
                             return JS_UNDEFINED;
                         }
                         case text: {
@@ -512,8 +511,7 @@ namespace elt::runtime {
             return milliseconds::zero();
         if (_impl->_schedule.empty())
             return std::nullopt;
-        return std::max(milliseconds::zero(),
-                        ceil<milliseconds>(_impl->_schedule.begin()->first - impl::clock::now()));
+        return std::max(milliseconds::zero(), ceil<milliseconds>(_impl->_schedule.begin()->first - impl::clock::now()));
     }
 
 }  // namespace elt::runtime
