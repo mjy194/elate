@@ -39,12 +39,24 @@ namespace {
     void verify_window_config() {
         auto wnd = elt::wnd::create(R"(
             elt.window.configure('Elate Initial Size', 'none', 320, 200);
-            setTimeout(() => elt.window.configure('Elate Dynamic Title', 'none', 320, 200), 10);
+            const host = globalThis.__elateReactHost;
+            const col = host.create('column');
+            const btn = host.create('button');
+            host.move(host.root, col);
+            host.move(col, btn);
+            host.onClick(btn, () => elt.window.configure('Elate Dynamic Title', 'none', 320, 200));
         )");
         require(wnd.title() == "Elate Initial Size" && wnd.client_sz() == elt::szf{320, 200},
                 "create(bundle) ignored initial window size or title");
+        int step = 0;
         auto redraw = wnd.on<ev::redraw>([&](const auto &) {
-            if (wnd.title() == "Elate Dynamic Title")
+            if (step == 0) {
+                step = 1;
+                driver::key("Elate Initial Size", key_code::tab, true);
+                driver::key("Elate Initial Size", key_code::tab, false);
+                driver::key("Elate Initial Size", key_code::enter, true);
+                driver::key("Elate Initial Size", key_code::enter, false);
+            } else if (wnd.title() == "Elate Dynamic Title")
                 wnd.close();
         });
         wnd.show();
