@@ -115,12 +115,25 @@ int main(int argc, char **argv) {
         ui.evaluate(R"(
             var elateProbe = globalThis.__elateReactHost;
             if (typeof elateProbe.root !== 'object' || typeof setTimeout !== 'function'
-                    || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function')
+                    || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function'
+                    || typeof elateProbe.setProp !== 'function')
                 throw Error('expected an opaque React bridge and independent host APIs');
 
             (() => {
                 const column = elateProbe.create('column');
                 const button = elateProbe.create('button');
+                elateProbe.setProp(column, 'padding', 12);
+                elateProbe.setProp(column, 'gap', 4);
+                for (const bad of [
+                    () => elateProbe.setProp(column, 'unknown', 1),
+                    () => elateProbe.setProp(column, 'padding', -1),
+                    () => elateProbe.setProp(button, 'padding', 4),
+                ]) {
+                    let badPropRejected = false;
+                    try { bad(); }
+                    catch (_) { badPropRejected = true; }
+                    if (!badPropRejected) throw Error('invalid setProp call was accepted');
+                }
                 elateProbe.move(column, button);
                 column.probe = () => column;
                 button.probe = () => button;

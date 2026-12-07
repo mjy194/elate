@@ -4,6 +4,10 @@ add_test(NAME elate.core.uitree COMMAND elate_core_tests uitree)
 add_test(NAME elate.core.counter COMMAND elate_core_tests counter)
 add_test(NAME elate.core.events COMMAND elate_core_tests events)
 
+add_executable(elate_prop_registry_tests prop_registry.cpp)
+target_link_libraries(elate_prop_registry_tests PRIVATE Elate::ui)
+add_test(NAME elate.core.prop_registry COMMAND elate_prop_registry_tests)
+
 add_executable(elate_ctrl_tests ctrl.cpp)
 target_link_libraries(elate_ctrl_tests PRIVATE Elate::ui)
 add_test(NAME elate.ui.ctrl COMMAND elate_ctrl_tests)
