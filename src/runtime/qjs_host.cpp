@@ -27,7 +27,6 @@ namespace elt::runtime {
             core::uitree _uitree;
             node_id _root = _uitree.create(node_kind::view, ui::make_ctrl(node_kind::view));
             ui::ctrl_scene _controls{_uitree, _root};
-            std::map<node_id, core::type_id> _node_types;
             std::map<int, timer> _timers;
             std::set<std::pair<clock::time_point, int>> _schedule;
             int _timer_id = 0;
@@ -51,6 +50,7 @@ namespace elt::runtime {
                 report,
                 configure_window,
                 set_prop,
+                set_props,
                 on_click,
                 begin_commit,
                 end_commit
@@ -94,7 +94,6 @@ namespace elt::runtime {
 
             impl() {
                 ui::register_builtin_ctrls(_registry);
-                _node_types.emplace(_root, *_registry.find("view"));
                 _runtime = JS_NewRuntime();
                 if (!_runtime)
                     throw std::bad_alloc{};
@@ -163,6 +162,7 @@ namespace elt::runtime {
                 register_fn(bridge._value, "enabled", 2, enabled);
                 register_fn(bridge._value, "reportError", 1, report);
                 register_fn(bridge._value, "setProp", 3, set_prop);
+                register_fn(bridge._value, "setProps", 2, set_props);
                 register_fn(bridge._value, "onClick", 2, on_click);
                 register_fn(bridge._value, "beginCommit", 0, begin_commit);
                 register_fn(bridge._value, "endCommit", 0, end_commit);
@@ -181,6 +181,40 @@ namespace elt::runtime {
                 };
                 const std::unique_ptr<const char, decltype(release)> hold(s, release);
                 return std::string(s, len);
+            }
+
+            static prop_value convert_prop(JSContext *ctx, const prop_desc &prop, JSValueConst raw_val) {
+                switch (prop._kind) {
+                    case prop_kind::boolean: {
+                        const auto flag = JS_ToBool(ctx, raw_val);
+                        if (flag < 0)
+                            fail(ctx);
+                        return flag != 0;
+                    }
+                    case prop_kind::integer: {
+                        double raw{};
+                        if (JS_ToFloat64(ctx, &raw, raw_val) < 0)
+                            fail(ctx);
+                        const double lo = static_cast<double>(std::numeric_limits<int>::min());
+                        const double hi = static_cast<double>(std::numeric_limits<int>::max());
+                        if (!std::isfinite(raw) || raw < lo || raw > hi || !prop_in_range(prop, raw))
+                            throw std::invalid_argument("integer property out of range");
+                        return static_cast<int>(std::round(raw));
+                    }
+                    case prop_kind::number: {
+                        double raw{};
+                        if (JS_ToFloat64(ctx, &raw, raw_val) < 0)
+                            fail(ctx);
+                        if (!std::isfinite(raw) || !prop_in_range(prop, raw))
+                            throw std::invalid_argument("numeric property out of range");
+                        return raw;
+                    }
+                    case prop_kind::text:
+                        return string(ctx, raw_val);
+                    case prop_kind::color:
+                        throw std::invalid_argument("color property conversion not yet supported in JS");
+                }
+                throw std::invalid_argument("unsupported Elate property kind");
             }
 
             [[noreturn]] static void fail(JSContext *ctx) {
@@ -250,10 +284,8 @@ namespace elt::runtime {
                         children.push_back(child);
                 }
                 _uitree.remove(id);
-                for (const auto child : children) {
+                for (const auto child : children)
                     _clicks.erase(child);
-                    _node_types.erase(child);
-                }
             }
 
             static JSValue bridge_call(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) {
@@ -272,12 +304,10 @@ namespace elt::runtime {
                                               : name == "text"   ? node_kind::text
                                               : name == "button" ? node_kind::button
                                                                  : node_kind::column;
-                            const auto id = self._uitree.create(kind, self._registry.get(*type)->_create());
+                            const auto id = self._uitree.create(kind, self._registry.get(*type)->_create(), *type);
                             try {
-                                self._node_types.emplace(id, *type);
                                 return self.wrap(id);
                             } catch (...) {
-                                self._node_types.erase(id);
                                 self._uitree.remove(id);
                                 throw;
                             }
@@ -339,48 +369,49 @@ namespace elt::runtime {
                         case set_prop: {
                             const auto id = self.read_control(arg(0));
                             const auto prop_name = string(ctx, arg(1));
-                            const auto type_it = self._node_types.find(id);
-                            const auto *prop = type_it == self._node_types.end()
-                                                   ? nullptr
-                                                   : self._registry.find_prop(type_it->second, prop_name);
+                            const auto *prop = self._registry.find_prop(self._uitree.type_of(id), prop_name);
                             if (!prop)
                                 throw std::invalid_argument("unsupported Elate property: " + prop_name);
-                            prop_value value = false;
-                            switch (prop->_kind) {
-                                case prop_kind::boolean: {
-                                    const auto flag = JS_ToBool(ctx, arg(2));
-                                    if (flag < 0)
-                                        return JS_EXCEPTION;
-                                    value = (flag != 0);
-                                    break;
-                                }
-                                case prop_kind::integer: {
-                                    double raw{};
-                                    if (JS_ToFloat64(ctx, &raw, arg(2)) < 0)
-                                        return JS_EXCEPTION;
-                                    const double lo = static_cast<double>(std::numeric_limits<int>::min());
-                                    const double hi = static_cast<double>(std::numeric_limits<int>::max());
-                                    if (!std::isfinite(raw) || raw < lo || raw > hi)
-                                        throw std::invalid_argument("integer property out of range");
-                                    value = static_cast<int>(std::round(raw));
-                                    break;
-                                }
-                                case prop_kind::number: {
-                                    double raw{};
-                                    if (JS_ToFloat64(ctx, &raw, arg(2)) < 0)
-                                        return JS_EXCEPTION;
-                                    if (!std::isfinite(raw))
-                                        throw std::invalid_argument("numeric property must be finite");
-                                    value = raw;
-                                    break;
-                                }
-                                case prop_kind::text:
-                                    value = string(ctx, arg(2));
-                                    break;
-                                case prop_kind::color:
-                                    throw std::invalid_argument("color property conversion not yet supported in JS");
+                            const auto value = convert_prop(ctx, *prop, arg(2));
+                            self._uitree.set_prop(self._registry, id, prop_name, value);
+                            return JS_UNDEFINED;
+                        }
+                        case set_props: {
+                            const auto id = self.read_control(arg(0));
+                            const auto bag = arg(1);
+                            if (!JS_IsObject(bag))
+                                throw std::invalid_argument("setProps requires an object");
+                            const auto type = self._uitree.type_of(id);
+                            JSPropertyEnum *props = nullptr;
+                            uint32_t count = 0;
+                            if (JS_GetOwnPropertyNames(ctx, &props, &count, bag,
+                                                       JS_GPN_STRING_MASK | JS_GPN_ENUM_ONLY) < 0)
+                                fail(ctx);
+                            struct prop_enum_guard {
+                                    JSContext *_ctx;
+                                    JSPropertyEnum *_props;
+                                    uint32_t _count;
+
+                                    ~prop_enum_guard() {
+                                        for (uint32_t i = 0; i < _count; ++i)
+                                            JS_FreeAtom(_ctx, _props[i].atom);
+                                        js_free(_ctx, _props);
+                                    }
+                            } guard{ctx, props, count};
+
+                            std::vector<std::pair<std::string, prop_value>> pending;
+                            pending.reserve(count);
+                            for (uint32_t i = 0; i < count; ++i) {
+                                js_value key_val{ctx, self.checked(JS_AtomToString(ctx, props[i].atom))};
+                                auto prop_name = string(ctx, key_val._value);
+                                const auto *prop = self._registry.find_prop(type, prop_name);
+                                if (!prop)
+                                    throw std::invalid_argument("unsupported Elate property: " + prop_name);
+                                js_value raw_val{ctx, self.checked(JS_GetProperty(ctx, bag, props[i].atom))};
+                                pending.emplace_back(std::move(prop_name), convert_prop(ctx, *prop, raw_val._value));
                             }
-                            self._uitree.apply_prop(id, *prop, value);
+                            for (const auto &[prop_name, value] : pending)
+                                self._uitree.set_prop(self._registry, id, prop_name, value);
                             return JS_UNDEFINED;
                         }
                         case text: {
