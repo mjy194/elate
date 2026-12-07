@@ -42,7 +42,7 @@ namespace elt::render::gdi {
     }
 
     void painter::fill(elt::rect r, gfx::color c) {
-        if (r.empty())
+        if (_blocked_clips > 0 || r.empty())
             return;
         RECT native{r._left, r._top, r._right, r._bottom};
         SetDCBrushColor(_dc, RGB(c._red, c._green, c._blue));
@@ -50,9 +50,9 @@ namespace elt::render::gdi {
     }
 
     void painter::stroke_rect(elt::rect r, gfx::color c, int width) {
-        if (width <= 0 || r.empty())
+        if (_blocked_clips > 0 || width <= 0 || r.empty())
             return;
-        if (width * 2 >= r.width() || width * 2 >= r.height()) {
+        if (width >= r.width() - width || width >= r.height() - width) {
             fill(r, c);
             return;
         }
@@ -63,7 +63,7 @@ namespace elt::render::gdi {
     }
 
     void painter::draw_line(elt::pt a, elt::pt b, gfx::color c, int width) {
-        if (width <= 0)
+        if (_blocked_clips > 0 || width <= 0)
             return;
         const COLORREF rgb = RGB(c._red, c._green, c._blue);
         HPEN custom = nullptr;
@@ -86,7 +86,7 @@ namespace elt::render::gdi {
     }
 
     void painter::draw_text(elt::rect r, std::string_view text, gfx::color c, gfx::text_align align) {
-        if (text.empty() || r.empty())
+        if (_blocked_clips > 0 || text.empty() || r.empty())
             return;
         const auto n = static_cast<int>(text.size());
         const auto length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), n, nullptr, 0);
@@ -112,23 +112,29 @@ namespace elt::render::gdi {
     }
 
     void painter::push_clip(elt::rect r) {
+        _clips.reserve(_clips.size() + 1);
         const int saved = SaveDC(_dc);
-        _clips.push_back(saved);
-        if (!saved)
-            return;
-        if (r.empty())
-            IntersectClipRect(_dc, 0, 0, 0, 0);
-        else
-            IntersectClipRect(_dc, r._left, r._top, r._right, r._bottom);
+        bool blocked = !saved;
+        if (saved) {
+            const int region = r.empty() ? IntersectClipRect(_dc, 0, 0, 0, 0)
+                                         : IntersectClipRect(_dc, r._left, r._top, r._right, r._bottom);
+            if (region == ERROR)
+                blocked = true;
+        }
+        _clips.push_back({saved, blocked});
+        if (blocked)
+            ++_blocked_clips;
     }
 
-    void painter::pop_clip() {
+    void painter::pop_clip() noexcept {
         if (_clips.empty())
             return;
-        const int saved = _clips.back();
+        const auto entry = _clips.back();
         _clips.pop_back();
-        if (saved)
-            RestoreDC(_dc, saved);
+        if (entry._blocked)
+            --_blocked_clips;
+        if (entry._saved)
+            RestoreDC(_dc, entry._saved);
     }
 
     void paint_buffered(HDC destination, int w, int h, const std::function<void(HDC)> &draw) {

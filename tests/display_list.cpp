@@ -46,7 +46,7 @@ namespace {
                 _steps += '[';
             }
 
-            void pop_clip() override {
+            void pop_clip() noexcept override {
                 _steps += ']';
             }
 
@@ -56,6 +56,7 @@ namespace {
 
 int main() {
     display_list frame;
+    frame.pop_clip();  // empty-stack pop is a safe no-op
     {
         const clip_guard clip(frame, {0, 0, 100, 100});
         frame.fill({1, 2, 10, 20}, {10, 0, 0});

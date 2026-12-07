@@ -52,7 +52,7 @@ namespace {
 
             void push_clip(elt::rect) override {}
 
-            void pop_clip() override {}
+            void pop_clip() noexcept override {}
 
             std::optional<elt::rect> _fill, _stroke, _text;
             gfx::color _color{}, _stroke_color{};

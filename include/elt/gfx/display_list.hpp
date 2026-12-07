@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
 #include <string>
@@ -16,7 +17,7 @@ namespace elt::gfx {
             void draw_line(elt::pt, elt::pt, color, int width = 1) override;
             void draw_text(elt::rect, std::string_view, color, text_align = text_align::left) override;
             void push_clip(elt::rect) override;
-            void pop_clip() override;
+            void pop_clip() noexcept override;
             void replay(painter &) const;
 
         private:
@@ -52,7 +53,11 @@ namespace elt::gfx {
             struct pop_clip_cmd {};
 
             using command = std::variant<fill_cmd, stroke_rect_cmd, line_cmd, text_cmd, push_clip_cmd, pop_clip_cmd>;
+
+            void reserve_for(std::size_t extra);
+
             std::vector<command> _commands;
+            std::size_t _open_clips = 0;
     };
 
 }  // namespace elt::gfx

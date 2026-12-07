@@ -25,14 +25,13 @@ namespace elt::render::x11 {
             void stroke_rect(elt::rect, rgb, int width = 1) override;
             void draw_line(elt::pt, elt::pt, rgb, int width = 1) override;
             // X11 core font: sufficient for the ASCII counter, not a Unicode text engine.
-            void draw_text(elt::rect, std::string_view ascii, rgb,
-                           gfx::text_align = gfx::text_align::left) override;
+            void draw_text(elt::rect, std::string_view ascii, rgb, gfx::text_align = gfx::text_align::left) override;
             void push_clip(elt::rect) override;
-            void pop_clip() override;
+            void pop_clip() noexcept override;
             unsigned long pixel(rgb) const noexcept;
 
         private:
-            void apply_clip() const;
+            void apply_clip() const noexcept;
             bool clipped_out() const noexcept;
 
             Display *_display;

@@ -44,7 +44,7 @@ namespace elt::render::x11 {
         return !_clips.empty() && _clips.back().empty();
     }
 
-    void painter::apply_clip() const {
+    void painter::apply_clip() const noexcept {
         if (_clips.empty()) {
             XSetClipMask(_display, _gc, None);
             return;
@@ -89,7 +89,7 @@ namespace elt::render::x11 {
     void painter::stroke_rect(elt::rect r, rgb rgb, int width) {
         if (clipped_out() || width <= 0 || r.empty())
             return;
-        if (width * 2 >= r.width() || width * 2 >= r.height()) {
+        if (width >= r.width() - width || width >= r.height() - width) {
             fill(r, rgb);
             return;
         }
@@ -144,7 +144,7 @@ namespace elt::render::x11 {
         apply_clip();
     }
 
-    void painter::pop_clip() {
+    void painter::pop_clip() noexcept {
         if (_clips.empty())
             return;
         _clips.pop_back();

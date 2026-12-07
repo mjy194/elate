@@ -19,7 +19,7 @@ namespace elt::gfx {
             virtual void draw_line(elt::pt, elt::pt, color, int width = 1) = 0;
             virtual void draw_text(elt::rect, std::string_view utf8, color, text_align = text_align::left) = 0;
             virtual void push_clip(elt::rect) = 0;
-            virtual void pop_clip() = 0;
+            virtual void pop_clip() noexcept = 0;
 
             void text_centered(elt::rect area, std::string_view utf8, color pigment) {
                 draw_text(area, utf8, pigment, text_align::center);
@@ -32,7 +32,7 @@ namespace elt::gfx {
                 _target.push_clip(area);
             }
 
-            ~clip_guard() {
+            ~clip_guard() noexcept {
                 _target.pop_clip();
             }
 

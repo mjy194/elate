@@ -1,29 +1,46 @@
 #include <elt/gfx/display_list.hpp>
+
+#include <algorithm>
 #include <type_traits>
 
 namespace elt::gfx {
 
+    void display_list::reserve_for(std::size_t extra) {
+        const std::size_t needed = _commands.size() + extra + _open_clips;
+        if (needed > _commands.capacity())
+            _commands.reserve(std::max(needed, _commands.capacity() * 2));
+    }
+
     void display_list::fill(elt::rect area, color pigment) {
+        reserve_for(1);
         _commands.emplace_back(fill_cmd{area, pigment});
     }
 
     void display_list::stroke_rect(elt::rect area, color pigment, int width) {
+        reserve_for(1);
         _commands.emplace_back(stroke_rect_cmd{area, pigment, width});
     }
 
     void display_list::draw_line(elt::pt from, elt::pt to, color pigment, int width) {
+        reserve_for(1);
         _commands.emplace_back(line_cmd{from, to, pigment, width});
     }
 
     void display_list::draw_text(elt::rect area, std::string_view text, color pigment, text_align align) {
+        reserve_for(1);
         _commands.emplace_back(text_cmd{area, pigment, align, std::string(text)});
     }
 
     void display_list::push_clip(elt::rect area) {
+        reserve_for(2);
         _commands.emplace_back(push_clip_cmd{area});
+        ++_open_clips;
     }
 
-    void display_list::pop_clip() {
+    void display_list::pop_clip() noexcept {
+        if (_open_clips == 0)
+            return;
+        --_open_clips;
         _commands.emplace_back(pop_clip_cmd{});
     }
 
