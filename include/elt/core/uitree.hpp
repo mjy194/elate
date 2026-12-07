@@ -32,7 +32,11 @@ namespace elt::core {
     class uitree {
         public:
             uitree() = default;
+
+            // The registry must outlive this tree; temporary registries are rejected.
             explicit uitree(const type_registry &registry) noexcept : _registry(&registry) {}
+
+            uitree(const type_registry &&) = delete;
             ~uitree();
             uitree(const uitree &) = delete;
             uitree &operator=(const uitree &) = delete;

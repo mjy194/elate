@@ -5,8 +5,13 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
 using namespace elt::core;
+
+static_assert(!std::is_constructible_v<uitree, type_registry>, "uitree must not bind a temporary type_registry");
+static_assert(!std::is_constructible_v<uitree, const type_registry>,
+              "uitree must not bind a const temporary type_registry");
 
 namespace {
 
