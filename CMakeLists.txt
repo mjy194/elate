@@ -8,7 +8,7 @@ if(ELATE_STRICT_NAMING)
         "${ELATE_CLANG_TIDY};--warnings-as-errors=readability-identifier-naming")
 endif()
 
-add_library(elate STATIC src/core/uitree.cpp
+add_library(elate STATIC src/core/type_registry.cpp src/core/uitree.cpp
     src/core/event/scope.cpp src/core/event/queue.cpp)
 find_package(Threads REQUIRED)
 target_link_libraries(elate PUBLIC Threads::Threads)

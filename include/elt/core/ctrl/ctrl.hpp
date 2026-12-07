@@ -5,6 +5,7 @@
 #include <elt/core/geom.hpp>
 #include <elt/core/input/key.hpp>
 #include <elt/core/node_id.hpp>
+#include <elt/core/prop.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/layout/constraints.hpp>
 #include <string_view>
@@ -74,16 +75,21 @@ namespace elt::core {
             }
 
         protected:
-            void mark_dirty() noexcept {
-                if (_revision)
-                    ++(*_revision);
+            void mark_dirty(dirty_flag impact = dirty_flag::layout | dirty_flag::paint) noexcept {
+                if (!_revisions)
+                    return;
+                if (has_flag(impact, dirty_flag::layout)) {
+                    ++_revisions->_layout;
+                    ++_revisions->_paint;
+                } else if (has_flag(impact, dirty_flag::paint))
+                    ++_revisions->_paint;
             }
 
         private:
             friend class uitree;
             event_scope _events;
             node_id _id{};
-            std::uint64_t *_revision{};
+            tree_revisions *_revisions{};
     };
 
 }  // namespace elt::core

@@ -6,6 +6,7 @@
 #include <elt/core/event/ctrl.hpp>
 #include <elt/core/event/scope.hpp>
 #include <elt/core/node_id.hpp>
+#include <elt/core/prop.hpp>
 #include <functional>
 #include <map>
 #include <memory>
@@ -48,6 +49,7 @@ namespace elt::core {
             bool remove(node_id id);  // Destroys the entire subtree and invalidates its IDs.
             bool set_text(node_id id, std::string text);
             bool set_enabled(node_id id, bool enabled);
+            bool apply_prop(node_id id, const prop_desc &prop, const prop_value &value);
             std::weak_ptr<ctrl> weak_control(node_id id) const noexcept;
             std::optional<node_id> id_of(const ctrl &object) const noexcept;
             bool attached(node_id root, node_id id) const;
@@ -58,7 +60,11 @@ namespace elt::core {
             }
 
             std::uint64_t revision() const noexcept {
-                return _revision;
+                return _revisions._paint;
+            }
+
+            tree_revisions revisions() const noexcept {
+                return _revisions;
             }
 
         private:
@@ -67,11 +73,12 @@ namespace elt::core {
                     std::shared_ptr<ctrl> _control;
             };
 
+            void bump(dirty_flag impact) noexcept;
             entry *find(node_id id);
             const entry *find(node_id id) const;
             std::map<node_id, entry> _nodes;
             std::uint64_t _last_id = 0;
-            std::uint64_t _revision = 0;
+            tree_revisions _revisions{};
     };
 
 }  // namespace elt::core

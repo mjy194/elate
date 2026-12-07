@@ -2,6 +2,24 @@
 
 namespace elt::ui {
 
+    bool column::set_padding(int padding) noexcept {
+        const int next_padding = std::max(0, padding);
+        if (_padding == next_padding)
+            return false;
+        _padding = next_padding;
+        mark_dirty(core::dirty_flag::layout);
+        return true;
+    }
+
+    bool column::set_gap(int gap) noexcept {
+        const int next_gap = std::max(0, gap);
+        if (_gap == next_gap)
+            return false;
+        _gap = next_gap;
+        mark_dirty(core::dirty_flag::layout);
+        return true;
+    }
+
     bool column::set_spacing(int padding, int gap) noexcept {
         const int next_padding = std::max(0, padding);
         const int next_gap = std::max(0, gap);
@@ -9,7 +27,7 @@ namespace elt::ui {
             return false;
         _padding = next_padding;
         _gap = next_gap;
-        mark_dirty();
+        mark_dirty(core::dirty_flag::layout);
         return true;
     }
 

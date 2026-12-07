@@ -10,9 +10,17 @@ namespace elt::core {
         decltype(_nodes) nodes;
         nodes.swap(_nodes);
         for (auto &[id, node] : nodes) {
-            node._control->_revision = nullptr;
+            node._control->_revisions = nullptr;
             node._control->_events.close();
         }
+    }
+
+    void uitree::bump(dirty_flag impact) noexcept {
+        if (has_flag(impact, dirty_flag::layout)) {
+            ++_revisions._layout;
+            ++_revisions._paint;
+        } else if (has_flag(impact, dirty_flag::paint))
+            ++_revisions._paint;
     }
 
     uitree::entry *uitree::find(node_id id) {
@@ -33,10 +41,10 @@ namespace elt::core {
         }
         const auto id = node_id{_last_id + 1};
         object->_id = id;
-        object->_revision = &_revision;
+        object->_revisions = &_revisions;
         _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object)});
         ++_last_id;
-        ++_revision;
+        bump(dirty_flag::layout);
         return id;
     }
 
@@ -96,7 +104,7 @@ namespace elt::core {
             std::erase(find(*owner)->_state._children, child);
         target.insert(target.begin() + static_cast<std::ptrdiff_t>(position), child);
         owner = parent;
-        ++_revision;
+        bump(dirty_flag::layout);
         return true;
     }
 
@@ -117,10 +125,10 @@ namespace elt::core {
         for (auto it = pending.rbegin(); it != pending.rend(); ++it)
             retired.push_back(std::move(_nodes.extract(*it).mapped()._control));
         for (const auto &control : retired) {
-            control->_revision = nullptr;
+            control->_revisions = nullptr;
             control->_events.close();
         }
-        ++_revision;
+        bump(dirty_flag::layout);
         return true;
     }
 
@@ -130,7 +138,7 @@ namespace elt::core {
             return false;
         if (node->_state._text != text) {
             node->_state._text = std::move(text);
-            ++_revision;
+            bump(dirty_flag::layout);
         }
         return true;
     }
@@ -141,8 +149,22 @@ namespace elt::core {
             return false;
         if (node->_state._enabled != enabled) {
             node->_state._enabled = enabled;
-            ++_revision;
+            bump(dirty_flag::layout);
         }
+        return true;
+    }
+
+    bool uitree::apply_prop(node_id id, const prop_desc &prop, const prop_value &value) {
+        if (!prop._apply)
+            throw std::invalid_argument("Elate property has no apply callback");
+        if (!prop_matches(prop._kind, value))
+            throw std::invalid_argument("Elate property value type mismatch");
+        auto *node = find(id);
+        if (!node)
+            return false;
+        const auto before = _revisions;
+        if (prop._apply(*node->_control, value) && _revisions == before)
+            bump(prop._impact);
         return true;
     }
 

@@ -41,7 +41,7 @@ namespace elt::runtime {
         if (custom())
             area._top = make_frame(area).content_top();
         const unsigned current_dpi = dpi();
-        const std::uint64_t current_rev = _scene.uitree().revision();
+        const std::uint64_t current_rev = _scene.uitree().revisions()._layout;
         if (_layout_area == area && _layout_dpi == current_dpi && _layout_rev == current_rev)
             return;
         _scene.layout(area, current_dpi);

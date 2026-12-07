@@ -1,0 +1,64 @@
+#pragma once
+
+#include <cstdint>
+#include <elt/gfx/painter.hpp>
+#include <string>
+#include <string_view>
+#include <variant>
+
+namespace elt::core {
+
+    class ctrl;
+
+    enum class prop_kind : std::uint8_t { boolean, integer, number, text, color };
+
+    enum class dirty_flag : std::uint8_t {
+        none = 0,
+        paint = 1U << 0U,
+        layout = 1U << 1U,
+    };
+
+    constexpr dirty_flag operator|(dirty_flag lhs, dirty_flag rhs) noexcept {
+        return static_cast<dirty_flag>(static_cast<std::uint8_t>(lhs) | static_cast<std::uint8_t>(rhs));
+    }
+
+    constexpr dirty_flag operator&(dirty_flag lhs, dirty_flag rhs) noexcept {
+        return static_cast<dirty_flag>(static_cast<std::uint8_t>(lhs) & static_cast<std::uint8_t>(rhs));
+    }
+
+    constexpr bool has_flag(dirty_flag value, dirty_flag mask) noexcept {
+        return (value & mask) != dirty_flag::none;
+    }
+
+    struct tree_revisions {
+            std::uint64_t _layout{};
+            std::uint64_t _paint{};
+            bool operator==(const tree_revisions &) const = default;
+    };
+
+    using prop_value = std::variant<bool, int, double, std::string, gfx::color>;
+
+    constexpr bool prop_matches(prop_kind kind, const prop_value &value) noexcept {
+        switch (kind) {
+            case prop_kind::boolean:
+                return std::holds_alternative<bool>(value);
+            case prop_kind::integer:
+                return std::holds_alternative<int>(value);
+            case prop_kind::number:
+                return std::holds_alternative<double>(value);
+            case prop_kind::text:
+                return std::holds_alternative<std::string>(value);
+            case prop_kind::color:
+                return std::holds_alternative<gfx::color>(value);
+        }
+        return false;
+    }
+
+    struct prop_desc {
+            std::string_view _name;
+            prop_kind _kind;
+            dirty_flag _impact{dirty_flag::paint};
+            bool (*_apply)(ctrl &, const prop_value &){};
+    };
+
+}  // namespace elt::core
