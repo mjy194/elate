@@ -32,12 +32,15 @@ namespace elt::core {
     class uitree {
         public:
             uitree() = default;
+            explicit uitree(const type_registry &registry) noexcept : _registry(&registry) {}
             ~uitree();
             uitree(const uitree &) = delete;
             uitree &operator=(const uitree &) = delete;
 
             // Requires a non-null control. The new node starts detached.
-            node_id create(node_kind kind, std::unique_ptr<ctrl> object, type_id type = 0);
+            node_id create(node_kind kind, std::unique_ptr<ctrl> object);
+            // Creates a registered node from this tree's bound type_registry.
+            node_id create(type_id type, node_kind kind);
             std::optional<node_state> read(node_id id) const;  // Copy; no borrowed state.
 
             // Borrowed until node removal. Use read() for an independent snapshot.
@@ -52,7 +55,7 @@ namespace elt::core {
             bool remove(node_id id);  // Destroys the entire subtree and invalidates its IDs.
             bool set_text(node_id id, std::string text);
             bool set_enabled(node_id id, bool enabled);
-            bool set_prop(const type_registry &registry, node_id id, std::string_view name, const prop_value &value);
+            bool set_prop(node_id id, std::string_view name, const prop_value &value);
             std::weak_ptr<ctrl> weak_control(node_id id) const noexcept;
             std::optional<node_id> id_of(const ctrl &object) const noexcept;
             bool attached(node_id root, node_id id) const;
@@ -77,9 +80,11 @@ namespace elt::core {
                     type_id _type{};
             };
 
+            node_id create_node(node_kind kind, std::unique_ptr<ctrl> object, type_id type);
             void bump(dirty_flag impact) noexcept;
             entry *find(node_id id);
             const entry *find(node_id id) const;
+            const type_registry *_registry{};
             std::map<node_id, entry> _nodes;
             std::uint64_t _last_id = 0;
             tree_revisions _revisions{};

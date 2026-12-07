@@ -159,7 +159,16 @@ int main(int argc, char **argv) {
         check(scene.frame().size() == 3 && scene.frame()[2]._bounds._left == 10 && scene.frame()[2]._bounds._top == 10,
               "failed setProps partially mutated column padding");
         ui.evaluate(R"(
-            elateProbe.remove(elateProbe.root, atomicCol);
+            let staleDuringReadRejected = false;
+            try {
+                elateProbe.setProps(atomicCol, {
+                    get padding() {
+                        elateProbe.remove(elateProbe.root, atomicCol);
+                        return 12;
+                    }
+                });
+            } catch (_) { staleDuringReadRejected = true; }
+            if (!staleDuringReadRejected) throw Error('setProps succeeded after getter removed target');
             var liveHandle = elateProbe.create('button');
             elateProbe.beginCommit();
             elateProbe.move(elateProbe.root, liveHandle);

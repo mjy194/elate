@@ -34,7 +34,7 @@ namespace elt::core {
         return it == _nodes.end() ? nullptr : &it->second;
     }
 
-    node_id uitree::create(node_kind kind, std::unique_ptr<ctrl> object, type_id type) {
+    node_id uitree::create_node(node_kind kind, std::unique_ptr<ctrl> object, type_id type) {
         if (!object)
             throw std::invalid_argument("Elate node requires a control");
         if (_last_id == std::numeric_limits<std::uint64_t>::max()) {
@@ -47,6 +47,19 @@ namespace elt::core {
         ++_last_id;
         bump(dirty_flag::layout);
         return id;
+    }
+
+    node_id uitree::create(node_kind kind, std::unique_ptr<ctrl> object) {
+        return create_node(kind, std::move(object), 0);
+    }
+
+    node_id uitree::create(type_id type, node_kind kind) {
+        if (!_registry)
+            throw std::logic_error("Elate uitree has no bound type_registry");
+        const auto *desc = _registry->get(type);
+        if (!desc)
+            throw std::invalid_argument("unknown Elate type_id");
+        return create_node(kind, desc->_create(), type);
     }
 
     std::optional<node_state> uitree::read(node_id id) const {
@@ -160,11 +173,11 @@ namespace elt::core {
         return true;
     }
 
-    bool uitree::set_prop(const type_registry &registry, node_id id, std::string_view name, const prop_value &value) {
+    bool uitree::set_prop(node_id id, std::string_view name, const prop_value &value) {
         auto *node = find(id);
         if (!node)
             return false;
-        const auto *prop = registry.find_prop(node->_type, name);
+        const auto *prop = _registry ? _registry->find_prop(node->_type, name) : nullptr;
         if (!prop)
             throw std::invalid_argument("unsupported Elate property: " + std::string(name));
         if (!prop_matches(prop->_kind, value))
