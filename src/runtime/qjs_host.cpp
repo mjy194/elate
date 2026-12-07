@@ -21,11 +21,19 @@ namespace elt::runtime {
                     JSValue _callback;
             };
 
+            struct builtin_registry {
+                    core::type_registry _registry;
+
+                    builtin_registry() {
+                        ui::register_builtin_ctrls(_registry);
+                    }
+            };
+
             JSRuntime *_runtime = nullptr;
             JSContext *_ctx = nullptr;
-            core::type_registry _registry;
-            core::uitree _uitree;
-            node_id _root = _uitree.create(node_kind::view, ui::make_ctrl(node_kind::view));
+            builtin_registry _types;
+            core::uitree _uitree{_types._registry};
+            node_id _root = _uitree.create(*_types._registry.find("view"), node_kind::view);
             ui::ctrl_scene _controls{_uitree, _root};
             std::map<int, timer> _timers;
             std::set<std::pair<clock::time_point, int>> _schedule;
@@ -92,8 +100,19 @@ namespace elt::runtime {
                     }
             };
 
+            struct prop_enum_guard {
+                    JSContext *_ctx;
+                    JSPropertyEnum *_props;
+                    uint32_t _count;
+
+                    ~prop_enum_guard() {
+                        for (uint32_t i = 0; i < _count; ++i)
+                            JS_FreeAtom(_ctx, _props[i].atom);
+                        js_free(_ctx, _props);
+                    }
+            };
+
             impl() {
-                ui::register_builtin_ctrls(_registry);
                 _runtime = JS_NewRuntime();
                 if (!_runtime)
                     throw std::bad_alloc{};
@@ -297,14 +316,14 @@ namespace elt::runtime {
                     switch (op) {
                         case create: {
                             const auto name = string(ctx, arg(0));
-                            const auto type = self._registry.find(name);
+                            const auto type = self._types._registry.find(name);
                             if (!type)
                                 throw std::invalid_argument("unsupported Elate control: " + name);
                             const auto kind = name == "view"     ? node_kind::view
                                               : name == "text"   ? node_kind::text
                                               : name == "button" ? node_kind::button
                                                                  : node_kind::column;
-                            const auto id = self._uitree.create(kind, self._registry.get(*type)->_create(), *type);
+                            const auto id = self._uitree.create(*type, kind);
                             try {
                                 return self.wrap(id);
                             } catch (...) {
@@ -369,11 +388,12 @@ namespace elt::runtime {
                         case set_prop: {
                             const auto id = self.read_control(arg(0));
                             const auto prop_name = string(ctx, arg(1));
-                            const auto *prop = self._registry.find_prop(self._uitree.type_of(id), prop_name);
+                            const auto *prop = self._types._registry.find_prop(self._uitree.type_of(id), prop_name);
                             if (!prop)
                                 throw std::invalid_argument("unsupported Elate property: " + prop_name);
                             const auto value = convert_prop(ctx, *prop, arg(2));
-                            self._uitree.set_prop(self._registry, id, prop_name, value);
+                            if (!self._uitree.set_prop(id, prop_name, value))
+                                throw std::invalid_argument("stale or foreign Elate control");
                             return JS_UNDEFINED;
                         }
                         case set_props: {
@@ -387,31 +407,24 @@ namespace elt::runtime {
                             if (JS_GetOwnPropertyNames(ctx, &props, &count, bag,
                                                        JS_GPN_STRING_MASK | JS_GPN_ENUM_ONLY) < 0)
                                 fail(ctx);
-                            struct prop_enum_guard {
-                                    JSContext *_ctx;
-                                    JSPropertyEnum *_props;
-                                    uint32_t _count;
-
-                                    ~prop_enum_guard() {
-                                        for (uint32_t i = 0; i < _count; ++i)
-                                            JS_FreeAtom(_ctx, _props[i].atom);
-                                        js_free(_ctx, _props);
-                                    }
-                            } guard{ctx, props, count};
-
+                            prop_enum_guard guard{ctx, props, count};
                             std::vector<std::pair<std::string, prop_value>> pending;
                             pending.reserve(count);
                             for (uint32_t i = 0; i < count; ++i) {
                                 js_value key_val{ctx, self.checked(JS_AtomToString(ctx, props[i].atom))};
                                 auto prop_name = string(ctx, key_val._value);
-                                const auto *prop = self._registry.find_prop(type, prop_name);
+                                const auto *prop = self._types._registry.find_prop(type, prop_name);
                                 if (!prop)
                                     throw std::invalid_argument("unsupported Elate property: " + prop_name);
                                 js_value raw_val{ctx, self.checked(JS_GetProperty(ctx, bag, props[i].atom))};
                                 pending.emplace_back(std::move(prop_name), convert_prop(ctx, *prop, raw_val._value));
                             }
-                            for (const auto &[prop_name, value] : pending)
-                                self._uitree.set_prop(self._registry, id, prop_name, value);
+                            if (!self._uitree.inspect(id))
+                                throw std::invalid_argument("stale or foreign Elate control");
+                            for (const auto &[prop_name, value] : pending) {
+                                if (!self._uitree.set_prop(id, prop_name, value))
+                                    throw std::invalid_argument("stale or foreign Elate control");
+                            }
                             return JS_UNDEFINED;
                         }
                         case text: {
