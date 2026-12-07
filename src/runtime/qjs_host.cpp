@@ -33,6 +33,8 @@ namespace elt::runtime {
             std::string _reported_error;
             std::string _window_title{"Elate"};
             ui::wnd_decor _window_decor{ui::wnd_decor::custom};
+            elt::szf _window_client_sz{640, 480};
+            std::function<void(std::string_view)> _on_window_title;
             bool _window_sealed = false;
             const clock::time_point _start = clock::now();
 
@@ -143,7 +145,7 @@ namespace elt::runtime {
             void install_elt_api(JSValueConst global) {
                 js_value api{_ctx, checked(JS_NewObject(_ctx))};
                 js_value window{_ctx, checked(JS_NewObject(_ctx))};
-                register_fn(window._value, "configure", 2, configure_window);
+                register_fn(window._value, "configure", 4, configure_window);
                 if (JS_SetPropertyStr(_ctx, api._value, "window", JS_DupValue(_ctx, window._value)) < 0 ||
                     JS_SetPropertyStr(_ctx, global, "elt", JS_DupValue(_ctx, api._value)) < 0)
                     fail(_ctx);
@@ -409,11 +411,34 @@ namespace elt::runtime {
                             auto title = string(ctx, arg(0));
                             if (title.find('\0') != std::string::npos)
                                 throw std::invalid_argument("window title contains a NUL");
-                            if (self._window_sealed && (title != self._window_title || mode != self._window_decor))
-                                throw std::logic_error(
-                                    "changing window creation options after opening is not supported");
+                            const bool has_w = !JS_IsUndefined(arg(2));
+                            const bool has_h = !JS_IsUndefined(arg(3));
+                            if (has_w != has_h)
+                                throw std::invalid_argument("window width and height must both be specified");
+                            elt::szf next_sz = self._window_sealed ? self._window_client_sz : elt::szf{640, 480};
+                            if (has_w) {
+                                double width{}, height{};
+                                if (JS_ToFloat64(ctx, &width, arg(2)) < 0 || JS_ToFloat64(ctx, &height, arg(3)) < 0)
+                                    return JS_EXCEPTION;
+                                if (!std::isfinite(width) || !std::isfinite(height) || width < 1 || height < 1 ||
+                                    width > 16383 || height > 16383)
+                                    throw std::invalid_argument("window size must be 1–16383 logical units");
+                                next_sz = {static_cast<float>(width), static_cast<float>(height)};
+                            }
+                            if (self._window_sealed) {
+                                if (mode != self._window_decor || next_sz != self._window_client_sz)
+                                    throw std::logic_error(
+                                        "changing window creation options after opening is not supported");
+                                if (title != self._window_title) {
+                                    if (self._on_window_title)
+                                        self._on_window_title(title);
+                                    self._window_title = std::move(title);
+                                }
+                                return JS_UNDEFINED;
+                            }
                             self._window_title = std::move(title);
                             self._window_decor = mode;
+                            self._window_client_sz = next_sz;
                             return JS_UNDEFINED;
                         }
                         case report:
@@ -482,6 +507,14 @@ namespace elt::runtime {
 
     std::string_view qjs_host::window_title() const noexcept {
         return _impl->_window_title;
+    }
+
+    elt::szf qjs_host::window_client_sz() const noexcept {
+        return _impl->_window_client_sz;
+    }
+
+    void qjs_host::on_window_title(std::function<void(std::string_view)> callback) {
+        _impl->_on_window_title = std::move(callback);
     }
 
     bool qjs_host::click(node_id id) {
