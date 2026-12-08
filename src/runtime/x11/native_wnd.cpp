@@ -14,6 +14,8 @@
 
 namespace elt::runtime::x11 {
     namespace {
+        constexpr int max_x11_extent = 32767;
+
         std::string read_resource_manager(Display *display) {
             if (!display)
                 return {};
@@ -52,7 +54,9 @@ namespace elt::runtime::x11 {
             if (resources.empty())
                 return 1.0f;
             static std::once_flag xrm_init;
-            std::call_once(xrm_init, [] { XrmInitialize(); });
+            std::call_once(xrm_init, [] {
+                XrmInitialize();
+            });
             XrmDatabase db = XrmGetStringDatabase(resources.c_str());
             if (!db)
                 return 1.0f;
@@ -79,7 +83,7 @@ namespace elt::runtime::x11 {
     }  // namespace
 
     native_wnd::native_wnd(wnd_decor decor, int width, int height) {
-        if (width <= 0 || height <= 0)
+        if (width <= 0 || height <= 0 || width > max_x11_extent || height > max_x11_extent)
             throw std::invalid_argument("invalid window size");
         _display = XOpenDisplay(nullptr);
         if (!_display)
@@ -130,7 +134,9 @@ namespace elt::runtime::x11 {
     void native_wnd::resize(int width, int height) {
         if (!_handle || width <= 0 || height <= 0)
             return;
-        XResizeWindow(_display, _handle, static_cast<unsigned>(width), static_cast<unsigned>(height));
+        const int clamped_w = std::min(width, max_x11_extent);
+        const int clamped_h = std::min(height, max_x11_extent);
+        XResizeWindow(_display, _handle, static_cast<unsigned>(clamped_w), static_cast<unsigned>(clamped_h));
         XFlush(_display);
     }
 

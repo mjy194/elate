@@ -19,6 +19,14 @@ namespace elt::runtime {
 
         namespace input = core::input;
 
+        constexpr int max_x11_extent = 32767;
+
+        int clamp_x11_dim(double value) noexcept {
+            if (!std::isfinite(value))
+                return 1;
+            return static_cast<int>(std::clamp(std::round(value), 1.0, static_cast<double>(max_x11_extent)));
+        }
+
         std::optional<input::key_code> key_code(KeySym symbol) {
             using enum input::key_code;
             switch (symbol) {
@@ -72,13 +80,13 @@ namespace elt::runtime {
                 x11_wnd_backend(wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks)
                     : _hooks(std::move(hooks)),
                       _decor(decor),
-                      _phys_w(std::max(1, static_cast<int>(std::lround(client_sz._w)))),
-                      _phys_h(std::max(1, static_cast<int>(std::lround(client_sz._h)))),
+                      _phys_w(clamp_x11_dim(client_sz._w)),
+                      _phys_h(clamp_x11_dim(client_sz._h)),
                       _size{static_cast<float>(_phys_w), static_cast<float>(_phys_h)},
                       _native(decor, _phys_w, _phys_h) {
                     _scale = _native.query_scale();
-                    const int scaled_w = std::max(1, static_cast<int>(std::lround(client_sz._w * _scale)));
-                    const int scaled_h = std::max(1, static_cast<int>(std::lround(client_sz._h * _scale)));
+                    const int scaled_w = clamp_x11_dim(static_cast<double>(client_sz._w) * _scale);
+                    const int scaled_h = clamp_x11_dim(static_cast<double>(client_sz._h) * _scale);
                     if (scaled_w != _phys_w || scaled_h != _phys_h) {
                         _phys_w = scaled_w;
                         _phys_h = scaled_h;

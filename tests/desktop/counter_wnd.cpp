@@ -70,13 +70,17 @@ namespace {
             return;
         dpi.set_dpi(144);
         auto wnd = elt::wnd::create(R"(
+            let clicks = 0;
             elt.window.configure('Elate DPI Test', 'none', 320, 200);
             const host = globalThis.__elateReactHost;
             const col = host.create('column');
             const btn = host.create('button');
             host.move(host.root, col);
             host.move(col, btn);
-            host.onClick(btn, () => elt.window.configure('Elate DPI Clicked', 'none', 320, 200));
+            host.onClick(btn, () => {
+                clicks += 1;
+                elt.window.configure(clicks === 1 ? 'Elate DPI 1.5x' : 'Elate DPI 2.0x', 'none', 320, 200);
+            });
         )");
         require(std::fabs(wnd.scale() - 1.5f) < 0.001f, "X11 backend did not read initial Xft.dpi");
         require(std::fabs(wnd.client_sz()._w - 320.0f) < 1.0f && std::fabs(wnd.client_sz()._h - 200.0f) < 1.0f,
@@ -86,24 +90,30 @@ namespace {
         auto redraw = wnd.on<ev::redraw>([&](const auto &) {
             if (step == 0) {
                 step = 1;
-                const int click_px = static_cast<int>(std::lround(24.0f * wnd.scale()));
-                driver::button("Elate DPI Test", true, click_px, click_px);
-                driver::button("Elate DPI Test", false, click_px, click_px);
-            } else if (step == 1 && wnd.title() == "Elate DPI Clicked") {
+                // Physical y=50 is inside the 1.5x button but outside an unscaled 1.0x button.
+                driver::button("Elate DPI Test", true, 36, 50);
+                driver::button("Elate DPI Test", false, 36, 50);
+            } else if (step == 1 && wnd.title() == "Elate DPI 1.5x") {
                 step = 2;
                 dpi.set_dpi(192);
-            }
+            } else if (step == 3) {
+                step = 4;
+                // Physical y=70 is inside the 2.0x button but outside both 1.0x and 1.5x buttons.
+                driver::button("Elate DPI 1.5x", true, 48, 70);
+                driver::button("Elate DPI 1.5x", false, 48, 70);
+            } else if (step == 4 && wnd.title() == "Elate DPI 2.0x")
+                wnd.close();
         });
         auto metrics = wnd.on<ev::metrics_changed>([&](const auto &) {
             if (step == 2 && std::fabs(wnd.scale() - 2.0f) < 0.001f) {
                 require(std::fabs(wnd.client_sz()._w - 240.0f) < 1.0f && std::fabs(wnd.client_sz()._h - 150.0f) < 1.0f,
                         "X11 backend did not recompute logical size after dynamic DPI change");
                 dpi_updated = true;
-                wnd.close();
+                step = 3;
             }
         });
         wnd.show();
-        require(elt::run(wnd) == 0 && wnd.title() == "Elate DPI Clicked" && dpi_updated,
+        require(elt::run(wnd) == 0 && wnd.title() == "Elate DPI 2.0x" && dpi_updated,
                 "X11 DPI scaling or dynamic RESOURCE_MANAGER update failed");
     }
 }  // namespace
