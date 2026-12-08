@@ -241,8 +241,7 @@ namespace {
                                                                            : ptr_phase::move;
                 const int top_px = content_top();
                 const float scale = _wnd->scale();
-                const elt::pt logical_pos{static_cast<int>(std::floor(static_cast<double>(x) / scale)),
-                                          static_cast<int>(std::floor(static_cast<double>(y - top_px) / scale))};
+                const elt::pt logical_pos{gfx::unscale_coord(x, scale), gfx::unscale_coord(y, scale, top_px)};
                 const auto result = _ui.controls().pointer(phase, logical_pos);
                 if (result._click)
                     _ui.click(*result._click);
