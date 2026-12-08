@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <elt/core/event/queue.hpp>
 #include <elt/runtime/desktop.hpp>
@@ -164,18 +165,30 @@ namespace {
                 return {area.width(), area.height(), pixels(32), _wnd->caps(), _wnd->state() == wnd_state::maximized};
             }
 
+            int content_top() const {
+                return custom() ? make_frame().content_top() : 0;
+            }
+
             void layout(elt::rect area) {
-                if (custom())
-                    area._top = make_frame().content_top();
-                const auto dpi = static_cast<unsigned>(std::lround(_wnd->scale() * 96));
-                _ui.controls().layout(area, dpi);
+                const int top_px = content_top();
+                const float scale = _wnd->scale();
+                const int logical_w = static_cast<int>(std::floor(static_cast<double>(area.width()) / scale));
+                const int logical_h =
+                    static_cast<int>(std::floor(static_cast<double>(std::max(0, area.height() - top_px)) / scale));
+                _ui.controls().layout({0, 0, logical_w, logical_h});
             }
 
             void paint(gfx::painter &painter, elt::rect area) {
                 if (_test)
                     ++_recorded;
                 layout(area);
-                paint_page(painter, area, _ui.controls());
+                const int top_px = content_top();
+                painter.fill(area, surface);
+                {
+                    const gfx::clip_guard clip(painter, {area._left, area._top + top_px, area._right, area._bottom});
+                    gfx::scaled_painter scaled(painter, _wnd->scale(), {area._left, area._top + top_px});
+                    _ui.controls().paint(scaled);
+                }
                 if (custom())
                     make_frame().paint(painter, _title, _frame_armed);
             }
@@ -226,7 +239,11 @@ namespace {
                 const auto phase = event._phase == wnd_ev::ptr_phase::down ? ptr_phase::down
                                    : event._phase == wnd_ev::ptr_phase::up ? ptr_phase::up
                                                                            : ptr_phase::move;
-                const auto result = _ui.controls().pointer(phase, {x, y});
+                const int top_px = content_top();
+                const float scale = _wnd->scale();
+                const elt::pt logical_pos{static_cast<int>(std::floor(static_cast<double>(x) / scale)),
+                                          static_cast<int>(std::floor(static_cast<double>(y - top_px) / scale))};
+                const auto result = _ui.controls().pointer(phase, logical_pos);
                 if (result._click)
                     _ui.click(*result._click);
                 if (result._handled)
@@ -322,7 +339,9 @@ namespace {
                     _first_label = rows[0];
                     _first_button = rows[1];
                     const auto r = _first_button._rect;
-                    const auto x = r._left + 4, y = r._top + 4;
+                    const int top_px = content_top();
+                    const auto x = pixels(static_cast<float>(r._left + 4));
+                    const auto y = top_px + pixels(static_cast<float>(r._top + 4));
                     _original = _wnd->client_sz();
                     _stage = 1;
                     driver::key(title, input::key_code::tab, true);
@@ -342,8 +361,11 @@ namespace {
                 require(rows.size() == 2 && rows[0]._id == _first_button._id, "wrong repaint snapshot");
                 const auto now = rows[0]._rect;
                 const auto before = _first_button._rect;
-                require(driver::pixel(_title, now._left + 4, now._top + 4, btn::normal_fill) &&
-                            driver::pixel(_title, before._left + 4, before._top + 4, surface),
+                const int top_px = content_top();
+                require(driver::pixel(_title, pixels(static_cast<float>(now._left + 4)),
+                                      top_px + pixels(static_cast<float>(now._top + 4)), btn::normal_fill) &&
+                            driver::pixel(_title, pixels(static_cast<float>(before._left + 4)),
+                                          top_px + pixels(static_cast<float>(before._top + 4)), surface),
                         "button was not repainted at its new location");
             }
 
