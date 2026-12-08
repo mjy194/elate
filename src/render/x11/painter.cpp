@@ -69,6 +69,9 @@ namespace elt::render::x11 {
           _depth(DefaultDepth(display, DefaultScreen(display))) {
         if (_visual->c_class != TrueColor)
             throw std::runtime_error("Elate requires a TrueColor X11 visual");
+#ifdef ELATE_HAS_XFT
+        _xft = std::make_unique<xft_state>(_display, _visual);
+#endif
         _gc = XCreateGC(_display, _window, 0, nullptr);
         if (!_gc)
             throw std::runtime_error("Could not create the X11 drawing context");
@@ -79,9 +82,6 @@ namespace elt::render::x11 {
             throw std::runtime_error("X11 core font 'fixed' not found");
         }
         XSetFont(_display, _gc, _font->fid);
-#ifdef ELATE_HAS_XFT
-        _xft = std::make_unique<xft_state>(_display, _visual);
-#endif
     }
 
     painter::~painter() {
@@ -234,7 +234,7 @@ namespace elt::render::x11 {
     gfx::text_metrics painter::measure_text(std::string_view utf8, gfx::font_desc font, float scale) const {
         if (utf8.empty())
             return {};
-        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const auto count = static_cast<int>(utf8.size());
 #ifdef ELATE_HAS_XFT
         const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);

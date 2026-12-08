@@ -49,24 +49,27 @@ namespace elt::gfx {
     };
 
     inline int scale_coord(int value, float scale, int offset = 0) noexcept {
-        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const double scaled = std::round(static_cast<double>(value) * safe_scale) + static_cast<double>(offset);
         constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
         constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
         return static_cast<int>(std::clamp(scaled, min_val, max_val));
     }
 
-    // Exact inverse of scale_coord: returns logical coord k such that scale_coord(k) <= pixel < scale_coord(k + 1).
+    // Bounded inverse of scale_coord for finite positive scales; exact within non-saturated int range.
     inline int unscale_coord(int pixel, float scale, int offset = 0) noexcept {
-        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const double shifted = static_cast<double>(pixel) - static_cast<double>(offset);
         const double approx = std::floor(shifted / safe_scale);
         constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
         constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
         int logical = static_cast<int>(std::clamp(approx, min_val, max_val));
-        while (logical < std::numeric_limits<int>::max() && scale_coord(logical + 1, scale, offset) <= pixel)
+        for (int i = 0; i < 4 && logical < std::numeric_limits<int>::max() &&
+                        scale_coord(logical + 1, scale, offset) <= pixel;
+             ++i)
             ++logical;
-        while (logical > std::numeric_limits<int>::min() && scale_coord(logical, scale, offset) > pixel)
+        for (int i = 0;
+             i < 4 && logical > std::numeric_limits<int>::min() && scale_coord(logical, scale, offset) > pixel; ++i)
             --logical;
         return logical;
     }
@@ -75,7 +78,7 @@ namespace elt::gfx {
     class scaled_painter final : public painter {
         public:
             scaled_painter(painter &target, float scale, elt::pt offset = {}) noexcept
-                : _target(target), _scale(scale > 0.0f ? scale : 1.0f), _offset(offset) {}
+                : _target(target), _scale(std::isfinite(scale) && scale > 0.0f ? scale : 1.0f), _offset(offset) {}
 
             void fill(elt::rect area, color pigment) override {
                 _target.fill(map_rect(area), pigment);
