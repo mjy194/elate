@@ -29823,7 +29823,7 @@ static char *js_default_module_normalize_name(JSContext *ctx,
                                               const char *name)
 {
     char *filename, *p;
-    const char *r;
+    const char *base_end, *r;
     int cap;
     int len;
 
@@ -29832,9 +29832,9 @@ static char *js_default_module_normalize_name(JSContext *ctx,
         return js_strdup(ctx, name);
     }
 
-    p = strrchr(base_name, '/');
-    if (p)
-        len = p - base_name;
+    base_end = strrchr(base_name, '/');
+    if (base_end)
+        len = base_end - base_name;
     else
         len = 0;
 
