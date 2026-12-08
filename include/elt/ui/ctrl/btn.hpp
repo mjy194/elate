@@ -9,8 +9,9 @@ namespace elt::ui {
         public:
             static constexpr gfx::color normal_fill{34, 76, 171};
 
-            elt::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
-            void on_paint(gfx::painter &, core::ctrl_props, elt::rect, unsigned dpi) const override;
+            elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
+                            layout::children &) const override;
+            void on_paint(gfx::painter &, core::ctrl_props, elt::rect) const override;
 
             bool focusable() const noexcept override {
                 return true;

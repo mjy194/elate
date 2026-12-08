@@ -50,9 +50,10 @@ namespace elt::gfx {
         _commands.emplace_back(line_cmd{from, to, pigment, width});
     }
 
-    void display_list::draw_text(elt::rect area, std::string_view text, color pigment, text_align align) {
+    void display_list::draw_text(elt::rect area, std::string_view text, color pigment, text_align align,
+                                 font_desc font) {
         reserve_for(1);
-        _commands.emplace_back(text_cmd{area, pigment, align, std::string(text)});
+        _commands.emplace_back(text_cmd{area, pigment, align, font, std::string(text)});
     }
 
     void display_list::push_clip(elt::rect area) {
@@ -80,7 +81,7 @@ namespace elt::gfx {
                     } else if constexpr (std::is_same_v<cmd_t, line_cmd>) {
                         target.draw_line(entry._from, entry._to, entry._color, entry._width);
                     } else if constexpr (std::is_same_v<cmd_t, text_cmd>) {
-                        target.draw_text(entry._area, entry._text, entry._color, entry._align);
+                        target.draw_text(entry._area, entry._text, entry._color, entry._align, entry._font);
                     } else if constexpr (std::is_same_v<cmd_t, push_clip_cmd>) {
                         target.push_clip(entry._area);
                     } else if constexpr (std::is_same_v<cmd_t, pop_clip_cmd>) {

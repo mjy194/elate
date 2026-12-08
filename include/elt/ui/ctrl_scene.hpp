@@ -2,6 +2,7 @@
 
 #include <elt/core/geom.hpp>
 #include <elt/core/uitree.hpp>
+#include <elt/gfx/font.hpp>
 
 namespace elt::ui {
 
@@ -18,7 +19,7 @@ namespace elt::ui {
 
     using pointer_result = input_result;
 
-    // Presentation and input for one tree root. No native window or script dependency.
+    // Presentation and input for one tree root in logical pixels (dp). No native window or script dependency.
     // Run layout after a tree/metrics change and before hit testing or painting.
     class ctrl_scene {
         public:
@@ -27,7 +28,7 @@ namespace elt::ui {
             ctrl_scene(const ctrl_scene &) = delete;
             ctrl_scene &operator=(const ctrl_scene &) = delete;
 
-            void layout(elt::rect viewport, unsigned dpi);
+            void layout(elt::rect viewport, const gfx::text_measurer *measurer = nullptr);
             void paint(gfx::painter &) const;
             std::optional<core::node_id> hit(elt::pt pos) const;
             pointer_result pointer(core::ptr_phase phase, elt::pt pos = {});
@@ -51,7 +52,6 @@ namespace elt::ui {
             core::uitree &_uitree;
             core::node_id _root;
             std::vector<arranged_ctrl> _frame;
-            unsigned _dpi{96};
             std::optional<core::node_id> _pressed, _focused;
             bool _window_focused{true};
             elt::pt _ptr_pos{};

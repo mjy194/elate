@@ -14,8 +14,9 @@ namespace elt::ui {
             bool set_padding(int padding) noexcept;
             bool set_gap(int gap) noexcept;
             bool set_spacing(int padding, int gap) noexcept;
-            elt::sz measure(core::ctrl_props, layout::constraints, unsigned dpi, layout::children &) const override;
-            void arrange(elt::rect, unsigned dpi, layout::children &) const override;
+            elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
+                            layout::children &) const override;
+            void arrange(elt::rect, layout::children &) const override;
 
         private:
             int _padding{};

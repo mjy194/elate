@@ -24,7 +24,7 @@ namespace elt::core {
             bool _handled{}, _click{};
     };
 
-    // Common control protocol only; concrete sizing, input and painting live in UI.
+    // Common control protocol only; concrete sizing, input and painting live in UI in logical pixels (dp).
     class ctrl {
         public:
             virtual ~ctrl() = default;
@@ -47,12 +47,12 @@ namespace elt::core {
                 return false;
             }
 
-            virtual elt::sz measure(ctrl_props, ui::layout::constraints, unsigned dpi,
+            virtual elt::sz measure(ctrl_props, ui::layout::constraints, ui::layout::measure_ctx,
                                     ui::layout::children &) const = 0;
 
-            virtual void arrange(elt::rect, unsigned dpi, ui::layout::children &) const {}
+            virtual void arrange(elt::rect, ui::layout::children &) const {}
 
-            virtual void on_paint(gfx::painter &, ctrl_props, elt::rect, unsigned dpi) const {}
+            virtual void on_paint(gfx::painter &, ctrl_props, elt::rect) const {}
 
             virtual bool focusable() const noexcept {
                 return false;

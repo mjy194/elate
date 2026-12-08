@@ -31,19 +31,17 @@ namespace elt::ui {
         return true;
     }
 
-    elt::sz column::measure(core::ctrl_props, layout::constraints room, unsigned dpi,
+    elt::sz column::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
                             layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
-        const int pad = layout::scaled(_padding, dpi);
-        const int px = std::min(pad, room._max_w / 2);
-        const int py = std::min(pad, room._max_h / 2);
-        const int gap = layout::scaled(_gap, dpi);
+        const int px = std::min(_padding, room._max_w / 2);
+        const int py = std::min(_padding, room._max_h / 2);
         const int inner_w = room._max_w - px * 2;
         const int inner_h = room._max_h - py * 2;
         int width = 0, height = 0;
         for (std::size_t i = 0; i < children.count() && height < inner_h; ++i) {
             if (i)
-                height += std::min(gap, inner_h - height);
+                height += std::min(_gap, inner_h - height);
             const auto child = children.measure(i, {inner_w, inner_h - height});
             width = std::max(width, child._w);
             height += child._h;
@@ -51,17 +49,15 @@ namespace elt::ui {
         return {width + px * 2, height + py * 2};
     }
 
-    void column::arrange(elt::rect bounds, unsigned dpi, layout::children &children) const {
-        const int pad = layout::scaled(_padding, dpi);
-        const int px = std::min(pad, bounds.width() / 2);
-        const int py = std::min(pad, bounds.height() / 2);
+    void column::arrange(elt::rect bounds, layout::children &children) const {
+        const int px = std::min(_padding, bounds.width() / 2);
+        const int py = std::min(_padding, bounds.height() / 2);
         const int left = bounds._left + px, right = bounds._right - px;
         const int bottom = bounds._bottom - py;
-        const int gap = layout::scaled(_gap, dpi);
         int y = bounds._top + py;
         for (std::size_t i = 0; i < children.count() && y < bottom; ++i) {
             if (i)
-                y += std::min(gap, bottom - y);
+                y += std::min(_gap, bottom - y);
             if (y == bottom)
                 break;
             const auto child = children.measure(i, {right - left, bottom - y});

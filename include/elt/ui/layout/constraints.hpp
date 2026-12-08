@@ -4,11 +4,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <elt/core/geom.hpp>
+#include <elt/gfx/font.hpp>
 #include <limits>
+#include <string_view>
 
 namespace elt::ui::layout {
 
-    // The parent supplies upper bounds, in client pixels for the current pass.
+    // The parent supplies upper bounds, in logical pixels (dp) for the current pass.
     struct constraints {
             int _max_w{}, _max_h{};
 
@@ -22,6 +24,28 @@ namespace elt::ui::layout {
             std::clamp<std::int64_t>((static_cast<std::int64_t>(value) * std::clamp(dpi, 48u, 768u) + 48) / 96, 0,
                                      std::numeric_limits<int>::max()));
     }
+
+    // Deterministic fallback metrics when no platform text_measurer is attached.
+    inline gfx::text_metrics estimate_text(std::string_view utf8, gfx::font_desc font = {}) noexcept {
+        if (utf8.empty())
+            return {};
+        const int height = std::max(1, font._size_dp);
+        int glyphs = 0;
+        for (const unsigned char byte : utf8) {
+            if ((byte & 0xc0u) != 0x80u)
+                ++glyphs;
+        }
+        const int char_w = std::max(1, (height * 6 + 5) / 10);
+        return {{glyphs * char_w, height}, (height * 4) / 5};
+    }
+
+    struct measure_ctx {
+            const gfx::text_measurer *_measurer{};
+
+            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font = {}) const {
+                return _measurer ? _measurer->measure_text(utf8, font) : estimate_text(utf8, font);
+            }
+    };
 
     // The container can measure or place its immediate children without knowing tree storage.
     class children {

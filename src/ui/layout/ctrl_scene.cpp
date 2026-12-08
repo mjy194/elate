@@ -10,8 +10,8 @@ namespace elt::ui {
         class child_pass final : public layout::children {
             public:
                 child_pass(const core::uitree &tree, const node_state &state, std::vector<arranged_ctrl> &frame,
-                           unsigned dpi, elt::rect parent = {}, bool enabled = true)
-                    : _uitree(tree), _state(state), _frame(frame), _dpi(dpi), _parent(parent), _enabled(enabled) {}
+                           layout::measure_ctx ctx, elt::rect parent = {}, bool enabled = true)
+                    : _uitree(tree), _state(state), _frame(frame), _ctx(ctx), _parent(parent), _enabled(enabled) {}
 
                 std::size_t count() const noexcept override {
                     return _state._children.size();
@@ -23,43 +23,42 @@ namespace elt::ui {
                     const auto *object = _uitree.control(id);
                     if (!state || !object || room._max_w <= 0 || room._max_h <= 0)
                         return {};
-                    child_pass pass(_uitree, *state, _frame, _dpi);
-                    return room.fit(object->measure({state->_text, state->_enabled}, room, _dpi, pass));
+                    child_pass pass(_uitree, *state, _frame, _ctx);
+                    return room.fit(object->measure({state->_text, state->_enabled}, room, _ctx, pass));
                 }
 
                 void arrange(std::size_t index, elt::rect bounds) override {
-                    place(_uitree, _state._children.at(index), _frame, _dpi, bounds.intersect(_parent), _enabled);
+                    place(_uitree, _state._children.at(index), _frame, _ctx, bounds.intersect(_parent), _enabled);
                 }
 
-                static void place(const core::uitree &tree, node_id id, std::vector<arranged_ctrl> &frame, unsigned dpi,
-                                  elt::rect bounds, bool enabled) {
+                static void place(const core::uitree &tree, node_id id, std::vector<arranged_ctrl> &frame,
+                                  layout::measure_ctx ctx, elt::rect bounds, bool enabled) {
                     const auto *state = tree.inspect(id);
                     const auto *object = tree.control(id);
                     if (!state || !object || bounds.empty())
                         return;
                     enabled = enabled && state->_enabled;
                     frame.push_back({id, bounds, enabled});
-                    child_pass pass(tree, *state, frame, dpi, bounds, enabled);
-                    object->arrange(bounds, dpi, pass);
+                    child_pass pass(tree, *state, frame, ctx, bounds, enabled);
+                    object->arrange(bounds, pass);
                 }
 
             private:
                 const core::uitree &_uitree;
                 const node_state &_state;
                 std::vector<arranged_ctrl> &_frame;
-                unsigned _dpi;
+                layout::measure_ctx _ctx;
                 elt::rect _parent;
                 bool _enabled;
         };
 
     }  // namespace
 
-    void ctrl_scene::layout(elt::rect viewport, unsigned dpi) {
+    void ctrl_scene::layout(elt::rect viewport, const gfx::text_measurer *measurer) {
         std::vector<arranged_ctrl> next;
         next.reserve(_frame.size());
-        child_pass::place(_uitree, _root, next, dpi, viewport, true);
+        child_pass::place(_uitree, _root, next, {measurer}, viewport, true);
         _frame.swap(next);
-        _dpi = dpi;
         if (_focused && !eligible(*_focused))
             set_focus(std::nullopt);
         if (_pressed) {
@@ -82,7 +81,7 @@ namespace elt::ui {
             const auto *state = _uitree.inspect(entry._id);
             if (const auto *object = _uitree.control(entry._id); state && object)
                 object->on_paint(painter, {state->_text, entry._enabled, _window_focused && _focused == entry._id},
-                                 entry._bounds, _dpi);
+                                 entry._bounds);
         }
     }
 
