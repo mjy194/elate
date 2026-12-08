@@ -17,7 +17,8 @@ namespace elt::render::gdi {
             void fill(elt::rect, gfx::color) override;
             void stroke_rect(elt::rect, gfx::color, int width = 1) override;
             void draw_line(elt::pt, elt::pt, gfx::color, int width = 1) override;
-            void draw_text(elt::rect, std::string_view, gfx::color, gfx::text_align = gfx::text_align::left) override;
+            void draw_text(elt::rect, std::string_view, gfx::color, gfx::text_align = gfx::text_align::left,
+                           gfx::font_desc = {}) override;
             void push_clip(elt::rect) override;
             void pop_clip() noexcept override;
 
@@ -27,11 +28,21 @@ namespace elt::render::gdi {
                     bool _blocked;
             };
 
+            struct cached_font {
+                    gfx::font_desc _desc;
+                    HFONT _handle;
+            };
+
+            HFONT font_for(gfx::font_desc);
+
             HDC _dc;
             int _saved;
             std::vector<clip_state> _clips;
+            std::vector<cached_font> _fonts;
             int _blocked_clips = 0;
     };
+
+    gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale);
 
     // Run the client's drawing on a temporary back buffer if one is available.
     void paint_buffered(HDC destination, int width, int height, const std::function<void(HDC)> &draw);

@@ -1,5 +1,7 @@
 #include "gdi.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <string>
 
 namespace elt::render::gdi {
@@ -29,6 +31,13 @@ namespace elt::render::gdi {
                         DeleteDC(_dc);
                 }
         };
+
+        HFONT create_font(gfx::font_desc font) {
+            const int height = std::clamp(font._size_dp, 1, 4096);
+            const int weight = font._weight == gfx::font_weight::bold ? FW_BOLD : FW_NORMAL;
+            return CreateFontW(-height, 0, 0, 0, weight, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                               CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE, L"Segoe UI");
+        }
     }  // namespace
 
     painter::painter(HDC dc) : _dc(dc), _saved(SaveDC(dc)) {
@@ -39,6 +48,20 @@ namespace elt::render::gdi {
     painter::~painter() {
         if (_saved)
             RestoreDC(_dc, _saved);
+        for (const auto &entry : _fonts)
+            if (entry._handle)
+                DeleteObject(entry._handle);
+    }
+
+    HFONT painter::font_for(gfx::font_desc desc) {
+        desc._size_dp = std::clamp(desc._size_dp, 1, 4096);
+        for (const auto &entry : _fonts)
+            if (entry._desc == desc)
+                return entry._handle;
+        HFONT handle = create_font(desc);
+        if (handle)
+            _fonts.push_back({desc, handle});
+        return handle;
     }
 
     void painter::fill(elt::rect r, gfx::color c) {
@@ -85,7 +108,8 @@ namespace elt::render::gdi {
             DeleteObject(custom);
     }
 
-    void painter::draw_text(elt::rect r, std::string_view text, gfx::color c, gfx::text_align align) {
+    void painter::draw_text(elt::rect r, std::string_view text, gfx::color c, gfx::text_align align,
+                            gfx::font_desc font) {
         if (_blocked_clips > 0 || text.empty() || r.empty())
             return;
         const auto n = static_cast<int>(text.size());
@@ -94,6 +118,8 @@ namespace elt::render::gdi {
             return;
         std::wstring label(static_cast<std::size_t>(length), L'\0');
         MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), n, label.data(), length);
+        HFONT handle = font_for(font);
+        SelectObject(_dc, handle ? static_cast<HGDIOBJ>(handle) : GetStockObject(DEFAULT_GUI_FONT));
         SetTextColor(_dc, RGB(c._red, c._green, c._blue));
         RECT native{r._left, r._top, r._right, r._bottom};
         UINT flags = DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX;
@@ -135,6 +161,41 @@ namespace elt::render::gdi {
             --_blocked_clips;
         if (entry._saved)
             RestoreDC(_dc, entry._saved);
+    }
+
+    gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) {
+        if (utf8.empty())
+            return {};
+        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const int phys_size =
+            std::clamp(static_cast<int>(std::lround(static_cast<double>(std::max(1, font._size_dp)) * safe_scale)), 1,
+                       4096);
+        const auto n = static_cast<int>(utf8.size());
+        const auto length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8.data(), n, nullptr, 0);
+        if (length <= 0)
+            return {};
+        std::wstring wide(static_cast<std::size_t>(length), L'\0');
+        MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8.data(), n, wide.data(), length);
+
+        HDC dc = CreateCompatibleDC(nullptr);
+        if (!dc)
+            return {};
+        HFONT handle = create_font({phys_size, font._weight});
+        HGDIOBJ previous = SelectObject(dc, handle ? static_cast<HGDIOBJ>(handle) : GetStockObject(DEFAULT_GUI_FONT));
+        SIZE extent{};
+        TEXTMETRICW tm{};
+        const bool ok = GetTextExtentPoint32W(dc, wide.c_str(), length, &extent) != 0;
+        GetTextMetricsW(dc, &tm);
+        if (previous && previous != HGDI_ERROR)
+            SelectObject(dc, previous);
+        if (handle)
+            DeleteObject(handle);
+        DeleteDC(dc);
+        if (!ok)
+            return {};
+        return {{static_cast<int>(std::ceil(static_cast<double>(extent.cx) / safe_scale)),
+                 static_cast<int>(std::ceil(static_cast<double>(extent.cy) / safe_scale))},
+                static_cast<int>(std::ceil(static_cast<double>(tm.tmAscent) / safe_scale))};
     }
 
     void paint_buffered(HDC destination, int w, int h, const std::function<void(HDC)> &draw) {

@@ -1,22 +1,28 @@
+#include <algorithm>
 #include <elt/ui/ctrl/btn.hpp>
+#include <limits>
 #include <utility>
 
 namespace elt::ui {
 
-    elt::sz btn::measure(core::ctrl_props, layout::constraints room, unsigned dpi, layout::children &) const {
-        return room.fit({layout::scaled(120, dpi), layout::scaled(38, dpi)});
+    elt::sz btn::measure(core::ctrl_props props, layout::constraints room, layout::measure_ctx ctx,
+                         layout::children &) const {
+        const auto metrics = props._text.empty() ? gfx::text_metrics{} : ctx.measure_text(props._text);
+        const int text_w = std::clamp(metrics._size._w, 0, std::numeric_limits<int>::max() - 24);
+        const int text_h = std::clamp(metrics._size._h, 0, std::numeric_limits<int>::max() - 16);
+        return room.fit({std::max(120, text_w + 24), std::max(38, text_h + 16)});
     }
 
-    void btn::on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds, unsigned dpi) const {
+    void btn::on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds) const {
         painter.fill(bounds, !props._enabled           ? gfx::color{204, 210, 222}
                              : (_pressed || _key_held) ? gfx::color{23, 53, 124}
                                                        : normal_fill);
         if (props._focused && props._enabled) {
-            const auto line = std::min(layout::scaled(2, dpi), std::min(bounds.width(), bounds.height()) / 3);
+            const auto line = std::min(2, std::min(bounds.width(), bounds.height()) / 3);
             if (line > 0)
                 painter.stroke_rect(bounds, {243, 195, 61}, line);
         }
-        const int padding = std::min(layout::scaled(12, dpi), bounds.width() / 2);
+        const int padding = std::min(12, bounds.width() / 2);
         bounds._left += padding;
         bounds._right -= padding;
         if (bounds.width() > 0 && !props._text.empty()) {

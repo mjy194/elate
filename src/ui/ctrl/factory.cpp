@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/layout/column.hpp>
+#include <limits>
 #include <stdexcept>
 
 namespace elt::ui {
@@ -8,13 +10,15 @@ namespace elt::ui {
 
         class label final : public core::ctrl {
             public:
-                elt::sz measure(core::ctrl_props, layout::constraints room, unsigned dpi,
+                elt::sz measure(core::ctrl_props props, layout::constraints room, layout::measure_ctx ctx,
                                 layout::children &) const override {
-                    return room.fit({room._max_w, layout::scaled(38, dpi)});
+                    const auto metrics = props._text.empty() ? gfx::text_metrics{} : ctx.measure_text(props._text);
+                    const int text_h = std::clamp(metrics._size._h, 0, std::numeric_limits<int>::max() - 16);
+                    const int width = props._text.empty() ? room._max_w : std::max(0, metrics._size._w);
+                    return room.fit({width, std::max(38, text_h + 16)});
                 }
 
-                void on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds,
-                              unsigned) const override {
+                void on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds) const override {
                     if (!props._text.empty())
                         painter.text_centered(bounds, props._text, {23, 33, 52});
                 }
