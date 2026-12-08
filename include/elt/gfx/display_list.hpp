@@ -22,8 +22,7 @@ namespace elt::gfx {
             void fill(elt::rect, color) override;
             void stroke_rect(elt::rect, color, int width = 1) override;
             void draw_line(elt::pt, elt::pt, color, int width = 1) override;
-            void draw_text(elt::rect, std::string_view, color, text_align = text_align::left,
-                           font_desc = {}) override;
+            void draw_text(elt::rect, std::string_view, color, text_align = text_align::left, font_desc = {}) override;
             void push_clip(elt::rect) override;
             void pop_clip() noexcept override;
             void replay(painter &) const;

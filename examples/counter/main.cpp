@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
         check(object, "React button was not backed by a native ctrl");
         auto &scene = ui.controls();
         for (int count = 1; count <= 2; ++count) {
-            scene.layout({0, 0, 120, 180}, 96);
+            scene.layout({0, 0, 120, 180});
             const int y = count == 1 ? 68 : 22;
             check(scene.hit({99, y}) == button && !scene.hit({100, y}), "expected an 80 px slot");
             check(scene.pointer(elt::core::ptr_phase::down, {99, y})._handled, "button refused pointer down");
@@ -155,7 +155,7 @@ int main(int argc, char **argv) {
             catch (_) { atomicRejected = true; }
             if (!atomicRejected) throw Error('invalid batch setProps was accepted');
         )");
-        scene.layout({0, 0, 200, 120}, 96);
+        scene.layout({0, 0, 200, 120});
         check(scene.frame().size() == 3 && scene.frame()[2]._bounds._left == 10 && scene.frame()[2]._bounds._top == 10,
               "failed setProps partially mutated column padding");
         ui.evaluate(R"(
