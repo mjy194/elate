@@ -160,8 +160,7 @@ namespace elt::runtime {
                                                                    : ptr_phase::move;
         const int top_px = content_top_px(area);
         const float eff = effective_scale();
-        const elt::pt logical_pos{static_cast<int>(std::floor(static_cast<double>(pos._x) / eff)),
-                                  static_cast<int>(std::floor(static_cast<double>(pos._y - top_px) / eff))};
+        const elt::pt logical_pos{gfx::unscale_coord(pos._x, eff), gfx::unscale_coord(pos._y, eff, top_px)};
         apply(_scene.pointer(phase, logical_pos));
     }
 

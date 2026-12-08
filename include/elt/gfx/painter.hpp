@@ -48,6 +48,29 @@ namespace elt::gfx {
             painter &_target;
     };
 
+    inline int scale_coord(int value, float scale, int offset = 0) noexcept {
+        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double scaled = std::round(static_cast<double>(value) * safe_scale) + static_cast<double>(offset);
+        constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
+        constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
+        return static_cast<int>(std::clamp(scaled, min_val, max_val));
+    }
+
+    // Exact inverse of scale_coord: returns logical coord k such that scale_coord(k) <= pixel < scale_coord(k + 1).
+    inline int unscale_coord(int pixel, float scale, int offset = 0) noexcept {
+        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double shifted = static_cast<double>(pixel) - static_cast<double>(offset);
+        const double approx = std::floor(shifted / safe_scale);
+        constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
+        constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
+        int logical = static_cast<int>(std::clamp(approx, min_val, max_val));
+        while (logical < std::numeric_limits<int>::max() && scale_coord(logical + 1, scale, offset) <= pixel)
+            ++logical;
+        while (logical > std::numeric_limits<int>::min() && scale_coord(logical, scale, offset) > pixel)
+            --logical;
+        return logical;
+    }
+
     // Maps logical coordinates (dp) into physical coordinates with edge-aligned rounding.
     class scaled_painter final : public painter {
         public:
@@ -80,32 +103,25 @@ namespace elt::gfx {
             }
 
         private:
-            int map_axis(int value, int offset) const noexcept {
-                const double scaled = std::round(static_cast<double>(value) * _scale) + static_cast<double>(offset);
-                constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
-                constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
-                return static_cast<int>(std::clamp(scaled, min_val, max_val));
-            }
-
             int map_width(int width) const noexcept {
                 if (width <= 0)
                     return 0;
-                return std::max(1, map_axis(width, 0));
+                return std::max(1, scale_coord(width, _scale));
             }
 
             elt::pt map_pt(elt::pt point) const noexcept {
-                return {map_axis(point._x, _offset._x), map_axis(point._y, _offset._y)};
+                return {scale_coord(point._x, _scale, _offset._x), scale_coord(point._y, _scale, _offset._y)};
             }
 
             elt::rect map_rect(elt::rect area) const noexcept {
                 if (area.empty())
                     return {};
-                return {map_axis(area._left, _offset._x), map_axis(area._top, _offset._y),
-                        map_axis(area._right, _offset._x), map_axis(area._bottom, _offset._y)};
+                return {scale_coord(area._left, _scale, _offset._x), scale_coord(area._top, _scale, _offset._y),
+                        scale_coord(area._right, _scale, _offset._x), scale_coord(area._bottom, _scale, _offset._y)};
             }
 
             font_desc map_font(font_desc font) const noexcept {
-                return {std::max(1, map_axis(font._size_dp, 0)), font._weight};
+                return {std::max(1, scale_coord(font._size_dp, _scale)), font._weight};
             }
 
             painter &_target;

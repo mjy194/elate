@@ -58,6 +58,7 @@ namespace elt::render::gdi {
         for (const auto &entry : _fonts)
             if (entry._desc == desc)
                 return entry._handle;
+        _fonts.reserve(_fonts.size() + 1);
         HFONT handle = create_font(desc);
         if (handle)
             _fonts.push_back({desc, handle});
@@ -167,9 +168,8 @@ namespace elt::render::gdi {
         if (utf8.empty())
             return {};
         const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
-        const int phys_size =
-            std::clamp(static_cast<int>(std::lround(static_cast<double>(std::max(1, font._size_dp)) * safe_scale)), 1,
-                       4096);
+        const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);
+        const int phys_size = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
         const auto n = static_cast<int>(utf8.size());
         const auto length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8.data(), n, nullptr, 0);
         if (length <= 0)

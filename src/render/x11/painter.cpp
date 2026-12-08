@@ -1,5 +1,9 @@
 #include "painter.hpp"
 
+#ifdef ELATE_HAS_XFT
+#include <X11/Xft/Xft.h>
+#endif
+
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -7,6 +11,56 @@
 #include <string>
 
 namespace elt::render::x11 {
+
+    struct painter::xft_state {
+#ifdef ELATE_HAS_XFT
+            struct cached_font {
+                    gfx::font_desc _desc;
+                    XftFont *_font;
+            };
+
+            Display *_display;
+            Visual *_visual;
+            Colormap _colormap;
+            XftDraw *_draw = nullptr;
+            std::vector<cached_font> _fonts;
+
+            xft_state(Display *display, Visual *visual)
+                : _display(display), _visual(visual), _colormap(DefaultColormap(display, DefaultScreen(display))) {}
+
+            ~xft_state() {
+                if (_draw)
+                    XftDrawDestroy(_draw);
+                for (const auto &entry : _fonts)
+                    if (entry._font)
+                        XftFontClose(_display, entry._font);
+            }
+
+            void bind_buffer(Pixmap buffer) {
+                if (_draw) {
+                    XftDrawDestroy(_draw);
+                    _draw = nullptr;
+                }
+                if (buffer != None)
+                    _draw = XftDrawCreate(_display, buffer, _visual, _colormap);
+            }
+
+            XftFont *font_for(gfx::font_desc desc) {
+                desc._size_dp = std::clamp(desc._size_dp, 1, 4096);
+                for (const auto &entry : _fonts)
+                    if (entry._desc == desc)
+                        return entry._font;
+                _fonts.reserve(_fonts.size() + 1);
+                std::string spec = "sans-serif:pixelsize=" + std::to_string(desc._size_dp);
+                if (desc._weight == gfx::font_weight::bold)
+                    spec += ":weight=bold";
+                XftFont *loaded = XftFontOpenName(_display, DefaultScreen(_display), spec.c_str());
+                if (loaded)
+                    _fonts.push_back({desc, loaded});
+                return loaded;
+            }
+#endif
+    };
 
     painter::painter(Display *display, ::Window window)
         : _display(display),
@@ -26,39 +80,17 @@ namespace elt::render::x11 {
         }
         XSetFont(_display, _gc, _font->fid);
 #ifdef ELATE_HAS_XFT
-        _colormap = DefaultColormap(_display, DefaultScreen(_display));
+        _xft = std::make_unique<xft_state>(_display, _visual);
 #endif
     }
 
     painter::~painter() {
-#ifdef ELATE_HAS_XFT
-        if (_xft_draw)
-            XftDrawDestroy(_xft_draw);
-        for (const auto &entry : _xft_fonts)
-            if (entry._font)
-                XftFontClose(_display, entry._font);
-#endif
+        _xft.reset();
         if (_buffer)
             XFreePixmap(_display, _buffer);
         XFreeFont(_display, _font);
         XFreeGC(_display, _gc);
     }
-
-#ifdef ELATE_HAS_XFT
-    XftFont *painter::xft_font_for(gfx::font_desc desc) const {
-        desc._size_dp = std::clamp(desc._size_dp, 1, 4096);
-        for (const auto &entry : _xft_fonts)
-            if (entry._desc == desc)
-                return entry._font;
-        std::string spec = "sans-serif:pixelsize=" + std::to_string(desc._size_dp);
-        if (desc._weight == gfx::font_weight::bold)
-            spec += ":weight=bold";
-        XftFont *loaded = XftFontOpenName(_display, DefaultScreen(_display), spec.c_str());
-        if (loaded)
-            _xft_fonts.push_back({desc, loaded});
-        return loaded;
-    }
-#endif
 
     unsigned long painter::pixel(rgb rgb) const noexcept {
         const auto component = [](unsigned long mask, unsigned char value) {
@@ -93,16 +125,15 @@ namespace elt::render::x11 {
             return;
         if (!_buffer || width != _width || height != _height) {
 #ifdef ELATE_HAS_XFT
-            if (_xft_draw) {
-                XftDrawDestroy(_xft_draw);
-                _xft_draw = nullptr;
-            }
+            if (_xft)
+                _xft->bind_buffer(None);
 #endif
             if (_buffer)
                 XFreePixmap(_display, _buffer);
             _buffer = XCreatePixmap(_display, _window, width, height, _depth);
 #ifdef ELATE_HAS_XFT
-            _xft_draw = XftDrawCreate(_display, _buffer, _visual, _colormap);
+            if (_xft)
+                _xft->bind_buffer(_buffer);
 #endif
             _width = width;
             _height = height;
@@ -160,8 +191,8 @@ namespace elt::render::x11 {
                         static_cast<unsigned short>(clip_rect.width()),
                         static_cast<unsigned short>(clip_rect.height())};
 #ifdef ELATE_HAS_XFT
-        if (_xft_draw) {
-            if (XftFont *xft = xft_font_for(font)) {
+        if (_xft && _xft->_draw) {
+            if (XftFont *xft = _xft->font_for(font)) {
                 XGlyphInfo extents{};
                 XftTextExtentsUtf8(_display, xft, reinterpret_cast<const FcChar8 *>(utf8.data()), count, &extents);
                 int text_x = r._left;
@@ -174,12 +205,12 @@ namespace elt::render::x11 {
                                           static_cast<unsigned short>(rgb._green * 257u),
                                           static_cast<unsigned short>(rgb._blue * 257u), 0xffffu};
                 XftColor color{};
-                if (XftColorAllocValue(_display, _visual, _colormap, &render_color, &color)) {
-                    XftDrawSetClipRectangles(_xft_draw, 0, 0, &clip, 1);
-                    XftDrawStringUtf8(_xft_draw, &color, xft, text_x, baseline,
+                if (XftColorAllocValue(_display, _visual, _xft->_colormap, &render_color, &color)) {
+                    XftDrawSetClipRectangles(_xft->_draw, 0, 0, &clip, 1);
+                    XftDrawStringUtf8(_xft->_draw, &color, xft, text_x, baseline,
                                       reinterpret_cast<const FcChar8 *>(utf8.data()), count);
-                    XftDrawSetClip(_xft_draw, nullptr);
-                    XftColorFree(_display, _visual, _colormap, &color);
+                    XftDrawSetClip(_xft->_draw, nullptr);
+                    XftColorFree(_display, _visual, _xft->_colormap, &color);
                     return;
                 }
             }
@@ -206,17 +237,18 @@ namespace elt::render::x11 {
         const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const auto count = static_cast<int>(utf8.size());
 #ifdef ELATE_HAS_XFT
-        const int phys_size =
-            std::clamp(static_cast<int>(std::lround(static_cast<double>(std::max(1, font._size_dp)) * safe_scale)), 1,
-                       4096);
-        if (XftFont *xft = xft_font_for({phys_size, font._weight})) {
-            XGlyphInfo extents{};
-            XftTextExtentsUtf8(_display, xft, reinterpret_cast<const FcChar8 *>(utf8.data()), count, &extents);
-            const int phys_w = std::max(0, static_cast<int>(extents.xOff));
-            const int phys_h = std::max(1, xft->ascent + xft->descent);
-            return {{static_cast<int>(std::ceil(static_cast<double>(phys_w) / safe_scale)),
-                     static_cast<int>(std::ceil(static_cast<double>(phys_h) / safe_scale))},
-                    static_cast<int>(std::ceil(static_cast<double>(xft->ascent) / safe_scale))};
+        const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);
+        const int phys_size = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
+        if (_xft) {
+            if (XftFont *xft = _xft->font_for({phys_size, font._weight})) {
+                XGlyphInfo extents{};
+                XftTextExtentsUtf8(_display, xft, reinterpret_cast<const FcChar8 *>(utf8.data()), count, &extents);
+                const int phys_w = std::max(0, static_cast<int>(extents.xOff));
+                const int phys_h = std::max(1, xft->ascent + xft->descent);
+                return {{static_cast<int>(std::ceil(static_cast<double>(phys_w) / safe_scale)),
+                         static_cast<int>(std::ceil(static_cast<double>(phys_h) / safe_scale))},
+                        static_cast<int>(std::ceil(static_cast<double>(xft->ascent) / safe_scale))};
+            }
         }
 #else
         static_cast<void>(font);

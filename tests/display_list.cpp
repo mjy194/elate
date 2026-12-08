@@ -123,5 +123,22 @@ int main() {
     if (sp._last_width != std::numeric_limits<int>::max())
         return 1;
 
+    // Verify exact paint/hit edge consistency at non-integer scales (1.25x and 1.5x).
+    for (const float factor : {1.25f, 1.5f}) {
+        const int offset = 32;
+        const elt::rect logical{1, 1, 17, 13};
+        scaled_painter check_painter(sp, factor, {0, offset});
+        check_painter.fill(logical, {0, 0, 0});
+        const elt::rect phys = sp._last_rect;
+        for (int py = offset; py <= phys._bottom + 2; ++py) {
+            for (int px = 0; px <= phys._right + 2; ++px) {
+                const bool painted = phys.contains({px, py});
+                const elt::pt mapped{unscale_coord(px, factor), unscale_coord(py, factor, offset)};
+                if (logical.contains(mapped) != painted)
+                    return 1;
+            }
+        }
+    }
+
     return 0;
 }

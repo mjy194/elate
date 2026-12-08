@@ -29,14 +29,16 @@ namespace elt::ui::layout {
     inline gfx::text_metrics estimate_text(std::string_view utf8, gfx::font_desc font = {}) noexcept {
         if (utf8.empty())
             return {};
-        const int height = std::max(1, font._size_dp);
-        int glyphs = 0;
+        const std::int64_t height = std::clamp<std::int64_t>(font._size_dp, 1, 4096);
+        std::int64_t glyphs = 0;
         for (const unsigned char byte : utf8) {
             if ((byte & 0xc0u) != 0x80u)
                 ++glyphs;
         }
-        const int char_w = std::max(1, (height * 6 + 5) / 10);
-        return {{glyphs * char_w, height}, (height * 4) / 5};
+        const std::int64_t char_w = std::max<std::int64_t>(1, (height * 6 + 5) / 10);
+        const std::int64_t max_int = std::numeric_limits<int>::max();
+        const int width = static_cast<int>(std::min(max_int, glyphs * char_w));
+        return {{width, static_cast<int>(height)}, static_cast<int>((height * 4) / 5)};
     }
 
     struct measure_ctx {
