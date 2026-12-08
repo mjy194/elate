@@ -7,7 +7,7 @@ const noop = () => {};
 const no = () => false;
 const context = {};
 let priority = NoEventPriority;
-let clickUpdates = [];
+let handlerUpdates = [];
 
 function label(kind, props) {
   const value = props.children ?? props.text ?? '';
@@ -18,14 +18,23 @@ function label(kind, props) {
 
 function apply(handle, kind, props) {
   if (kind === 'text' || kind === 'button') host.text(handle, label(kind, props));
-  if (kind === 'column') host.setProps(handle, { padding: props.padding ?? 0, gap: props.gap ?? 0 });
+  if (kind === 'column' || kind === 'row')
+    host.setProps(handle, { padding: props.padding ?? 0, gap: props.gap ?? 0 });
+  if (kind === 'grid')
+    host.setProps(handle, { padding: props.padding ?? 0, gap: props.gap ?? 0, columns: props.columns ?? 2 });
+  if (kind === 'slider') host.sliderValue(handle, props.value);
   host.enabled(handle, !props.disabled);
 }
 
-function bindClick(handle, props) {
-  host.onClick(handle, typeof props.onClick === 'function'
-    ? () => renderer.discreteUpdates(props.onClick)
-    : undefined);
+function bindHandler(handle, kind, props) {
+  if (kind === 'button')
+    host.onClick(handle, typeof props.onClick === 'function'
+      ? () => renderer.discreteUpdates(props.onClick)
+      : undefined);
+  if (kind === 'slider')
+    host.onChange(handle, typeof props.onChange === 'function'
+      ? value => renderer.discreteUpdates(() => props.onChange(value))
+      : undefined);
 }
 
 const report = error => {
@@ -46,10 +55,10 @@ const renderer = Reconciler({
   getPublicInstance: handle => handle,
   prepareForCommit: host.beginCommit,
   resetAfterCommit() {
-    const updates = clickUpdates;
-    clickUpdates = [];
+    const updates = handlerUpdates;
+    handlerUpdates = [];
     try {
-      for (const [handle, props] of updates) bindClick(handle, props);
+      for (const [handle, kind, props] of updates) bindHandler(handle, kind, props);
     } finally {
       host.endCommit();
     }
@@ -75,11 +84,11 @@ const renderer = Reconciler({
   // The host starts empty and persists across React mount/unmount.
   clearContainer: no,
   detachDeletedInstance: noop,
-  finalizeInitialChildren: (handle, kind) => kind === 'button',
-  commitMount(handle, kind, props) { bindClick(handle, props); },
+  finalizeInitialChildren: (handle, kind) => kind === 'button' || kind === 'slider',
+  commitMount(handle, kind, props) { bindHandler(handle, kind, props); },
   commitUpdate(handle, kind, previous, next) {
     apply(handle, kind, next);
-    if (kind === 'button') clickUpdates.push([handle, next]);
+    if (kind === 'button' || kind === 'slider') handlerUpdates.push([handle, kind, next]);
   },
   commitTextUpdate(handle, previous, next) { host.text(handle, next); },
   resetTextContent: handle => host.text(handle, ''),

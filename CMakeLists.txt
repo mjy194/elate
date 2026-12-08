@@ -25,8 +25,10 @@ add_library(elt
     src/core/event/queue.cpp
     src/gfx/display_list.cpp
     src/ui/ctrl/btn.cpp
+    src/ui/ctrl/slider.cpp
     src/ui/ctrl/factory.cpp
     src/ui/layout/column.cpp
+    src/ui/layout/tiles.cpp
     src/ui/layout/ctrl_scene.cpp
     src/runtime/uiloop.cpp)
 add_library(Elate::elt ALIAS elt)

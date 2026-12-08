@@ -1,5 +1,7 @@
+#include <algorithm>
 #include <elt/runtime/react_host.hpp>
 #include <elt/ui/ctrl/btn.hpp>
+#include <elt/ui/ctrl/slider.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <fstream>
 #include <iostream>
@@ -22,6 +24,121 @@ int elt::test::run_react_counter(std::string_view path) {
         std::ifstream file(std::string(path), std::ios::binary);
         check(static_cast<bool>(file), "cannot open React bundle");
         const std::string script{std::istreambuf_iterator<char>{file}, {}};
+        {
+            elt::runtime::react_host preview;
+            preview.evaluate(script);
+            preview.evaluate("renderLayoutControls()");
+            const auto &test_tree = preview.uitree();
+            const auto ids = test_tree.inspect(test_tree.inspect(preview.root())->_children.at(0))->_children;
+            check(ids.size() == 4, "layout controls did not mount");
+            const auto pair = test_tree.inspect(ids[0])->_children;
+            const auto cells = test_tree.inspect(ids[1])->_children;
+            check(test_tree.inspect(ids[0])->_kind == node_kind::row && pair.size() == 2 &&
+                      test_tree.inspect(ids[1])->_kind == node_kind::grid && cells.size() == 3,
+                  "row/grid did not retain their React children");
+            const auto *thumb = dynamic_cast<const elt::ui::slider *>(test_tree.control(ids[2]));
+            check(thumb && thumb->value() == 0.6, "slider initial React value not applied");
+            auto &native = preview.controls();
+            auto bounds = [&](node_id id) {
+                const auto &frame = native.frame();
+                const auto it = std::find_if(frame.begin(), frame.end(), [&](const auto &entry) {
+                    return entry._id == id;
+                });
+                check(it != frame.end(), "layout lost a child control");
+                return it->_bounds;
+            };
+            const elt::rect viewport{0, 0, 241, 360};
+            native.layout(viewport);
+            const auto left = bounds(pair[0]), right = bounds(pair[1]);
+            check(left._top == right._top && right._left - left._right == 10 && left.width() == 106 &&
+                      right.width() == 105,
+                  "row failed to divide odd remaining width without losing pixels");
+            const auto cell = bounds(cells[0]), next_cell = bounds(cells[1]), next_row = bounds(cells[2]);
+            check(cell._top == next_cell._top && next_cell._left - cell._right == 8 && next_row._left == cell._left &&
+                      next_row._top - cell._bottom == 8,
+                  "grid failed to keep consistent columns and row gaps");
+            const auto layout_revision = test_tree.revisions()._layout;
+            preview.evaluate("changeColumns(3)");
+            check(test_tree.revisions()._layout > layout_revision, "changing grid columns did not invalidate layout");
+            native.layout(viewport);
+            check(bounds(cells[2])._top == bounds(cells[0])._top && bounds(cells[2])._right == 231,
+                  "grid did not reflow existing nodes into three columns");
+            const auto track = bounds(ids[2]);
+            const auto y = track._top + 12;
+            const auto emit = [&](elt::ui::input_result result) {
+                if (!result._change)
+                    return false;
+                check(native.dispatch_value(*result._change), "slider intent did not reach the React handler");
+                preview.drain_ready_tasks();
+                return true;
+            };
+            check(emit(native.pointer(ptr_phase::down, {track._left, y})) && test_tree.inspect(ids[3])->_text == "0",
+                  "press at left did not deliver zero");
+            check(emit(native.pointer(ptr_phase::move, {track._right + 100, y})) &&
+                      test_tree.inspect(ids[3])->_text == "100",
+                  "captured drag did not clamp to one");
+            check(!emit(native.pointer(ptr_phase::up, {track._right + 100, y})),
+                  "slider fired duplicate change on release");
+            using namespace elt::core::input;
+            check(emit(native.key({key_code::left, key_phase::down})) && test_tree.inspect(ids[3])->_text == "95",
+                  "focused slider did not respond to arrow key");
+            check(emit(native.pointer(ptr_phase::down, {track._left, y})), "slider did not begin second drag");
+            native.pointer(ptr_phase::cancel);
+            check(!emit(native.pointer(ptr_phase::move, {track._right + 100, y})),
+                  "cancelled drag still published value changes");
+            check(preview.set_live_prop(ids[2], "enabled", false), "could not disable slider");
+            native.layout(viewport);
+            check(!native.pointer(ptr_phase::down, {track._left, y})._handled, "disabled slider accepted input");
+            preview.evaluate("if (sliderChanges !== 4) throw Error('unexpected slider event count')");
+        }
+        {
+            elt::runtime::react_host preview;
+            preview.evaluate(script);
+            preview.evaluate("renderSliderReview()");
+            const auto &tree = preview.uitree();
+            const auto parent = tree.inspect(preview.root())->_children.front();
+            const auto ids = tree.inspect(parent)->_children;
+            const auto *thumb = dynamic_cast<const elt::ui::slider *>(tree.control(ids[0]));
+            check(thumb && thumb->value() == 0.6, "bad initial controlled value");
+            auto &scene = preview.controls();
+            const elt::rect area{0, 0, 113, 90};
+            scene.layout(area);
+            const auto dispatch = [&](elt::ui::input_result result, double expected) {
+                check(result._change && result._change->_value == expected, "bad slider proposal");
+                check(scene.dispatch_value(*result._change), "did not deliver slider proposal to React");
+                preview.drain_ready_tasks();
+            };
+            dispatch(scene.pointer(ptr_phase::down, {6, 12}), 0);
+            check(!scene.pointer(ptr_phase::up, {6, 12})._change && thumb->value() == 0.6 &&
+                      tree.inspect(ids[1])->_text == "60",
+                  "rejected controlled proposal moved the thumb or repeated on release");
+            preview.evaluate("sliderReviewMode('clamp')");
+            dispatch(scene.pointer(ptr_phase::down, {106, 12}), 1);
+            check(thumb->value() == 0.7 && tree.inspect(ids[1])->_text == "70",
+                  "React clamped value did not match the visible slider");
+            check(!scene.pointer(ptr_phase::up, {106, 12})._change && thumb->value() == 0.7,
+                  "same-position release repeated the clamped proposal");
+            preview.evaluate("if (sliderReviewEvents.join(',') !== '0,1') throw Error('duplicate slider proposal')");
+            preview.evaluate("sliderReviewValue(0.2)");
+            check(thumb->value() == 0.2 && tree.inspect(parent)->_children.front() == ids[0],
+                  "programmatic change remounted the slider or lost its declared value");
+            preview.evaluate(
+                "if (sliderReviewEvents.length !== 2) throw Error('programmatic change emitted onChange')");
+
+            // Keep the existing arranged frame deliberately: a keyboard event can arrive before redraw/layout.
+            preview.evaluate("sliderReviewDisabled(true)");
+            using namespace elt::core::input;
+            check(!scene.focused() && !scene.key({key_code::right, key_phase::down})._change && thumb->value() == 0.2,
+                  "disabled ancestor allowed keyboard input through a stale arranged frame");
+            scene.key({key_code::tab, key_phase::down});
+            check(!scene.focused() && !scene.hit({30, 12}), "disabled slider remained in focus traversal or hit test");
+
+            preview.evaluate("sliderReviewMode('native'); sliderReviewDisabled(false)");
+            scene.layout(area);
+            dispatch(scene.pointer(ptr_phase::down, {56, 12}), 0.5);
+            check(!scene.pointer(ptr_phase::up, {56, 12})._change && thumb->value() == 0.5,
+                  "removed value prop did not return to native-owned input");
+        }
         elt::runtime::react_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);

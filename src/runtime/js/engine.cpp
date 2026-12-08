@@ -192,6 +192,11 @@ namespace elt::js {
         auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 0, nullptr));
     }
 
+    void context::call(value_view fn, value_view argument) {
+        JSValueConst raw_arg = check(argument);
+        auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 1, &raw_arg));
+    }
+
     void context::define(value_view object, const char *name, int arity, int op) {
         set(object, name, adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, arity, JS_CFUNC_generic_magic, op)));
     }

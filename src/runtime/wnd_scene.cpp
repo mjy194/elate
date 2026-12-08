@@ -103,6 +103,8 @@ namespace elt::runtime {
     void wnd_scene::apply(ui::input_result result) {
         if (result._click)
             _scene.dispatch_click(*result._click);
+        if (result._change)
+            _scene.dispatch_value(*result._change);
         if (result._handled)
             _wnd.req_redraw();
     }

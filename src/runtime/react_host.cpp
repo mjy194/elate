@@ -3,6 +3,7 @@
 #include <cmath>
 #include <elt/runtime/react_host.hpp>
 #include <elt/ui/ctrl/factory.hpp>
+#include <elt/ui/ctrl/slider.hpp>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -92,13 +93,15 @@ namespace elt::runtime {
                 set_prop,
                 set_props,
                 on_click,
+                on_change,
+                slider_value,
                 begin_commit,
                 end_commit
             };
 
             bool _committing{};
 
-            std::map<node_id, subscription> _clicks;
+            std::map<node_id, subscription> _clicks, _changes;
 
             impl() {
                 _ctx.bind<&impl::bridge_call>(*this);
@@ -135,6 +138,8 @@ namespace elt::runtime {
                 register_fn(bridge.view(), "setProp", 3, set_prop);
                 register_fn(bridge.view(), "setProps", 2, set_props);
                 register_fn(bridge.view(), "onClick", 2, on_click);
+                register_fn(bridge.view(), "onChange", 2, on_change);
+                register_fn(bridge.view(), "sliderValue", 2, slider_value);
                 register_fn(bridge.view(), "beginCommit", 0, begin_commit);
                 register_fn(bridge.view(), "endCommit", 0, end_commit);
                 _ctx.set(bridge.view(), "root", wrap(_root));
@@ -213,8 +218,10 @@ namespace elt::runtime {
                         children.push_back(child);
                 }
                 _uitree.remove(id);
-                for (const auto child : children)
+                for (const auto child : children) {
                     _clicks.erase(child);
+                    _changes.erase(child);
+                }
             }
 
             js::value bridge_call(js::args arg, int op) {
@@ -224,10 +231,16 @@ namespace elt::runtime {
                         const auto type = _types._registry.find(name);
                         if (!type)
                             throw std::invalid_argument("unsupported Elate control: " + name);
-                        const auto kind = name == "view"     ? node_kind::view
-                                          : name == "text"   ? node_kind::text
-                                          : name == "button" ? node_kind::button
-                                                             : node_kind::column;
+                        constexpr std::pair<std::string_view, node_kind> kinds[]{
+                            {"view", node_kind::view},     {"text", node_kind::text}, {"button", node_kind::button},
+                            {"column", node_kind::column}, {"row", node_kind::row},   {"grid", node_kind::grid},
+                            {"slider", node_kind::slider}};
+                        const auto match = std::find_if(std::begin(kinds), std::end(kinds), [&](const auto &entry) {
+                            return entry.first == name;
+                        });
+                        if (match == std::end(kinds))
+                            throw std::invalid_argument("unknown Elate control kind: " + name);
+                        const auto kind = match->second;
                         const auto id = _uitree.create(*type, kind);
                         try {
                             return wrap(id);
@@ -278,6 +291,39 @@ namespace elt::runtime {
                             _ctx.call(callable->view());
                         });
                         _clicks.insert_or_assign(id, std::move(token));
+                        return _ctx.undefined();
+                    }
+                    case slider_value: {
+                        const auto id = read_control(arg[0]);
+                        auto *slider = dynamic_cast<ui::slider *>(_uitree.control(id));
+                        if (!slider)
+                            throw std::invalid_argument("sliderValue requires a slider");
+                        const bool controlled = !_ctx.is_undefined(arg[1]);
+                        if (controlled) {
+                            const auto *prop = _types._registry.find_prop(_uitree.type_of(id), "value");
+                            const auto value = convert_prop(*prop, arg[1]);
+                            slider = dynamic_cast<ui::slider *>(_uitree.control(id));
+                            if (!slider || !_uitree.set_prop(id, "value", value))
+                                throw std::invalid_argument("stale or foreign Elate slider");
+                        }
+                        slider->set_controlled(controlled);
+                        return _ctx.undefined();
+                    }
+                    case on_change: {
+                        const auto id = read_control(arg[0]);
+                        if (!_uitree.attached(_root, id) || require_node(id)._kind != node_kind::slider)
+                            throw std::invalid_argument("onChange requires an attached slider");
+                        if (!_ctx.is_function(arg[1])) {
+                            _changes.erase(id);
+                            return _ctx.undefined();
+                        }
+                        auto callable = std::make_shared<js::value>(_ctx.dup(arg[1]));
+                        auto token = _uitree.control(id)->on<event::ctrl::value_change>(
+                            [this, callable](const event::ctrl::value_change &event) {
+                                const auto value = _ctx.number(event._value);
+                                _ctx.call(callable->view(), value.view());
+                            });
+                        _changes.insert_or_assign(id, std::move(token));
                         return _ctx.undefined();
                     }
                     case begin_commit:

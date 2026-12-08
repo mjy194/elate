@@ -18,7 +18,7 @@
 
 namespace elt::core {
 
-    enum class node_kind { view, text, button, column };
+    enum class node_kind { view, text, button, column, row, grid, slider };
 
     struct node_state {
             node_kind _kind;

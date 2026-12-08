@@ -90,7 +90,8 @@ namespace elt::ui {
             if (!it->_enabled || !it->_bounds.contains(pos))
                 continue;
             if (const auto *object = _uitree.control(it->_id); object && object->accepts_pointer())
-                return it->_id;
+                if (_uitree.accepts_input(_root, it->_id))
+                    return it->_id;
         }
         return std::nullopt;
     }
@@ -117,13 +118,23 @@ namespace elt::ui {
             _pressed.reset();
             return {};
         }
-        const bool clicked = object->on_pointer(phase, inside);
-        return {true, clicked ? std::optional{id} : std::nullopt};
+        const auto occupied = std::find_if(_frame.begin(), _frame.end(), [id](const auto &item) {
+            return item._id == id && item._enabled;
+        });
+        const auto bounds = occupied == _frame.end() ? elt::rect{} : occupied->_bounds;
+        if (phase != ptr_phase::cancel && (!_uitree.accepts_input(_root, id) || bounds.empty())) {
+            _pressed.reset();
+            object->on_pointer(ptr_phase::cancel, false);
+            return {};
+        }
+        const auto result = object->on_pointer_input(phase, inside, pos, bounds);
+        return {true, result._click ? std::optional{id} : std::nullopt,
+                result._value ? std::optional{core::event::ctrl::value_change{id, *result._value}} : std::nullopt};
     }
 
     bool ctrl_scene::eligible(node_id id) const {
         const auto *object = _uitree.control(id);
-        return object && object->focusable() &&
+        return object && object->focusable() && _uitree.accepts_input(_root, id) &&
                std::any_of(_frame.begin(), _frame.end(), [id](const arranged_ctrl &entry) {
                    return entry._id == id && entry._enabled;
                });
@@ -166,7 +177,7 @@ namespace elt::ui {
         bool found = false;
         const auto candidate = [&](const arranged_ctrl &entry) {
             const auto *object = _uitree.control(entry._id);
-            if (!entry._enabled || !object || !object->focusable())
+            if (!entry._enabled || !object || !object->focusable() || !_uitree.accepts_input(_root, entry._id))
                 return false;
             if (!first)
                 first = entry._id;
@@ -198,6 +209,13 @@ namespace elt::ui {
         return control && control->emit(core::event::ctrl::click{id}) != 0;
     }
 
+    bool ctrl_scene::dispatch_value(core::event::ctrl::value_change change) {
+        if (!_uitree.accepts_input(_root, change._source))
+            return false;
+        const auto control = _uitree.weak_control(change._source).lock();
+        return control && control->emit(change) != 0;
+    }
+
     input_result ctrl_scene::key(const core::input::key_event &event) {
         using namespace core::input;
         if (!_window_focused)
@@ -216,7 +234,8 @@ namespace elt::ui {
         if (!object)
             return {};
         const auto result = object->on_key(event);
-        return {result._handled, result._click ? std::optional{id} : std::nullopt};
+        return {result._handled, result._click ? std::optional{id} : std::nullopt,
+                result._value ? std::optional{core::event::ctrl::value_change{id, *result._value}} : std::nullopt};
     }
 
 }  // namespace elt::ui

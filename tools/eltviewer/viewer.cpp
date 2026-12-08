@@ -81,6 +81,12 @@ namespace elt::viewer {
                     return "button";
                 case column:
                     return "column";
+                case row:
+                    return "row";
+                case grid:
+                    return "grid";
+                case slider:
+                    return "slider";
             }
             return "control";
         }
@@ -336,7 +342,11 @@ namespace elt::viewer {
                 void apply(ui::input_result result) {
                     if (result._click)
                         _host->click(*result._click);
-                    if (result._handled || result._click)
+                    if (result._change) {
+                        _host->controls().dispatch_value(*result._change);
+                        _host->drain_ready_tasks();
+                    }
+                    if (result._handled || result._click || result._change)
                         _window.req_redraw();
                 }
 

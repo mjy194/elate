@@ -1,7 +1,9 @@
 #include <algorithm>
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/ctrl/factory.hpp>
+#include <elt/ui/ctrl/slider.hpp>
 #include <elt/ui/layout/column.hpp>
+#include <elt/ui/layout/tiles.hpp>
 #include <limits>
 #include <stdexcept>
 
@@ -35,6 +37,41 @@ namespace elt::ui {
                  return static_cast<column &>(object).set_gap(std::get<int>(value));
              },
              0.0, 32767.0},
+        };
+
+        constexpr core::prop_desc tile_padding{
+            "padding",
+            core::prop_kind::integer,
+            core::dirty_flag::layout,
+            [](core::ctrl &object, const core::prop_value &value) {
+                return static_cast<tile_layout &>(object).set_padding(std::get<int>(value));
+            },
+            0,
+            32767};
+        constexpr core::prop_desc tile_gap{"gap",
+                                           core::prop_kind::integer,
+                                           core::dirty_flag::layout,
+                                           [](core::ctrl &object, const core::prop_value &value) {
+                                               return static_cast<tile_layout &>(object).set_gap(std::get<int>(value));
+                                           },
+                                           0,
+                                           32767};
+        constexpr core::prop_desc row_props[]{tile_padding, tile_gap};
+        constexpr core::prop_desc grid_props[]{
+            tile_padding,
+            tile_gap,
+            {"columns", core::prop_kind::integer, core::dirty_flag::layout,
+             [](core::ctrl &object, const core::prop_value &value) {
+                 return static_cast<grid &>(object).set_columns(std::get<int>(value));
+             },
+             1, 256},
+        };
+        constexpr core::prop_desc slider_props[]{
+            {"value", core::prop_kind::number, core::dirty_flag::paint,
+             [](core::ctrl &object, const core::prop_value &value) {
+                 return static_cast<slider &>(object).set_value(std::get<double>(value));
+             },
+             0, 1},
         };
 
     }  // namespace
@@ -74,6 +111,21 @@ namespace elt::ui {
                                     return std::make_unique<column>();
                                 },
                                 column_props});
+        registry.register_type({"row",
+                                []() -> std::unique_ptr<core::ctrl> {
+                                    return std::make_unique<row>();
+                                },
+                                row_props});
+        registry.register_type({"grid",
+                                []() -> std::unique_ptr<core::ctrl> {
+                                    return std::make_unique<grid>();
+                                },
+                                grid_props});
+        registry.register_type({"slider",
+                                []() -> std::unique_ptr<core::ctrl> {
+                                    return std::make_unique<slider>();
+                                },
+                                slider_props});
     }
 
 }  // namespace elt::ui

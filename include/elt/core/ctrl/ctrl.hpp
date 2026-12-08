@@ -8,6 +8,7 @@
 #include <elt/core/prop.hpp>
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/layout/constraints.hpp>
+#include <optional>
 #include <string_view>
 
 namespace elt::core {
@@ -22,6 +23,7 @@ namespace elt::core {
 
     struct key_result {
             bool _handled{}, _click{};
+            std::optional<double> _value{};
     };
 
     // Common control protocol only; concrete sizing, input and painting live in UI in logical pixels (dp).
@@ -72,6 +74,11 @@ namespace elt::core {
             // Returns a click intent. Commit it only after returning, since the handler may delete this ctrl.
             virtual bool on_pointer(ptr_phase, bool /*inside*/) noexcept {
                 return false;
+            }
+
+            // Coordinate-aware controls return a typed value intent; no callbacks run inside the virtual method.
+            virtual key_result on_pointer_input(ptr_phase phase, bool inside, elt::pt, elt::rect) noexcept {
+                return {true, on_pointer(phase, inside)};
             }
 
         protected:

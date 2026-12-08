@@ -15,6 +15,7 @@ namespace elt::ui {
     struct input_result {
             bool _handled{};
             std::optional<core::node_id> _click;
+            std::optional<core::event::ctrl::value_change> _change{};
     };
 
     using pointer_result = input_result;
@@ -33,6 +34,7 @@ namespace elt::ui {
             std::optional<core::node_id> hit(elt::pt pos) const;
             pointer_result pointer(core::ptr_phase phase, elt::pt pos = {});
             bool dispatch_click(core::node_id);
+            bool dispatch_value(core::event::ctrl::value_change);
             input_result key(const core::input::key_event &);
             std::optional<core::node_id> focused() const;
             bool window_focus(bool active);

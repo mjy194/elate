@@ -48,6 +48,12 @@ render(<Window title="My UI">
 </Window>);
 ```
 
+原生布局和输入控件：
+
+- `<row padding={8} gap={12}>` 横排子控件，按等宽轨道分配可用空间，不自动换行。
+- `<grid columns={2} padding={8} gap={12}>` 使用等宽列，按每行子控件的最高值计算行高；最后一行保留列宽。省略 `columns` 默认 2。
+- `<slider value={0.6} onChange={setValue} />` 的值是 0 到 1。拖动、方向键和 Home/End 都可调节；同一次拖动内的相同位置不会重复回调。传入 value 时 React 决定滑块位置，onChange 只报告操作提出的值；省略 value 时原生保留交互后的值。
+
 - **F12** 显示或隐藏右侧 Elements；拖动分隔线调整面板宽度。点左上角选取图标，或按 **Ctrl+Shift+C**，悬停查看控件边界，单击定位到树节点。树支持折叠、滚轮和方向键；底部路径可跳转到父节点。
 - **Styles** 点击属性值修改 `enabled`、`padding`、`gap`（后两项仅适用于列）；数字用 **Enter** 提交、**Esc** 取消。编辑立即作用于当前实例，不写回 JSX；React 以后也可以覆盖同一属性。
 - **Computed** 查看实际位置、尺寸和盒模型（单位 dp）；**Layout** 查看列布局和间距。这里检查的是 Elate 原生控件，不是浏览器 DOM 或 CSS。

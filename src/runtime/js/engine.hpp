@@ -165,6 +165,7 @@ namespace elt::js {
 
             void evaluate(std::string_view source);
             void call(value_view fn);
+            void call(value_view fn, value_view argument);
 
             // One dispatcher per context; QuickJS's magic integer identifies the operation.
             template <auto dispatch, class host_t>
