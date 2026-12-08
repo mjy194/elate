@@ -56,21 +56,26 @@ namespace elt::gfx {
         return static_cast<int>(std::clamp(scaled, min_val, max_val));
     }
 
-    // Bounded inverse of scale_coord for finite positive scales; exact within non-saturated int range.
+    // Bounded exact inverse of scale_coord for finite positive scales within non-saturated int range.
     inline int unscale_coord(int pixel, float scale, int offset = 0) noexcept {
         const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const double shifted = static_cast<double>(pixel) - static_cast<double>(offset);
-        const double approx = std::floor(shifted / safe_scale);
+        const double approx = std::floor((shifted + 0.5) / safe_scale);
         constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
         constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
         int logical = static_cast<int>(std::clamp(approx, min_val, max_val));
-        for (int i = 0; i < 4 && logical < std::numeric_limits<int>::max() &&
-                        scale_coord(logical + 1, scale, offset) <= pixel;
-             ++i)
+        for (int step = 0; step < 4; ++step) {
+            if (logical >= std::numeric_limits<int>::max() || scale_coord(logical + 1, scale, offset) > pixel) {
+                break;
+            }
             ++logical;
-        for (int i = 0;
-             i < 4 && logical > std::numeric_limits<int>::min() && scale_coord(logical, scale, offset) > pixel; ++i)
+        }
+        for (int step = 0; step < 4; ++step) {
+            if (logical <= std::numeric_limits<int>::min() || scale_coord(logical, scale, offset) <= pixel) {
+                break;
+            }
             --logical;
+        }
         return logical;
     }
 
