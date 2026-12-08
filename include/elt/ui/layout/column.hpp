@@ -14,6 +14,15 @@ namespace elt::ui {
             bool set_padding(int padding) noexcept;
             bool set_gap(int gap) noexcept;
             bool set_spacing(int padding, int gap) noexcept;
+
+            int padding() const noexcept {
+                return _padding;
+            }
+
+            int gap() const noexcept {
+                return _gap;
+            }
+
             elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
                             layout::children &) const override;
             void arrange(elt::rect, layout::children &) const override;

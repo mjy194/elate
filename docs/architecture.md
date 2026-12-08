@@ -13,7 +13,8 @@
 | `src/runtime/{win32,x11}` | 私有原生窗口、等待和收取系统事件、窗口消息与 DPI |
 | `3rdparty/quickjs` | QuickJS 上游源码 |
 | `packages/react` | React 自定义 renderer 与绑定类型 |
-| `examples/inspector` | 未来的 HexView 与 React 属性面板示例 |
+| `tools/eltviewer` | 原生 React 预览和 Elements 审查工具 |
+| `tests/fixtures/react` | Counter JSX、bundle 构建和 React 回归 |
 
 Core 可以独立于脚本构建。节点以仅限当前树使用的 ID 标识，移动时 ID 不变；删除子树会使所有相关 ID 失效。点击测试直接调用控件场景的同步事件入口，不包含系统鼠标输入。可选的 React 适配层将修改提交到同一棵树，不执行绘制，也不需要另一棵原生控件树。
 
@@ -29,10 +30,10 @@ Linux 只创建一个顶层 X11 窗口，`src/runtime/x11/` 管窗口生命周�
 可由桌面上的 XWayland 提供 X11。两端的原生窗口适配与渲染后端都不依赖控件树、
 React、QuickJS 或示例。
 
-`examples/counter/` 拥有应用 JSX、bundle 构建和桌面入口。
-两端共用 `elt::wnd::create(bundle)` → `show()` → `elt::run(wnd)`。
+React 应用共用 `elt::wnd::create(bundle)` → `show()` → `elt::run(wnd)`。
+Viewer 使用同一 QuickJS 宿主、控件场景与原生渲染后端，审查面板由工具自行绘制。
 `runtime/wnd_scene` 把窗口输入、DPI、标题栏和布局绘制接到控件场景，
-启用 React 时，Runtime 再接入 QuickJS；库不引用示例。
+启用 React 时，Runtime 再接入 QuickJS；库不依赖 Viewer 或测试夹具。
 源码仍按职责分层，构建时合编为一个 `libelt`，不产生模块静态库。
 原生自测和平台驱动位于 `tests/desktop/`。
 

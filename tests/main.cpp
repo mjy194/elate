@@ -20,6 +20,14 @@ namespace {
 }  // namespace
 
 int main(int argc, char **argv) {
+#ifdef ELATE_TEST_REACT
+    if (argc == 3 && std::string_view(argv[1]) == "elate.react.counter")
+        return elt::test::run_react_counter(argv[2]);
+#endif
+#ifdef ELATE_TEST_DESKTOP
+    if (argc == 3 && std::string_view(argv[1]) == "desktop-counter")
+        return elt::test::run_desktop_counter(argv[2]);
+#endif
     if (argc == 2) {
         const std::string_view name = argv[1];
         for (const auto &test : cases)

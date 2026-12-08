@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 namespace elt::test {
     int run_uitree();
     int run_counter();
@@ -12,4 +14,6 @@ namespace elt::test {
     int run_wnd_event();
     int run_typed_event();
     int run_geom();
+    int run_react_counter(std::string_view path);
+    int run_desktop_counter(std::string_view mode);
 }  // namespace elt::test

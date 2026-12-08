@@ -80,6 +80,9 @@ namespace elt::ui {
             [[nodiscard]] wnd_state state() const;
             [[nodiscard]] wnd_caps caps() const;
 
+            // Measure with the native backend at the specified pixel-to-logical scale.
+            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const;
+
             // true means the request was issued, not that the WM accepted it.
             [[nodiscard]] bool req_minimize();
             [[nodiscard]] bool req_maximize();
@@ -92,7 +95,6 @@ namespace elt::ui {
             friend class runtime::wnd_scene;
             wnd(std::shared_ptr<runtime::react_window>, wnd_decor, elt::szf);
             void bind_desktop(runtime::desktop_hooks, std::function<void(const wnd_event &)>);
-            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const;
             core::event_target event_target() const noexcept;
 
             friend int runtime::run_desktop(wnd &, const runtime::desktop_hooks &);

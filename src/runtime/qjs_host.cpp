@@ -600,6 +600,16 @@ namespace elt::runtime {
         return invoked;
     }
 
+    bool qjs_host::set_live_prop(node_id id, std::string_view name, const core::prop_value &value) {
+        if (_impl->_committing || id == _impl->_root || !_impl->_uitree.attached(_impl->_root, id))
+            return false;
+        if (name == "enabled") {
+            const auto *enabled = std::get_if<bool>(&value);
+            return enabled && _impl->_uitree.set_enabled(id, *enabled);
+        }
+        return _impl->_uitree.set_prop(id, name, value);
+    }
+
     void qjs_host::collect_garbage() {
         JS_RunGC(_impl->_runtime);
         if (!_impl->_committing)

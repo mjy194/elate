@@ -17,6 +17,19 @@ namespace elt::core::input {
         page_down,
         backspace,
         del,
+        f5,
+        f12,
+        digit_0,
+        digit_1,
+        digit_2,
+        digit_3,
+        digit_4,
+        digit_5,
+        digit_6,
+        digit_7,
+        digit_8,
+        digit_9,
+        c,
     };
     enum class key_phase { down, up };
 

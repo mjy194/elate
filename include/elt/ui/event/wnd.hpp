@@ -29,6 +29,11 @@ namespace elt::ui::event::wnd {
             btn _btn{btn::none};  // Changed button, not the full button state.
     };
 
+    struct wheel {
+            elt::ptf _pos{};  // Logical client coordinates.
+            float _steps{};   // Positive toward the top; one step is one wheel detent.
+    };
+
     struct key {
             core::input::key_event _input;
     };
@@ -40,6 +45,6 @@ namespace elt::ui {
     // Window notifications only. Control events are dispatched separately.
     using wnd_event =
         std::variant<event::wnd::close_req, event::wnd::closed, event::wnd::metrics_changed, event::wnd::state_changed,
-                     event::wnd::focus, event::wnd::redraw, event::wnd::ptr, event::wnd::key>;
+                     event::wnd::focus, event::wnd::redraw, event::wnd::ptr, event::wnd::wheel, event::wnd::key>;
 
 }  // namespace elt::ui

@@ -5,7 +5,7 @@
 using elt::ui::wnd_event;
 namespace wnd_ev = elt::ui::event::wnd;
 
-static_assert(std::variant_size_v<wnd_event> == 8);
+static_assert(std::variant_size_v<wnd_event> == 9);
 
 int elt::test::run_wnd_event() {
     wnd_event notification = wnd_ev::close_req{};
@@ -24,6 +24,11 @@ int elt::test::run_wnd_event() {
         !key || !key->_input._mods._shift || key->_input._code != key_code::tab)
         return 3;
 
+    notification = wnd_ev::wheel{{17.5f, 23.0f}, -0.5f};
+    if (const auto *wheel = std::get_if<wnd_ev::wheel>(&notification);
+        !wheel || wheel->_pos != elt::ptf{17.5f, 23.0f} || wheel->_steps != -0.5f)
+        return 4;
+
     notification = wnd_ev::closed{};
-    return std::holds_alternative<wnd_ev::closed>(notification) ? 0 : 4;
+    return std::holds_alternative<wnd_ev::closed>(notification) ? 0 : 5;
 }

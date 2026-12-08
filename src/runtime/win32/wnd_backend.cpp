@@ -22,6 +22,10 @@ namespace elt::runtime {
 
         std::optional<input::key_code> key_code(WPARAM vk) {
             using enum input::key_code;
+            if (vk >= '0' && vk <= '9')
+                return static_cast<input::key_code>(static_cast<int>(digit_0) + vk - '0');
+            if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9)
+                return static_cast<input::key_code>(static_cast<int>(digit_0) + vk - VK_NUMPAD0);
             switch (vk) {
                 case VK_TAB:
                     return tab;
@@ -51,6 +55,12 @@ namespace elt::runtime {
                     return backspace;
                 case VK_DELETE:
                     return del;
+                case VK_F5:
+                    return f5;
+                case 'C':
+                    return c;
+                case VK_F12:
+                    return f12;
                 default:
                     return std::nullopt;
             }
@@ -323,6 +333,14 @@ namespace elt::runtime {
                         case WM_CAPTURECHANGED:
                             cancel(w);
                             return std::nullopt;
+                        case WM_MOUSEWHEEL: {
+                            POINT pos{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+                            if (ScreenToClient(w, &pos))
+                                _hooks._event(
+                                    wnd_ev::wheel{logical(pos.x, pos.y),
+                                                  static_cast<float>(GET_WHEEL_DELTA_WPARAM(wp)) / WHEEL_DELTA});
+                            return 0;
+                        }
                         case WM_LBUTTONDOWN:
                         case WM_MBUTTONDOWN:
                         case WM_RBUTTONDOWN:

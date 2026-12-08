@@ -28,6 +28,8 @@ namespace elt::runtime {
             elt::szf window_client_sz() const noexcept;
             void on_window_title(std::function<void(std::string_view)>);
             bool click(core::node_id id);
+            // Debug override on a mounted native node. The next script update may replace it.
+            bool set_live_prop(core::node_id id, std::string_view name, const core::prop_value &value);
             void collect_garbage();  // At a host boundary, never inside a JS callback.
             bool committing() const noexcept;
             void drain_ready_tasks();

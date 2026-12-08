@@ -5,7 +5,6 @@
 ```sh
 cmake -S . -B build
 cmake --build build
-ctest --test-dir build -C Debug --output-on-failure
 ```
 
 CMake 对外只提供 `Elate::elt`，每个构建目录只生成一种库。
@@ -14,88 +13,52 @@ CMake 对外只提供 `Elate::elt`，每个构建目录只生成一种库。
 Core、UI、Gfx、Runtime 和可选后端不再各自产出静态库。开启 React 时，
 QuickJS 编入同一个库，不单独发布。
 无窗口 C++ 测试共用一个 `elt_tests` 可执行文件，CTest 仍逐项运行；
-例如可直接运行 `elt_tests elate.core.uitree`。Counter 示例单独构建。
+例如可直接运行 `elt_tests elate.core.uitree`。
 
 当前已有独立于 JS 的 C++ 控件树和无窗口计数器测试。可选的 React 适配支持无窗口测试，以及 Win32 和 Linux X11 自绘计数器。见 [目录及边界](docs/architecture.md)。
 
-## QuickJS + React 无窗口计数器
+## eltviewer：React 预览和元素审查
 
-此构建入口在 Linux 云端验证。开发构建需要 Node/npm；生成的 bundle
-在嵌入的 QuickJS 内运行，不需要 Node、浏览器或 React DOM。
+`eltviewer` 是原生窗口，只打开你信任的本地 JS bundle。它用 Elate 的真实控件树和渲染后端，不是浏览器或 WebView。
+Win32 和 X11 构建默认生成 Viewer 和 `libelt`。测试默认不编译，所以从干净的源码目录构建工具不依赖 Node/npm：
+
+```sh
+cmake -S . -B build-viewer
+cmake --build build-viewer
+```
+
+预览工具本身不需要 Node/npm。把自己的 JSX 编成 bundle 时才需要：
 
 ```sh
 npm --prefix packages/react ci --ignore-scripts
-cmake -S . -B build-react -DELATE_ENABLE_REACT=ON
-cmake --build build-react
-ctest --test-dir build-react --output-on-failure
+node tools/eltviewer/bundle.mjs path/to/app.jsx app.js
+./build-viewer/tools/eltviewer/eltviewer app.js
 ```
 
-集成测试覆盖挂载、C++ 点击、Promise 微任务中的 `useState` 更新、
-保留节点 ID 的重排及卸载。这条无窗口测试不依赖操作系统窗口。
-
-## Windows x64 自绘计数器
-
-同一套构建命令在 Windows 目标下会额外生成 `elate_counter_win32.exe`。
-当前在 Linux 云端用 Zig 0.15.2（`x86_64-windows-gnu`）交叉构建验证。
-该 EXE 内嵌 JS bundle，不需要 npm、Node 或旁边的 JS 文件。选择 Windows 动态库时，
-默认在构建目录的 `bin/` 中生成 DLL 和示例程序。
-
-在 Windows 10/11 桌面运行 EXE（若选择动态库，请确保 DLL 可加载），点击 +1，计数文本和按钮应该随每次
-点击交替换位。按下后在按钮外松开不应计数。Windows CTest 的
-`elate.win32.counter` 会打开窗口、发送鼠标消息并检查 GDI 绘制结果；
-也可运行 EXE 并传入 `--self-test`，成功返回 0。GDI 是本阶段最小
-验证后端，目前布局支持纵向排列，尚不包含生产级控件、主题或无障碍。
-
-只构建库时可设置 `-DELATE_BUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF`。即使同时开启
-`ELATE_ENABLE_REACT`，构建库也不需要 Node/npm。
-Win32/X11 共用 `examples/counter/desktop_main.cpp`。应用链接 `Elate::elt`，
-包含 `<elt/wnd.hpp>` 后只需创建、显示、运行：
-
-```cpp
-auto wnd = elt::wnd::create(bundle);
-wnd.show();
-return elt::run(wnd);
-```
-
-窗口事件用 `wnd.on<T>(handler)` 注册，返回的订阅在作用域结束时自动解除。
-详见 [窗口接口](docs/wnd.md)。纯 C++ 同样链接 `Elate::elt`，可在构建时关闭 React。
-
-## Linux x64 X11 自绘计数器
-
-构建时需要 X11 开发文件（例如 Debian/Ubuntu 的 `libx11-dev`）。在上面的
-React 构建命令基础上，运行：
-
-```sh
-./build-react/examples/counter/elate_counter_x11
-```
-
-需要桌面会话提供 X11 或 XWayland。可执行文件已经内嵌 JS，不用传脚本参数，
-不需要 Node/npm。使用 Xlib 绘制并双缓冲呈现，计数器文本使用 X11 的基础字体，
-不是通用文本渲染后端。不需要 SDL 或浏览器。旧的 `elate_counter` 构建目标
-仍是无窗口测试；本发行包将 GUI 入口命名为 `linux-x64/elate_counter`。
-
-在 X11 会话运行 GUI 程序带 `--self-test` 会检查窗口映射、释放在按钮外不计数、
-点击加一、重绘、调整大小、拒绝第一次关闭和接受第二次关闭。安装 `xvfb-run` 与 `xauth` 后重新配置 CMake，
-CTest 也可通过临时 X11 显示运行该自测。只需无窗口构建时可设置
-`-DELATE_ENABLE_X11=OFF`。
-
-### 标题栏模式
-
-Windows 与 Linux 桌面计数器默认使用自绘标题栏，启动时无需传参。
-应用可以在 React 中显式改用系统标题栏或关闭装饰：
+JSX 中可以从 `elate/react` 导入 `render` 和 `Window`。例如：
 
 ```jsx
-<Window title="Elate" decorations="system">
-  <MainView />
-</Window>
+import { render, Window } from 'elate/react';
+
+render(<Window title="My UI">
+  <column padding={24} gap={8}>
+    <text>Hello Elate</text>
+    <button>Run</button>
+  </column>
+</Window>);
 ```
 
-`custom` 用 Elate 默认标题栏，不需要额外声明 `TitleBar`。窗口后端仍负责系统动作。
-在 i3 等窗口管理器，不能保证平铺窗可拖动、可最小化或可最大化；X11 只显示
-窗口管理器对当前窗口声明允许的按钮，关闭始终可用。支持 `--self-test`
-验证计数、重绘和自绘关闭。测试系统或无装饰分支时可分别追加 `--system` 或 `--none`。无窗口测试入口不变。
-如果之前在 i3 配置里为本示例强制设置了 `border normal`，测试自绘时先禁用
-那条规则，否则 i3 仍可能叠加一层系统标题。
+- **F12** 显示或隐藏右侧 Elements；拖动分隔线调整面板宽度。点左上角选取图标，或按 **Ctrl+Shift+C**，悬停查看控件边界，单击定位到树节点。树支持折叠、滚轮和方向键；底部路径可跳转到父节点。
+- **Styles** 点击属性值修改 `enabled`、`padding`、`gap`（后两项仅适用于列）；数字用 **Enter** 提交、**Esc** 取消。编辑立即作用于当前实例，不写回 JSX；React 以后也可以覆盖同一属性。
+- **Computed** 查看实际位置、尺寸和盒模型（单位 dp）；**Layout** 查看列布局和间距。这里检查的是 Elate 原生控件，不是浏览器 DOM 或 CSS。
+- **F5 / Reload** 重新读取 bundle，成功后替换当前 React 会话；加载失败保留上一次的预览。重载不是保留 Hooks 状态的热更新。
+- Linux 需要 X11（或 XWayland）及 X11 开发文件。Windows 产物为 `eltviewer.exe`；动态构建时默认和 DLL 放在 `bin/`。
+
+只构建库可设 `-DELATE_BUILD_VIEWER=OFF`；在新的构建目录中这也会默认关闭 React。
+已有 CMake 缓存可同时指定 `-DELATE_ENABLE_REACT=OFF`。
+Counter 不再是示例程序，只作为 `elt_tests` 中的 React 和桌面回归夹具。
+用 `-DBUILD_TESTING=ON` 编译测试。启用 React 测试需要 Node/npm 并先运行上面的 `npm ci`；Linux 桌面测试需要 Xvfb。纯 C++ 应用仍可链接 `Elate::elt`，详见 [窗口接口](docs/wnd.md)。
+
 ## C++ public names
 
 C++ APIs use namespace `elt` and include paths under `<elt/...>`,

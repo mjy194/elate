@@ -1,11 +1,14 @@
 #include <elt/runtime/qjs_host.hpp>
 #include <elt/ui/ctrl/btn.hpp>
+#include <elt/ui/layout/column.hpp>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <stdexcept>
 #include <string>
 #include <thread>
+
+#include "suite.hpp"
 
 using namespace elt::core;
 
@@ -14,11 +17,9 @@ void check(bool good, const char *message) {
         throw std::runtime_error(message);
 }
 
-int main(int argc, char **argv) {
-    if (argc != 2)
-        return 2;
+int elt::test::run_react_counter(std::string_view path) {
     try {
-        std::ifstream file(argv[1], std::ios::binary);
+        std::ifstream file(std::string(path), std::ios::binary);
         check(static_cast<bool>(file), "cannot open React bundle");
         const std::string script{std::istreambuf_iterator<char>{file}, {}};
         elt::runtime::qjs_host ui;
@@ -79,6 +80,17 @@ int main(int argc, char **argv) {
         const auto [text, button] = std::pair{nodes[0], nodes[1]};
         check(tree.read(text)->_kind == node_kind::text && tree.read(text)->_text == "0", "bad initial text");
         check(tree.read(button)->_kind == node_kind::button && tree.read(button)->_text == "+1", "bad button");
+        check(!ui.set_live_prop(ui.root(), "enabled", false), "inspector allowed editing the internal root");
+        check(!ui.set_live_prop(node_id{99999}, "enabled", false), "inspector allowed editing a missing node");
+        const auto *layout = dynamic_cast<const elt::ui::column *>(tree.control(view));
+        check(layout && layout->padding() == 20, "React column padding not applied");
+        const auto rev = tree.revisions()._layout;
+        check(ui.set_live_prop(view, "padding", 24) && layout->padding() == 24 && tree.revisions()._layout > rev,
+              "inspector padding did not update native layout");
+        check(ui.set_live_prop(view, "padding", 20), "inspector could not restore padding");
+        check(ui.set_live_prop(button, "enabled", false) && !tree.read(button)->_enabled &&
+                  ui.set_live_prop(button, "enabled", true),
+              "inspector enabled toggle did not propagate");
         const auto *object = dynamic_cast<const elt::ui::btn *>(tree.control(button));
         check(object, "React button was not backed by a native ctrl");
         auto &scene = ui.controls();
@@ -191,4 +203,5 @@ int main(int argc, char **argv) {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }

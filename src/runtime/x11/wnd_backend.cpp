@@ -29,6 +29,10 @@ namespace elt::runtime {
 
         std::optional<input::key_code> key_code(KeySym symbol) {
             using enum input::key_code;
+            if (symbol >= XK_0 && symbol <= XK_9)
+                return static_cast<input::key_code>(static_cast<int>(digit_0) + symbol - XK_0);
+            if (symbol >= XK_KP_0 && symbol <= XK_KP_9)
+                return static_cast<input::key_code>(static_cast<int>(digit_0) + symbol - XK_KP_0);
             switch (symbol) {
                 case XK_Tab:
                 case XK_ISO_Left_Tab:
@@ -70,6 +74,13 @@ namespace elt::runtime {
                 case XK_Delete:
                 case XK_KP_Delete:
                     return del;
+                case XK_F5:
+                    return f5;
+                case XK_c:
+                case XK_C:
+                    return c;
+                case XK_F12:
+                    return f12;
                 default:
                     return std::nullopt;
             }
@@ -218,6 +229,11 @@ namespace elt::runtime {
 
                 void button(const XButtonEvent &event, bool down) {
                     _last_pos = logical(event.x, event.y);
+                    if (event.button == Button4 || event.button == Button5) {
+                        if (down)
+                            _hooks._event(wnd_ev::wheel{_last_pos, event.button == Button4 ? 1.0f : -1.0f});
+                        return;
+                    }
                     const auto btn = event.button == Button1   ? wnd_ev::btn::left
                                      : event.button == Button2 ? wnd_ev::btn::middle
                                      : event.button == Button3 ? wnd_ev::btn::right
