@@ -31,6 +31,13 @@ namespace {
             }
     };
 
+    class fixed_measurer final : public gfx::text_measurer {
+        public:
+            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc) const override {
+                return {{static_cast<int>(utf8.size()) * 10, 16}, 13};
+            }
+    };
+
     class recording_painter final : public gfx::painter {
         public:
             void fill(elt::rect area, gfx::color color) override {
@@ -46,7 +53,7 @@ namespace {
 
             void draw_line(elt::pt, elt::pt, gfx::color, int) override {}
 
-            void draw_text(elt::rect area, std::string_view, gfx::color, gfx::text_align) override {
+            void draw_text(elt::rect area, std::string_view, gfx::color, gfx::text_align, gfx::font_desc) override {
                 _text = area;
             }
 
@@ -67,16 +74,19 @@ namespace {
         check(object && storage.insert(root, id), "factory and attachment");
         check(storage.set_text(id, "Button"), "set label");
         no_children empty;
-        check(object->measure({"Button", true}, {300, 300}, 96, empty)._w == 120, "natural button width");
-        check(object->measure({"Button", true}, {80, 300}, 96, empty)._w == 80, "constrained width");
+        const fixed_measurer measurer;
+        check(object->measure({"Button", true}, {300, 300}, {&measurer}, empty)._w == 120, "natural button width");
+        check(object->measure({"Button", true}, {80, 300}, {&measurer}, empty)._w == 80, "constrained width");
+        check(object->measure({"Long adaptive button label", true}, {500, 300}, {&measurer}, empty)._w == 284,
+              "long button label adapts width to measured text");
 
         ctrl_scene scene(storage, root);
-        scene.layout({10, 5, 90, 150}, 96);
+        scene.layout({10, 5, 90, 150}, &measurer);
         recording_painter painter;
         scene.paint(painter);
         check(painter._fill && painter._fill->_left == 10 && painter._fill->width() == 80, "paint uses arranged width");
         check(!painter._stroke, "unfocused button has no focus ring");
-        check(painter._text && painter._text->width() == 56, "12 px of padding per side");
+        check(painter._text && painter._text->width() == 56, "12 dp of padding per side");
         check(scene.hit({89, 10}) == id && !scene.hit({90, 10}), "right edge must be half-open");
 
         check(scene.pointer(ptr_phase::down, {89, 10})._handled, "pointer down");
@@ -96,18 +106,18 @@ namespace {
 
         scene.pointer(ptr_phase::down, {89, 10});
         storage.set_enabled(root, false);
-        scene.layout({10, 5, 90, 150}, 96);
+        scene.layout({10, 5, 90, 150});
         check(!scene.hit({89, 10}) && !scene.pointer(ptr_phase::up, {89, 10})._click,
               "disabling parent did not cancel child input");
         storage.set_enabled(root, true);
-        scene.layout({10, 5, 26, 150}, 96);
+        scene.layout({10, 5, 26, 150});
         painter._text.reset();
         scene.paint(painter);
-        check(painter._fill->width() == 16 && !painter._text, "no text should be drawn in a 16 px slot");
+        check(painter._fill->width() == 16 && !painter._text, "no text should be drawn in a 16 dp slot");
 
         scene.pointer(ptr_phase::down, {20, 10});
         check(storage.remove(id), "remove pressed control");
-        scene.layout({10, 5, 26, 150}, 96);
+        scene.layout({10, 5, 26, 150});
         check(!scene.pointer(ptr_phase::up, {20, 10})._click, "removed control clicked");
     }
 
@@ -120,14 +130,12 @@ namespace {
         check(storage.insert(root, first) && storage.insert(root, second), "append");
         const auto *object = storage.control(second);
         ctrl_scene scene(storage, root);
-        scene.layout({0, 0, 200, 140}, 96);
+        scene.layout({0, 0, 200, 140});
         check(scene.frame().size() == 3 && scene.frame()[2]._bounds._top == 66, "vertical layout and gap");
         check(storage.insert(root, second, 0), "reorder");
-        scene.layout({0, 0, 200, 140}, 96);
+        scene.layout({0, 0, 200, 140});
         check(scene.hit({21, 21}) == second && !scene.hit({21, 66}), "reordered geometry");
         check(storage.control(second) == object, "reorder recreated ctrl");
-        scene.layout({0, 0, 400, 280}, 192);
-        check(scene.frame()[1]._bounds._top == 40 && scene.frame()[1]._bounds._left == 40, "DPI scaling");
     }
 
     void keyboard_focus() {
@@ -142,7 +150,7 @@ namespace {
         storage.set_enabled(disabled, false);
         ctrl_scene scene(storage, root);
         const elt::rect viewport{0, 0, 160, 150};
-        scene.layout(viewport, 96);
+        scene.layout(viewport);
         const key_event tab{key_code::tab, key_phase::down};
         const key_event back_tab{key_code::tab, key_phase::down, {._shift = true}};
         const key_event enter{key_code::enter, key_phase::down};
@@ -165,12 +173,12 @@ namespace {
         check(scene.window_focus(true) && scene.focused() == last && !scene.key(space_up)._click,
               "focus restoration drops unfinished activation");
         check(storage.remove(last), "remove focused control");
-        scene.layout(viewport, 96);
+        scene.layout(viewport);
         check(!scene.focused() && !scene.key(enter)._click, "removed focus target");
         scene.pointer(ptr_phase::down, {10, 10});
         check(scene.focused() == first, "mouse press assigns focus");
         storage.set_enabled(root, false);
-        scene.layout(viewport, 96);
+        scene.layout(viewport);
         check(!scene.focused() && !scene.key(enter)._click, "disabled ancestor clears focus");
     }
 

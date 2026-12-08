@@ -33,7 +33,7 @@ namespace {
 
     class probe_ctrl final : public ctrl {
         public:
-            elt::sz measure(ctrl_props, elt::ui::layout::constraints, unsigned,
+            elt::sz measure(ctrl_props, elt::ui::layout::constraints, elt::ui::layout::measure_ctx,
                             elt::ui::layout::children &) const override {
                 return {_size, _size};
             }
@@ -265,7 +265,7 @@ namespace {
             "overflow padding accepted");
 
         elt::ui::ctrl_scene scene(tree, col);
-        scene.layout({0, 0, 200, 120}, 96);
+        scene.layout({0, 0, 200, 120});
         check(scene.frame().size() == 2 && scene.frame()[1]._bounds._left == 24 && scene.frame()[1]._bounds._top == 24,
               "registered padding prop did not affect layout");
     }

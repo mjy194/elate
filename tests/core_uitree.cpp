@@ -9,12 +9,12 @@
 
 using namespace elt::core;
 
-#define CHECK(...)                                                                      \
-    do {                                                                                \
-        if (!(__VA_ARGS__)) {                                                           \
-            std::cerr << "Failed at line " << __LINE__ << ": " << #__VA_ARGS__ << '\n'; \
-            std::exit(1);                                                               \
-        }                                                                               \
+#define CHECK(...)                                                                    \
+    do {                                                                              \
+        if (!(__VA_ARGS__)) {                                                         \
+            std::cerr << "Failed at line " << __LINE__ << ": " #__VA_ARGS__ << '\n'; \
+            std::exit(1);                                                             \
+        }                                                                             \
     } while (false)
 
 namespace {
@@ -26,7 +26,7 @@ namespace {
                 return _accepts;
             }
 
-            elt::sz measure(ctrl_props, elt::ui::layout::constraints, unsigned,
+            elt::sz measure(ctrl_props, elt::ui::layout::constraints, elt::ui::layout::measure_ctx,
                             elt::ui::layout::children &) const override {
                 return {};
             }

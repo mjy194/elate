@@ -1,4 +1,5 @@
 #include <elt/gfx/display_list.hpp>
+#include <limits>
 #include <stdexcept>
 
 using namespace elt::gfx;
@@ -24,9 +25,11 @@ namespace {
                 _steps += 'l';
             }
 
-            void draw_text(elt::rect area, std::string_view content, color pigment, text_align align) override {
+            void draw_text(elt::rect area, std::string_view content, color pigment, text_align align,
+                           font_desc font) override {
                 if (align == text_align::center) {
-                    if (area != elt::rect{2, 3, 9, 19} || content != "hello" || pigment._green != 20)
+                    if (area != elt::rect{2, 3, 9, 19} || content != "hello" || pigment._green != 20 ||
+                        font != font_desc{18, font_weight::bold})
                         throw std::logic_error("incorrect or borrowed centered text command");
                     _steps += 'c';
                 } else if (align == text_align::left) {
@@ -52,6 +55,37 @@ namespace {
 
             std::string _steps;
     };
+
+    class scaled_probe final : public painter {
+        public:
+            void fill(elt::rect area, color) override {
+                _last_rect = area;
+            }
+
+            void stroke_rect(elt::rect area, color, int width) override {
+                _last_rect = area;
+                _last_width = width;
+            }
+
+            void draw_line(elt::pt, elt::pt, color, int width) override {
+                _last_width = width;
+            }
+
+            void draw_text(elt::rect area, std::string_view, color, text_align, font_desc font) override {
+                _last_rect = area;
+                _last_font = font;
+            }
+
+            void push_clip(elt::rect area) override {
+                _last_rect = area;
+            }
+
+            void pop_clip() noexcept override {}
+
+            elt::rect _last_rect{};
+            int _last_width{};
+            font_desc _last_font{};
+    };
 }  // namespace
 
 int main() {
@@ -64,7 +98,7 @@ int main() {
         frame.draw_line({1, 1}, {9, 9}, {40, 0, 0}, 3);
         {
             std::string label = "hello";
-            frame.text_centered({2, 3, 9, 19}, label, {0, 20, 0});
+            frame.text_centered({2, 3, 9, 19}, label, {0, 20, 0}, {18, font_weight::bold});
             label.assign("different");
         }
         frame.draw_text({0, 0, 50, 20}, "left", {0, 0, 50}, text_align::left);
@@ -74,5 +108,20 @@ int main() {
     probe painter;
     frame.replay(painter);
     frame.replay(painter);
-    return painter._steps == "[fslcLR][fslcLR]" ? 0 : 1;
+    if (painter._steps != "[fslcLR][fslcLR]")
+        return 1;
+
+    scaled_probe sp;
+    scaled_painter scaled(sp, 1.5f, {0, 32});
+    scaled.fill({10, 10, 20, 30}, {0, 0, 0});
+    if (sp._last_rect != elt::rect{15, 47, 30, 77})
+        return 1;
+    scaled.draw_text({0, 0, 40, 20}, "hi", {0, 0, 0}, text_align::left, {14, font_weight::bold});
+    if (sp._last_font != font_desc{21, font_weight::bold})
+        return 1;
+    scaled.stroke_rect({0, 0, 10, 10}, {0, 0, 0}, std::numeric_limits<int>::max());
+    if (sp._last_width != std::numeric_limits<int>::max())
+        return 1;
+
+    return 0;
 }
