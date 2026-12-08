@@ -250,6 +250,12 @@ namespace elt::ui {
         _impl->_route_event = std::move(route_event);
     }
 
+    gfx::text_metrics wnd::measure_text(std::string_view utf8, gfx::font_desc font, float scale) const {
+        if (_impl->_closed || !_impl->_backend)
+            return {};
+        return _impl->_backend->measure_text(utf8, font, scale);
+    }
+
     elt::szf wnd::client_sz() const {
         return _impl->_backend->client_sz();
     }

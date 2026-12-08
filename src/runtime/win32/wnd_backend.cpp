@@ -1,5 +1,5 @@
 #ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0a00
+#define _WIN32_WINNT 0x0A00
 #endif
 #include "wnd_backend.hpp"
 
@@ -185,6 +185,10 @@ namespace elt::runtime {
                         UpdateWindow(w);
                         check();
                     }
+                }
+
+                gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const override {
+                    return render::gdi::measure_text(utf8, font, scale);
                 }
 
                 std::unique_ptr<uiloop_backend> make_uiloop() override {

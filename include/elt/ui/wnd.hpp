@@ -2,6 +2,7 @@
 
 #include <elt/core/event/scope.hpp>
 #include <elt/core/geom.hpp>
+#include <elt/gfx/font.hpp>
 #include <elt/ui/event/wnd.hpp>
 #include <functional>
 #include <memory>
@@ -19,6 +20,7 @@ namespace elt {
 namespace elt::runtime {
     struct desktop_hooks;
     class react_window;
+    class wnd_scene;
     int run_desktop(ui::wnd &, const desktop_hooks &);
 }  // namespace elt::runtime
 
@@ -87,8 +89,10 @@ namespace elt::ui {
 
         private:
             friend int elt::run(wnd &);
+            friend class runtime::wnd_scene;
             wnd(std::shared_ptr<runtime::react_window>, wnd_decor, elt::szf);
             void bind_desktop(runtime::desktop_hooks, std::function<void(const wnd_event &)>);
+            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const;
             core::event_target event_target() const noexcept;
 
             friend int runtime::run_desktop(wnd &, const runtime::desktop_hooks &);

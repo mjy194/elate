@@ -1,5 +1,6 @@
 #include "wnd_scene.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace elt::runtime {
@@ -7,8 +8,31 @@ namespace elt::runtime {
     namespace wnd_ev = ui::event::wnd;
     using core::ptr_phase;
 
+    class wnd_scene::measurer final : public gfx::text_measurer {
+        public:
+            measurer(const ui::wnd &window, float scale) noexcept : _wnd(window), _scale(scale) {}
+
+            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font) const override {
+                return _wnd.measure_text(utf8, font, _scale);
+            }
+
+        private:
+            const ui::wnd &_wnd;
+            float _scale;
+    };
+
     wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
         : _wnd(window), _scene(scene), _decor(decor) {}
+
+    void wnd_scene::set_zoom(float zoom) {
+        if (!std::isfinite(zoom))
+            return;
+        const float clamped = std::clamp(zoom, 0.5f, 3.0f);
+        if (_zoom == clamped)
+            return;
+        _zoom = clamped;
+        _wnd.req_redraw();
+    }
 
     elt::pt wnd_scene::pixels(elt::ptf pos) const {
         const auto scale = _wnd.scale();
@@ -25,6 +49,15 @@ namespace elt::runtime {
         return static_cast<unsigned>(std::lround(_wnd.scale() * 96));
     }
 
+    float wnd_scene::effective_scale() const {
+        const float sys = _wnd.scale();
+        return (sys > 0.0f ? sys : 1.0f) * _zoom;
+    }
+
+    int wnd_scene::content_top_px(elt::rect area) const {
+        return custom() ? make_frame(area).content_top() : 0;
+    }
+
     ui::frame wnd_scene::make_frame(elt::rect area) const {
         return {area.width(), area.height(), ui::layout::scaled(32, dpi()), _wnd.caps(),
                 _wnd.state() == ui::wnd_state::maximized};
@@ -38,26 +71,30 @@ namespace elt::runtime {
     }
 
     void wnd_scene::layout(elt::rect area) {
-        if (custom())
-            area._top = make_frame(area).content_top();
-        const unsigned current_dpi = dpi();
+        const int top_px = content_top_px(area);
+        const float eff = effective_scale();
+        const int logical_w = static_cast<int>(std::floor(static_cast<double>(std::max(0, area.width())) / eff));
+        const int logical_h =
+            static_cast<int>(std::floor(static_cast<double>(std::max(0, area.height() - top_px)) / eff));
+        const elt::rect viewport{0, 0, logical_w, logical_h};
         const std::uint64_t current_rev = _scene.uitree().revisions()._layout;
-        if (_layout_area == area && _layout_dpi == current_dpi && _layout_rev == current_rev)
+        if (_layout_area == viewport && _layout_scale == eff && _layout_rev == current_rev)
             return;
-        _scene.layout(area, current_dpi);
-        _layout_area = area;
-        _layout_dpi = current_dpi;
+        const measurer text_metrics(_wnd, eff);
+        _scene.layout(viewport, &text_metrics);
+        _layout_area = viewport;
+        _layout_scale = eff;
         _layout_rev = current_rev;
     }
 
     void wnd_scene::paint(gfx::painter &target, elt::rect area) {
         layout(area);
-        elt::rect content = area;
-        if (custom())
-            content._top = make_frame(area).content_top();
+        const int top_px = content_top_px(area);
+        const elt::rect content{area._left, area._top + top_px, area._right, area._bottom};
         {
             const gfx::clip_guard clip(target, content);
-            _scene.paint(target);
+            gfx::scaled_painter scaled(target, effective_scale(), {area._left, area._top + top_px});
+            _scene.paint(scaled);
         }
         if (custom())
             make_frame(area).paint(target, _wnd.title(), _armed);
@@ -121,7 +158,11 @@ namespace elt::runtime {
         const auto phase = event._phase == wnd_ev::ptr_phase::down ? ptr_phase::down
                            : event._phase == wnd_ev::ptr_phase::up ? ptr_phase::up
                                                                    : ptr_phase::move;
-        apply(_scene.pointer(phase, pos));
+        const int top_px = content_top_px(area);
+        const float eff = effective_scale();
+        const elt::pt logical_pos{static_cast<int>(std::floor(static_cast<double>(pos._x) / eff)),
+                                  static_cast<int>(std::floor(static_cast<double>(pos._y - top_px) / eff))};
+        apply(_scene.pointer(phase, logical_pos));
     }
 
     void wnd_scene::route(const ui::wnd_event &event) {

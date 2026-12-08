@@ -152,6 +152,14 @@ namespace elt::runtime {
                     });
                 }
 
+                gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const override {
+                    if (!_native.alive() || _closing)
+                        return {};
+                    if (!_painter)
+                        _painter = std::make_unique<render::x11::painter>(_native.display(), _native.handle());
+                    return _painter->measure_text(utf8, font, scale);
+                }
+
                 std::unique_ptr<uiloop_backend> make_uiloop() override {
                     return std::make_unique<x11::uiloop>(_native.display(), [this](const XEvent &event) {
                         _native.dispatch(event, [this](const XEvent &routed) {
@@ -325,7 +333,7 @@ namespace elt::runtime {
                 elt::ptf _last_pos{};
                 unsigned _buttons{};
                 x11::native_wnd _native;
-                std::unique_ptr<render::x11::painter> _painter;
+                mutable std::unique_ptr<render::x11::painter> _painter;
         };
 
     }  // namespace

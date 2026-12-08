@@ -1,6 +1,7 @@
 #pragma once
 
 #include <elt/core/geom.hpp>
+#include <elt/gfx/font.hpp>
 #include <elt/runtime/desktop.hpp>
 #include <elt/ui/wnd.hpp>
 
@@ -31,6 +32,7 @@ namespace elt::runtime {
             virtual bool restore() = 0;
             virtual std::optional<elt::rect> surface() const = 0;
             virtual void present() = 0;
+            virtual gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const = 0;
             virtual std::unique_ptr<uiloop_backend> make_uiloop() = 0;
 
             virtual void check_events() const {}
