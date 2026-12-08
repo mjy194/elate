@@ -1,11 +1,13 @@
 #include <elt/ui/event/wnd.hpp>
 
+#include "suite.hpp"
+
 using elt::ui::wnd_event;
 namespace wnd_ev = elt::ui::event::wnd;
 
 static_assert(std::variant_size_v<wnd_event> == 8);
 
-int main() {
+int elt::test::run_wnd_event() {
     wnd_event notification = wnd_ev::close_req{};
     if (!std::holds_alternative<wnd_ev::close_req>(notification))
         return 1;

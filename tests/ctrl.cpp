@@ -5,6 +5,8 @@
 #include <iostream>
 #include <stdexcept>
 
+#include "suite.hpp"
+
 using namespace elt;
 using namespace elt::core;
 using namespace elt::ui;
@@ -184,7 +186,7 @@ namespace {
 
 }  // namespace
 
-int main() {
+int elt::test::run_ctrl() {
     try {
         constrained_btn();
         column_layout();
@@ -193,4 +195,5 @@ int main() {
         std::cerr << error.what() << '\n';
         return 1;
     }
+    return 0;
 }

@@ -7,6 +7,8 @@
 #include <thread>
 #include <vector>
 
+#include "suite.hpp"
+
 using namespace std::chrono_literals;
 using namespace elt::runtime;
 
@@ -206,7 +208,7 @@ namespace {
     }
 }  // namespace
 
-int main() {
+int elt::test::run_uiloop() {
     try {
         fair_batch();
         idle_timer();
@@ -218,4 +220,5 @@ int main() {
         std::cerr << e.what() << '\n';
         return 1;
     }
+    return 0;
 }

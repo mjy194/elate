@@ -7,6 +7,8 @@
 #include <stdexcept>
 #include <string_view>
 
+#include "suite.hpp"
+
 using namespace elt::core;
 
 #define CHECK(...)                                                                   \
@@ -168,16 +170,17 @@ void event_lifetime() {
     CHECK(weak.expired() && count == 1 && !first && !second && other);
 }
 
-int main(int argc, char **argv) {
-    if (argc != 2)
-        return 2;
-    const std::string_view test = argv[1];
-    if (test == "uitree")
-        uitree_operations();
-    else if (test == "counter")
-        counter();
-    else if (test == "events")
-        event_lifetime();
-    else
-        return 2;
+int elt::test::run_uitree() {
+    uitree_operations();
+    return 0;
+}
+
+int elt::test::run_counter() {
+    counter();
+    return 0;
+}
+
+int elt::test::run_events() {
+    event_lifetime();
+    return 0;
 }

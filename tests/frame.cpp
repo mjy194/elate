@@ -1,6 +1,8 @@
 #include <elt/ui/frame.hpp>
 #include <stdexcept>
 
+#include "suite.hpp"
+
 using namespace elt;
 
 void require(bool condition) {
@@ -8,7 +10,7 @@ void require(bool condition) {
         throw std::logic_error("window chrome test failed");
 }
 
-int main() {
+int elt::test::run_frame() {
     using ui::wnd_action;
     using ui::wnd_hit;
     const ui::frame all(340, 235, 32, {true, true, true, true}, false);
@@ -28,4 +30,5 @@ int main() {
     const ui::frame maximized(340, 235, 32, {true, true, true, true}, true);
     require(maximized.hit(0, 0) == wnd_hit::drag);
     require(maximized.hit(339, 234) == wnd_hit::client);
+    return 0;
 }

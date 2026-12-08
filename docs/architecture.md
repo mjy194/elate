@@ -32,7 +32,8 @@ React、QuickJS 或示例。
 `examples/counter/` 拥有应用 JSX、bundle 构建和桌面入口。
 两端共用 `elt::wnd::create(bundle)` → `show()` → `elt::run(wnd)`。
 `runtime/wnd_scene` 把窗口输入、DPI、标题栏和布局绘制接到控件场景，
-可选的 `Elate::react_desktop` 再接入 QuickJS；库不引用示例。
+启用 React 时，Runtime 再接入 QuickJS；库不引用示例。
+源码仍按职责分层，构建时合编为一个 `libelt`，不产生模块静态库。
 原生自测和平台驱动位于 `tests/desktop/`。
 
 ## 渲染头文件

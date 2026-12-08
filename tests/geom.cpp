@@ -1,5 +1,7 @@
 #include <elt/core/geom.hpp>
 
+#include "suite.hpp"
+
 using namespace elt;
 
 static_assert(pt{} == pt{0, 0} && ptf{1.25f, 2.5f} == ptf{1.25f, 2.5f});
@@ -13,4 +15,6 @@ static_assert(bounds.intersect({8, 3, 12, 13}).empty());
 static_assert(bounds.intersect({9, 3, 12, 13}).empty());
 static_assert(rect{}.empty());
 
-int main() {}
+int elt::test::run_geom() {
+    return 0;
+}

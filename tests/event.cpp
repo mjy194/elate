@@ -8,6 +8,8 @@
 #include <thread>
 #include <vector>
 
+#include "suite.hpp"
+
 using namespace elt::core;
 
 namespace {
@@ -135,9 +137,10 @@ namespace {
     }
 }  // namespace
 
-int main() {
+int elt::test::run_typed_event() {
     scopes_and_types();
     reentrant_lifetime();
     queue_lifetime();
     control_targets();
+    return 0;
 }

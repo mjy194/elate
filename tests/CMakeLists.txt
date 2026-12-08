@@ -1,38 +1,30 @@
-add_executable(elate_core_tests core_uitree.cpp)
-target_link_libraries(elate_core_tests PRIVATE Elate::ui)
-add_test(NAME elate.core.uitree COMMAND elate_core_tests uitree)
-add_test(NAME elate.core.counter COMMAND elate_core_tests counter)
-add_test(NAME elate.core.events COMMAND elate_core_tests events)
+add_executable(elt_tests
+    main.cpp
+    core_uitree.cpp
+    prop_registry.cpp
+    ctrl.cpp
+    frame.cpp
+    uiloop.cpp
+    display_list.cpp
+    wnd_event.cpp
+    event.cpp
+    geom.cpp)
 
-add_executable(elate_prop_registry_tests prop_registry.cpp)
-target_link_libraries(elate_prop_registry_tests PRIVATE Elate::ui)
-add_test(NAME elate.core.prop_registry COMMAND elate_prop_registry_tests)
+target_link_libraries(elt_tests PRIVATE Elate::elt)
+target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/runtime")
 
-add_executable(elate_ctrl_tests ctrl.cpp)
-target_link_libraries(elate_ctrl_tests PRIVATE Elate::ui)
-add_test(NAME elate.ui.ctrl COMMAND elate_ctrl_tests)
-
-add_executable(elate_frame_tests frame.cpp)
-target_link_libraries(elate_frame_tests PRIVATE Elate::elate)
-add_test(NAME elate.ui.frame COMMAND elate_frame_tests)
-
-add_executable(elate_uiloop_tests uiloop.cpp)
-target_link_libraries(elate_uiloop_tests PRIVATE elate_uiloop Elate::elate)
-add_test(NAME elate.runtime.uiloop COMMAND elate_uiloop_tests)
-
-add_executable(elate_display_list_tests display_list.cpp)
-target_link_libraries(elate_display_list_tests PRIVATE Elate::gfx)
-add_test(NAME elate.gfx.display_list COMMAND elate_display_list_tests)
-
-add_executable(elate_wnd_event_tests wnd_event.cpp)
-target_link_libraries(elate_wnd_event_tests PRIVATE Elate::elate)
-add_test(NAME elate.ui.wnd_event COMMAND elate_wnd_event_tests)
-
-add_executable(elate_typed_event_tests event.cpp)
-target_link_libraries(elate_typed_event_tests PRIVATE Elate::elate Elate::ui)
-add_test(NAME elate.core.typed_event COMMAND elate_typed_event_tests)
-
-add_executable(elate_geom_tests geom.cpp)
-target_compile_features(elate_geom_tests PRIVATE cxx_std_20)
-target_include_directories(elate_geom_tests PRIVATE "${PROJECT_SOURCE_DIR}/include")
-add_test(NAME elate.core.geom COMMAND elate_geom_tests)
+# CTest starts a fresh process for every case, even though they use one binary.
+foreach(test_name IN ITEMS
+    elate.core.uitree
+    elate.core.counter
+    elate.core.events
+    elate.core.prop_registry
+    elate.ui.ctrl
+    elate.ui.frame
+    elate.runtime.uiloop
+    elate.gfx.display_list
+    elate.ui.wnd_event
+    elate.core.typed_event
+    elate.core.geom)
+    add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
+endforeach()

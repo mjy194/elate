@@ -7,6 +7,8 @@
 #include <string>
 #include <type_traits>
 
+#include "suite.hpp"
+
 using namespace elt::core;
 
 static_assert(!std::is_constructible_v<uitree, type_registry>, "uitree must not bind a temporary type_registry");
@@ -272,7 +274,7 @@ namespace {
 
 }  // namespace
 
-int main() {
+int elt::test::run_prop_registry() {
     try {
         verify_registry_validation();
         verify_dirty_split();
@@ -281,4 +283,5 @@ int main() {
         std::cerr << error.what() << '\n';
         return 1;
     }
+    return 0;
 }

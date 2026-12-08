@@ -1,6 +1,6 @@
 # wnd：公共窗口接口
 
-React 应用链接 `Elate::react_desktop`，包含 `<elt/wnd.hpp>`。
+React 应用开启 `ELATE_ENABLE_REACT` 后链接 `Elate::elt`，包含 `<elt/wnd.hpp>`。
 `elt::wnd` 是同一个 `elt::ui::wnd`，不是另一层窗口对象：
 
 ```cpp
@@ -28,8 +28,8 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
 销毁订阅即退订。每个窗口独立派发。输入仍由库路由到控件；事件订阅不替换这个过程。
 `event::wnd::key` 不承载字符或 IME 文本。
 
-原生嵌入可继续链接 `Elate::desktop`，用低层 `wnd(decor, hooks, client_sz)` 和
-`runtime::run_desktop(wnd, hooks)` 自行提供内容及调度，不会拉进 QuickJS。
+原生嵌入同样链接 `Elate::elt`，用低层 `wnd(decor, hooks, client_sz)` 和
+`runtime::run_desktop(wnd, hooks)` 自行提供内容及调度；无需 React 时可在构建时关闭 `ELATE_ENABLE_REACT`。
 
 - **窗口请求不是窗口状态。** `req_maximize()` 返回 true 表示已请求，不表示已最大化。
   窗口管理器的通知更新 `state()`；能力变化也发 `event::wnd::state_changed`，让 UI 重新读取

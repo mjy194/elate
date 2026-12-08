@@ -1,82 +1,80 @@
 cmake_minimum_required(VERSION 3.20)
 project(Elate VERSION 0.1.0 LANGUAGES CXX)
 
+option(BUILD_SHARED_LIBS "Build libelt as a shared library" OFF)
+option(ELATE_ENABLE_REACT "Build the optional QuickJS host" OFF)
+option(ELATE_BUILD_EXAMPLES "Build example applications" ON)
 option(ELATE_STRICT_NAMING "Fail the C++ build on clang-tidy naming violations" OFF)
+
 if(ELATE_STRICT_NAMING)
     find_program(ELATE_CLANG_TIDY NAMES clang-tidy REQUIRED)
     set(CMAKE_CXX_CLANG_TIDY
         "${ELATE_CLANG_TIDY};--warnings-as-errors=readability-identifier-naming")
 endif()
 
-add_library(elate STATIC src/core/type_registry.cpp src/core/uitree.cpp
-    src/core/event/scope.cpp src/core/event/queue.cpp)
-find_package(Threads REQUIRED)
-target_link_libraries(elate PUBLIC Threads::Threads)
-add_library(Elate::elate ALIAS elate)
-target_compile_features(elate PUBLIC cxx_std_20)
-target_include_directories(elate PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
-set_target_properties(elate PROPERTIES CXX_EXTENSIONS OFF)
-
-add_library(elate_gfx STATIC src/gfx/display_list.cpp)
-add_library(Elate::gfx ALIAS elate_gfx)
-target_compile_features(elate_gfx PUBLIC cxx_std_20)
-target_include_directories(elate_gfx PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
-set_target_properties(elate_gfx PROPERTIES CXX_EXTENSIONS OFF)
-
-add_library(elate_ui STATIC
-    src/ui/ctrl/btn.cpp src/ui/ctrl/factory.cpp
-    src/ui/layout/column.cpp src/ui/layout/ctrl_scene.cpp)
-add_library(Elate::ui ALIAS elate_ui)
-target_link_libraries(elate_ui PUBLIC Elate::elate)
-set_target_properties(elate_ui PROPERTIES CXX_EXTENSIONS OFF)
-
-add_library(elate_uiloop STATIC src/runtime/uiloop.cpp)
-target_compile_features(elate_uiloop PUBLIC cxx_std_20)
-target_link_libraries(elate_uiloop PRIVATE Elate::elate)
-target_include_directories(elate_uiloop PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime")
-set_target_properties(elate_uiloop PROPERTIES CXX_EXTENSIONS OFF)
-
-if(WIN32)
-    add_library(elate_native_win32 STATIC
-        src/runtime/win32/native_wnd.cpp src/runtime/win32/uiloop.cpp)
-    target_include_directories(elate_native_win32 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime")
-    target_link_libraries(elate_native_win32 PUBLIC elate_uiloop)
-    add_library(elate_render_gdi STATIC src/render/win32/gdi.cpp)
-    add_library(Elate::render_gdi ALIAS elate_render_gdi)
-    foreach(target IN ITEMS elate_native_win32 elate_render_gdi)
-        target_compile_features(${target} PUBLIC cxx_std_20)
-        target_include_directories(${target} PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
-        target_compile_definitions(${target} PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    endforeach()
-    target_link_libraries(elate_native_win32 PRIVATE user32)
-    target_link_libraries(elate_render_gdi PRIVATE user32 gdi32)
+# Keep the DLL and in-tree executables together without copying the DLL.
+if(WIN32 AND BUILD_SHARED_LIBS AND NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 endif()
 
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+add_library(elt
+    src/core/type_registry.cpp
+    src/core/uitree.cpp
+    src/core/event/scope.cpp
+    src/core/event/queue.cpp
+    src/gfx/display_list.cpp
+    src/ui/ctrl/btn.cpp
+    src/ui/ctrl/factory.cpp
+    src/ui/layout/column.cpp
+    src/ui/layout/ctrl_scene.cpp
+    src/runtime/uiloop.cpp)
+add_library(Elate::elt ALIAS elt)
+target_compile_features(elt PUBLIC cxx_std_20)
+target_include_directories(elt
+    PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime")
+set_target_properties(elt PROPERTIES CXX_EXTENSIONS OFF)
+find_package(Threads REQUIRED)
+target_link_libraries(elt PUBLIC Threads::Threads)
+
+set(elate_has_desktop OFF)
+set(elate_has_x11 OFF)
+if(WIN32)
+    set(elate_has_desktop ON)
+    target_sources(elt PRIVATE
+        src/runtime/win32/native_wnd.cpp
+        src/runtime/win32/uiloop.cpp
+        src/runtime/win32/wnd_backend.cpp
+        src/render/win32/gdi.cpp)
+    target_compile_definitions(elt PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    target_link_libraries(elt PRIVATE user32 gdi32)
+    if(BUILD_SHARED_LIBS)
+        set_target_properties(elt PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    endif()
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     option(ELATE_ENABLE_X11 "Build the optional X11 window and drawing backends" ON)
     if(ELATE_ENABLE_X11)
         find_package(X11 QUIET)
         if(X11_FOUND)
-            add_library(elate_native_x11 STATIC
-                src/runtime/x11/native_wnd.cpp src/runtime/x11/uiloop.cpp)
-            target_include_directories(elate_native_x11 PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime")
-            target_link_libraries(elate_native_x11 PUBLIC elate_uiloop)
-            add_library(elate_render_x11 STATIC src/render/x11/painter.cpp)
-            add_library(Elate::render_x11 ALIAS elate_render_x11)
-            foreach(target IN ITEMS elate_native_x11 elate_render_x11)
-                target_compile_features(${target} PUBLIC cxx_std_20)
-                target_include_directories(${target} PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
-                target_link_libraries(${target} PUBLIC X11::X11)
-            endforeach()
+            set(elate_has_desktop ON)
+            set(elate_has_x11 ON)
+            target_sources(elt PRIVATE
+                src/runtime/x11/native_wnd.cpp
+                src/runtime/x11/uiloop.cpp
+                src/runtime/x11/wnd_backend.cpp
+                src/render/x11/painter.cpp)
+            target_link_libraries(elt PRIVATE X11::X11)
+
             option(ELATE_ENABLE_XFT "Enable optional Xft font rendering on X11 when libXft is installed" ON)
             if(ELATE_ENABLE_XFT)
                 find_package(PkgConfig QUIET)
                 if(PkgConfig_FOUND)
                     pkg_check_modules(ELATE_XFT QUIET IMPORTED_TARGET xft)
                 endif()
-                if(ELATE_XFT_FOUND)
-                    target_compile_definitions(elate_render_x11 PRIVATE ELATE_HAS_XFT=1)
-                    target_link_libraries(elate_render_x11 PRIVATE PkgConfig::ELATE_XFT)
+                if(TARGET PkgConfig::ELATE_XFT)
+                    set_source_files_properties(src/render/x11/painter.cpp PROPERTIES
+                        COMPILE_DEFINITIONS ELATE_HAS_XFT=1)
+                    target_link_libraries(elt PRIVATE PkgConfig::ELATE_XFT)
                 else()
                     message(STATUS "Xft development files not found; X11 text falls back to core font 'fixed'")
                 endif()
@@ -87,40 +85,24 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     endif()
 endif()
 
-if(TARGET elate_native_win32 OR TARGET elate_native_x11)
-    add_library(elate_desktop STATIC src/runtime/desktop.cpp src/runtime/wnd_scene.cpp)
-    add_library(Elate::desktop ALIAS elate_desktop)
-    target_include_directories(elate_desktop PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
-    target_link_libraries(elate_desktop PUBLIC Elate::elate PRIVATE Elate::gfx Elate::ui)
-    if(TARGET elate_native_win32)
-        target_sources(elate_desktop PRIVATE src/runtime/win32/wnd_backend.cpp)
-        target_compile_definitions(elate_desktop PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-        target_link_libraries(elate_desktop PRIVATE elate_native_win32 Elate::render_gdi)
-    else()
-        target_sources(elate_desktop PRIVATE src/runtime/x11/wnd_backend.cpp)
-        target_link_libraries(elate_desktop PRIVATE elate_native_x11 Elate::render_x11)
-    endif()
+if(elate_has_desktop)
+    target_sources(elt PRIVATE src/runtime/desktop.cpp src/runtime/wnd_scene.cpp)
 endif()
 
-option(ELATE_BUILD_EXAMPLES "Build example applications" ON)
+if(ELATE_ENABLE_REACT)
+    enable_language(C)
+    add_subdirectory(3rdparty/quickjs)
+    target_sources(elt PRIVATE src/runtime/qjs_host.cpp)
+    target_link_libraries(elt PRIVATE elate_quickjs)
+    if(elate_has_desktop)
+        target_sources(elt PRIVATE src/runtime/react_desktop.cpp)
+    endif()
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
-
-option(ELATE_ENABLE_REACT "Build the optional QuickJS host" OFF)
-if(ELATE_ENABLE_REACT)
-    enable_language(C)
-    add_subdirectory(3rdparty/quickjs)
-    add_library(elate_runtime STATIC src/runtime/qjs_host.cpp)
-    target_link_libraries(elate_runtime PUBLIC Elate::ui PRIVATE elate_quickjs)
-    if(TARGET elate_desktop)
-        add_library(elate_react_desktop STATIC src/runtime/react_desktop.cpp)
-        add_library(Elate::react_desktop ALIAS elate_react_desktop)
-        target_link_libraries(elate_react_desktop PUBLIC Elate::desktop PRIVATE elate_runtime)
-    endif()
-    if(ELATE_BUILD_EXAMPLES)
-        add_subdirectory(examples/counter)
-    endif()
+if(ELATE_ENABLE_REACT AND ELATE_BUILD_EXAMPLES)
+    add_subdirectory(examples/counter)
 endif()

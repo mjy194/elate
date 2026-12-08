@@ -2,6 +2,8 @@
 #include <limits>
 #include <stdexcept>
 
+#include "suite.hpp"
+
 using namespace elt::gfx;
 
 namespace {
@@ -88,7 +90,7 @@ namespace {
     };
 }  // namespace
 
-int main() {
+int elt::test::run_display_list() {
     display_list frame;
     frame.pop_clip();  // empty-stack pop is a safe no-op
     {

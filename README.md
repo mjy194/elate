@@ -8,6 +8,14 @@ cmake --build build
 ctest --test-dir build -C Debug --output-on-failure
 ```
 
+CMake 对外只提供 `Elate::elt`，每个构建目录只生成一种库。
+默认静态（Linux 上是 `libelt.a`），设置 `-DBUILD_SHARED_LIBS=ON` 改为动态
+（Linux 上是 `libelt.so`，Windows 上是 DLL 及工具链需要的导入库）。
+Core、UI、Gfx、Runtime 和可选后端不再各自产出静态库。开启 React 时，
+QuickJS 编入同一个库，不单独发布。
+无窗口 C++ 测试共用一个 `elt_tests` 可执行文件，CTest 仍逐项运行；
+例如可直接运行 `elt_tests elate.core.uitree`。Counter 示例单独构建。
+
 当前已有独立于 JS 的 C++ 控件树和无窗口计数器测试。可选的 React 适配支持无窗口测试，以及 Win32 和 Linux X11 自绘计数器。见 [目录及边界](docs/architecture.md)。
 
 ## QuickJS + React 无窗口计数器
@@ -29,17 +37,18 @@ ctest --test-dir build-react --output-on-failure
 
 同一套构建命令在 Windows 目标下会额外生成 `elate_counter_win32.exe`。
 当前在 Linux 云端用 Zig 0.15.2（`x86_64-windows-gnu`）交叉构建验证。
-该 EXE 内嵌 JS bundle，不需要 npm、Node 或旁边的 JS 文件。
+该 EXE 内嵌 JS bundle，不需要 npm、Node 或旁边的 JS 文件。选择 Windows 动态库时，
+默认在构建目录的 `bin/` 中生成 DLL 和示例程序。
 
-在 Windows 10/11 桌面运行 EXE，点击 +1，计数文本和按钮应该随每次
+在 Windows 10/11 桌面运行 EXE（若选择动态库，请确保 DLL 可加载），点击 +1，计数文本和按钮应该随每次
 点击交替换位。按下后在按钮外松开不应计数。Windows CTest 的
 `elate.win32.counter` 会打开窗口、发送鼠标消息并检查 GDI 绘制结果；
 也可运行 EXE 并传入 `--self-test`，成功返回 0。GDI 是本阶段最小
 验证后端，目前布局支持纵向排列，尚不包含生产级控件、主题或无障碍。
 
-只构建库时可设置 `-DELATE_BUILD_EXAMPLES=OFF`。即使同时开启
-`ELATE_ENABLE_REACT`，此模式也只编译 QuickJS C++ 宿主，不需要 Node/npm。
-Win32/X11 共用 `examples/counter/desktop_main.cpp`。应用链接 `Elate::react_desktop`，
+只构建库时可设置 `-DELATE_BUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF`。即使同时开启
+`ELATE_ENABLE_REACT`，构建库也不需要 Node/npm。
+Win32/X11 共用 `examples/counter/desktop_main.cpp`。应用链接 `Elate::elt`，
 包含 `<elt/wnd.hpp>` 后只需创建、显示、运行：
 
 ```cpp
@@ -49,7 +58,7 @@ return elt::run(wnd);
 ```
 
 窗口事件用 `wnd.on<T>(handler)` 注册，返回的订阅在作用域结束时自动解除。
-详见 [窗口接口](docs/wnd.md)。纯 C++ 可继续单独使用 `Elate::desktop`。
+详见 [窗口接口](docs/wnd.md)。纯 C++ 同样链接 `Elate::elt`，可在构建时关闭 React。
 
 ## Linux x64 X11 自绘计数器
 
