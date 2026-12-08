@@ -1,3 +1,4 @@
+#include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -5,6 +6,7 @@
 #include <bit>
 #include <memory>
 #include <stdexcept>
+#include <string>
 
 #include "driver.hpp"
 
@@ -61,6 +63,61 @@ namespace elt::test::desktop {
         };
 
     }  // namespace
+
+    struct dpi_override::state {
+            std::unique_ptr<Display, decltype(&XCloseDisplay)> _display{nullptr, XCloseDisplay};
+            bool _had_previous{};
+            std::string _previous;
+    };
+
+    dpi_override::dpi_override() : _state(std::make_unique<state>()) {
+        _state->_display.reset(XOpenDisplay(nullptr));
+        if (!_state->_display)
+            return;
+        Atom type = None;
+        int format = 0;
+        unsigned long count = 0;
+        unsigned long remaining = 0;
+        unsigned char *data = nullptr;
+        const int status =
+            XGetWindowProperty(_state->_display.get(), DefaultRootWindow(_state->_display.get()), XA_RESOURCE_MANAGER,
+                               0, 16384, False, XA_STRING, &type, &format, &count, &remaining, &data);
+        if (status == Success && type == XA_STRING && format == 8 && data) {
+            _state->_had_previous = true;
+            _state->_previous.assign(reinterpret_cast<const char *>(data), count);
+        }
+        if (data)
+            XFree(data);
+    }
+
+    dpi_override::~dpi_override() {
+        if (!_state || !_state->_display)
+            return;
+        Display *display = _state->_display.get();
+        const ::Window root = DefaultRootWindow(display);
+        if (_state->_had_previous) {
+            XChangeProperty(display, root, XA_RESOURCE_MANAGER, XA_STRING, 8, PropModeReplace,
+                            reinterpret_cast<const unsigned char *>(_state->_previous.data()),
+                            static_cast<int>(_state->_previous.size()));
+        } else {
+            XDeleteProperty(display, root, XA_RESOURCE_MANAGER);
+        }
+        XSync(display, False);
+    }
+
+    bool dpi_override::active() const noexcept {
+        return _state && _state->_display != nullptr;
+    }
+
+    void dpi_override::set_dpi(int dpi) {
+        if (!active())
+            return;
+        Display *display = _state->_display.get();
+        const std::string text = "Xft.dpi:\t" + std::to_string(dpi) + "\n";
+        XChangeProperty(display, DefaultRootWindow(display), XA_RESOURCE_MANAGER, XA_STRING, 8, PropModeReplace,
+                        reinterpret_cast<const unsigned char *>(text.data()), static_cast<int>(text.size()));
+        XSync(display, False);
+    }
 
     void verify_decor(std::string_view title, ui::wnd_decor decor) {
         target window(title);

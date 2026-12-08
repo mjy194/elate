@@ -63,6 +63,49 @@ namespace {
         require(elt::run(wnd) == 0 && wnd.title() == "Elate Dynamic Title",
                 "dynamic JS title update did not reach native window");
     }
+
+    void verify_x11_dpi() {
+        driver::dpi_override dpi;
+        if (!dpi.active())
+            return;
+        dpi.set_dpi(144);
+        auto wnd = elt::wnd::create(R"(
+            elt.window.configure('Elate DPI Test', 'none', 320, 200);
+            const host = globalThis.__elateReactHost;
+            const col = host.create('column');
+            const btn = host.create('button');
+            host.move(host.root, col);
+            host.move(col, btn);
+            host.onClick(btn, () => elt.window.configure('Elate DPI Clicked', 'none', 320, 200));
+        )");
+        require(std::fabs(wnd.scale() - 1.5f) < 0.001f, "X11 backend did not read initial Xft.dpi");
+        require(std::fabs(wnd.client_sz()._w - 320.0f) < 1.0f && std::fabs(wnd.client_sz()._h - 200.0f) < 1.0f,
+                "X11 backend did not preserve logical client size at 1.5x");
+        int step = 0;
+        bool dpi_updated = false;
+        auto redraw = wnd.on<ev::redraw>([&](const auto &) {
+            if (step == 0) {
+                step = 1;
+                const int click_px = static_cast<int>(std::lround(24.0f * wnd.scale()));
+                driver::button("Elate DPI Test", true, click_px, click_px);
+                driver::button("Elate DPI Test", false, click_px, click_px);
+            } else if (step == 1 && wnd.title() == "Elate DPI Clicked") {
+                step = 2;
+                dpi.set_dpi(192);
+            }
+        });
+        auto metrics = wnd.on<ev::metrics_changed>([&](const auto &) {
+            if (step == 2 && std::fabs(wnd.scale() - 2.0f) < 0.001f) {
+                require(std::fabs(wnd.client_sz()._w - 240.0f) < 1.0f && std::fabs(wnd.client_sz()._h - 150.0f) < 1.0f,
+                        "X11 backend did not recompute logical size after dynamic DPI change");
+                dpi_updated = true;
+                wnd.close();
+            }
+        });
+        wnd.show();
+        require(elt::run(wnd) == 0 && wnd.title() == "Elate DPI Clicked" && dpi_updated,
+                "X11 DPI scaling or dynamic RESOURCE_MANAGER update failed");
+    }
 }  // namespace
 
 int test_counter_wnd(std::string_view bundle, std::string_view mode) {
@@ -164,6 +207,7 @@ int test_counter_wnd(std::string_view bundle, std::string_view mode) {
             "close refusal or final notification failed");
     verify_default_close(bundle);
     verify_window_config();
+    verify_x11_dpi();
     std::cout << "Window API: create/show/run, input, close refusal, default close and subscriptions passed\n";
     return 0;
 }

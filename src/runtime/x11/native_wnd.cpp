@@ -1,11 +1,82 @@
 #include <X11/Xatom.h>
+#include <X11/Xresource.h>
 #include <X11/Xutil.h>
 
 #include <algorithm>
+#include <charconv>
+#include <cmath>
+#include <cstring>
+#include <mutex>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <x11/native_wnd.hpp>
 
 namespace elt::runtime::x11 {
+    namespace {
+        std::string read_resource_manager(Display *display) {
+            if (!display)
+                return {};
+            const ::Window root = DefaultRootWindow(display);
+            Atom type = None;
+            int format = 0;
+            unsigned long count = 0;
+            unsigned long remaining = 0;
+            unsigned char *data = nullptr;
+            long length = 16384;
+            for (int attempt = 0; attempt < 2; ++attempt) {
+                const int status = XGetWindowProperty(display, root, XA_RESOURCE_MANAGER, 0, length, False, XA_STRING,
+                                                      &type, &format, &count, &remaining, &data);
+                if (status != Success || !data) {
+                    if (data)
+                        XFree(data);
+                    return {};
+                }
+                if (type != XA_STRING || format != 8) {
+                    XFree(data);
+                    return {};
+                }
+                if (remaining == 0 || attempt == 1) {
+                    std::string result(reinterpret_cast<const char *>(data), count);
+                    XFree(data);
+                    return result;
+                }
+                XFree(data);
+                data = nullptr;
+                length += static_cast<long>((remaining + 3) / 4);
+            }
+            return {};
+        }
+
+        float parse_scale_from_resources(const std::string &resources) {
+            if (resources.empty())
+                return 1.0f;
+            static std::once_flag xrm_init;
+            std::call_once(xrm_init, [] { XrmInitialize(); });
+            XrmDatabase db = XrmGetStringDatabase(resources.c_str());
+            if (!db)
+                return 1.0f;
+            char *type = nullptr;
+            XrmValue value{};
+            float scale = 1.0f;
+            if (XrmGetResource(db, "Xft.dpi", "Xft.Dpi", &type, &value) && value.addr && value.size > 0) {
+                const std::size_t len = ::strnlen(value.addr, value.size);
+                std::string_view text(value.addr, len);
+                while (!text.empty() &&
+                       (text.front() == ' ' || text.front() == '\t' || text.front() == '\r' || text.front() == '\n'))
+                    text.remove_prefix(1);
+                while (!text.empty() &&
+                       (text.back() == ' ' || text.back() == '\t' || text.back() == '\r' || text.back() == '\n'))
+                    text.remove_suffix(1);
+                double dpi = 0.0;
+                const auto [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), dpi);
+                if (ec == std::errc{} && ptr == text.data() + text.size() && std::isfinite(dpi) && dpi > 0.0)
+                    scale = std::clamp(static_cast<float>(dpi / 96.0), 0.5f, 8.0f);
+            }
+            XrmDestroyDatabase(db);
+            return scale;
+        }
+    }  // namespace
 
     native_wnd::native_wnd(wnd_decor decor, int width, int height) {
         if (width <= 0 || height <= 0)
@@ -14,7 +85,8 @@ namespace elt::runtime::x11 {
         if (!_display)
             throw std::runtime_error(
                 "Cannot open X display. Run from a Linux desktop session with X11 or XWayland and DISPLAY set.");
-        _handle = XCreateSimpleWindow(_display, DefaultRootWindow(_display), 0, 0, width, height, 0, 0, 0);
+        const ::Window root = DefaultRootWindow(_display);
+        _handle = XCreateSimpleWindow(_display, root, 0, 0, width, height, 0, 0, 0);
         _protocols = XInternAtom(_display, "WM_PROTOCOLS", False);
         _delete = XInternAtom(_display, "WM_DELETE_WINDOW", False);
         if (!_handle || !XSetWMProtocols(_display, _handle, &_delete, 1)) {
@@ -38,6 +110,7 @@ namespace elt::runtime::x11 {
             XChangeProperty(_display, _handle, motif, motif, 32, PropModeReplace,
                             reinterpret_cast<const unsigned char *>(hints), 5);
         }
+        XSelectInput(_display, root, PropertyChangeMask);
         XSelectInput(_display, _handle,
                      ExposureMask | StructureNotifyMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
                          PropertyChangeMask | FocusChangeMask | KeyPressMask | KeyReleaseMask);
@@ -52,6 +125,22 @@ namespace elt::runtime::x11 {
     void native_wnd::show() {
         XMapWindow(_display, _handle);
         XFlush(_display);
+    }
+
+    void native_wnd::resize(int width, int height) {
+        if (!_handle || width <= 0 || height <= 0)
+            return;
+        XResizeWindow(_display, _handle, static_cast<unsigned>(width), static_cast<unsigned>(height));
+        XFlush(_display);
+    }
+
+    float native_wnd::query_scale() const {
+        return parse_scale_from_resources(read_resource_manager(_display));
+    }
+
+    bool native_wnd::is_dpi_changed(const XEvent &event) const noexcept {
+        return _display && event.type == PropertyNotify && event.xany.window == DefaultRootWindow(_display) &&
+               event.xproperty.atom == XA_RESOURCE_MANAGER;
     }
 
     bool native_wnd::has_atom(::Window target, Atom property, Atom item) const {
@@ -222,6 +311,11 @@ namespace elt::runtime::x11 {
     void native_wnd::dispatch(const XEvent &event, const handler &handler) {
         if (!_running)
             return;
+        if (is_dpi_changed(event)) {
+            if (handler)
+                handler(event);
+            return;
+        }
         if (event.type == DestroyNotify && event.xdestroywindow.window == _handle) {
             _handle = None;
             _mapped = false;

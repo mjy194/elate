@@ -33,6 +33,9 @@ namespace elt::runtime::x11 {
             }
 
             void show();
+            void resize(int width, int height);
+            float query_scale() const;
+            bool is_dpi_changed(const XEvent &) const noexcept;
             wnd_caps capabilities() const;
             void set_title(std::string_view);
             void req_close();

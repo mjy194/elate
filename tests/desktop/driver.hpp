@@ -2,6 +2,7 @@
 
 #include <elt/gfx/painter.hpp>
 #include <elt/ui/wnd.hpp>
+#include <memory>
 #include <string_view>
 
 namespace elt::test::desktop {
@@ -14,5 +15,20 @@ namespace elt::test::desktop {
     void resize(std::string_view title, int width, int height);
     void close(std::string_view title);
     bool pixel(std::string_view title, int x, int y, gfx::color expected);
+
+    class dpi_override {
+        public:
+            dpi_override();
+            ~dpi_override();
+            dpi_override(const dpi_override &) = delete;
+            dpi_override &operator=(const dpi_override &) = delete;
+
+            bool active() const noexcept;
+            void set_dpi(int dpi);
+
+        private:
+            struct state;
+            std::unique_ptr<state> _state;
+    };
 
 }  // namespace elt::test::desktop

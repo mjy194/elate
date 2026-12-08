@@ -3,6 +3,7 @@
 #include <X11/XKBlib.h>
 #include <X11/keysym.h>
 
+#include <algorithm>
 #include <bitset>
 #include <cmath>
 #include <utility>
@@ -71,9 +72,19 @@ namespace elt::runtime {
                 x11_wnd_backend(wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks)
                     : _hooks(std::move(hooks)),
                       _decor(decor),
-                      _size{static_cast<float>(std::lround(client_sz._w)),
-                            static_cast<float>(std::lround(client_sz._h))},
-                      _native(decor, static_cast<int>(_size._w), static_cast<int>(_size._h)) {
+                      _phys_w(std::max(1, static_cast<int>(std::lround(client_sz._w)))),
+                      _phys_h(std::max(1, static_cast<int>(std::lround(client_sz._h)))),
+                      _size{static_cast<float>(_phys_w), static_cast<float>(_phys_h)},
+                      _native(decor, _phys_w, _phys_h) {
+                    _scale = _native.query_scale();
+                    const int scaled_w = std::max(1, static_cast<int>(std::lround(client_sz._w * _scale)));
+                    const int scaled_h = std::max(1, static_cast<int>(std::lround(client_sz._h * _scale)));
+                    if (scaled_w != _phys_w || scaled_h != _phys_h) {
+                        _phys_w = scaled_w;
+                        _phys_h = scaled_h;
+                        _native.resize(_phys_w, _phys_h);
+                    }
+                    _size = {static_cast<float>(_phys_w) / _scale, static_cast<float>(_phys_h) / _scale};
                     Bool supported = False;
                     _detectable_repeat = XkbSetDetectableAutoRepeat(_native.display(), True, &supported) && supported;
                 }
@@ -108,8 +119,8 @@ namespace elt::runtime {
                 }
 
                 float scale() const override {
-                    return 1.0f;
-                }  // X11 uses unscaled client pixels in V1.
+                    return _scale;
+                }
 
                 wnd_state state() const override {
                     return _state;
@@ -136,9 +147,9 @@ namespace elt::runtime {
                 }
 
                 std::optional<elt::rect> surface() const override {
-                    if (!_native.alive() || !_native.mapped() || _closing)
+                    if (!_native.alive() || !_native.mapped() || _closing || _phys_w <= 0 || _phys_h <= 0)
                         return std::nullopt;
-                    return elt::rect{0, 0, static_cast<int>(_size._w), static_cast<int>(_size._h)};
+                    return elt::rect{0, 0, _phys_w, _phys_h};
                 }
 
                 void present() override {
@@ -170,6 +181,10 @@ namespace elt::runtime {
                 }
 
             private:
+                elt::ptf logical(int x, int y) const noexcept {
+                    return {static_cast<float>(x) / _scale, static_cast<float>(y) / _scale};
+                }
+
                 void refresh() {
                     const auto cap = _native.capabilities();
                     const auto state = _native.minimized()   ? wnd_state::minimized
@@ -194,7 +209,7 @@ namespace elt::runtime {
                 }
 
                 void button(const XButtonEvent &event, bool down) {
-                    _last_pos = {static_cast<float>(event.x), static_cast<float>(event.y)};
+                    _last_pos = logical(event.x, event.y);
                     const auto btn = event.button == Button1   ? wnd_ev::btn::left
                                      : event.button == Button2 ? wnd_ev::btn::middle
                                      : event.button == Button3 ? wnd_ev::btn::right
@@ -254,6 +269,17 @@ namespace elt::runtime {
                 }
 
                 void dispatch(const XEvent &event) {
+                    if (_native.is_dpi_changed(event)) {
+                        const float next_scale = _native.query_scale();
+                        if (next_scale != _scale) {
+                            _scale = next_scale;
+                            _size = {static_cast<float>(_phys_w) / _scale, static_cast<float>(_phys_h) / _scale};
+                            _hooks._event(wnd_ev::metrics_changed{});
+                            if (_native.alive() && !_closing)
+                                _hooks._damage();
+                        }
+                        return;
+                    }
                     if (event.type == DestroyNotify) {
                         _closing = true;
                         cancel();
@@ -278,11 +304,15 @@ namespace elt::runtime {
                                 _hooks._damage();
                             break;
                         case ConfigureNotify: {
-                            const elt::szf next{static_cast<float>(event.xconfigure.width),
-                                                static_cast<float>(event.xconfigure.height)};
-                            if (next != _size) {
-                                _size = next;
-                                _hooks._event(wnd_ev::metrics_changed{});
+                            if (event.xconfigure.width != _phys_w || event.xconfigure.height != _phys_h) {
+                                _phys_w = event.xconfigure.width;
+                                _phys_h = event.xconfigure.height;
+                                const elt::szf next{static_cast<float>(_phys_w) / _scale,
+                                                    static_cast<float>(_phys_h) / _scale};
+                                if (next != _size) {
+                                    _size = next;
+                                    _hooks._event(wnd_ev::metrics_changed{});
+                                }
                             }
                             break;
                         }
@@ -315,7 +345,7 @@ namespace elt::runtime {
                             button(event.xbutton, false);
                             break;
                         case MotionNotify:
-                            _last_pos = {static_cast<float>(event.xmotion.x), static_cast<float>(event.xmotion.y)};
+                            _last_pos = logical(event.xmotion.x, event.xmotion.y);
                             _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::move, _last_pos, wnd_ev::btn::none});
                             break;
                         default:
@@ -325,7 +355,9 @@ namespace elt::runtime {
 
                 wnd_backend_hooks _hooks;
                 wnd_decor _decor;
+                int _phys_w{}, _phys_h{};
                 elt::szf _size;
+                float _scale{1.0f};
                 wnd_caps _caps{};
                 wnd_state _state{wnd_state::normal};
                 bool _closing{}, _detectable_repeat{};

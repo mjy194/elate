@@ -16,6 +16,18 @@ namespace elt::test::desktop {
         }
     }  // namespace
 
+    struct dpi_override::state {};
+
+    dpi_override::dpi_override() = default;
+
+    dpi_override::~dpi_override() = default;
+
+    bool dpi_override::active() const noexcept {
+        return false;
+    }
+
+    void dpi_override::set_dpi(int) {}
+
     void verify_decor(std::string_view title, ui::wnd_decor decor) {
         const auto window = find(title);
         const auto style = GetWindowLongPtrW(window, GWL_STYLE);
