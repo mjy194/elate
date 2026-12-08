@@ -5,7 +5,7 @@
 #include <charconv>
 #include <cmath>
 #include <elt/runtime/desktop.hpp>
-#include <elt/runtime/qjs_host.hpp>
+#include <elt/runtime/react_host.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <elt/wnd.hpp>
 #include <fstream>
@@ -112,7 +112,7 @@ namespace elt::viewer {
                     if (_bundle.empty())
                         return;
                     try {
-                        auto fresh = std::make_unique<runtime::qjs_host>();
+                        auto fresh = std::make_unique<runtime::react_host>();
                         fresh->evaluate(load_bundle(_bundle));
                         if (fresh->committing())
                             throw std::runtime_error("Bundle left a React commit open");
@@ -1032,7 +1032,7 @@ namespace elt::viewer {
 
                 wnd &_window;
                 std::filesystem::path _bundle;
-                std::unique_ptr<runtime::qjs_host> _host;
+                std::unique_ptr<runtime::react_host> _host;
                 std::string _status;
                 std::vector<tree_row> _rows;
                 std::optional<node_id> _selected;

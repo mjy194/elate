@@ -21,6 +21,8 @@ namespace {
 
 int main(int argc, char **argv) {
 #ifdef ELATE_TEST_REACT
+    if (argc == 2 && std::string_view(argv[1]) == "elate.react.js_embedding")
+        return elt::test::run_js_embedding();
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.counter")
         return elt::test::run_react_counter(argv[2]);
 #endif

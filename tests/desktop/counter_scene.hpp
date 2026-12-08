@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/core/geom.hpp>
-#include <elt/runtime/qjs_host.hpp>
+#include <elt/runtime/react_host.hpp>
 #include <elt/ui/ctrl/btn.hpp>
 
 namespace elt::example::counter {
@@ -21,7 +21,7 @@ namespace elt::example::counter {
             std::string _text;
     };
 
-    inline std::vector<observed_ctrl> observe(runtime::qjs_host &host) {
+    inline std::vector<observed_ctrl> observe(runtime::react_host &host) {
         using core::node_kind;
         std::vector<observed_ctrl> result;
         for (const auto &placed : host.controls().frame()) {

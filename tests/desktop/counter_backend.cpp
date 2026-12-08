@@ -70,7 +70,7 @@ namespace {
         constexpr gfx::color before{40, 65, 100}, after{140, 75, 45};
         wnd window(wnd_decor::none, {}, {120, 80});
         window.set_title(title);
-        runtime::qjs_host host;
+        runtime::react_host host;
         const auto &tree = host.uitree();
         host.evaluate(R"(
         var bridge = globalThis.__elateReactHost;
@@ -136,7 +136,7 @@ namespace {
     }
 
     struct app {
-            runtime::qjs_host _ui;
+            runtime::react_host _ui;
             std::optional<wnd_action> _frame_armed;
             std::string _title;
             wnd_decor _decor{wnd_decor::custom};

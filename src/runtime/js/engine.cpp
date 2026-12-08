@@ -1,0 +1,254 @@
+#include "engine.hpp"
+
+#include <optional>
+
+namespace elt::js {
+    namespace {
+        std::optional<std::string> copy_string(JSContext *ctx, JSValueConst val) {
+            std::size_t size{};
+            const auto *str = JS_ToCStringLen(ctx, &size, val);
+            if (!str)
+                return {};
+            const auto release = [ctx](const char *ptr) {
+                JS_FreeCString(ctx, ptr);
+            };
+            const std::unique_ptr<const char, decltype(release)> hold(str, release);
+            return std::string(str, size);
+        }
+
+        // Formatting an arbitrary thrown JS object may itself throw. Keep the original
+        // diagnostic (or a fallback) and drain the formatting exception separately.
+        void clear_exception(JSContext *ctx) noexcept {
+            JS_FreeValue(ctx, JS_GetException(ctx));
+        }
+
+        [[noreturn]] void throw_error(JSContext *ctx) {
+            struct scoped_value {
+                    JSContext *_ctx;
+                    JSValue _val;
+
+                    ~scoped_value() {
+                        JS_FreeValue(_ctx, _val);
+                    }
+            };
+
+            scoped_value thrown{ctx, JS_GetException(ctx)};
+            auto message = copy_string(ctx, thrown._val);
+            if (!message) {
+                clear_exception(ctx);
+                message = "QuickJS exception";
+            }
+            if (JS_IsObject(thrown._val)) {
+                scoped_value stack{ctx, JS_GetPropertyStr(ctx, thrown._val, "stack")};
+                if (JS_IsException(stack._val))
+                    clear_exception(ctx);
+                else if (JS_IsString(stack._val)) {
+                    auto detail = copy_string(ctx, stack._val);
+                    if (!detail)
+                        clear_exception(ctx);
+                    else
+                        *message += "\n" + *detail;
+                }
+            }
+            throw std::runtime_error(*message);
+        }
+    }  // namespace
+
+    runtime::runtime() : _ptr(JS_NewRuntime()) {
+        if (!_ptr)
+            throw std::bad_alloc{};
+    }
+
+    runtime::~runtime() {
+        JS_FreeRuntime(_ptr);
+    }
+
+    void runtime::collect() noexcept {
+        JS_RunGC(_ptr);
+    }
+
+    bool runtime::has_jobs() const noexcept {
+        return JS_IsJobPending(_ptr);
+    }
+
+    bool runtime::run_job() {
+        JSContext *job_context{};
+        const int status = JS_ExecutePendingJob(_ptr, &job_context);
+        if (status < 0)
+            throw_error(job_context);
+        return status > 0;
+    }
+
+    context::context(runtime &owner) : _ptr(JS_NewContext(owner._ptr)) {
+        if (!_ptr)
+            throw std::bad_alloc{};
+        JS_SetContextOpaque(_ptr, this);
+    }
+
+    context::~context() {
+        JS_FreeContext(_ptr);
+    }
+
+    JSValueConst context::check(value_view val) const {
+        if (val._ctx != _ptr)
+            throw std::invalid_argument("value belongs to a different JS context");
+        return val._raw;
+    }
+
+    value context::adopt(JSValue raw) {
+        if (JS_IsException(raw))
+            fail();
+        return {_ptr, raw};
+    }
+
+    void context::fail() {
+        if (_native_depth)
+            throw pending_exception{};
+        throw_error(_ptr);
+    }
+
+    value context::global() {
+        return adopt(JS_GetGlobalObject(_ptr));
+    }
+
+    value context::object() {
+        return adopt(JS_NewObject(_ptr));
+    }
+
+    value context::undefined() noexcept {
+        return {_ptr, JS_UNDEFINED};
+    }
+
+    value context::null() noexcept {
+        return {_ptr, JS_NULL};
+    }
+
+    value context::number(double n) noexcept {
+        return {_ptr, JS_NewFloat64(_ptr, n)};
+    }
+
+    value context::integer(std::int32_t n) noexcept {
+        return {_ptr, JS_NewInt32(_ptr, n)};
+    }
+
+    value context::dup(value_view val) {
+        return {_ptr, JS_DupValue(_ptr, check(val))};
+    }
+
+    void context::set(value_view object, const char *name, value input) {
+        const auto target = check(object);
+        static_cast<void>(check(input.view()));
+        if (JS_SetPropertyStr(_ptr, target, name, input.release()) < 0)
+            fail();
+    }
+
+    bool context::is_undefined(value_view val) const {
+        return JS_IsUndefined(check(val));
+    }
+
+    bool context::is_object(value_view val) const {
+        return JS_IsObject(check(val));
+    }
+
+    bool context::is_function(value_view val) const {
+        return JS_IsFunction(_ptr, check(val));
+    }
+
+    bool context::to_bool(value_view val) {
+        const auto result = JS_ToBool(_ptr, check(val));
+        if (result < 0)
+            fail();
+        return result != 0;
+    }
+
+    double context::to_double(value_view val) {
+        double result{};
+        if (JS_ToFloat64(_ptr, &result, check(val)) < 0)
+            fail();
+        return result;
+    }
+
+    std::int32_t context::to_int32(value_view val) {
+        std::int32_t result{};
+        if (JS_ToInt32(_ptr, &result, check(val)) < 0)
+            fail();
+        return result;
+    }
+
+    std::string context::to_string(value_view val) {
+        auto text = copy_string(_ptr, check(val));
+        if (!text)
+            fail();
+        return std::move(*text);
+    }
+
+    void context::evaluate(std::string_view source) {
+        // QuickJS requires the byte after the source to be NUL even with an explicit length.
+        const std::string terminated(source);
+        auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "elate.js", JS_EVAL_TYPE_GLOBAL));
+    }
+
+    void context::call(value_view fn) {
+        auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 0, nullptr));
+    }
+
+    void context::define(value_view object, const char *name, int arity, int op) {
+        set(object, name, adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, arity, JS_CFUNC_generic_magic, op)));
+    }
+
+    JSValue context::trampoline(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) noexcept {
+        auto &self = *static_cast<context *>(JS_GetContextOpaque(ctx));
+
+        struct native_scope {
+                unsigned &_depth;
+
+                ~native_scope() {
+                    --_depth;
+                }
+        } scope{self._native_depth};
+
+        ++self._native_depth;
+        try {
+            if (!self._dispatch)
+                throw std::logic_error("missing Elate JS dispatcher");
+            auto result = self._dispatch(self._host, args(ctx, argc, argv), op);
+            static_cast<void>(self.check(result.view()));
+            return result.release();
+        } catch (const pending_exception &) {
+            return JS_EXCEPTION;
+        } catch (const std::bad_alloc &) {
+            return JS_ThrowOutOfMemory(ctx);
+        } catch (const std::exception &e) {
+            return JS_ThrowInternalError(ctx, "%s", e.what());
+        } catch (...) {
+            return JS_ThrowInternalError(ctx, "unknown Elate bridge error");
+        }
+    }
+
+    properties context::own_properties(value_view object) {
+        return properties(*this, object);
+    }
+
+    properties::properties(context &ctx, value_view object) : _context(ctx) {
+        if (JS_GetOwnPropertyNames(ctx._ptr, &_props, &_count, ctx.check(object),
+                                   JS_GPN_STRING_MASK | JS_GPN_ENUM_ONLY) < 0)
+            ctx.fail();
+    }
+
+    properties::~properties() {
+        if (_props) {
+            for (std::uint32_t i = 0; i < _count; ++i)
+                JS_FreeAtom(_context._ptr, _props[i].atom);
+            js_free(_context._ptr, _props);
+        }
+    }
+
+    std::string properties::name(std::size_t index) const {
+        const auto text = _context.adopt(JS_AtomToString(_context._ptr, _props[index].atom));
+        return _context.to_string(text.view());
+    }
+
+    value properties::get(value_view object, std::size_t index) const {
+        return _context.adopt(JS_GetProperty(_context._ptr, _context.check(object), _props[index].atom));
+    }
+}  // namespace elt::js

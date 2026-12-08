@@ -14,6 +14,7 @@ namespace elt::test {
     int run_wnd_event();
     int run_typed_event();
     int run_geom();
+    int run_js_embedding();
     int run_react_counter(std::string_view path);
     int run_desktop_counter(std::string_view mode);
 }  // namespace elt::test

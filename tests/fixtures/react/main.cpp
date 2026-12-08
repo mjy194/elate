@@ -1,4 +1,4 @@
-#include <elt/runtime/qjs_host.hpp>
+#include <elt/runtime/react_host.hpp>
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <fstream>
@@ -22,7 +22,7 @@ int elt::test::run_react_counter(std::string_view path) {
         std::ifstream file(std::string(path), std::ios::binary);
         check(static_cast<bool>(file), "cannot open React bundle");
         const std::string script{std::istreambuf_iterator<char>{file}, {}};
-        elt::runtime::qjs_host ui;
+        elt::runtime::react_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);
         check(ui.take_window_decor() == elt::ui::wnd_decor::custom && ui.window_title() == "Elate | React Counter" &&
@@ -51,7 +51,7 @@ int elt::test::run_react_counter(std::string_view path) {
                   title_updates == 1,
               "dynamic window title update did not propagate exactly once");
         {
-            elt::runtime::qjs_host sized;
+            elt::runtime::react_host sized;
             sized.evaluate(R"(
                 elt.window.configure('Sized Window', 'system', 800, 600);
                 for (const bad of [
