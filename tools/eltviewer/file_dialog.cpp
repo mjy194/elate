@@ -22,10 +22,10 @@ namespace elt::viewer {
         OPENFILENAMEW dialog{};
         dialog.lStructSize = sizeof(dialog);
         dialog.hwndOwner = GetActiveWindow();
-        dialog.lpstrFilter = L"JavaScript bundles\0*.js\0All files\0*.*\0";
+        dialog.lpstrFilter = L"JSX sources and JS bundles\0*.jsx;*.js\0All files\0*.*\0";
         dialog.lpstrFile = path.data();
         dialog.nMaxFile = static_cast<DWORD>(path.size());
-        dialog.lpstrTitle = L"Open trusted React bundle";
+        dialog.lpstrTitle = L"Open trusted JSX source or JS bundle";
         dialog.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
         if (GetOpenFileNameW(&dialog))
             return std::filesystem::path(path.data());
@@ -35,9 +35,11 @@ namespace elt::viewer {
         // Fixed command: no application content or user-provided path enters the shell.
         constexpr auto command =
             "if command -v zenity >/dev/null 2>&1; then "
-            "exec zenity --file-selection --title='Open trusted React bundle' --file-filter='JavaScript | *.js'; "
+            "exec zenity --file-selection --title='Open trusted JSX source or JS bundle' --file-filter='React preview "
+            "| *.jsx *.js'; "
             "elif command -v kdialog >/dev/null 2>&1; then "
-            "exec kdialog --getopenfilename . '*.js|JavaScript bundles' --title 'Open trusted React bundle'; "
+            "exec kdialog --getopenfilename . '*.jsx *.js|React preview' --title 'Open trusted JSX source or JS "
+            "bundle'; "
             "else exit 127; fi";
         auto *pipe = popen(command, "r");
         if (!pipe)
@@ -50,7 +52,8 @@ namespace elt::viewer {
         if (status == -1 || !WIFEXITED(status))
             throw std::runtime_error("Desktop file chooser failed");
         if (WEXITSTATUS(status) == 127)
-            throw std::runtime_error("Install zenity or kdialog, or pass the bundle as a command-line argument");
+            throw std::runtime_error(
+                "Install zenity or kdialog, or pass the JSX source or JS bundle as a command-line argument");
         if (WEXITSTATUS(status) != 0)
             return std::nullopt;
         if (!path.empty() && path.back() == '\n')

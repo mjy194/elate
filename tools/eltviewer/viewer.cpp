@@ -10,6 +10,7 @@
 #include <elt/ui/layout/tiles.hpp>
 #include <elt/wnd.hpp>
 #include <fstream>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <stdexcept>
@@ -19,6 +20,7 @@
 
 #include "color_tool.inc"
 #include "file_dialog.hpp"
+#include "jsx_builder.hpp"
 #include "sample_guard.hpp"
 #include "source_text.hpp"
 #include "ui_root.hpp"
@@ -343,75 +345,154 @@ namespace elt::viewer {
         class inspector {
             public:
                 inspector(wnd &window, titlebar_layout &header, const std::filesystem::path &bundle)
-                    : _window(window), _header(header), _bundle(bundle) {
+                    : _window(window), _header(header), _input(bundle) {
                     load();
                 }
 
+                void activate_preview(std::unique_ptr<runtime::react_host> fresh) {
+                    auto accepted = _input;
+                    static_cast<void>(fresh->take_window_decor());
+                    if (_elements_press)
+                        _elements_ui.pointer(core::ptr_phase::cancel, {});
+                    _elements_press = false;
+                    _source_node.reset();
+                    ++_elements_epoch;
+                    close_color(false);
+                    _bundle.swap(accepted);
+                    _host = std::move(fresh);
+                    ++_scene_epoch;
+                    _disabled_overrides.clear();
+                    _style_offset = 0;
+                    _selected.reset();
+                    _hover.reset();
+                    _labels.clear();
+                    _branches.clear();
+                    _nodes.clear();
+                    _native_nodes.clear();
+                    _roots.clear();
+                    _search.clear();
+                    _search_focus = false;
+                    _tree_pending = true;
+                    _tree_focus = false;
+                    _pick = false;
+                    _scroll = 0;
+                    _style_error.clear();
+                    _style_focus = _style_capture = false;
+                    _wheel_rows = 0;
+                    _failed = false;
+                    _layout_area.reset();
+                    _building = _status_error = false;
+                    _status = is_jsx_source(_input) ? "JSX loaded" : "Bundle loaded";
+                    _window.req_redraw();
+                }
+
+                std::unique_ptr<runtime::react_host> preview_candidate(std::string_view source) {
+                    auto fresh = std::make_unique<runtime::react_host>();
+                    fresh->enable_inspection();
+                    fresh->evaluate(source);
+                    if (fresh->committing())
+                        throw std::runtime_error("Bundle left a React commit open");
+                    return fresh;
+                }
+
+                void source_error(std::string message) {
+                    // Keep the footer compact, with the complete compiler/runtime diagnostic in the console.
+                    _status = message.substr(0, message.find_first_of("\r\n"));
+                    if (_status.empty())
+                        _status = "Could not load preview";
+                    _status_error = true;
+                    _building = false;
+                    std::cerr << "eltviewer: " << message << '\n';
+                    _window.req_redraw();
+                }
+
                 bool load() {
-                    if (_bundle.empty())
+                    if (_input.empty())
                         return false;
                     try {
-                        auto fresh = std::make_unique<runtime::react_host>();
-                        fresh->enable_inspection();
-                        fresh->evaluate(load_bundle(_bundle));
-                        if (fresh->committing())
-                            throw std::runtime_error("Bundle left a React commit open");
-                        static_cast<void>(fresh->take_window_decor());
-                        if (_elements_press)
-                            _elements_ui.pointer(core::ptr_phase::cancel, {});
-                        _elements_press = false;
-                        _source_node.reset();
-                        ++_elements_epoch;
-                        close_color(false);
-                        _host = std::move(fresh);
-                        ++_scene_epoch;
-                        _disabled_overrides.clear();
-                        _style_offset = 0;
-                        _selected.reset();
-                        _hover.reset();
-                        _labels.clear();
-                        _branches.clear();
-                        _nodes.clear();
-                        _native_nodes.clear();
-                        _roots.clear();
-                        _search.clear();
-                        _search_focus = false;
-                        _tree_pending = true;
-                        _tree_focus = false;
-                        _pick = false;
-                        _scroll = 0;
-                        _style_error.clear();
-                        _style_focus = _style_capture = false;
-                        _wheel_rows = 0;
-                        _failed = false;
-                        _layout_area.reset();
-                        _status = "Bundle loaded";
-                        _status_error = false;
+                        if (is_jsx_source(_input)) {
+                            _jsx_pending.reset();
+                            if (_jsx && _jsx->active())
+                                _jsx->rebuild();
+                            else
+                                _jsx = std::make_unique<jsx_builder>(_input);
+                            _jsx_poll = clock::now();
+                            _building = true;
+                            _status_error = false;
+                            _status = "Compiling JSX";
+                            _window.req_redraw();
+                        } else {
+                            activate_preview(preview_candidate(load_bundle(_input)));
+                        }
+                        return true;
                     } catch (const std::exception &e) {
-                        _status = e.what();
-                        _status_error = true;
+                        source_error(e.what());
+                        return false;
                     }
-                    _window.req_redraw();
-                    return !_status_error;
                 }
 
                 void open_bundle() {
                     cancel();
                     try {
                         if (auto path = pick_bundle()) {
-                            auto old = std::exchange(_bundle, std::move(*path));
-                            if (!load())
-                                _bundle = std::move(old);
+                            _jsx.reset();
+                            _jsx_pending.reset();
+                            auto old = std::exchange(_input, std::move(*path));
+                            const bool source = is_jsx_source(_input);
+                            // Keep watching erroneous JSX so saving a correction recovers the preview.
+                            // Legacy bundles still fall back to their previous reload path on error.
+                            if (!load() && !source)
+                                _input = std::move(old);
                         }
                     } catch (const std::exception &e) {
-                        _status = e.what();
-                        _status_error = true;
-                        _window.req_redraw();
+                        source_error(e.what());
+                    }
+                }
+
+                using clock = std::chrono::steady_clock;
+
+                void update_jsx() {
+                    if ((!_jsx || (!_jsx->active() && !_jsx_pending)) || clock::now() < _jsx_poll)
+                        return;
+                    using namespace std::chrono_literals;
+                    _jsx_poll = clock::now() + 50ms;
+                    try {
+                        if (auto result = _jsx->poll()) {
+                            _jsx_pending.reset();
+                            if (!result->_bundle) {
+                                source_error("JSX build: " + result->_message);
+                                return;
+                            }
+                            _jsx_pending = preview_candidate(result->_message);
+                            _jsx_mount_deadline = clock::now() + 2s;
+                        }
+                        if (!_jsx_pending)
+                            return;
+                        _jsx_pending->drain_ready_tasks();
+                        if (_jsx_pending->committing())
+                            throw std::runtime_error("Bundle left a React commit open");
+                        const auto *root = _jsx_pending->uitree().inspect(_jsx_pending->root());
+                        if (root && !root->_children.empty()) {
+                            activate_preview(std::move(_jsx_pending));
+                        } else if (!_jsx_pending->next_task_delay() || clock::now() >= _jsx_mount_deadline) {
+                            throw std::runtime_error(
+                                "No Elate view mounted. Call render(...) from elate/react in the entry.");
+                        }
+                    } catch (const std::exception &e) {
+                        _jsx_pending.reset();
+                        source_error("JSX preview: " + std::string(e.what()));
                     }
                 }
 
                 std::optional<std::chrono::milliseconds> delay() const {
-                    return _host && !_failed ? _host->next_task_delay() : std::nullopt;
+                    using namespace std::chrono;
+                    auto delay = _host && !_failed ? _host->next_task_delay() : std::nullopt;
+                    if ((_jsx && _jsx->active()) || _jsx_pending) {
+                        const auto poll = std::max(milliseconds::zero(), ceil<milliseconds>(_jsx_poll - clock::now()));
+                        if (!delay || poll < *delay)
+                            delay = poll;
+                    }
+                    return delay;
                 }
 
                 bool committing() const {
@@ -419,6 +500,7 @@ namespace elt::viewer {
                 }
 
                 void tasks() {
+                    update_jsx();
                     if (!_host || _failed)
                         return;
                     const auto before = _host->uitree().revision();
@@ -474,7 +556,7 @@ namespace elt::viewer {
                         if (!ready) {
                             caption(p, inset(frame, 18, 12),
                                     _host ? "React commit incomplete. Press F5 to reload."
-                                          : "Open a trusted React bundle (Ctrl+O)",
+                                          : "Open a trusted JSX source or JS bundle (Ctrl+O)",
                                     ink);
                         }
                         if (_host && _open && !committing())
@@ -483,7 +565,7 @@ namespace elt::viewer {
                     if (_open)
                         draw_elements(p);
                     draw_titlebar(p);
-                    if (_status_error)
+                    if (_status_error || _building)
                         draw_status(p);
                     if (_color && !committing()) {
                         if (!_host || !_selected || property_target(*_selected) != _color->_id)
@@ -2073,8 +2155,11 @@ namespace elt::viewer {
                 device_header _device_header;
                 float _metrics_scale{};
                 std::filesystem::path _measured_bundle;
-                std::filesystem::path _bundle;
-                std::unique_ptr<runtime::react_host> _host;
+                std::filesystem::path _input, _bundle;
+                std::unique_ptr<runtime::react_host> _host, _jsx_pending;
+                std::unique_ptr<jsx_builder> _jsx;
+                clock::time_point _jsx_poll{}, _jsx_mount_deadline{};
+                bool _building{};
                 std::map<std::pair<node_id, std::string>, core::prop_value> _disabled_overrides;
                 std::string _style_error;
                 std::uint64_t _style_ack{};

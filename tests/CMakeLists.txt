@@ -44,6 +44,8 @@ if(ELATE_ENABLE_REACT)
     set(source_files "${react_pkg}/inspector_styles.js" "${react_pkg}/inspect_source.js" "${react_pkg}/inspect_jsx_runtime.js"
         "${PROJECT_SOURCE_DIR}/tools/eltviewer/source_plugin.mjs")
     add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
+    add_test(NAME elate.viewer.jsx_watch COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/jsx-watch.mjs")
+    set_tests_properties(elate.viewer.jsx_watch PROPERTIES TIMEOUT 30)
     add_test(NAME elate.react.viewer_sources COMMAND "${ELATE_TEST_NODE}"
         "${fixture}/viewer_sources.mjs")
     set(cascade_bundle "${CMAKE_CURRENT_BINARY_DIR}/test-cascade.js")

@@ -19,7 +19,7 @@ QuickJS 编入同一个库，不单独发布。
 
 ## eltviewer：React 预览和元素审查
 
-`eltviewer` 是原生窗口，只打开你信任的本地 JS bundle。它用 Elate 的真实控件树和渲染后端，不是浏览器或 WebView。
+`eltviewer` 是原生窗口，只打开你信任的本地 JSX 源文件或 JS bundle。它用 Elate 的真实控件树和渲染后端，不是浏览器或 WebView。
 Win32 和 X11 构建默认生成 Viewer 和 `libelt`。测试默认不编译，所以从干净的源码目录构建工具不依赖 Node/npm：
 
 ```sh
@@ -27,10 +27,18 @@ cmake -S . -B build-viewer
 cmake --build build-viewer
 ```
 
-预览工具本身不需要 Node/npm。把自己的 JSX 编成 bundle 时才需要：
+打开已打包的 `.js` 不需要 Node、npm 或源码构建工具。要直接打开 `.jsx`，先给 Elate 源码目录安装锁定的开发依赖：
 
 ```sh
 npm --prefix packages/react ci --ignore-scripts
+./build-viewer/tools/eltviewer/eltviewer path/to/app.jsx
+```
+
+也可以用 **Ctrl+O** 选择文件。Viewer 用本地 esbuild 在后台持续增量构建，保存入口或依赖后自动更新；编译、运行或挂载失败会保留上次成功的预览。不会执行项目自带的构建脚本，不需要服务器，也不保留 React Hooks 状态。Node.js 18+ 通过 PATH 或绝对路径 `ELATE_VIEWER_NODE` 查找；二进制脱离构建时的源码目录使用时，把 `ELATE_VIEWER_DEV_ROOT` 指向可信的 Elate checkout。两项设置都只影响 JSX。
+
+要生成无需开发工具的独立 bundle，可用：
+
+```sh
 node tools/eltviewer/bundle.mjs path/to/app.jsx app.js
 ./build-viewer/tools/eltviewer/eltviewer app.js
 ```
@@ -76,7 +84,7 @@ Viewer 中点 Styles 的**色块**打开面板，点旁边的数值仍可直接�
 - **Styles** 按样式表规则（文件、行、选择器）、JSX 内联/布局属性和 Inspector 覆盖显示真实声明。点属性名可展开原表达式和解析结果；取消逐行勾选会回落到下一层，× 只在当前实例的预览中移除该声明，重置恢复最新来源。点数值或颜色可建立临时覆盖，数字用 Enter 提交、Esc 取消。查看[来源、编辑范围与实测盒模型](docs/viewer-inspection.md)。
 - 顶栏分别控制逻辑画布宽度 **390 / 540 / 720 dp / Fit** 和预览 DPI **1×–3×**，默认是 390 dp / 96 DPI。画布高度取自 React 的 `Window`。改宽度会重新布局；改 DPI 会改变实际绘制和命中映射，不改变所选逻辑宽度和工具栏 DPI。中键拖动可移动超出视口的画布。
 - **Ctrl+O** 或文件夹按钮打开受信任的 JavaScript bundle。Linux 文件选择器需要 zenity 或 kdialog；未安装时可以通过命令行传入路径。
-- **F5 / Ctrl+R** 或重载按钮重新读取 bundle，成功后替换当前 React 会话；失败保留最后一次成功的预览。重载不保留 Hooks 状态。
+- **F5 / Ctrl+R** 或重载按钮重新读取 JS bundle，或强制重建 JSX；成功后替换当前 React 会话，失败保留最后一次成功的预览。重载不保留 Hooks 状态。
 
 - Linux 需要 X11（或 XWayland）及 X11 开发文件。Windows 产物为 `eltviewer.exe`；动态构建时默认和 DLL 放在 `bin/`。
 

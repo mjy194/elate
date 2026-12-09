@@ -1,5 +1,6 @@
-add_executable(eltviewer main.cpp viewer.cpp file_dialog.cpp)
+add_executable(eltviewer main.cpp viewer.cpp file_dialog.cpp jsx_builder.cpp)
 target_link_libraries(eltviewer PRIVATE Elate::elt)
+configure_file(jsx_tool_path.hpp.in jsx_tool_path.hpp @ONLY)
 
 if(WIN32)
     target_compile_definitions(eltviewer PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)

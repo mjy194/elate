@@ -21,7 +21,7 @@ namespace {
         const auto args = CommandLineToArgvW(GetCommandLineW(), &count);
         const std::unique_ptr<void, decltype(&LocalFree)> storage(args, LocalFree);
         if (!args || count != 2)
-            throw std::invalid_argument("Cannot read the bundle path");
+            throw std::invalid_argument("Cannot read the input path");
         return std::filesystem::path(args[1]);
 #else
         return std::filesystem::path(arg);
@@ -31,7 +31,7 @@ namespace {
 
 int main(int argc, char **argv) {
     if (argc > 2 || (argc == 2 && std::string_view(argv[1]) == "--help")) {
-        std::cout << "Usage: eltviewer [trusted-react-bundle.js]\n";
+        std::cout << "Usage: eltviewer [trusted-entry.jsx | trusted-bundle.js]\n";
         return argc > 2 ? 2 : 0;
     }
     try {

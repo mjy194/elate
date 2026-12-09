@@ -28,7 +28,8 @@ export async function viewerSources(esbuild, root) {
         const text = await readFile(path, 'utf8');
         if (path.endsWith('.css')) return {loader:'js', contents:
           'import * as adapter from "elate/react";const text=' + JSON.stringify(text) +
-          ';export default adapter.registerStyleSource?.(text,' + JSON.stringify(name) + ') ?? text;'
+          ';export default adapter.registerStyleSource?.(text,' + JSON.stringify(name) + ') ?? text;',
+          watchFiles: [path],
         };
         const size = Buffer.byteLength(text);
         if (files.size >= 128 || sourceBytes + size > 4 * 1024 * 1024) return;
@@ -42,10 +43,14 @@ export async function viewerSources(esbuild, root) {
         const ref = 'elt-viewer-source-file:' + encodeURIComponent(name);
         files.set(ref, 'import {registerSource} from "elt-viewer-source-registry";registerSource(' +
                        JSON.stringify(name) + ',' + JSON.stringify(text) + ');');
-        return {contents: 'import ' + JSON.stringify(ref) + ';\n' + result.code, loader:'js', warnings:result.warnings};
+        return {contents: 'import ' + JSON.stringify(ref) + ';\n' + result.code, loader:'js', warnings:result.warnings, watchFiles:[path]};
       });
       const files = new Map();
       let sourceBytes = 0;
+      build.onStart(() => {
+        files.clear();
+        sourceBytes = 0;
+      });
       build.onResolve({filter:/^elt-viewer-source-file:/}, args => files.has(args.path)
         ? {path:args.path,namespace:'elt-source'} : undefined);
       build.onLoad({filter:/.*/,namespace:'elt-source'}, args => ({contents:files.get(args.path), loader:'js'}));

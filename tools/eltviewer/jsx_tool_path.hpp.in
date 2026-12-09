@@ -1,0 +1,5 @@
+#pragma once
+
+namespace elt::viewer {
+    inline constexpr auto jsx_dev_root = u8R"elate_dev(@PROJECT_SOURCE_DIR@)elate_dev";
+}  // namespace elt::viewer
