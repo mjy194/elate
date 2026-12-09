@@ -13,3 +13,6 @@ switch dispatch, integer bit scans use MSVC intrinsics, and the wall clock uses
 Win32 system time converted from FILETIME to Unix microseconds. The GNU build
 does not need Visual Studio and continues to use its existing computed dispatch.
 The C++ bridge and C engine share the same JSValue layout and limb width.
+Conversions between value types copy the representation without touching
+reference counts; only the optional pointer-based CHECK_JSVALUE diagnostics
+need an explicit pointer conversion.

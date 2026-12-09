@@ -286,6 +286,18 @@ static inline JSValue __JS_NewShortBigInt(JSContext *ctx, int64_t d)
 
 #endif /* !JS_NAN_BOXING */
 
+/* Preserve the value bits without changing its reference count. Normal builds
+   use the same type for JSValueConst and JSValue (including NaN boxing).
+   Only CHECK_JSVALUE uses distinct const and non-const diagnostic pointers. */
+static inline JSValue js_value_from_const(JSValueConst v)
+{
+#ifdef CONFIG_CHECK_JSVALUE
+    return (JSValue)v;
+#else
+    return v;
+#endif
+}
+
 #define JS_VALUE_IS_BOTH_INT(v1, v2) ((JS_VALUE_GET_TAG(v1) | JS_VALUE_GET_TAG(v2)) == 0)
 #define JS_VALUE_IS_BOTH_FLOAT(v1, v2) (JS_TAG_IS_FLOAT64(JS_VALUE_GET_TAG(v1)) && JS_TAG_IS_FLOAT64(JS_VALUE_GET_TAG(v2)))
 
@@ -715,7 +727,7 @@ static inline JSValue JS_DupValue(JSContext *ctx, JSValueConst v)
         JSRefCountHeader *p = __js_rc(JS_VALUE_GET_PTR(v));
         p->ref_count++;
     }
-    return (JSValue)v;
+    return js_value_from_const(v);
 }
 
 static inline JSValue JS_DupValueRT(JSRuntime *rt, JSValueConst v)
@@ -724,7 +736,7 @@ static inline JSValue JS_DupValueRT(JSRuntime *rt, JSValueConst v)
         JSRefCountHeader *p = __js_rc(JS_VALUE_GET_PTR(v));
         p->ref_count++;
     }
-    return (JSValue)v;
+    return js_value_from_const(v);
 }
 
 JS_BOOL JS_StrictEq(JSContext *ctx, JSValueConst op1, JSValueConst op2);

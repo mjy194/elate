@@ -175,6 +175,24 @@ namespace {
             if (re.exec('clock:42')?.[2] !== '42') throw Error('RegExp bytecode');
             const r = Math.random();
             if (!(r >= 0 && r < 1)) throw Error('invalid initial random state');
+
+            // Exercise conversions between borrowed and owned JS values across VM/host paths.
+            class Branded {
+                #value = 19;
+                get value() { return this.#value; }
+                static has(obj) { return #value in obj; }
+            }
+            const obj = new Branded();
+            const weak = new WeakRef(obj);
+            const map = new Map([[-0, obj]]);
+            let visit;
+            map.forEach((val, k, self) => { if (Object.is(k, 0) && self === map) visit = val; });
+            if (!Branded.has(obj) || Branded.has({}) || obj.value !== 19 ||
+                weak.deref() !== obj || map.get(0) !== obj || visit !== obj)
+                throw Error('incorrect borrowed value, private brand, or map key');
+            const items = Uint8Array.from([3, 1, 2], (n, i) => n + i);
+            items.sort((a, b) => a - b);
+            if (items.join(',') !== '2,3,4') throw Error('typed array callback or sort');
         )");
     }
 
