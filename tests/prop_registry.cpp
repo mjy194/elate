@@ -74,7 +74,7 @@ namespace {
             int _size{16};
     };
 
-    constexpr prop_desc probe_props[] = {
+    const prop_desc probe_props[] = {
         {"tint", prop_kind::integer, dirty_flag::paint,
          [](ctrl &object, const prop_value &value) {
              return static_cast<probe_ctrl &>(object).set_tint(std::get<int>(value));
@@ -120,7 +120,7 @@ namespace {
                 registry.register_type({"broken", nullptr, {}});
             },
             "null factory accepted");
-        constexpr prop_desc bad_null[] = {{"x", prop_kind::integer, dirty_flag::paint, nullptr}};
+        const prop_desc bad_null[] = {{"x", prop_kind::integer, dirty_flag::paint, nullptr}};
         expect_invalid(
             [&] {
                 registry.register_type({"bad_prop",
@@ -130,7 +130,7 @@ namespace {
                                         bad_null});
             },
             "null prop callback accepted");
-        constexpr prop_desc bad_range[] = {
+        const prop_desc bad_range[] = {
             {"x", prop_kind::integer, dirty_flag::paint,
              [](ctrl &, const prop_value &) {
                  return false;
@@ -146,7 +146,7 @@ namespace {
                                         bad_range});
             },
             "inverted prop range accepted");
-        constexpr prop_desc dup_props[] = {
+        const prop_desc dup_props[] = {
             {"dup", prop_kind::integer, dirty_flag::paint,
              [](ctrl &, const prop_value &) {
                  return false;

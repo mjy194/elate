@@ -64,7 +64,7 @@ typedef uint32_t JSAtom;
 #define JS_NAN_BOXING
 #endif
 
-#if defined(__SIZEOF_INT128__) && (INTPTR_MAX >= INT64_MAX)
+#if !defined(_MSC_VER) && defined(__SIZEOF_INT128__) && (INTPTR_MAX >= INT64_MAX)
 #define JS_LIMB_BITS 64
 #else
 #define JS_LIMB_BITS 32
@@ -244,12 +244,17 @@ typedef struct JSValue {
 
 /* avoid uninitialized data by using a 64 bit field even if only 32
    bits are needed because some compilers generate slower code */
-#define JS_MKVAL(tag, val) (JSValue){ (JSValueUnion){ .uint64 = (uint32_t)(val) }, tag }
-#define JS_MKPTR(tag, p) (JSValue){ (JSValueUnion){ .ptr = p }, tag }
+#ifdef __cplusplus
+#define JS_MKVAL(tag, val) (JSValue{ JSValueUnion{ .uint64 = (uint32_t)(val) }, tag })
+#define JS_MKPTR(tag, p) (JSValue{ JSValueUnion{ .ptr = p }, tag })
+#define JS_NAN (JSValue{ JSValueUnion{ .float64 = JS_FLOAT64_NAN }, JS_TAG_FLOAT64 })
+#else
+#define JS_MKVAL(tag, val) (JSValue){ { .uint64 = (uint32_t)(val) }, tag }
+#define JS_MKPTR(tag, p) (JSValue){ { .ptr = p }, tag }
+#define JS_NAN (JSValue){ { .float64 = JS_FLOAT64_NAN }, JS_TAG_FLOAT64 }
+#endif
 
 #define JS_TAG_IS_FLOAT64(tag) ((unsigned)(tag) == JS_TAG_FLOAT64)
-
-#define JS_NAN (JSValue){ .u.float64 = JS_FLOAT64_NAN, JS_TAG_FLOAT64 }
 
 static inline JSValue __JS_NewFloat64(JSContext *ctx, double d)
 {

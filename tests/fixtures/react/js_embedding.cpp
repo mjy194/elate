@@ -1,3 +1,4 @@
+#include <chrono>
 #include <elt/runtime/react_host.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -160,6 +161,23 @@ namespace {
         require(!other.inspection_source(nodes[3]._source->_file), "source leaked across preview runtimes");
     }
 
+    void verify_platform_primitives() {
+        using namespace std::chrono;
+        runtime::react_host host;
+        const auto now = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+        host.evaluate("if (Math.abs(Date.now() - " + std::to_string(now) +
+                      ") > 120000) throw Error('JS wall clock is not Unix milliseconds');");
+        host.evaluate(R"(
+            const n = (1n<<104n)+17n;
+            const q = 209097006223213097154095374082n;
+            if (n/97n !== q || n%97n !== 79n) throw Error('BigInt limb arithmetic');
+            const re = /^(?:(\w+):(\d+))$/;
+            if (re.exec('clock:42')?.[2] !== '42') throw Error('RegExp bytecode');
+            const r = Math.random();
+            if (!(r >= 0 && r < 1)) throw Error('invalid initial random state');
+        )");
+    }
+
     void verify_old_host() {
         runtime::react_host live;
         live.evaluate(R"(
@@ -208,6 +226,7 @@ int elt::test::run_js_embedding() {
     try {
         verify_failed_candidate();
         verify_old_host();
+        verify_platform_primitives();
         verify_instance_messages();
         verify_embedded_sources();
         return 0;

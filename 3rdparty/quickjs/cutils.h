@@ -29,11 +29,30 @@
 #include <string.h>
 #include <inttypes.h>
 
+#if defined(_MSC_VER)
+#include <intrin.h>
+#define likely(x)       (!!(x))
+#define unlikely(x)     (!!(x))
+#define force_inline __forceinline
+#define no_inline __declspec(noinline)
+#define __maybe_unused
+#define QJS_PACKED
+#define QJS_WARN_UNUSED_RESULT
+#else
 #define likely(x)       __builtin_expect(!!(x), 1)
 #define unlikely(x)     __builtin_expect(!!(x), 0)
 #define force_inline inline __attribute__((always_inline))
 #define no_inline __attribute__((noinline))
 #define __maybe_unused __attribute__((unused))
+#define QJS_PACKED __attribute__((packed))
+#define QJS_WARN_UNUSED_RESULT __attribute__((warn_unused_result))
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
+#define QJS_PRINTF_LIKE(f, a) __attribute__((format(printf, f, a)))
+#else
+#define QJS_PRINTF_LIKE(f, a)
+#endif
 
 #define xglue(x, y) x ## y
 #define glue(x, y) xglue(x, y)
@@ -125,6 +144,31 @@ static inline int64_t min_int64(int64_t a, int64_t b)
         return b;
 }
 
+#if defined(_MSC_VER)
+static inline int clz32(unsigned int a)
+{
+    unsigned long index;
+    return _BitScanReverse(&index, a) ? 31 - (int)index : 32;
+}
+
+static inline int clz64(uint64_t a)
+{
+    uint32_t hi = a >> 32;
+    return hi ? clz32(hi) : 32 + clz32((uint32_t)a);
+}
+
+static inline int ctz32(unsigned int a)
+{
+    unsigned long index;
+    return _BitScanForward(&index, a) ? (int)index : 32;
+}
+
+static inline int ctz64(uint64_t a)
+{
+    uint32_t lo = (uint32_t)a;
+    return lo ? ctz32(lo) : 32 + ctz32((uint32_t)(a >> 32));
+}
+#else
 /* WARNING: undefined if a = 0 */
 static inline int clz32(unsigned int a)
 {
@@ -149,17 +193,26 @@ static inline int ctz64(uint64_t a)
     return __builtin_ctzll(a);
 }
 
-struct __attribute__((packed)) packed_u64 {
+#endif
+
+#if defined(_MSC_VER)
+#pragma pack(push, 1)
+#endif
+struct QJS_PACKED packed_u64 {
     uint64_t v;
 };
 
-struct __attribute__((packed)) packed_u32 {
+struct QJS_PACKED packed_u32 {
     uint32_t v;
 };
 
-struct __attribute__((packed)) packed_u16 {
+struct QJS_PACKED packed_u16 {
     uint16_t v;
 };
+
+#if defined(_MSC_VER)
+#pragma pack(pop)
+#endif
 
 static inline uint64_t get_u64(const uint8_t *tab)
 {
@@ -316,7 +369,7 @@ static inline int dbuf_put_u64(DynBuf *s, uint64_t val)
     }
 }
 
-int __attribute__((format(printf, 2, 3))) dbuf_printf(DynBuf *s,
+int QJS_PRINTF_LIKE(2, 3) dbuf_printf(DynBuf *s,
                                                       const char *fmt, ...);
 void dbuf_free(DynBuf *s);
 static inline BOOL dbuf_error(DynBuf *s) {

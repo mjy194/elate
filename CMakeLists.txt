@@ -7,6 +7,11 @@ option(ELATE_ENABLE_REACT "Build the QuickJS host (default: enabled for eltviewe
 option(BUILD_TESTING "Build and register Elate tests" OFF)
 option(ELATE_STRICT_NAMING "Fail the C++ build on clang-tidy naming violations" OFF)
 
+# Viewer source strings are UTF-8 regardless of the Windows user's code page.
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 if(ELATE_STRICT_NAMING)
     find_program(ELATE_CLANG_TIDY NAMES clang-tidy REQUIRED)
     set(CMAKE_CXX_CLANG_TIDY
