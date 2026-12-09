@@ -88,6 +88,12 @@ namespace elt::ui {
             [[nodiscard]] bool req_maximize();
             [[nodiscard]] bool req_restore();
 
+            // Start only on an explicit user action with the activating button up, on the UI thread.
+            // false = unavailable/busy; otherwise one screen_pick result unless the window is destroyed.
+            bool can_pick_screen_color() const;  // Capability only; no capture, pixel read or permission request.
+            [[nodiscard]] bool pick_screen_color(std::uint64_t request = 0);
+            void cancel_screen_pick();
+
             void req_redraw();  // Queues/coalesces a new frame and its event::wnd::redraw notice.
 
         private:

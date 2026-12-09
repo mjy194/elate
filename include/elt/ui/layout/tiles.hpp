@@ -11,12 +11,7 @@ namespace elt::ui {
                 return true;
             }
 
-            bool set_padding(int value) noexcept;
             bool set_gap(int value) noexcept;
-
-            int padding() const noexcept {
-                return _padding;
-            }
 
             int gap() const noexcept {
                 return _gap;
@@ -37,7 +32,7 @@ namespace elt::ui {
             }
 
         private:
-            int _columns, _padding{}, _gap{};
+            int _columns, _gap{};
     };
 
     class row final : public tile_layout {

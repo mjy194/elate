@@ -23,6 +23,7 @@ namespace elt::render::x11 {
 
             void paint(int width, int height, const std::function<void(painter &)> &);
             void fill(elt::rect, rgb) override;
+            void fill_gradient(elt::rect, const gfx::gradient &) override;
             void stroke_rect(elt::rect, rgb, int width = 1) override;
             void draw_line(elt::pt, elt::pt, rgb, int width = 1) override;
             void draw_text(elt::rect, std::string_view utf8, rgb, gfx::text_align = gfx::text_align::left,
@@ -33,6 +34,8 @@ namespace elt::render::x11 {
             unsigned long pixel(rgb) const noexcept;
 
         private:
+            void blend_mask(elt::rect, std::span<const unsigned char>, gfx::color, gfx::color) override;
+            void composite(elt::rect, rgb, const std::function<void()> &paint = {});
             struct xft_state;
 
             void apply_clip() const noexcept;

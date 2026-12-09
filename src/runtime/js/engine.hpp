@@ -151,6 +151,8 @@ namespace elt::js {
             value null() noexcept;
             value number(double n) noexcept;
             value integer(std::int32_t n) noexcept;
+            value boolean(bool value) noexcept;
+            value string(std::string_view text);
 
             value dup(value_view val);
             void set(value_view object, const char *name, value input);  // Consumes input even on failure.
@@ -166,6 +168,7 @@ namespace elt::js {
             void evaluate(std::string_view source);
             void call(value_view fn);
             void call(value_view fn, value_view argument);
+            value invoke(value_view fn, value_view argument);
 
             // One dispatcher per context; QuickJS's magic integer identifies the operation.
             template <auto dispatch, class host_t>

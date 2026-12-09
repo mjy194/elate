@@ -284,6 +284,19 @@ namespace elt::ui {
         return !_impl->_closed && _impl->_backend->restore();
     }
 
+    bool wnd::can_pick_screen_color() const {
+        return !_impl->_closed && _impl->_backend->can_pick_screen_color();
+    }
+
+    bool wnd::pick_screen_color(std::uint64_t request) {
+        return !_impl->_closed && _impl->_backend->pick_screen_color(request);
+    }
+
+    void wnd::cancel_screen_pick() {
+        if (!_impl->_closed)
+            _impl->_backend->cancel_screen_pick();
+    }
+
     void wnd::req_redraw() {
         if (!_impl->_closed)
             _impl->_record_pending = true;

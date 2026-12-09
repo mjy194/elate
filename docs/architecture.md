@@ -32,6 +32,8 @@ React、QuickJS 或示例。
 
 React 应用共用 `elt::wnd::create(bundle)` → `show()` → `elt::run(wnd)`。
 Viewer 使用同一个 `elt::runtime::react_host` 类型、控件场景与原生渲染后端，审查面板由工具自行绘制。
+新版预览默认审查 React 已提交的组件树；Renderer 在 Inspector 模式下发布快照，原生节点 ID 只用于位置、绘制和属性编辑。
+预览及命中通过同一个独立 DPI 坐标转换，工具栏继续使用系统 DPI。
 `runtime/wnd_scene` 把窗口输入、DPI、标题栏和布局绘制接到控件场景，
 启用 React 时，`react_host` 通过 `src/runtime/js/` 下的私有 `elt::js` 层接入 QuickJS；
 库不依赖 Viewer 或测试夹具。QuickJS 继续按 C 编译；C API 只在私有封装里使用，

@@ -15,6 +15,10 @@ namespace elt::test {
     int run_typed_event();
     int run_geom();
     int run_js_embedding();
+    int run_cascade(const char *path);
+    int run_smart_box(const char *path);
+    int run_color_picker(const char *path);
+    int run_viewer_declarations(const char *path);
     int run_react_counter(std::string_view path);
     int run_desktop_counter(std::string_view mode);
 }  // namespace elt::test

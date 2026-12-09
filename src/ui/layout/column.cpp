@@ -2,11 +2,10 @@
 
 namespace elt::ui {
 
-    bool column::set_padding(int padding) noexcept {
-        const int next_padding = std::max(0, padding);
-        if (_padding == next_padding)
+    bool column::set_focusable(bool focusable) noexcept {
+        if (_focusable == focusable)
             return false;
-        _padding = next_padding;
+        _focusable = focusable;
         mark_dirty(core::dirty_flag::layout);
         return true;
     }
@@ -23,21 +22,19 @@ namespace elt::ui {
     bool column::set_spacing(int padding, int gap) noexcept {
         const int next_padding = std::max(0, padding);
         const int next_gap = std::max(0, gap);
-        if (_padding == next_padding && _gap == next_gap)
-            return false;
-        _padding = next_padding;
+        const bool changed_gap = _gap != next_gap;
         _gap = next_gap;
-        mark_dirty(core::dirty_flag::layout);
-        return true;
+        if (set_padding(next_padding))
+            return true;
+        if (changed_gap)
+            mark_dirty(core::dirty_flag::layout);
+        return changed_gap;
     }
 
     elt::sz column::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
                             layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
-        const int px = std::min(_padding, room._max_w / 2);
-        const int py = std::min(_padding, room._max_h / 2);
-        const int inner_w = room._max_w - px * 2;
-        const int inner_h = room._max_h - py * 2;
+        const int inner_w = room._max_w, inner_h = room._max_h;
         int width = 0, height = 0;
         for (std::size_t i = 0; i < children.count() && height < inner_h; ++i) {
             if (i)
@@ -46,15 +43,12 @@ namespace elt::ui {
             width = std::max(width, child._w);
             height += child._h;
         }
-        return {width + px * 2, height + py * 2};
+        return {width, height};
     }
 
     void column::arrange(elt::rect bounds, layout::children &children) const {
-        const int px = std::min(_padding, bounds.width() / 2);
-        const int py = std::min(_padding, bounds.height() / 2);
-        const int left = bounds._left + px, right = bounds._right - px;
-        const int bottom = bounds._bottom - py;
-        int y = bounds._top + py;
+        const int left = bounds._left, right = bounds._right, bottom = bounds._bottom;
+        int y = bounds._top;
         for (std::size_t i = 0; i < children.count() && y < bottom; ++i) {
             if (i)
                 y += std::min(_gap, bottom - y);

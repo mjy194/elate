@@ -23,8 +23,12 @@ add_library(elt
     src/core/uitree.cpp
     src/core/event/scope.cpp
     src/core/event/queue.cpp
+    src/gfx/gradient.cpp
     src/gfx/display_list.cpp
+    src/gfx/outline.cpp
     src/ui/ctrl/btn.cpp
+    src/ui/paint_style.cpp
+    src/ui/ctrl/gradient_field.cpp
     src/ui/ctrl/slider.cpp
     src/ui/ctrl/factory.cpp
     src/ui/layout/column.cpp
@@ -50,7 +54,7 @@ if(WIN32)
         src/runtime/win32/wnd_backend.cpp
         src/render/win32/gdi.cpp)
     target_compile_definitions(elt PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-    target_link_libraries(elt PRIVATE user32 gdi32)
+    target_link_libraries(elt PRIVATE user32 gdi32 msimg32 dwmapi)
     if(BUILD_SHARED_LIBS)
         set_target_properties(elt PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
     endif()

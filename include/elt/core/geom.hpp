@@ -21,6 +21,16 @@ namespace elt {
     using ptf = basic_pt<float>;
     using szf = basic_sz<float>;
 
+    // Four logical edge lengths, in CSS clockwise order.
+    struct insets {
+            int _top{}, _right{}, _bottom{}, _left{};
+            constexpr bool operator==(const insets &) const = default;
+
+            static constexpr insets uniform(int n) noexcept {
+                return {n, n, n, n};
+            }
+    };
+
     // Edges are half-open: [left, right) × [top, bottom).
     struct rect {
             int _left{}, _top{}, _right{}, _bottom{};

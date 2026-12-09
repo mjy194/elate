@@ -1,5 +1,9 @@
 #include "painter.hpp"
 
+#include <X11/Xutil.h>
+
+#include "../opacity.hpp"
+
 #ifdef ELATE_HAS_XFT
 #include <X11/Xft/Xft.h>
 #endif
@@ -7,6 +11,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 #include <string>
 
@@ -16,6 +21,7 @@ namespace elt::render::x11 {
 #ifdef ELATE_HAS_XFT
             struct cached_font {
                     gfx::font_desc _desc;
+                    bool _cjk;
                     XftFont *_font;
             };
 
@@ -45,19 +51,124 @@ namespace elt::render::x11 {
                     _draw = XftDrawCreate(_display, buffer, _visual, _colormap);
             }
 
-            XftFont *font_for(gfx::font_desc desc) {
+            XftFont *font_for(gfx::font_desc desc, FcChar32 ideograph = 0) {
+                const bool cjk = ideograph != 0;
                 desc._size_dp = std::clamp(desc._size_dp, 1, 4096);
                 for (const auto &entry : _fonts)
-                    if (entry._desc == desc)
+                    if (entry._desc == desc && entry._cjk == cjk)
                         return entry._font;
                 _fonts.reserve(_fonts.size() + 1);
-                std::string spec = "sans-serif:pixelsize=" + std::to_string(desc._size_dp);
-                if (desc._weight == gfx::font_weight::bold)
-                    spec += ":weight=bold";
-                XftFont *loaded = XftFontOpenName(_display, DefaultScreen(_display), spec.c_str());
-                if (loaded)
-                    _fonts.push_back({desc, loaded});
+                std::string suffix = ":pixelsize=" + std::to_string(desc._size_dp);
+                switch (desc._weight) {
+                    case gfx::font_weight::normal:
+                        break;
+                    case gfx::font_weight::medium:
+                        suffix += ":weight=medium";
+                        break;
+                    case gfx::font_weight::semibold:
+                        suffix += ":weight=semibold";
+                        break;
+                    case gfx::font_weight::bold:
+                        suffix += ":weight=bold";
+                        break;
+                }
+                const auto open = [&](std::string_view family) {
+                    const std::string spec = std::string(family) + suffix;
+                    return XftFontOpenName(_display, DefaultScreen(_display), spec.c_str());
+                };
+                std::string_view family = "sans-serif";
+                switch (desc._family) {
+                    case gfx::font_family::ui:
+                        break;
+                    case gfx::font_family::headline:
+                        family = "Space Grotesk,sans-serif";
+                        break;
+                    case gfx::font_family::code:
+                        family = "Space Mono,monospace";
+                        break;
+                    case gfx::font_family::label:
+                        family = "Ubuntu,sans-serif";
+                        break;
+                }
+                XftFont *loaded = nullptr;
+                if (!cjk)
+                    loaded = open(family);
+                else
+                    for (const auto fallback :
+                         {"Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "sans-serif:lang=zh-cn"}) {
+                        auto *candidate = open(fallback);
+                        if (!candidate)
+                            continue;
+                        if (XftCharExists(_display, candidate, ideograph)) {
+                            loaded = candidate;
+                            break;
+                        }
+                        XftFontClose(_display, candidate);
+                    }
+                _fonts.push_back({desc, cjk, loaded});
                 return loaded;
+            }
+
+            struct text_run {
+                    std::string_view _bytes;
+                    XftFont *_font{};
+                    int _advance{};
+            };
+
+            struct measured_runs {
+                    text_run _first;
+                    std::vector<text_run> _remaining;
+                    int _advance{}, _ascent{}, _descent{};
+            };
+
+            // Keep the selected face for Latin and punctuation. A fallback for an
+            // ideograph changes only that run, not the metrics of the whole label.
+            measured_runs measure_runs(std::string_view text, gfx::font_desc desc) {
+                const auto *bytes = reinterpret_cast<const FcChar8 *>(text.data());
+                auto *primary = font_for(desc);
+                if (!primary)
+                    return {};
+                measured_runs result;
+                const auto append = [&](XftFont *font, std::size_t first, std::size_t length) {
+                    if (!length)
+                        return;
+                    XGlyphInfo extents{};
+                    XftTextExtentsUtf8(_display, font, bytes + first, static_cast<int>(length), &extents);
+                    const text_run run{text.substr(first, length), font, extents.xOff};
+                    if (result._first._bytes.empty())
+                        result._first = run;
+                    else
+                        result._remaining.push_back(run);
+                    result._advance += run._advance;
+                    result._ascent = std::max(result._ascent, font->ascent);
+                    result._descent = std::max(result._descent, font->descent);
+                };
+                auto *active = primary;
+                std::size_t start = 0;
+                for (std::size_t i = 0; i < text.size();) {
+                    int length = 1;
+                    auto *chosen = primary;
+                    if ((bytes[i] & 0xf0u) == 0xe0u && i + 2 < text.size() && (bytes[i + 1] & 0xc0u) == 0x80u &&
+                        (bytes[i + 2] & 0xc0u) == 0x80u) {
+                        // These BMP ideographs are exactly the three-byte UTF-8 range the
+                        // existing Xft fallback supports; do not split a code point at a run edge.
+                        length = 3;
+                        const FcChar32 code =
+                            ((bytes[i] & 15u) << 12) | ((bytes[i + 1] & 63u) << 6) | (bytes[i + 2] & 63u);
+                        if (code >= 0x3400 && code <= 0x9fff && !XftCharExists(_display, primary, code)) {
+                            if (auto *fallback = font_for(desc, code))
+                                chosen = fallback;
+                        }
+                    }
+                    if (chosen != active) {
+                        append(active, start, i - start);
+                        start = i;
+                        active = chosen;
+                    }
+                    i += static_cast<std::size_t>(length);
+                }
+                append(active, start, text.size() - start);
+                return result;
             }
 #endif
     };
@@ -99,6 +210,27 @@ namespace elt::render::x11 {
         };
         return component(_visual->red_mask, rgb._red) | component(_visual->green_mask, rgb._green) |
                component(_visual->blue_mask, rgb._blue);
+    }
+
+    void painter::fill_gradient(elt::rect box, const gfx::gradient &brush) {
+        auto region = box.intersect({0, 0, _width, _height});
+        if (!_clips.empty())
+            region = region.intersect(_clips.back());
+        if (region.empty() || !_buffer)
+            return;
+        // One clipped scanline is reused, not an X request or allocation per pixel.
+        auto *image = XCreateImage(_display, _visual, _depth, ZPixmap, 0, nullptr, region.width(), 1, 32, 0);
+        if (!image)
+            return;
+        image->data = static_cast<char *>(std::calloc(1, static_cast<std::size_t>(image->bytes_per_line)));
+        if (image->data) {
+            for (int y = region._top; y < region._bottom; ++y) {
+                for (int x = region._left; x < region._right; ++x)
+                    XPutPixel(image, x - region._left, 0, pixel(brush.pixel_at(box, x, y)));
+                XPutImage(_display, _buffer, _gc, image, 0, 0, region._left, y, region.width(), 1);
+            }
+        }
+        XDestroyImage(image);
     }
 
     bool painter::clipped_out() const noexcept {
@@ -147,9 +279,106 @@ namespace elt::render::x11 {
         XFlush(_display);
     }
 
-    void painter::fill(elt::rect r, rgb rgb) {
-        if (clipped_out() || r.empty())
+    void painter::blend_mask(elt::rect box, std::span<const unsigned char> mask, rgb fg, rgb bg) {
+        auto region = box.intersect({0, 0, _width, _height});
+        if (!_clips.empty())
+            region = region.intersect(_clips.back());
+        if (region.empty() || !_buffer)
             return;
+        if (bg._alpha == 255) {
+            gfx::painter::blend_mask(box, mask, fg, bg);
+            return;
+        }
+        // A single bounded readback handles arbitrary existing pixels, also on Xlib-only builds.
+        auto *image = XGetImage(_display, _buffer, region._left, region._top, region.width(), region.height(),
+                                AllPlanes, ZPixmap);
+        if (!image)
+            return;
+        const auto channel = [](unsigned long pixel, unsigned long mask, unsigned char fg, unsigned alpha) {
+            const auto shift = std::countr_zero(mask);
+            const auto maximum = mask >> shift;
+            const auto value = (pixel & mask) >> shift;
+            const auto target = (maximum * fg + 127) / 255;
+            return ((value * (255 - alpha) + target * alpha + 127) / 255) << shift;
+        };
+        for (int y = 0; y < region.height(); ++y) {
+            for (int x = 0; x < region.width(); ++x) {
+                const auto i = (region._top - box._top + y) * box.width() + (region._left - box._left) + x;
+                const auto alpha = mask[i];
+                if (!alpha)
+                    continue;
+                const auto pixel_value = XGetPixel(image, x, y);
+                XPutPixel(image, x, y,
+                          channel(pixel_value, _visual->red_mask, fg._red, alpha) |
+                              channel(pixel_value, _visual->green_mask, fg._green, alpha) |
+                              channel(pixel_value, _visual->blue_mask, fg._blue, alpha));
+            }
+        }
+        XPutImage(_display, _buffer, _gc, image, 0, 0, region._left, region._top, region.width(), region.height());
+        XDestroyImage(image);
+    }
+
+    void painter::composite(elt::rect r, rgb c, const std::function<void()> &paint) {
+        auto clip = r.intersect({0, 0, _width, _height});
+        if (!_clips.empty())
+            clip = clip.intersect(_clips.back());
+        if (clip.empty() || !_buffer || !c._alpha)
+            return;
+        const auto solid = pixel(c);
+        const auto mix = [&](unsigned long a, unsigned long b, unsigned long mask) {
+            const auto shift = std::countr_zero(mask);
+            return blend_channel((a & mask) >> shift, (b & mask) >> shift, c._alpha) << shift;
+        };
+        opacity_tiles(clip, [&](elt::rect tile) {
+            auto release = [](XImage *image) {
+                XDestroyImage(image);
+            };
+            using image_ptr = std::unique_ptr<XImage, decltype(release)>;
+            const auto read = [&]() {
+                return image_ptr(XGetImage(_display, _buffer, tile._left, tile._top, tile.width(), tile.height(),
+                                           AllPlanes, ZPixmap),
+                                 release);
+            };
+            auto before = read();
+            if (!before)
+                return;
+            const auto write = [&]() {
+                XPutImage(_display, _buffer, _gc, before.get(), 0, 0, tile._left, tile._top, tile.width(),
+                          tile.height());
+            };
+            image_ptr after(nullptr, release);
+            if (paint) {
+                // Measure/render through the existing Xft or core-font path. The effective glyph
+                // coverage and clipped line ends come from that backend, not a second rasterizer.
+                const gfx::clip_guard scope(*this, tile);
+                paint();
+                after = read();
+                if (!after) {
+                    write();  // never leave an opaque fallback when readback failed
+                    return;
+                }
+            }
+            for (int y = 0; y < tile.height(); ++y) {
+                for (int x = 0; x < tile.width(); ++x) {
+                    const auto a = XGetPixel(before.get(), x, y);
+                    const auto b = after ? XGetPixel(after.get(), x, y) : solid;
+                    if (a != b)
+                        XPutPixel(before.get(), x, y,
+                                  mix(a, b, _visual->red_mask) | mix(a, b, _visual->green_mask) |
+                                      mix(a, b, _visual->blue_mask));
+                }
+            }
+            write();
+        });
+    }
+
+    void painter::fill(elt::rect r, rgb rgb) {
+        if (clipped_out() || r.empty() || !rgb._alpha)
+            return;
+        if (rgb._alpha != 255) {
+            composite(r, rgb);
+            return;
+        }
         XSetForeground(_display, _gc, pixel(rgb));
         XFillRectangle(_display, _buffer, _gc, r._left, r._top, static_cast<unsigned>(r.width()),
                        static_cast<unsigned>(r.height()));
@@ -169,16 +398,28 @@ namespace elt::render::x11 {
     }
 
     void painter::draw_line(elt::pt a, elt::pt b, rgb rgb, int width) {
-        if (clipped_out() || width <= 0)
+        if (clipped_out() || width <= 0 || !rgb._alpha)
             return;
+        if (rgb._alpha != 255) {
+            composite(line_bounds(a, b, width), rgb, [&] {
+                draw_line(a, b, {rgb._red, rgb._green, rgb._blue}, width);
+            });
+            return;
+        }
         XSetForeground(_display, _gc, pixel(rgb));
         XSetLineAttributes(_display, _gc, static_cast<unsigned>(width), LineSolid, CapButt, JoinMiter);
         XDrawLine(_display, _buffer, _gc, a._x, a._y, b._x, b._y);
     }
 
     void painter::draw_text(elt::rect r, std::string_view utf8, rgb rgb, gfx::text_align align, gfx::font_desc font) {
-        if (clipped_out() || r.empty() || utf8.empty())
+        if (clipped_out() || r.empty() || utf8.empty() || !rgb._alpha)
             return;
+        if (rgb._alpha != 255) {
+            composite(r, rgb, [&] {
+                draw_text(r, utf8, {rgb._red, rgb._green, rgb._blue}, align, font);
+            });
+            return;
+        }
         elt::rect clip_rect = r;
         if (_width > 0 && _height > 0)
             clip_rect = clip_rect.intersect({0, 0, _width, _height});
@@ -192,23 +433,29 @@ namespace elt::render::x11 {
                         static_cast<unsigned short>(clip_rect.height())};
 #ifdef ELATE_HAS_XFT
         if (_xft && _xft->_draw) {
-            if (XftFont *xft = _xft->font_for(font)) {
-                XGlyphInfo extents{};
-                XftTextExtentsUtf8(_display, xft, reinterpret_cast<const FcChar8 *>(utf8.data()), count, &extents);
+            const auto runs = _xft->measure_runs(utf8, font);
+            if (runs._first._font) {
                 int text_x = r._left;
                 if (align == gfx::text_align::center)
-                    text_x = r._left + (r.width() - static_cast<int>(extents.xOff)) / 2;
+                    text_x = r._left + (r.width() - runs._advance) / 2;
                 else if (align == gfx::text_align::right)
-                    text_x = r._right - static_cast<int>(extents.xOff);
-                const int baseline = r._top + (r.height() + xft->ascent - xft->descent) / 2;
+                    text_x = r._right - runs._advance;
+                const int baseline = r._top + (r.height() + runs._ascent - runs._descent) / 2;
                 XRenderColor render_color{static_cast<unsigned short>(rgb._red * 257u),
                                           static_cast<unsigned short>(rgb._green * 257u),
                                           static_cast<unsigned short>(rgb._blue * 257u), 0xffffu};
                 XftColor color{};
                 if (XftColorAllocValue(_display, _visual, _xft->_colormap, &render_color, &color)) {
                     XftDrawSetClipRectangles(_xft->_draw, 0, 0, &clip, 1);
-                    XftDrawStringUtf8(_xft->_draw, &color, xft, text_x, baseline,
-                                      reinterpret_cast<const FcChar8 *>(utf8.data()), count);
+                    const auto draw_run = [&](const xft_state::text_run &run) {
+                        XftDrawStringUtf8(_xft->_draw, &color, run._font, text_x, baseline,
+                                          reinterpret_cast<const FcChar8 *>(run._bytes.data()),
+                                          static_cast<int>(run._bytes.size()));
+                        text_x += run._advance;
+                    };
+                    draw_run(runs._first);
+                    for (const auto &run : runs._remaining)
+                        draw_run(run);
                     XftDrawSetClip(_xft->_draw, nullptr);
                     XftColorFree(_display, _visual, _xft->_colormap, &color);
                     return;
@@ -238,16 +485,15 @@ namespace elt::render::x11 {
         const auto count = static_cast<int>(utf8.size());
 #ifdef ELATE_HAS_XFT
         const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);
-        const int phys_size = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
+        font._size_dp = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
         if (_xft) {
-            if (XftFont *xft = _xft->font_for({phys_size, font._weight})) {
-                XGlyphInfo extents{};
-                XftTextExtentsUtf8(_display, xft, reinterpret_cast<const FcChar8 *>(utf8.data()), count, &extents);
-                const int phys_w = std::max(0, static_cast<int>(extents.xOff));
-                const int phys_h = std::max(1, xft->ascent + xft->descent);
+            const auto runs = _xft->measure_runs(utf8, font);
+            if (runs._first._font) {
+                const int phys_w = std::max(0, runs._advance);
+                const int phys_h = std::max(1, runs._ascent + runs._descent);
                 return {{static_cast<int>(std::ceil(static_cast<double>(phys_w) / safe_scale)),
                          static_cast<int>(std::ceil(static_cast<double>(phys_h) / safe_scale))},
-                        static_cast<int>(std::ceil(static_cast<double>(xft->ascent) / safe_scale))};
+                        static_cast<int>(std::ceil(static_cast<double>(runs._ascent) / safe_scale))};
             }
         }
 #else

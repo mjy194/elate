@@ -65,6 +65,63 @@ namespace {
         require(result == 0 && status_count == 1 && log_count == 1, "worker event did not wake native desktop");
     }
 
+    // Record through the normal desktop display list; assert actual composited framebuffer pixels.
+    void paint_outline_probe(gfx::painter &painter) {
+        constexpr gfx::outline_point triangle[]{{0, 0, true}, {960, 0},   {0, 960},  {120, 120, true},
+                                                {120, 300},   {300, 300}, {300, 120}};
+        painter.fill({40, 12, 64, 36}, {0, 0, 0});
+        painter.fill({40, 15, 64, 20}, {16, 80, 144});
+        const gfx::clip_guard clipped(painter, {40, 12, 60, 36});
+        gfx::scaled_painter scaled(painter, 1.5f, {40, 12});
+        gfx::draw_outline(scaled, {0, 0, 16, 16}, triangle, {255, 255, 255}, {0, 0, 0, 0});
+    }
+
+    void verify_outline_probe(std::string_view title) {
+        require(driver::pixel(title, 41, 13, {255, 255, 255}), "outline opaque interior missing");
+        require(driver::pixel(title, 44, 16, {16, 80, 144}), "counter-wound hole lost its original backdrop");
+        require(driver::pixel(title, 50, 25, {128, 128, 128}), "diagonal coverage not rasterized at device DPI");
+        require(driver::pixel(title, 60, 13, {0, 0, 0}), "outline escaped destination clip");
+        require(driver::pixel(title, 57, 29, {0, 0, 0}), "outline painted outside its edges");
+    }
+
+    void paint_round_probe(gfx::painter &painter) {
+        painter.fill({64, 12, 102, 34}, {0, 0, 0});
+        painter.fill({64, 14, 66, 15}, {16, 80, 144});
+        const gfx::clip_guard clipped(painter, {64, 12, 96, 34});
+        gfx::scaled_painter scaled(painter, 1.5f, {64, 12});
+        scaled.fill_round_rect({0, 0, 24, 12}, {255, 255, 255}, 6);
+    }
+
+    void verify_round_probe(std::string_view title) {
+        require(driver::pixel(title, 64, 12, {0, 0, 0}), "round corner erased an uncovered pixel");
+        require(driver::pixel(title, 64, 14, {16, 80, 144}), "rounded fill overwrote a nonuniform backdrop");
+        require(driver::pixel(title, 66, 14, {66, 66, 66}), "round edge did not blend at the scaled radius");
+        require(driver::pixel(title, 82, 12, {255, 255, 255}), "rounded fill lost its opaque core");
+        require(driver::pixel(title, 96, 21, {0, 0, 0}), "rounded fill escaped its clip");
+    }
+
+    void paint_alpha_probe(gfx::painter &p) {
+        p.fill({7, 42, 85, 70}, {16, 48, 136});
+        p.fill({8, 44, 18, 54}, {208, 32, 16, 0});
+        p.fill({18, 44, 28, 54}, {208, 32, 16, 128});
+        p.fill({28, 44, 38, 54}, {208, 32, 16});
+        const gfx::clip_guard clip(p, {40, 42, 77, 68});
+        p.fill_round_rect({40, 42, 82, 68}, {208, 32, 16, 128}, 6);
+        p.stroke_round_rect({42, 44, 76, 66}, {32, 240, 0, 128}, 5, 2);
+        p.draw_line({46, 58}, {66, 58}, {32, 240, 0, 128});
+    }
+
+    void verify_alpha_probe(std::string_view title) {
+        require(driver::pixel(title, 12, 46, {16, 48, 136}), "zero alpha changed destination");
+        require(driver::pixel(title, 22, 46, {112, 40, 76}), "half alpha fill is not source over");
+        require(driver::pixel(title, 32, 46, {208, 32, 16}), "opaque endpoint changed");
+        require(driver::pixel(title, 40, 42, {16, 48, 136}), "an outside rounded corner was painted");
+        require(driver::pixel(title, 55, 44, {72, 140, 38}), "nested translucent round border did not blend once");
+        require(driver::pixel(title, 55, 55, {112, 40, 76}), "rounded border leaked into interior");
+        require(driver::pixel(title, 55, 58, {72, 140, 38}), "native line ignored alpha");
+        require(driver::pixel(title, 78, 55, {16, 48, 136}), "alpha compositing escaped clip");
+    }
+
     void verify_commit_frame() {
         constexpr std::string_view title = "Elate commit frame test";
         constexpr gfx::color before{40, 65, 100}, after{140, 75, 45};
@@ -89,6 +146,9 @@ namespace {
                  host.drain_ready_tasks();
                  if (task_stage == 0) {
                      require(recordings == 1, "first frame was not settled");
+                     verify_outline_probe(title);
+                     verify_round_probe(title);
+                     verify_alpha_probe(title);
                      host.evaluate(R"(
                     if (!tick) throw Error('timer did not wake the loop');
                     bridge.beginCommit();
@@ -123,6 +183,9 @@ namespace {
                  const auto label = tree.inspect(root->_children.front())->_text;
                  ++recordings;
                  painter.fill(area, label == "before" ? before : after);
+                 paint_outline_probe(painter);
+                 paint_round_probe(painter);
+                 paint_alpha_probe(painter);
                  if (recordings == 1)
                      host.evaluate("var tick = 0; setTimeout(() => Promise.resolve().then(() => { tick = 1; }), 30)");
                  else

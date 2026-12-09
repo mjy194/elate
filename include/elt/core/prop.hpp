@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <elt/gfx/painter.hpp>
 #include <limits>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -11,7 +12,7 @@ namespace elt::core {
 
     class ctrl;
 
-    enum class prop_kind : std::uint8_t { boolean, integer, number, text, color };
+    enum class prop_kind : std::uint8_t { boolean, integer, number, text, color, spacing };
 
     enum class dirty_flag : std::uint8_t {
         none = 0,
@@ -37,7 +38,16 @@ namespace elt::core {
             bool operator==(const tree_revisions &) const = default;
     };
 
-    using prop_value = std::variant<bool, int, double, std::string, gfx::color>;
+    using prop_value = std::variant<bool, int, double, std::string, gfx::color, elt::insets>;
+
+    // CSS hex uses straight RGBA, with alpha last. Accept #RGB[A], #RRGGBB[AA] and transparent at the JS/editor
+    // boundary.
+    std::optional<gfx::color> parse_color(std::string_view);
+
+    std::string format_color(gfx::color);
+
+    std::optional<insets> parse_spacing(std::string_view);
+    std::string format_spacing(insets);
 
     constexpr bool prop_matches(prop_kind kind, const prop_value &value) noexcept {
         switch (kind) {
@@ -49,6 +59,8 @@ namespace elt::core {
                 return std::holds_alternative<double>(value);
             case prop_kind::text:
                 return std::holds_alternative<std::string>(value);
+            case prop_kind::spacing:
+                return std::holds_alternative<int>(value) || std::holds_alternative<insets>(value);
             case prop_kind::color:
                 return std::holds_alternative<gfx::color>(value);
         }
@@ -62,6 +74,11 @@ namespace elt::core {
             bool (*_apply)(ctrl &, const prop_value &){};
             double _min{-std::numeric_limits<double>::infinity()};
             double _max{std::numeric_limits<double>::infinity()};
+            prop_value (*_read)(const ctrl &){};
+            std::optional<prop_value> _default{};
+            bool _style{};
+            // Clear optional styles to their native fallback (not the color transparent).
+            void (*_unset)(ctrl &){};
     };
 
     constexpr bool prop_in_range(const prop_desc &prop, double value) noexcept {

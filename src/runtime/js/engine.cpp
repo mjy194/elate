@@ -131,6 +131,14 @@ namespace elt::js {
         return {_ptr, JS_NewInt32(_ptr, n)};
     }
 
+    value context::boolean(bool val) noexcept {
+        return {_ptr, JS_NewBool(_ptr, val)};
+    }
+
+    value context::string(std::string_view text) {
+        return adopt(JS_NewStringLen(_ptr, text.data(), text.size()));
+    }
+
     value context::dup(value_view val) {
         return {_ptr, JS_DupValue(_ptr, check(val))};
     }
@@ -193,8 +201,12 @@ namespace elt::js {
     }
 
     void context::call(value_view fn, value_view argument) {
+        auto result = invoke(fn, argument);
+    }
+
+    value context::invoke(value_view fn, value_view argument) {
         JSValueConst raw_arg = check(argument);
-        auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 1, &raw_arg));
+        return adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 1, &raw_arg));
     }
 
     void context::define(value_view object, const char *name, int arity, int op) {

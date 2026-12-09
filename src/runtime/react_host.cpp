@@ -5,6 +5,7 @@
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl/slider.hpp>
 #include <limits>
+#include <map>
 #include <set>
 #include <stdexcept>
 #include <utility>
@@ -13,6 +14,14 @@
 
 namespace elt::runtime {
     using namespace core;
+
+    namespace {
+        core::prop_value spacing_value(insets edges) {
+            if (edges == insets::uniform(edges._top))
+                return edges._top;
+            return edges;
+        }
+    }  // namespace
 
     struct react_host::impl {
             using clock = std::chrono::steady_clock;
@@ -92,18 +101,259 @@ namespace elt::runtime {
                 configure_window,
                 set_prop,
                 set_props,
+                set_style,
+                is_attached,
                 on_click,
+                on_key_down,
                 on_change,
                 slider_value,
                 begin_commit,
-                end_commit
+                end_commit,
+                inspect_source,
+                inspect_begin,
+                inspect_row,
+                inspect_end,
+                inspect_cascade,
+                mark_tool,
+                post_message,
+                receive_message
             };
 
+            std::function<void(std::string_view)> _on_message;
+            std::optional<js::value> _receive_message;
             bool _committing{};
+            bool _inspecting{}, _has_inspection_tree{};
+            std::uint64_t _inspection_revision{};
+            std::vector<react_inspect_node> _inspection_tree;
+            std::vector<react_inspect_node> _inspection_draft;
+            std::set<int> _inspection_ids;
+            std::vector<react_source_file> _sources;
+            std::size_t _source_bytes{};
+
+            // Treat bundle metadata as untrusted data even though the JS itself is running locally.
+            int register_source(std::string path, std::string text) {
+                if (path.empty() || path.size() > 240 || path.ends_with('/') || text.size() > 256U * 1024U ||
+                    text.find('\0') != text.npos || _sources.size() >= 128 ||
+                    _source_bytes + text.size() > 4U * 1024U * 1024U)
+                    return 0;
+                for (const auto ch : path)
+                    if (static_cast<unsigned char>(ch) < 32 || ch == 127 || ch == ':' || ch == '\\')
+                        return 0;
+                for (auto rest = std::string_view{path}; !rest.empty();) {
+                    const auto slash = rest.find('/');
+                    const auto part = rest.substr(0, slash);
+                    if (part.empty() || part.front() == '.' || part == "node_modules")
+                        return 0;
+                    if (slash == rest.npos)
+                        break;
+                    rest.remove_prefix(slash + 1);
+                }
+                for (std::size_t i = 0; i < _sources.size(); ++i)
+                    if (_sources[i]._path == path)
+                        return _sources[i]._text == text ? static_cast<int>(i + 1) : 0;
+                react_source_file file{std::move(path), std::move(text), {0}};
+                const auto contents = std::string_view{file._text};
+                for (std::size_t i = 0; i < contents.size(); ++i) {
+                    if (contents[i] == '\r') {
+                        if (i + 1 < contents.size() && contents[i + 1] == '\n')
+                            ++i;
+                    } else if (contents.substr(i).starts_with("\xe2\x80\xa8") ||
+                               contents.substr(i).starts_with("\xe2\x80\xa9")) {
+                        i += 2;
+                    } else if (contents[i] != '\n')
+                        continue;
+                    if (file._starts.size() >= 32768U)
+                        return 0;
+                    file._starts.push_back(static_cast<std::uint32_t>(i + 1));
+                }
+                _source_bytes += file._text.size();
+                _sources.push_back(std::move(file));
+                return static_cast<int>(_sources.size());
+            }
+
+            struct live_prop {
+                    prop_value _declared;
+                    bool _modified{};
+                    bool _authored{};
+            };
+
+            using live_props = std::map<std::string, live_prop, std::less<>>;
+            std::map<node_id, live_props> _live_props;
+
+            struct source_entry {
+                    std::string _data;
+                    js::value _update;
+            };
+
+            std::map<node_id, source_entry> _style_sources;
+            std::map<node_id, std::string> _tool_tags;
+
+            void enable_inspection() {
+                if (_inspecting)
+                    return;
+                const auto global = _ctx.global();
+                auto bridge = _ctx.object();
+                register_fn(bridge.view(), "cascade", 3, inspect_cascade);
+                register_fn(bridge.view(), "begin", 0, inspect_begin);
+                register_fn(bridge.view(), "source", 2, inspect_source);
+                register_fn(bridge.view(), "row", 8, inspect_row);
+                register_fn(bridge.view(), "end", 0, inspect_end);
+                _ctx.set(global.view(), "__elateInspector", std::move(bridge));
+                _inspecting = true;
+            }
+
+            bool apply_property(node_id id, std::string_view name, const prop_value &value, bool authored = true) {
+                if (!authored) {
+                    const auto *prop = _types._registry.find_prop(_uitree.type_of(id), name);
+                    if (prop && prop->_unset) {
+                        auto *object = _uitree.control(id);
+                        if (!object)
+                            return false;
+                        prop->_unset(*object);
+                        return true;
+                    }
+                }
+                if (name != "enabled")
+                    return _uitree.set_prop(id, name, value);
+                const auto *flag = std::get_if<bool>(&value);
+                return flag && _uitree.set_enabled(id, *flag);
+            }
+
+            bool apply_declared(node_id id, std::string_view name, const prop_value &value, bool theme_refresh = false,
+                                bool authored = true) {
+                if (!_inspecting)
+                    return apply_property(id, name, value, authored);
+                auto *prop = find_live_prop(id, name);
+                if (prop && prop->_declared == value && prop->_authored == authored)
+                    return prop->_modified || apply_property(id, name, value, authored);
+                if (theme_refresh && prop && prop->_modified) {
+                    // Re-resolution changes what Reset restores, not the active Inspector override.
+                    prop->_declared = value;
+                    prop->_authored = authored;
+                } else {
+                    if (!apply_property(id, name, value, authored))
+                        return false;
+                    _live_props[id].insert_or_assign(std::string(name), live_prop{value, false, authored});
+                }
+                ++_inspection_revision;
+                return true;
+            }
+
+            live_prop *find_live_prop(node_id id, std::string_view name) {
+                const auto node = _live_props.find(id);
+                if (node == _live_props.end())
+                    return nullptr;
+                const auto prop = node->second.find(name);
+                return prop == node->second.end() ? nullptr : &prop->second;
+            }
 
             std::map<node_id, subscription> _clicks, _changes;
+            std::map<node_id, js::value> _keys;
+
+            bool dispatch_key(node_id target, const input::key_event &event) {
+                if (_keys.empty())
+                    return false;
+                using enum input::key_code;
+                std::string key;
+                if (event._code == digit_3 && event._mods._shift)
+                    key = "#";
+                else if (event._mods._shift && event._code == digit_5)
+                    key = "%";
+                else if (event._mods._shift && event._code == digit_9)
+                    key = "(";
+                else if (event._mods._shift && event._code == digit_0)
+                    key = ")";
+                else if (const auto letter = input::ascii_key(event._code)) {
+                    const auto c = *letter;
+                    key = event._mods._shift && c >= 'a' && c <= 'z' ? static_cast<char>(c - ('a' - 'A')) : c;
+                } else {
+                    switch (event._code) {
+                        case tab:
+                            key = "Tab";
+                            break;
+                        case escape:
+                            key = "Escape";
+                            break;
+                        case enter:
+                            key = "Enter";
+                            break;
+                        case backspace:
+                            key = "Backspace";
+                            break;
+                        case del:
+                            key = "Delete";
+                            break;
+                        case left:
+                            key = "ArrowLeft";
+                            break;
+                        case right:
+                            key = "ArrowRight";
+                            break;
+                        case up:
+                            key = "ArrowUp";
+                            break;
+                        case down:
+                            key = "ArrowDown";
+                            break;
+                        case home:
+                            key = "Home";
+                            break;
+                        case end:
+                            key = "End";
+                            break;
+                        case page_up:
+                            key = "PageUp";
+                            break;
+                        case page_down:
+                            key = "PageDown";
+                            break;
+                        case f5:
+                            key = "F5";
+                            break;
+                        case f12:
+                            key = "F12";
+                            break;
+                        default:
+                            return false;
+                    }
+                }
+                // Snapshot the path; a child handler may reconcile or remove nodes before returning.
+                std::vector<node_id> path;
+                for (std::optional<node_id> id = target; id;) {
+                    const auto *state = _uitree.inspect(*id);
+                    if (!state)
+                        break;
+                    if (_keys.contains(*id))
+                        path.push_back(*id);
+                    id = state->_parent;
+                }
+                if (path.empty())
+                    return false;
+                auto arg = _ctx.object();
+                _ctx.set(arg.view(), "key", _ctx.string(key));
+                _ctx.set(arg.view(), "shiftKey", _ctx.boolean(event._mods._shift));
+                _ctx.set(arg.view(), "ctrlKey", _ctx.boolean(event._mods._ctrl));
+                _ctx.set(arg.view(), "altKey", _ctx.boolean(event._mods._alt));
+                _ctx.set(arg.view(), "metaKey", _ctx.boolean(event._mods._super));
+                _ctx.set(arg.view(), "repeat", _ctx.boolean(event._repeat));
+                for (const auto id : path) {
+                    const auto it = _keys.find(id);
+                    if (it == _keys.end() || !_uitree.accepts_input(_root, id))
+                        continue;
+                    const auto listener = _ctx.dup(it->second.view());
+                    const auto result = _ctx.invoke(listener.view(), arg.view());
+                    const bool handled = _ctx.to_bool(result.view());
+                    drain();
+                    if (handled)
+                        return true;
+                }
+                return false;
+            }
 
             impl() {
+                _controls.on_key_down([this](node_id id, const input::key_event &key) {
+                    return dispatch_key(id, key);
+                });
                 _ctx.bind<&impl::bridge_call>(*this);
                 const auto global = _ctx.global();
                 install_timers(global.view());
@@ -136,7 +386,10 @@ namespace elt::runtime {
                 register_fn(bridge.view(), "enabled", 2, enabled);
                 register_fn(bridge.view(), "reportError", 1, report);
                 register_fn(bridge.view(), "setProp", 3, set_prop);
-                register_fn(bridge.view(), "setProps", 2, set_props);
+                register_fn(bridge.view(), "setProps", 4, set_props);
+                register_fn(bridge.view(), "style", 3, set_style);
+                register_fn(bridge.view(), "isAttached", 1, is_attached);
+                register_fn(bridge.view(), "onKeyDown", 2, on_key_down);
                 register_fn(bridge.view(), "onClick", 2, on_click);
                 register_fn(bridge.view(), "onChange", 2, on_change);
                 register_fn(bridge.view(), "sliderValue", 2, slider_value);
@@ -165,10 +418,20 @@ namespace elt::runtime {
                             throw std::invalid_argument("numeric property out of range");
                         return raw;
                     }
+                    case prop_kind::spacing: {
+                        const auto edges = parse_spacing(_ctx.to_string(raw_val));
+                        if (!edges)
+                            throw std::invalid_argument("spacing requires 1 to 4 nonnegative integer lengths");
+                        return spacing_value(*edges);
+                    }
                     case prop_kind::text:
                         return _ctx.to_string(raw_val);
-                    case prop_kind::color:
-                        throw std::invalid_argument("color property conversion not yet supported in JS");
+                    case prop_kind::color: {
+                        const auto color = parse_color(_ctx.to_string(raw_val));
+                        if (!color)
+                            throw std::invalid_argument("color must be #RGB[A], #RRGGBB[AA] or transparent");
+                        return *color;
+                    }
                 }
                 throw std::invalid_argument("unsupported Elate property kind");
             }
@@ -221,6 +484,10 @@ namespace elt::runtime {
                 for (const auto child : children) {
                     _clicks.erase(child);
                     _changes.erase(child);
+                    _keys.erase(child);
+                    _live_props.erase(child);
+                    _style_sources.erase(child);
+                    _tool_tags.erase(child);
                 }
             }
 
@@ -232,9 +499,17 @@ namespace elt::runtime {
                         if (!type)
                             throw std::invalid_argument("unsupported Elate control: " + name);
                         constexpr std::pair<std::string_view, node_kind> kinds[]{
-                            {"view", node_kind::view},     {"text", node_kind::text}, {"button", node_kind::button},
-                            {"column", node_kind::column}, {"row", node_kind::row},   {"grid", node_kind::grid},
-                            {"slider", node_kind::slider}};
+                            {"view", node_kind::view},
+                            {"text", node_kind::text},
+                            {"button", node_kind::button},
+                            {"column", node_kind::column},
+                            {"row", node_kind::row},
+                            {"grid", node_kind::grid},
+                            {"slider", node_kind::slider},
+                            {"icon", node_kind::icon},
+                            {"gradientField", node_kind::gradient_field},
+                            {"iconButton", node_kind::icon_button},
+                            {"stack", node_kind::stack}};
                         const auto match = std::find_if(std::begin(kinds), std::end(kinds), [&](const auto &entry) {
                             return entry.first == name;
                         });
@@ -278,9 +553,20 @@ namespace elt::runtime {
                         remove_subtree(id);
                         return _ctx.undefined();
                     }
+                    case on_key_down: {
+                        const auto id = read_control(arg[0]);
+                        if (!_uitree.attached(_root, id))
+                            throw std::invalid_argument("key handler requires an attached control");
+                        if (_ctx.is_function(arg[1]))
+                            _keys.insert_or_assign(id, _ctx.dup(arg[1]));
+                        else
+                            _keys.erase(id);
+                        return _ctx.undefined();
+                    }
                     case on_click: {
                         const auto id = read_control(arg[0]);
-                        if (!_uitree.attached(_root, id) || require_node(id)._kind != node_kind::button)
+                        if (!_uitree.attached(_root, id) || (require_node(id)._kind != node_kind::button &&
+                                                             require_node(id)._kind != node_kind::icon_button))
                             throw std::invalid_argument("onClick requires an attached button");
                         if (!_ctx.is_function(arg[1])) {
                             _clicks.erase(id);
@@ -303,15 +589,19 @@ namespace elt::runtime {
                             const auto *prop = _types._registry.find_prop(_uitree.type_of(id), "value");
                             const auto value = convert_prop(*prop, arg[1]);
                             slider = dynamic_cast<ui::slider *>(_uitree.control(id));
-                            if (!slider || !_uitree.set_prop(id, "value", value))
+                            if (!slider || !apply_declared(id, "value", value))
                                 throw std::invalid_argument("stale or foreign Elate slider");
+                        } else if (const auto it = _live_props.find(id); it != _live_props.end()) {
+                            if (it->second.erase("value"))
+                                ++_inspection_revision;
                         }
                         slider->set_controlled(controlled);
                         return _ctx.undefined();
                     }
                     case on_change: {
                         const auto id = read_control(arg[0]);
-                        if (!_uitree.attached(_root, id) || require_node(id)._kind != node_kind::slider)
+                        if (!_uitree.attached(_root, id) || (require_node(id)._kind != node_kind::slider &&
+                                                             require_node(id)._kind != node_kind::gradient_field))
                             throw std::invalid_argument("onChange requires an attached slider");
                         if (!_ctx.is_function(arg[1])) {
                             _changes.erase(id);
@@ -320,6 +610,13 @@ namespace elt::runtime {
                         auto callable = std::make_shared<js::value>(_ctx.dup(arg[1]));
                         auto token = _uitree.control(id)->on<event::ctrl::value_change>(
                             [this, callable](const event::ctrl::value_change &event) {
+                                if (event._y) {
+                                    auto point = _ctx.object();
+                                    _ctx.set(point.view(), "x", _ctx.number(event._value));
+                                    _ctx.set(point.view(), "y", _ctx.number(*event._y));
+                                    _ctx.call(callable->view(), point.view());
+                                    return;
+                                }
                                 const auto value = _ctx.number(event._value);
                                 _ctx.call(callable->view(), value.view());
                             });
@@ -333,6 +630,80 @@ namespace elt::runtime {
                     case end_commit:
                         _committing = false;
                         return _ctx.undefined();
+                    case inspect_source:
+                        return _ctx.integer(register_source(_ctx.to_string(arg[0]), _ctx.to_string(arg[1])));
+                    case mark_tool: {
+                        const auto id = read_control(arg[0]);
+                        auto tag = _ctx.to_string(arg[1]);
+                        if (!_on_message || tag.size() > 128)
+                            throw std::invalid_argument("invalid tool tag");
+                        if (tag.empty())
+                            _tool_tags.erase(id);
+                        else
+                            _tool_tags.insert_or_assign(id, std::move(tag));
+                        return _ctx.undefined();
+                    }
+                    case inspect_cascade: {
+                        const auto id = read_control(arg[0]);
+                        auto data = _ctx.to_string(arg[1]);
+                        if (!_inspecting || !_ctx.is_function(arg[2]) || data.size() > 512 * 1024)
+                            throw std::invalid_argument("invalid style sources");
+                        const auto it = _style_sources.find(id);
+                        if (it == _style_sources.end() || it->second._data != data)
+                            ++_inspection_revision;
+                        _style_sources.insert_or_assign(id, source_entry{std::move(data), _ctx.dup(arg[2])});
+                        return _ctx.undefined();
+                    }
+                    case inspect_begin:
+                        _inspection_draft.clear();
+                        _inspection_ids.clear();
+                        return _ctx.undefined();
+                    case inspect_row: {
+                        const auto id = _ctx.to_int32(arg[0]);
+                        const auto parent = _ctx.to_int32(arg[1]);
+                        if (id <= 0 || (parent && !_inspection_ids.contains(parent)) ||
+                            !_inspection_ids.insert(id).second || _inspection_draft.size() >= 4096)
+                            throw std::invalid_argument("invalid React inspection tree");
+                        auto name = _ctx.to_string(arg[2]);
+                        if (name.empty() || name.size() > 1024)
+                            throw std::invalid_argument("invalid React inspection node name");
+                        std::optional<node_id> native;
+                        if (!_ctx.is_undefined(arg[3])) {
+                            const auto control = read_control(arg[3]);
+                            if (control != _root && _uitree.attached(_root, control))
+                                native = control;
+                        }
+                        std::vector<react_inspect_prop> props;
+                        if (_ctx.is_object(arg[4])) {
+                            const auto entries = _ctx.own_properties(arg[4]);
+                            for (std::size_t i = 0; i < std::min<std::size_t>(entries.size(), 12); ++i) {
+                                auto key = entries.name(i);
+                                auto val = entries.get(arg[4], i);
+                                auto text = _ctx.to_string(val.view());
+                                if (key.size() <= 512 && text.size() <= 1024)
+                                    props.push_back({std::move(key), std::move(text)});
+                            }
+                        }
+                        std::optional<react_source_location> source;
+                        if (!_ctx.is_undefined(arg[5])) {
+                            const auto file = _ctx.to_int32(arg[5]), line = _ctx.to_int32(arg[6]),
+                                       column = _ctx.to_int32(arg[7]);
+                            if (file > 0 && static_cast<std::size_t>(file) <= _sources.size()) {
+                                const auto &doc = _sources[file - 1];
+                                if (doc.jsx_at(line, column))
+                                    source = react_source_location{file, line, column};
+                            }
+                        }
+                        _inspection_draft.push_back({id, parent, std::move(name), native, std::move(props), source});
+                        return _ctx.undefined();
+                    }
+                    case inspect_end:
+                        _inspection_tree.swap(_inspection_draft);
+                        _inspection_draft.clear();
+                        _inspection_ids.clear();
+                        _has_inspection_tree = true;
+                        ++_inspection_revision;
+                        return _ctx.undefined();
                     case set_prop: {
                         const auto id = read_control(arg[0]);
                         const auto prop_name = _ctx.to_string(arg[1]);
@@ -340,8 +711,56 @@ namespace elt::runtime {
                         if (!prop)
                             throw std::invalid_argument("unsupported Elate property: " + prop_name);
                         const auto value = convert_prop(*prop, arg[2]);
-                        if (!_uitree.set_prop(id, prop_name, value))
+                        if (!apply_declared(id, prop_name, value))
                             throw std::invalid_argument("stale or foreign Elate control");
+                        return _ctx.undefined();
+                    }
+                    case is_attached: {
+                        const auto *weak = _handle_class.get(_ctx, arg[0]);
+                        const auto control = weak ? weak->_control.lock() : nullptr;
+                        const auto node = control ? _uitree.id_of(*control) : std::nullopt;
+                        return _ctx.integer(node && _uitree.attached(_root, *node));
+                    }
+                    case set_style: {
+                        const auto id = read_control(arg[0]);
+                        const auto *descriptor = _types._registry.get(_uitree.type_of(id));
+                        const auto bag = arg[1];
+                        const bool theme_refresh = _inspecting && _ctx.to_bool(arg[2]);
+                        std::map<std::string, prop_value, std::less<>> explicit_values;
+                        if (!_ctx.is_undefined(bag)) {
+                            if (!_ctx.is_object(bag))
+                                throw std::invalid_argument("style requires an object");
+                            const auto props = _ctx.own_properties(bag);
+                            for (std::size_t i = 0; i < props.size(); ++i) {
+                                auto name = props.name(i);
+                                const auto *prop = _types._registry.find_prop(_uitree.type_of(id), name);
+                                if (!prop || !prop->_style)
+                                    throw std::invalid_argument("unsupported Elate style: " + name);
+                                const auto raw = props.get(bag, i);
+                                if (_ctx.is_undefined(raw.view()))
+                                    continue;
+                                if (name == "textAlign") {
+                                    const auto value = _ctx.to_string(raw.view());
+                                    if (value != "left" && value != "center" && value != "right")
+                                        throw std::invalid_argument("textAlign must be left, center or right");
+                                    explicit_values.emplace(std::move(name), value == "left"     ? 0
+                                                                             : value == "center" ? 1
+                                                                                                 : 2);
+                                } else {
+                                    auto value = convert_prop(*prop, raw.view());
+                                    explicit_values.emplace(std::move(name), std::move(value));
+                                }
+                            }
+                        }
+                        if (!_uitree.inspect(id) || !descriptor)
+                            throw std::invalid_argument("stale or foreign Elate control");
+                        for (const auto &prop : descriptor->_props)
+                            if (prop._style) {
+                                const auto it = explicit_values.find(prop._name);
+                                const auto &value = it == explicit_values.end() ? *prop._default : it->second;
+                                if (!apply_declared(id, prop._name, value, theme_refresh, it != explicit_values.end()))
+                                    throw std::invalid_argument("invalid Elate style");
+                            }
                         return _ctx.undefined();
                     }
                     case set_props: {
@@ -351,6 +770,18 @@ namespace elt::runtime {
                             throw std::invalid_argument("setProps requires an object");
                         const auto type = _uitree.type_of(id);
                         const auto props = _ctx.own_properties(bag);
+                        const bool theme_refresh = _inspecting && _ctx.to_bool(arg[2]);
+                        const auto authored = arg[3];
+                        const bool explicit_layout = _inspecting && _ctx.is_object(authored);
+                        std::set<std::string, std::less<>> names;
+                        if (explicit_layout) {
+                            const auto source = _ctx.own_properties(authored);
+                            for (std::size_t i = 0; i < source.size(); ++i) {
+                                const auto flag = source.get(authored, i);
+                                if (!_ctx.is_undefined(flag.view()))
+                                    names.insert(source.name(i));
+                            }
+                        }
                         std::vector<std::pair<std::string, prop_value>> pending;
                         pending.reserve(props.size());
                         for (std::size_t i = 0; i < props.size(); ++i) {
@@ -364,7 +795,8 @@ namespace elt::runtime {
                         if (!_uitree.inspect(id))
                             throw std::invalid_argument("stale or foreign Elate control");
                         for (const auto &[prop_name, value] : pending) {
-                            if (!_uitree.set_prop(id, prop_name, value))
+                            if (!apply_declared(id, prop_name, value, theme_refresh,
+                                                !explicit_layout || names.contains(prop_name)))
                                 throw std::invalid_argument("stale or foreign Elate control");
                         }
                         return _ctx.undefined();
@@ -376,7 +808,7 @@ namespace elt::runtime {
                     }
                     case enabled: {
                         const auto flag = _ctx.to_bool(arg[1]);
-                        _uitree.set_enabled(read_control(arg[0]), flag);
+                        apply_declared(read_control(arg[0]), "enabled", flag);
                         return _ctx.undefined();
                     }
                     case now:
@@ -450,6 +882,15 @@ namespace elt::runtime {
                         _window_client_sz = next_sz;
                         return _ctx.undefined();
                     }
+                    case post_message:
+                        if (_on_message)
+                            _on_message(_ctx.to_string(arg[0]));
+                        return _ctx.undefined();
+                    case receive_message:
+                        if (!_ctx.is_function(arg[0]))
+                            throw std::invalid_argument("message listener must be a function");
+                        _receive_message.emplace(_ctx.dup(arg[0]));
+                        return _ctx.undefined();
                     case report:
                         _reported_error = _ctx.to_string(arg[0]);
                         return _ctx.undefined();
@@ -521,14 +962,142 @@ namespace elt::runtime {
         return invoked;
     }
 
+    void react_host::on_message(std::function<void(std::string_view)> callback) {
+        auto &self = *_impl;
+        self._on_message = std::move(callback);
+        self._receive_message.reset();
+        auto global = self._ctx.global();
+        if (!self._on_message) {
+            self._ctx.set(global.view(), "__eltMessages", self._ctx.undefined());
+            return;
+        }
+        auto api = self._ctx.object();
+        self.register_fn(api.view(), "mark", 2, impl::mark_tool);
+        self.register_fn(api.view(), "post", 1, impl::post_message);
+        self.register_fn(api.view(), "listen", 1, impl::receive_message);
+        self._ctx.set(global.view(), "__eltMessages", std::move(api));
+    }
+
+    bool react_host::send_message(std::string_view text) {
+        if (!_impl->_on_message || !_impl->_receive_message)
+            return false;
+        const auto listener = _impl->_ctx.dup(_impl->_receive_message->view());
+        const auto arg = _impl->_ctx.string(text);
+        const auto result = _impl->_ctx.invoke(listener.view(), arg.view());
+        const bool handled = _impl->_ctx.to_bool(result.view());
+        drain_ready_tasks();
+        return handled;
+    }
+
+    void react_host::enable_inspection() {
+        _impl->enable_inspection();
+    }
+
+    bool react_host::has_inspection_tree() const noexcept {
+        return _impl->_has_inspection_tree;
+    }
+
+    const react_source_file *react_host::inspection_source(int file) const noexcept {
+        return file > 0 && static_cast<std::size_t>(file) <= _impl->_sources.size() ? &_impl->_sources[file - 1]
+                                                                                    : nullptr;
+    }
+
+    std::span<const react_inspect_node> react_host::inspection_tree() const noexcept {
+        return _impl->_inspection_tree;
+    }
+
+    std::uint64_t react_host::inspection_revision() const noexcept {
+        return _impl->_inspection_revision;
+    }
+
+    std::vector<live_property> react_host::live_properties(node_id id) const {
+        std::vector<live_property> result;
+        const auto *item = _impl->_uitree.inspect(id);
+        const auto *object = _impl->_uitree.control(id);
+        const auto *type = _impl->_types._registry.get(_impl->_uitree.type_of(id));
+        if (!item || !object || !type || id == _impl->_root || !_impl->_uitree.attached(_impl->_root, id))
+            return result;
+        const auto authored = [&](std::string_view name) {
+            const auto *prop = _impl->find_live_prop(id, name);
+            return prop && prop->_authored;
+        };
+        result.push_back({"enabled", prop_kind::boolean, item->_enabled, live_prop_modified(id, "enabled"),
+                          item->_enabled, false, !item->_enabled});
+        for (const auto &p : type->_props)
+            if (p._read) {
+                auto value = p._read(*object);
+                const auto is_default = p._default && value == *p._default;
+                result.push_back({p._name, p._kind, std::move(value), live_prop_modified(id, p._name), is_default,
+                                  p._style, authored(p._name)});
+            }
+        return result;
+    }
+
+    std::string_view react_host::tool_tag(node_id id) const noexcept {
+        const auto it = _impl->_tool_tags.find(id);
+        return it == _impl->_tool_tags.end() ? std::string_view{} : std::string_view(it->second);
+    }
+
+    std::string_view react_host::style_sources(node_id id) const noexcept {
+        const auto it = _impl->_style_sources.find(id);
+        return it == _impl->_style_sources.end() ? std::string_view{} : std::string_view(it->second._data);
+    }
+
+    bool react_host::change_style_source(node_id id, std::string_view command) {
+        if (!_impl->_inspecting || _impl->_committing || !_impl->_uitree.attached(_impl->_root, id))
+            return false;
+        const auto it = _impl->_style_sources.find(id);
+        if (it == _impl->_style_sources.end() || command.size() > 512)
+            return false;
+        const auto listener = _impl->_ctx.dup(it->second._update.view());
+        const auto arg = _impl->_ctx.string(command);
+        const auto result = _impl->_ctx.invoke(listener.view(), arg.view());
+        drain_ready_tasks();
+        return _impl->_ctx.to_bool(result.view());
+    }
+
+    bool react_host::live_prop_modified(node_id id, std::string_view name) const {
+        const auto *prop = _impl->find_live_prop(id, name);
+        return prop && prop->_modified;
+    }
+
+    bool react_host::reset_live_prop(node_id id, std::string_view name) {
+        auto *prop = _impl->find_live_prop(id, name);
+        if (!prop || _impl->_committing || id == _impl->_root || !_impl->_uitree.attached(_impl->_root, id) ||
+            !_impl->apply_property(id, name, prop->_declared, prop->_authored))
+            return false;
+        if (std::exchange(prop->_modified, false))
+            ++_impl->_inspection_revision;
+        return true;
+    }
+
     bool react_host::set_live_prop(node_id id, std::string_view name, const core::prop_value &value) {
         if (_impl->_committing || id == _impl->_root || !_impl->_uitree.attached(_impl->_root, id))
             return false;
-        if (name == "enabled") {
-            const auto *enabled = std::get_if<bool>(&value);
-            return enabled && _impl->_uitree.set_enabled(id, *enabled);
+        auto *prop = _impl->find_live_prop(id, name);
+        const auto *desc = _impl->_types._registry.find_prop(_impl->_uitree.type_of(id), name);
+        const auto *edges = desc && desc->_kind == prop_kind::spacing ? std::get_if<insets>(&value) : nullptr;
+        const auto canonical = edges ? std::optional{spacing_value(*edges)} : std::nullopt;
+        const auto &normalized = canonical ? *canonical : value;
+        std::optional<core::prop_value> original;
+        if (!prop && _impl->_inspecting) {
+            if (name == "enabled")
+                original = _impl->_uitree.inspect(id)->_enabled;
+            else if (desc && desc->_read)
+                original = desc->_read(*_impl->_uitree.control(id));
         }
-        return _impl->_uitree.set_prop(id, name, value);
+        if (!_impl->apply_property(id, name, normalized))
+            return false;
+        const bool optional = desc && desc->_unset;
+        if (prop) {
+            const bool modified = prop->_declared != normalized || (!prop->_authored && optional);
+            if (std::exchange(prop->_modified, modified) != modified)
+                ++_impl->_inspection_revision;
+        } else if (original && (*original != normalized || optional)) {
+            _impl->_live_props[id].emplace(std::string(name), impl::live_prop{std::move(*original), true, false});
+            ++_impl->_inspection_revision;
+        }
+        return true;
     }
 
     void react_host::collect_garbage() {

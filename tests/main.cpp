@@ -3,6 +3,12 @@
 
 #include "suite.hpp"
 
+#ifdef ELATE_TEST_X11_PICK
+namespace elt::test::desktop {
+    int run_screen_pick();
+}
+#endif
+
 namespace {
     struct test_case {
             std::string_view _name;
@@ -20,7 +26,19 @@ namespace {
 }  // namespace
 
 int main(int argc, char **argv) {
+#ifdef ELATE_TEST_X11_PICK
+    if (argc == 2 && std::string_view(argv[1]) == "elate.x11.screen_pick")
+        return elt::test::desktop::run_screen_pick();
+#endif
 #ifdef ELATE_TEST_REACT
+    if (argc == 3 && std::string_view(argv[1]) == "elate.react.cascade")
+        return elt::test::run_cascade(argv[2]);
+    if (argc == 3 && std::string_view(argv[1]) == "elate.react.smart_box")
+        return elt::test::run_smart_box(argv[2]);
+    if (argc == 3 && std::string_view(argv[1]) == "elate.viewer.declaration_layout")
+        return elt::test::run_viewer_declarations(argv[2]);
+    if (argc == 3 && std::string_view(argv[1]) == "elate.react.color_picker")
+        return elt::test::run_color_picker(argv[2]);
     if (argc == 2 && std::string_view(argv[1]) == "elate.react.js_embedding")
         return elt::test::run_js_embedding();
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.counter")

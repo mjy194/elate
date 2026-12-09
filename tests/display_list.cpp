@@ -64,6 +64,11 @@ namespace {
                 _last_rect = area;
             }
 
+            void fill_round_rect(elt::rect area, color, int radius) override {
+                _last_rect = area;
+                _last_width = radius;
+            }
+
             void stroke_rect(elt::rect area, color, int width) override {
                 _last_rect = area;
                 _last_width = width;
@@ -118,11 +123,18 @@ int elt::test::run_display_list() {
     scaled.fill({10, 10, 20, 30}, {0, 0, 0});
     if (sp._last_rect != elt::rect{15, 47, 30, 77})
         return 1;
-    scaled.draw_text({0, 0, 40, 20}, "hi", {0, 0, 0}, text_align::left, {14, font_weight::bold});
-    if (sp._last_font != font_desc{21, font_weight::bold})
+    scaled.draw_text({0, 0, 40, 20}, "hi", {0, 0, 0}, text_align::left,
+                     {14, font_weight::semibold, font_family::headline});
+    if (sp._last_font != font_desc{21, font_weight::semibold, font_family::headline})
         return 1;
     scaled.stroke_rect({0, 0, 10, 10}, {0, 0, 0}, std::numeric_limits<int>::max());
     if (sp._last_width != std::numeric_limits<int>::max())
+        return 1;
+
+    display_list rounded;
+    rounded.fill_round_rect({10, 10, 90, 34}, {0, 0, 0}, 12);
+    rounded.replay(scaled);
+    if (sp._last_rect != elt::rect{15, 47, 135, 83} || sp._last_width != 18)
         return 1;
 
     // Verify exact paint/hit edge consistency at non-integer scales (1.25x and 1.5x).

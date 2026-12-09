@@ -1,11 +1,15 @@
 #include "wnd_backend.hpp"
 
 #include <X11/XKBlib.h>
+#include <X11/Xutil.h>
+#include <X11/cursorfont.h>
 #include <X11/keysym.h>
 
 #include <algorithm>
 #include <bitset>
 #include <cmath>
+#include <cstdlib>
+#include <string_view>
 #include <utility>
 
 #include "render/x11/painter.hpp"
@@ -33,6 +37,10 @@ namespace elt::runtime {
                 return static_cast<input::key_code>(static_cast<int>(digit_0) + symbol - XK_0);
             if (symbol >= XK_KP_0 && symbol <= XK_KP_9)
                 return static_cast<input::key_code>(static_cast<int>(digit_0) + symbol - XK_KP_0);
+            if (symbol >= XK_a && symbol <= XK_z)
+                return input::ascii_letters[static_cast<std::size_t>(symbol - XK_a)];
+            if (symbol >= XK_A && symbol <= XK_Z)
+                return input::ascii_letters[static_cast<std::size_t>(symbol - XK_A)];
             switch (symbol) {
                 case XK_Tab:
                 case XK_ISO_Left_Tab:
@@ -74,11 +82,26 @@ namespace elt::runtime {
                 case XK_Delete:
                 case XK_KP_Delete:
                     return del;
+                case XK_comma:
+                    return comma;
+                case XK_slash:
+                    return slash;
+                case XK_percent:
+                    return percent;
+                case XK_parenleft:
+                    return paren_left;
+                case XK_parenright:
+                    return paren_right;
+                case XK_period:
+                case XK_KP_Decimal:
+                    return period;
+                case XK_minus:
+                case XK_KP_Subtract:
+                    return minus;
+                case XK_numbersign:
+                    return hash;
                 case XK_F5:
                     return f5;
-                case XK_c:
-                case XK_C:
-                    return c;
                 case XK_F12:
                     return f12;
                 default:
@@ -122,6 +145,7 @@ namespace elt::runtime {
                     if (!_native.alive() || _closing)
                         return;
                     _closing = true;
+                    cancel_screen_pick();
                     cancel();
                     _painter.reset();
                     _native.close();
@@ -163,6 +187,53 @@ namespace elt::runtime {
                     if (_state == wnd_state::minimized)
                         return _native.restore_minimized();
                     return _state == wnd_state::maximized && _native.maximize(false);
+                }
+
+                bool can_pick_screen_color() const override {
+                    if (_closing || !_native.alive())
+                        return false;
+                    auto *d = _native.display();
+                    int opcode{}, first_event{}, first_error{};
+                    const auto *session = std::getenv("XDG_SESSION_TYPE");
+                    // XWayland's root surface is not the compositor's desktop.
+                    return DefaultVisual(d, DefaultScreen(d))->c_class == TrueColor &&
+                           !std::getenv("WAYLAND_DISPLAY") && !(session && std::string_view(session) == "wayland") &&
+                           !XQueryExtension(d, "XWAYLAND", &opcode, &first_event, &first_error);
+                }
+
+                bool pick_screen_color(std::uint64_t request) override {
+                    if (_picking || _buttons || !_native.mapped() || !can_pick_screen_color())
+                        return false;
+                    auto *d = _native.display();
+                    const auto win = _native.handle();
+                    Window focus{};
+                    int revert{};
+                    XGetInputFocus(d, &focus, &revert);
+                    if (focus != win && focus != PointerRoot)
+                        return false;
+                    const auto cursor = XCreateFontCursor(d, XC_crosshair);
+                    if (!cursor)
+                        return false;
+                    const auto grabbed = XGrabPointer(d, win, False, ButtonPressMask | ButtonReleaseMask, GrabModeAsync,
+                                                      GrabModeAsync, None, cursor, CurrentTime);
+                    XFreeCursor(d, cursor);
+                    if (grabbed != GrabSuccess)
+                        return false;
+                    if (XGrabKeyboard(d, win, False, GrabModeAsync, GrabModeAsync, CurrentTime) != GrabSuccess) {
+                        XUngrabPointer(d, CurrentTime);
+                        XFlush(d);
+                        return false;
+                    }
+                    _keys.reset();  // An activating Space/Enter release is consumed in pick mode.
+                    _pick_request = request;
+                    _picking = true;
+                    _pick_button = 0;
+                    return true;
+                }
+
+                void cancel_screen_pick() override {
+                    if (_picking)
+                        finish_pick({wnd_ev::pick_status::cancelled});
                 }
 
                 std::optional<elt::rect> surface() const override {
@@ -292,7 +363,89 @@ namespace elt::runtime {
                                                repeated}});
                 }
 
+                void finish_pick(wnd_ev::screen_pick result) {
+                    _picking = false;
+                    _pick_button = 0;
+                    XUngrabPointer(_native.display(), CurrentTime);
+                    XUngrabKeyboard(_native.display(), CurrentTime);
+                    XFlush(_native.display());
+                    result._request = std::exchange(_pick_request, 0);
+                    _hooks._event(result);
+                }
+
+                wnd_ev::screen_pick sample_pixel(const XButtonEvent &button) const {
+                    auto *d = _native.display();
+                    if (!button.same_screen || button.root != DefaultRootWindow(d))
+                        return {wnd_ev::pick_status::unavailable};
+                    XWindowAttributes root{};
+                    if (!XGetWindowAttributes(d, button.root, &root) || root.visual->c_class != TrueColor ||
+                        button.x_root < 0 || button.x_root >= root.width || button.y_root < 0 ||
+                        button.y_root >= root.height)
+                        return {wnd_ev::pick_status::unavailable};
+                    // Copy only the selected root pixel, including visible child windows. Read from our
+                    // fixed 1x1 pixmap rather than XGetImage on a root which can resize during RandR.
+                    const auto pixel = XCreatePixmap(d, button.root, 1, 1, static_cast<unsigned>(root.depth));
+                    XGCValues values{};
+                    values.subwindow_mode = IncludeInferiors;
+                    values.graphics_exposures = False;
+                    const auto gc = XCreateGC(d, pixel, GCSubwindowMode | GCGraphicsExposures, &values);
+                    if (!gc) {
+                        XFreePixmap(d, pixel);
+                        return {wnd_ev::pick_status::unavailable};
+                    }
+                    XCopyArea(d, button.root, pixel, gc, button.x_root, button.y_root, 1, 1, 0, 0);
+                    auto *image = XGetImage(d, pixel, 0, 0, 1, 1, AllPlanes, ZPixmap);
+                    XFreeGC(d, gc);
+                    XFreePixmap(d, pixel);
+                    if (!image)
+                        return {wnd_ev::pick_status::unavailable};
+                    XColor color{};
+                    color.pixel = XGetPixel(image, 0, 0);
+                    XDestroyImage(image);
+                    if (!XQueryColor(d, root.colormap, &color))
+                        return {wnd_ev::pick_status::unavailable};
+                    return {wnd_ev::pick_status::selected, (std::uint32_t(color.red >> 8) << 16) |
+                                                               (std::uint32_t(color.green >> 8) << 8) |
+                                                               std::uint32_t(color.blue >> 8)};
+                }
+
+                bool pick_input(const XEvent &event) {
+                    if (!_picking)
+                        return false;
+                    switch (event.type) {
+                        case KeyPress: {
+                            auto key = event.xkey;
+                            if (XLookupKeysym(&key, 0) == XK_Escape)
+                                cancel_screen_pick();
+                            return true;
+                        }
+                        case ButtonPress:
+                            if (event.xbutton.send_event)
+                                return true;
+                            if (!_pick_button && (event.xbutton.button == Button1 || event.xbutton.button == Button3))
+                                _pick_button = event.xbutton.button;
+                            return true;
+                        case ButtonRelease:
+                            if (!event.xbutton.send_event && _pick_button == event.xbutton.button) {
+                                if (_pick_button == Button1)
+                                    finish_pick(sample_pixel(event.xbutton));
+                                else
+                                    cancel_screen_pick();
+                            }
+                            return true;
+                        case KeyRelease:
+                        case MotionNotify:
+                        case EnterNotify:
+                        case LeaveNotify:
+                            return true;
+                        default:
+                            return false;
+                    }
+                }
+
                 void dispatch(const XEvent &event) {
+                    if (pick_input(event))
+                        return;
                     if (_native.is_dpi_changed(event)) {
                         const float next_scale = _native.query_scale();
                         if (next_scale != _scale) {
@@ -306,6 +459,7 @@ namespace elt::runtime {
                     }
                     if (event.type == DestroyNotify) {
                         _closing = true;
+                        cancel_screen_pick();
                         cancel();
                         _painter.reset();
                         _hooks._event(wnd_ev::closed{});
@@ -347,12 +501,14 @@ namespace elt::runtime {
                         case FocusOut:
                             if (event.xfocus.mode == NotifyNormal || event.xfocus.mode == NotifyWhileGrabbed) {
                                 _keys.reset();
+                                cancel_screen_pick();
                                 cancel();
                                 if (_native.alive())
                                     _hooks._event(wnd_ev::focus{false});
                             }
                             break;
                         case UnmapNotify:
+                            cancel_screen_pick();
                             _keys.reset();
                             cancel();
                             break;
@@ -367,6 +523,10 @@ namespace elt::runtime {
                             break;
                         case ButtonRelease:
                             button(event.xbutton, false);
+                            break;
+                        case LeaveNotify:
+                            if (event.xcrossing.mode == NotifyNormal || event.xcrossing.mode == NotifyWhileGrabbed)
+                                _hooks._event(wnd_ev::ptr_leave{});
                             break;
                         case MotionNotify:
                             _last_pos = logical(event.xmotion.x, event.xmotion.y);
@@ -388,6 +548,9 @@ namespace elt::runtime {
                 std::bitset<256> _keys;
                 elt::ptf _last_pos{};
                 unsigned _buttons{};
+                std::uint64_t _pick_request{};
+                unsigned _pick_button{};
+                bool _picking{};
                 x11::native_wnd _native;
                 mutable std::unique_ptr<render::x11::painter> _painter;
         };

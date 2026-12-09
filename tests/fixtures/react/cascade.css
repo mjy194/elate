@@ -1,0 +1,7 @@
+/* Preserve source offsets. */
+:root { --pad: 3px; --edge-top: 2px; --edge-margin: 1px; }
+[data-theme="dark"] { --pad: 5px; }
+[data-theme="edge"] { --edge-top: 9px; --edge-margin: 8px; }
+.first { padding: var(--pad); background-color: #1234; }
+.second { padding: 7px; }
+.edged { margin: 1px 2px 3px 4px; margin-left: 6px; padding: 2px 3px 4px; padding-right: 5px; padding-top:var(--edge-top); margin-top: var(--edge-margin); }

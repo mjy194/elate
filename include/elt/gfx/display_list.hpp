@@ -20,9 +20,13 @@ namespace elt::gfx {
             ~display_list() override = default;
 
             void fill(elt::rect, color) override;
+            void fill_round_rect(elt::rect, color, int radius) override;
+            void stroke_round_rect(elt::rect, color, int radius, int width) override;
+            void fill_gradient(elt::rect, const gradient &) override;
             void stroke_rect(elt::rect, color, int width = 1) override;
             void draw_line(elt::pt, elt::pt, color, int width = 1) override;
             void draw_text(elt::rect, std::string_view, color, text_align = text_align::left, font_desc = {}) override;
+            void outline(elt::rect, std::span<const outline_point>, color, color) override;
             void push_clip(elt::rect) override;
             void pop_clip() noexcept override;
             void replay(painter &) const;
@@ -33,10 +37,22 @@ namespace elt::gfx {
                     color _color;
             };
 
+            struct fill_round_rect_cmd {
+                    elt::rect _area;
+                    color _color;
+                    int _radius;
+                    int _border{};
+            };
+
             struct stroke_rect_cmd {
                     elt::rect _area;
                     color _color;
                     int _width;
+            };
+
+            struct gradient_cmd {
+                    elt::rect _area;
+                    gradient _brush;
             };
 
             struct line_cmd {
@@ -54,13 +70,20 @@ namespace elt::gfx {
                     std::string _text;
             };
 
+            struct outline_cmd {
+                    elt::rect _area;
+                    std::vector<outline_point> _points;
+                    color _fg, _bg;
+            };
+
             struct push_clip_cmd {
                     elt::rect _area;
             };
 
             struct pop_clip_cmd {};
 
-            using command = std::variant<fill_cmd, stroke_rect_cmd, line_cmd, text_cmd, push_clip_cmd, pop_clip_cmd>;
+            using command = std::variant<gradient_cmd, fill_cmd, fill_round_rect_cmd, stroke_rect_cmd, line_cmd,
+                                         text_cmd, outline_cmd, push_clip_cmd, pop_clip_cmd>;
 
             void reserve_for(std::size_t extra);
 

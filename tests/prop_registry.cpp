@@ -94,6 +94,17 @@ namespace {
     };
 
     void verify_registry_validation() {
+        for (const auto value : {"#AbC", "#AbC8", "#12345600", "#01020380", "#FEDCBA", "transparent"}) {
+            const auto parsed = parse_color(value);
+            check(parsed && parse_color(format_color(*parsed)) == parsed, "CSS color failed round trip");
+        }
+        check(format_color(*parse_color("#f008")) == "#FF000088" &&
+                  format_color(*parse_color("#12345600")) == "#12345600" &&
+                  format_color(*parse_color("#123456FF")) == "#123456",
+              "CSS alpha byte ordering or canonical form");
+        check(!parse_color("") && !parse_color("#") && !parse_color("#12345") && !parse_color("#00gg") &&
+                  !parse_color("#1234567") && !parse_color("#FF1122QQ"),
+              "invalid CSS color accepted");
         type_registry registry;
         expect_invalid(
             [&] {
@@ -244,7 +255,7 @@ namespace {
         check(tree.insert(col, btn), "column attach failed");
         expect_invalid(
             [&] {
-                tree.set_prop(btn, "padding", 4);
+                tree.set_prop(btn, "gap", 4);
             },
             "wrong control type accepted column prop");
 
@@ -272,6 +283,102 @@ namespace {
               "registered padding prop did not affect layout");
     }
 
+    void verify_font_props() {
+        using namespace elt::gfx;
+        type_registry registry;
+        elt::ui::register_builtin_ctrls(registry);
+        uitree tree(registry);
+        const auto id = tree.create(*registry.find("text"), node_kind::text);
+        const auto *label = tree.control(id);
+        const auto before = tree.revisions();
+        check(tree.set_prop(id, "fontFamily", std::string("Space Mono")) && tree.set_prop(id, "fontWeight", 600) &&
+                  label->style().font() == font_desc{14, font_weight::semibold, font_family::code},
+              "font style not propagated to renderer descriptor");
+        const auto after = tree.revisions();
+        check(after == tree_revisions{before._layout + 2, before._paint + 2} && tree.set_prop(id, "fontWeight", 600) &&
+                  tree.revisions() == after,
+              "font change must invalidate layout exactly once");
+        expect_invalid(
+            [&] {
+                tree.set_prop(id, "fontFamily", std::string("Arbitrary missing face"));
+            },
+            "unknown font family accepted");
+        expect_invalid(
+            [&] {
+                tree.set_prop(id, "fontWeight", 450);
+            },
+            "unsupported intermediate weight accepted");
+        check(tree.revisions() == after, "invalid font style changed stored descriptor");
+        check(tree.set_prop(id, "bold", true) && label->style().font()._weight == font_weight::semibold &&
+                  tree.set_prop(id, "fontWeight", 0) && label->style().font()._weight == font_weight::bold,
+              "explicit fontWeight overrides legacy bold; clearing restores the legacy style");
+    }
+
+    void verify_icon_outline() {
+        type_registry registry;
+        elt::ui::register_builtin_ctrls(registry);
+        uitree tree(registry);
+        const auto id = tree.create(*registry.find("icon"), node_kind::icon);
+        const auto before = tree.revisions();
+        const std::string ring = "0 0 960 0 960 960 0 960;240 240 240 720 720 720 720 240";
+        check(tree.set_prop(id, "outline", ring), "valid outline failed");
+        const auto changed = tree.revisions();
+        check(changed == tree_revisions{before._layout, before._paint + 1} && tree.set_prop(id, "outline", ring) &&
+                  tree.revisions() == changed,
+              "outline edit/repeat invalidation");
+        for (const auto *bad : {"0 0 960 0", "0 0 960 0 80 60;", "5 ;", "5", "4 12 600 600 960 961", "0 0 960 0 -1 500",
+                                "0 0 50 X 100 60"}) {
+            expect_invalid(
+                [&] {
+                    tree.set_prop(id, "outline", std::string(bad));
+                },
+                "malformed outline accepted");
+        }
+        expect_invalid(
+            [&] {
+                tree.set_prop(id, "outline", std::string(8193, ' '));
+            },
+            "oversize outline accepted");
+        std::string excessive;
+        for (int i = 0; i <= elt::gfx::outline_max_points; ++i)
+            excessive += "0 0 ";
+        expect_invalid(
+            [&] {
+                tree.set_prop(id, "outline", excessive);
+            },
+            "unbounded vertex count");
+        check(tree.revisions() == changed, "invalid outline mutated revisions");
+        check(tree.set_prop(id, "outline", std::string{}) &&
+                  tree.revisions() == tree_revisions{changed._layout, changed._paint + 1},
+              "outline not cleared");
+    }
+
+    void verify_icon_strokes() {
+        type_registry registry;
+        elt::ui::register_builtin_ctrls(registry);
+        const auto type = registry.find("icon");
+        check(type.has_value(), "missing native icon type");
+        uitree tree(registry);
+        const auto id = tree.create(*type, node_kind::icon);
+        const auto before = tree.revisions();
+        const std::string strokes = "3 5 12 12 21 5;3 19 21 19";
+        check(tree.set_prop(id, "strokes", strokes), "icon rejected valid strokes");
+        const auto changed = tree.revisions();
+        check(changed == tree_revisions{before._layout, before._paint + 1}, "icon edit should only invalidate paint");
+        check(tree.set_prop(id, "strokes", strokes) && tree.revisions() == changed, "same strokes should be a no-op");
+        for (const auto *malformed : {"3 5 25 17", "3;8 9", "3 5 x 9", "3 5 8", "3 5", "3 5 9 11;"}) {
+            expect_invalid(
+                [&] {
+                    tree.set_prop(id, "strokes", std::string(malformed));
+                },
+                "icon accepted malformed strokes");
+            check(tree.revisions() == changed, "invalid strokes changed the icon");
+        }
+        check(tree.set_prop(id, "strokes", std::string{}) &&
+                  tree.revisions() == tree_revisions{changed._layout, changed._paint + 1},
+              "empty strokes should clear the icon without relayout");
+    }
+
 }  // namespace
 
 int elt::test::run_prop_registry() {
@@ -279,6 +386,9 @@ int elt::test::run_prop_registry() {
         verify_registry_validation();
         verify_dirty_split();
         verify_builtin_column_props();
+        verify_font_props();
+        verify_icon_strokes();
+        verify_icon_outline();
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';
         return 1;

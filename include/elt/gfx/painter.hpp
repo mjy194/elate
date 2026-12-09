@@ -4,14 +4,12 @@
 #include <cmath>
 #include <elt/core/geom.hpp>
 #include <elt/gfx/font.hpp>
+#include <elt/gfx/gradient.hpp>
+#include <elt/gfx/outline.hpp>
 #include <limits>
 #include <string_view>
 
 namespace elt::gfx {
-    struct color {
-            unsigned char _red, _green, _blue;
-    };
-
     enum class text_align { left, center, right };
 
     // Input is in the painter's coordinate space. The primitive text API is not a text layout engine.
@@ -19,16 +17,27 @@ namespace elt::gfx {
         public:
             virtual ~painter() = default;
             virtual void fill(elt::rect, color) = 0;
+            virtual void fill_gradient(elt::rect, const gradient &);
+            // Fill and border use source-over. Whole-control/group opacity is a separate operation.
+            virtual void fill_round_rect(elt::rect, color, int radius);
+            virtual void stroke_round_rect(elt::rect, color, int radius, int width);
             virtual void stroke_rect(elt::rect, color, int width = 1) = 0;
             virtual void draw_line(elt::pt, elt::pt, color, int width = 1) = 0;
             virtual void draw_text(elt::rect, std::string_view utf8, color, text_align = text_align::left,
                                    font_desc = {}) = 0;
+            // Leave outlines un-rasterized until after scaling. The default portable renderer uses fill
+            // for known solid backdrops. Backends override blend_mask for transparent/variable backdrops.
+            virtual void outline(elt::rect, std::span<const outline_point>, color fg, color bg);
             virtual void push_clip(elt::rect) = 0;
             virtual void pop_clip() noexcept = 0;
 
             void text_centered(elt::rect area, std::string_view utf8, color pigment, font_desc font = {}) {
                 draw_text(area, utf8, pigment, text_align::center, font);
             }
+
+        protected:
+            void round_rect(elt::rect, color, int radius, int border);
+            virtual void blend_mask(elt::rect box, std::span<const unsigned char> coverage, color fg, color bg);
     };
 
     class clip_guard {
@@ -89,6 +98,22 @@ namespace elt::gfx {
                 _target.fill(map_rect(area), pigment);
             }
 
+            void fill_gradient(elt::rect area, const gradient &brush) override {
+                auto scaled = brush;
+                scaled._cell = map_width(brush._cell);
+                scaled._radius = map_width(brush._radius);
+                scaled._border_width = map_width(brush._border_width);
+                _target.fill_gradient(map_rect(area), scaled);
+            }
+
+            void fill_round_rect(elt::rect area, color pigment, int radius) override {
+                _target.fill_round_rect(map_rect(area), pigment, map_width(radius));
+            }
+
+            void stroke_round_rect(elt::rect area, color pigment, int radius, int width) override {
+                _target.stroke_round_rect(map_rect(area), pigment, map_width(radius), map_width(width));
+            }
+
             void stroke_rect(elt::rect area, color pigment, int width = 1) override {
                 _target.stroke_rect(map_rect(area), pigment, map_width(width));
             }
@@ -100,6 +125,10 @@ namespace elt::gfx {
             void draw_text(elt::rect area, std::string_view utf8, color pigment, text_align align = text_align::left,
                            font_desc font = {}) override {
                 _target.draw_text(map_rect(area), utf8, pigment, align, map_font(font));
+            }
+
+            void outline(elt::rect area, std::span<const outline_point> points, color fg, color bg) override {
+                _target.outline(map_rect(area), points, fg, bg);
             }
 
             void push_clip(elt::rect area) override {
@@ -129,7 +158,8 @@ namespace elt::gfx {
             }
 
             font_desc map_font(font_desc font) const noexcept {
-                return {std::max(1, scale_coord(font._size_dp, _scale)), font._weight};
+                font._size_dp = std::max(1, scale_coord(font._size_dp, _scale));
+                return font;
             }
 
             painter &_target;

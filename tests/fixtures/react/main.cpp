@@ -26,8 +26,78 @@ int elt::test::run_react_counter(std::string_view path) {
         const std::string script{std::istreambuf_iterator<char>{file}, {}};
         {
             elt::runtime::react_host preview;
+            preview.enable_inspection();
+            preview.evaluate(script);
+            auto nodes = preview.inspection_tree();
+            check(preview.has_inspection_tree() && nodes.size() == 5, "missing committed React component tree");
+            check(nodes[0]._name == "Window" && nodes[0]._parent == 0 && !nodes[0]._native &&
+                      nodes[1]._name == "Counter" && nodes[1]._parent == nodes[0]._id && !nodes[1]._native &&
+                      nodes[2]._name == "column" && nodes[2]._parent == nodes[1]._id && nodes[2]._native &&
+                      nodes[3]._name == "text" && nodes[3]._parent == nodes[2]._id && nodes[3]._native &&
+                      nodes[4]._name == "button" && nodes[4]._parent == nodes[2]._id && nodes[4]._native,
+                  "React components and native child links do not match the JSX");
+            const auto source_at = [&](const runtime::react_inspect_node &node, std::string_view token) {
+                if (!node._source)
+                    return false;
+                const auto &loc = *node._source;
+                const auto *doc = preview.inspection_source(loc._file);
+                return doc && doc->_path == "app.jsx" && loc._column > 0 &&
+                       doc->line(loc._line).substr(static_cast<std::size_t>(loc._column - 1)).starts_with(token);
+            };
+            check(source_at(nodes[1], "<Counter tone=") && source_at(nodes[2], "<column padding=") &&
+                      source_at(nodes[3], "<text key=") && source_at(nodes[4], "<button key="),
+                  "committed JSX callsite does not point to the original component/host tag");
+            check(nodes[1]._props.size() == 1 && nodes[1]._props[0]._name == "tone" &&
+                      nodes[1]._props[0]._value == "\"normal\"",
+                  "composite prop preview did not capture the committed React prop");
+            check(nodes[2]._props.size() == 2 && nodes[2]._props[0]._name == "padding" &&
+                      nodes[2]._props[0]._value == "20" && nodes[2]._props[1]._name == "gap" &&
+                      nodes[2]._props[1]._value == "8",
+                  "native JSX props are missing from the React inspection snapshot");
+            const auto component = nodes[1]._id, button_fiber = nodes[4]._id;
+            const auto column_id = *nodes[2]._native, button_id = *nodes[4]._native;
+            const auto &preview_tree = preview.uitree();
+            const auto *preview_col = dynamic_cast<const elt::ui::column *>(preview_tree.control(column_id));
+            check(preview_col && preview_col->padding() == 20, "bad declared padding");
+            check(preview.set_live_prop(column_id, "gap", 10) && preview.live_prop_modified(column_id, "gap") &&
+                      preview.reset_live_prop(column_id, "gap") && !preview.live_prop_modified(column_id, "gap") &&
+                      preview_col->gap() == 8,
+                  "reset did not restore the declared value and clear the highlight");
+            check(preview.set_live_prop(column_id, "padding", 24) && preview.live_prop_modified(column_id, "padding"),
+                  "preview override was not marked modified");
+            check(preview.click(button_id), "could not click preview");
+            nodes = preview.inspection_tree();
+            check(nodes[1]._id == component && nodes[3]._id == button_fiber && nodes[3]._native == button_id &&
+                      source_at(nodes[3], "<button key="),
+                  "React inspection identity changed after a keyed reorder");
+            check(preview_col->padding() == 24 && preview.live_prop_modified(column_id, "padding"),
+                  "an unchanged JSX declaration erased the live override");
+            preview.controls().layout({0, 0, 160, 180});
+            check(preview.controls().frame()[2]._bounds._left == 24, "override did not affect computed geometry");
+            check(preview.click(button_id) && preview_col->padding() == 12 &&
+                      !preview.live_prop_modified(column_id, "padding"),
+                  "a new JSX declaration did not replace the override");
+            preview.evaluate("unmountCounter()");
+            check(preview.inspection_tree().empty() && !preview.reset_live_prop(column_id, "padding"),
+                  "React unmount left stale Inspector information");
+        }
+        {
+            elt::runtime::react_host preview;
+            preview.enable_inspection();
             preview.evaluate(script);
             preview.evaluate("renderLayoutControls()");
+            std::vector<int> same_line_columns;
+            for (const auto &node : preview.inspection_tree()) {
+                if (node._name != "button" || !node._source)
+                    continue;
+                const auto &loc = *node._source;
+                const auto *doc = preview.inspection_source(loc._file);
+                if (doc && doc->line(loc._line).find("Right") != std::string_view::npos &&
+                    doc->line(loc._line).substr(static_cast<std::size_t>(loc._column - 1)).starts_with("<button>"))
+                    same_line_columns.push_back(loc._column);
+            }
+            check(same_line_columns.size() == 2 && same_line_columns[0] < same_line_columns[1],
+                  "two sibling button callsites on the same source line were conflated");
             const auto &test_tree = preview.uitree();
             const auto ids = test_tree.inspect(test_tree.inspect(preview.root())->_children.at(0))->_children;
             check(ids.size() == 4, "layout controls did not mount");
@@ -93,6 +163,7 @@ int elt::test::run_react_counter(std::string_view path) {
         }
         {
             elt::runtime::react_host preview;
+            preview.enable_inspection();
             preview.evaluate(script);
             preview.evaluate("renderSliderReview()");
             const auto &tree = preview.uitree();
@@ -139,9 +210,70 @@ int elt::test::run_react_counter(std::string_view path) {
             check(!scene.pointer(ptr_phase::up, {56, 12})._change && thumb->value() == 0.5,
                   "removed value prop did not return to native-owned input");
         }
+        {
+            elt::runtime::react_host preview;
+            preview.enable_inspection();
+            preview.evaluate(script);
+            preview.evaluate("renderCssProbe()");
+            const auto &tree = preview.uitree();
+            const auto row = tree.inspect(preview.root())->_children.front();
+            const auto children = tree.inspect(row)->_children;
+            const auto left = children.at(0), right = children.at(1);
+            auto &scene = preview.controls();
+            scene.layout({0, 0, 390, 100});
+            const auto frame = scene.frame();
+            check(frame.size() == 4 && frame[2]._id == left && frame[3]._id == right &&
+                      frame[2]._bounds.width() == 304 && frame[3]._bounds.width() == 78 &&
+                      frame[3]._bounds._left - frame[2]._bounds._right == 8,
+                  "CSS grow and fixed width did not allocate the reference header tracks");
+            const elt::gfx::color declared{0x24, 0x68, 0xac}, dark{0xe7, 0xab, 0x12}, override{4, 5, 6};
+            check(tree.control(right)->style()._background == declared && tree.control(right)->style()._radius == 5,
+                  "CSS token or radius missing");
+            const auto live = [](const elt::runtime::react_host &host, node_id id, std::string_view name) {
+                for (const auto &prop : host.live_properties(id))
+                    if (prop._name == name)
+                        return prop;
+                throw std::runtime_error("missing live property");
+            };
+            check(live(preview, right, "borderWidth")._authored && live(preview, right, "borderWidth")._is_default &&
+                      !live(preview, right, "color")._authored,
+                  "an explicit default was not distinguished from an unset style");
+            check(live(preview, row, "gap")._authored && !live(preview, row, "padding")._authored,
+                  "row layout lost its source declaration status");
+            check(preview.set_live_prop(right, "color", override) && preview.live_prop_modified(right, "color") &&
+                      tree.control(right)->style()._foreground == override && preview.reset_live_prop(right, "color") &&
+                      !preview.live_prop_modified(right, "color") && live(preview, right, "color")._is_default &&
+                      !live(preview, right, "color")._authored,
+                  "Inspector could not add and remove an unset style");
+            const elt::gfx::color clear{0, 0, 0, 0};
+            check(preview.set_live_prop(right, "color", clear) && tree.control(right)->style()._foreground == clear &&
+                      preview.live_prop_modified(right, "color") && preview.reset_live_prop(right, "color") &&
+                      !tree.control(right)->style()._foreground,
+                  "explicit zero alpha must not become the default text pigment");
+            check(preview.set_live_prop(right, "backgroundColor", override) &&
+                      tree.control(right)->style()._background == override &&
+                      preview.live_prop_modified(right, "backgroundColor"),
+                  "Inspector override did not use the CSS style property");
+            check(preview.set_live_prop(row, "gap", 10) && preview.live_prop_modified(row, "gap"),
+                  "could not preview a row gap");
+            const auto layout = tree.revisions()._layout;
+            preview.evaluate("darkCssProbe()");
+            check(tree.control(right)->style()._background == override && tree.inspect(row)->_children == children &&
+                      tree.revisions()._layout == layout && preview.live_prop_modified(right, "backgroundColor") &&
+                      preview.live_prop_modified(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 10,
+                  "theme refresh erased overrides, remounted or churned layout");
+            check(preview.reset_live_prop(right, "backgroundColor") &&
+                      tree.control(right)->style()._background == dark &&
+                      !preview.live_prop_modified(right, "backgroundColor"),
+                  "Inspector reset did not restore the latest CSS theme value");
+            check(preview.reset_live_prop(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 12 &&
+                      !preview.live_prop_modified(row, "gap"),
+                  "layout style reset did not restore the latest CSS theme value");
+        }
         elt::runtime::react_host ui;
         const auto &tree = ui.uitree();
         ui.evaluate(script);
+        check(!ui.has_inspection_tree(), "non-Viewer host published React inspection data");
         check(ui.take_window_decor() == elt::ui::wnd_decor::custom && ui.window_title() == "Elate | React Counter" &&
                   ui.window_client_sz() == elt::szf{640, 480},
               "React window did not provide the title, default size and custom frame");
@@ -253,12 +385,15 @@ int elt::test::run_react_counter(std::string_view path) {
                 const button = elateProbe.create('button');
                 elateProbe.setProp(column, 'padding', 12);
                 elateProbe.setProp(column, 'gap', 4);
+                // Pre-edge bundles send container padding via setProps followed by a style bag without padding.
+                elateProbe.setProps(column, {padding:12,gap:4});
+                elateProbe.style(column, {width:80});
                 for (const bad of [
                     () => elateProbe.setProp(column, 'unknown', 1),
                     () => elateProbe.setProp(column, 'padding', -1),
                     () => elateProbe.setProp(column, 'padding', -0.25),
                     () => elateProbe.setProp(column, 'padding', 32767.25),
-                    () => elateProbe.setProp(button, 'padding', 4),
+                    () => elateProbe.setProp(button, 'gap', 4),
                 ]) {
                     let badPropRejected = false;
                     try { bad(); }

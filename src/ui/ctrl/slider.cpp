@@ -46,16 +46,35 @@ namespace elt::ui {
     void slider::on_paint(gfx::painter &p, core::ctrl_props props, elt::rect box) const {
         if (box.empty())
             return;
+        if (_track_only) {
+            const auto active =
+                !props._enabled ? gfx::color{132, 139, 158} : style()._foreground.value_or(gfx::color{0, 55, 176});
+            // An authored track background was already painted by ctrl_scene.
+            if (!style()._background)
+                p.fill_round_rect(box, {226, 225, 237}, box.height() / 2);
+            auto fill = box;
+            fill._right = box._left + static_cast<int>(std::lround(box.width() * _value));
+            p.fill_round_rect(fill, active, box.height() / 2);
+            if (props._focused && props._enabled)
+                p.stroke_rect(box, active);
+            return;
+        }
         const auto t = track_of(box);
         const int mid = box._top + box.height() / 2;
         const int x = t._first + static_cast<int>(std::lround((t._last - t._first) * _value));
         const int half = std::min(2, (box.height() - 1) / 2);
         const gfx::color inactive{206, 211, 225};
-        const gfx::color active = props._enabled ? gfx::color{0, 55, 176} : gfx::color{132, 139, 158};
+        const gfx::color active =
+            !props._enabled ? gfx::color{132, 139, 158} : style()._foreground.value_or(gfx::color{0, 55, 176});
         p.fill({t._first, mid - half, t._last + 1, mid + half + 1}, inactive);
-        p.fill({t._first, mid - half, x + 1, mid + half + 1}, active);
         const int radius = std::min(t._radius, mid - box._top);
-        p.fill({x - radius, mid - radius, x + radius + 1, std::min(box._bottom, mid + radius + 1)}, active);
+        const elt::rect thumb{x - radius, mid - radius, x + radius + 1, std::min(box._bottom, mid + radius + 1)};
+        p.fill({t._first, mid - half, thumb._left, mid + half + 1}, active);
+        if (half > radius) {
+            p.fill({std::max(t._first, thumb._left), mid - half, x + 1, thumb._top}, active);
+            p.fill({std::max(t._first, thumb._left), thumb._bottom, x + 1, mid + half + 1}, active);
+        }
+        p.fill(thumb, active);
         if (props._focused && props._enabled)
             p.stroke_rect(box, active);
     }
@@ -82,7 +101,7 @@ namespace elt::ui {
             return {};
         std::optional<double> proposal;
         if (!box.empty()) {
-            const auto t = track_of(box);
+            const auto t = _track_only ? track{box._left, box._right - 1, 0} : track_of(box);
             if (t._first != t._last) {
                 const int x = std::clamp(pos._x, t._first, t._last);
                 const double value = static_cast<double>(x - t._first) / (t._last - t._first);

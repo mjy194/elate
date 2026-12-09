@@ -46,6 +46,13 @@ namespace {
             host.move(col, btn);
             host.onClick(btn, () => elt.window.configure('Elate Dynamic Title', 'none', 320, 200));
         )");
+        const gfx::font_desc code_font{11, gfx::font_weight::normal, gfx::font_family::code};
+        for (const float scale : {1.0f, 1.5f}) {
+            const auto narrow = wnd.measure_text("iiiiiiii", code_font, scale);
+            const auto wide = wnd.measure_text("WWWWWWWW", code_font, scale);
+            require(narrow._size._w > 0 && narrow._size._w == wide._size._w,
+                    "native measurement discarded the monospace face");
+        }
         require(wnd.title() == "Elate Initial Size" && wnd.client_sz() == elt::szf{320, 200},
                 "create(bundle) ignored initial window size or title");
         int step = 0;

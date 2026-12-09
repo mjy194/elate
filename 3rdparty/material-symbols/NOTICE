@@ -1,0 +1,12 @@
+Material Symbols Outlined 24pt Regular, version 2.987
+Copyright 2026 Google LLC. All Rights Reserved.
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Upstream: https://github.com/google/material-design-icons
+License: https://developers.google.com/fonts/docs/material_symbols#licensing
+
+Elate converts a subset of the default weight-400, unfilled glyphs from the
+reference design font into flattened, top-down outline coordinates on a 960-unit
+grid. The toolbar dropdown chevron is separate, not from the Material font.
+The viewer only embeds its own workbench glyphs. The smart-home fixture owns
+its three application glyphs; applications need not install or bundle the font.

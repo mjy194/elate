@@ -5,7 +5,7 @@
 using elt::ui::wnd_event;
 namespace wnd_ev = elt::ui::event::wnd;
 
-static_assert(std::variant_size_v<wnd_event> == 9);
+static_assert(std::variant_size_v<wnd_event> == 11);
 
 int elt::test::run_wnd_event() {
     wnd_event notification = wnd_ev::close_req{};
@@ -29,6 +29,15 @@ int elt::test::run_wnd_event() {
         !wheel || wheel->_pos != elt::ptf{17.5f, 23.0f} || wheel->_steps != -0.5f)
         return 4;
 
+    notification = wnd_ev::ptr_leave{};
+    if (!std::holds_alternative<wnd_ev::ptr_leave>(notification) || std::holds_alternative<wnd_ev::ptr>(notification))
+        return 5;
+
+    notification = wnd_ev::screen_pick{wnd_ev::pick_status::selected, 0x123456};
+    if (const auto *picked = std::get_if<wnd_ev::screen_pick>(&notification);
+        !picked || picked->_status != wnd_ev::pick_status::selected || picked->_rgb != 0x123456)
+        return 7;
+
     notification = wnd_ev::closed{};
-    return std::holds_alternative<wnd_ev::closed>(notification) ? 0 : 5;
+    return std::holds_alternative<wnd_ev::closed>(notification) ? 0 : 6;
 }

@@ -30,6 +30,13 @@ namespace elt::runtime {
             virtual bool minimize() = 0;
             virtual bool maximize() = 0;
             virtual bool restore() = 0;
+
+            virtual bool can_pick_screen_color() const {
+                return false;
+            }
+
+            virtual bool pick_screen_color(std::uint64_t request) = 0;
+            virtual void cancel_screen_pick() = 0;
             virtual std::optional<elt::rect> surface() const = 0;
             virtual void present() = 0;
             virtual gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const = 0;

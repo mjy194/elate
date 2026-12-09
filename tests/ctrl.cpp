@@ -57,16 +57,38 @@ namespace {
 
             void draw_text(elt::rect area, std::string_view, gfx::color, gfx::text_align, gfx::font_desc) override {
                 _text = area;
+                _text_clip = _clips.empty() ? std::nullopt : std::optional{_clips.back()};
             }
 
-            void push_clip(elt::rect) override {}
+            void push_clip(elt::rect area) override {
+                _clips.push_back(_clips.empty() ? area : _clips.back().intersect(area));
+            }
 
-            void pop_clip() noexcept override {}
+            void pop_clip() noexcept override {
+                _clips.pop_back();
+            }
 
-            std::optional<elt::rect> _fill, _stroke, _text;
+            std::vector<elt::rect> _clips;
+            std::optional<elt::rect> _fill, _stroke, _text, _text_clip;
             gfx::color _color{}, _stroke_color{};
             int _stroke_width = 0;
     };
+
+    void icon_background() {
+        for (const auto kind : {node_kind::icon, node_kind::icon_button}) {
+            auto icon = make_ctrl(kind);
+            for (const auto enabled : {false, true})
+                for (const auto focused : {false, true}) {
+                    const ctrl_props props{"", enabled, focused};
+                    check(!icon->default_background(props), "icons must not inherit the blue button fill");
+                    icon->on_pointer(ptr_phase::down, true);
+                    check(!icon->default_background(props), "a pressed icon must not paint through its glyph");
+                    icon->on_pointer(ptr_phase::cancel, false);
+                }
+        }
+        check(make_ctrl(node_kind::button)->default_background({"", true, false}) == btn::normal_fill,
+              "ordinary buttons must retain their default fill");
+    }
 
     void constrained_btn() {
         uitree storage;
@@ -128,7 +150,9 @@ namespace {
         const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
         const auto first = storage.create(node_kind::text, make_ctrl(node_kind::text));
         const auto second = storage.create(node_kind::button, make_ctrl(node_kind::button));
-        static_cast<column *>(storage.control(root))->set_spacing(20, 8);
+        auto *layout = static_cast<column *>(storage.control(root));
+        check(!layout->set_spacing(0, 0), "setting an unchanged native spacing must not dirty layout");
+        layout->set_spacing(20, 8);
         check(storage.insert(root, first) && storage.insert(root, second), "append");
         const auto *object = storage.control(second);
         ctrl_scene scene(storage, root);
@@ -138,6 +162,249 @@ namespace {
         scene.layout({0, 0, 200, 140});
         check(scene.hit({21, 21}) == second && !scene.hit({21, 66}), "reordered geometry");
         check(storage.control(second) == object, "reorder recreated ctrl");
+    }
+
+    // Unlike column's cross-axis stretch, this test parent uses the child's intrinsic measure on BOTH axes.
+    class intrinsic_parent final : public ctrl {
+        public:
+            bool accepts_children() const noexcept override {
+                return true;
+            }
+
+            elt::sz measure(ctrl_props, layout::constraints room, layout::measure_ctx,
+                            layout::children &kids) const override {
+                return kids.count() ? kids.measure(0, room) : elt::sz{};
+            }
+
+            void arrange(elt::rect area, layout::children &kids) const override {
+                if (kids.count()) {
+                    const auto wish = kids.measure(0, {area.width(), area.height()});
+                    kids.arrange(0, {area._left, area._top, area._left + wish._w, area._top + wish._h});
+                }
+            }
+    };
+
+    // Existing native containers may subtract their own padding in both callbacks.
+    // Do not pass them a second inset or replace the virtual value with an absent style.
+    class native_padded_panel final : public ctrl {
+        public:
+            explicit native_padded_panel(int pad) noexcept : _pad(pad) {}
+
+            int padding() const noexcept override {
+                return _pad;
+            }
+
+            bool accepts_children() const noexcept override {
+                return true;
+            }
+
+            elt::sz measure(ctrl_props, layout::constraints room, layout::measure_ctx,
+                            layout::children &kids) const override {
+                const auto pad = style()._padding ? 0 : std::max(0, padding());
+                const auto bounds = layout::inset_box({0, 0, room._max_w, room._max_h}, pad);
+                const auto child = kids.measure(0, {bounds.width(), bounds.height()});
+                return {room._max_w - bounds.width() + child._w, room._max_h - bounds.height() + child._h};
+            }
+
+            void arrange(elt::rect box, layout::children &kids) const override {
+                const auto used = style()._padding ? box : layout::inset_box(box, padding());
+                kids.arrange(0, used);
+            }
+
+        private:
+            int _pad;
+    };
+
+    void legacy_native_padding() {
+        type_registry registry;
+        register_builtin_ctrls(registry);
+        for (const auto implicit : {10, -4}) {
+            uitree tree(registry);
+            const auto root = tree.create(node_kind::view, std::make_unique<intrinsic_parent>());
+            const auto pane = tree.create(node_kind::view, std::make_unique<native_padded_panel>(implicit));
+            const auto button = tree.create(*registry.find("button"), node_kind::button);
+            check(tree.insert(root, pane) && tree.insert(pane, button), "attach native padding regression");
+            tree.set_prop(button, "width", 60);
+            tree.set_prop(button, "height", 30);
+            auto *native = tree.control(pane);
+            ctrl_scene scene(tree, root);
+            constexpr rect viewport{20, 30, 220, 230};
+            const auto pad = std::max(0, implicit);
+            scene.layout(viewport);
+            check(scene.frame().at(1)._bounds == rect{20, 30, 80 + 2 * pad, 60 + 2 * pad} &&
+                      scene.frame().at(1)._content_box == rect{20 + pad, 30 + pad, 80 + pad, 60 + pad} &&
+                      scene.frame().at(2)._bounds == scene.frame().at(1)._content_box,
+                  "virtual native padding ignored or applied twice");
+            check(scene.hit({20 + pad, 30 + pad}) == button && (scene.hit({20, 30}) == button) == (pad == 0),
+                  "native padding/hit ignored or negative padding expanded the box");
+            auto style = native->style();
+            style._padding = insets{3, 7, 11, 13};
+            style._margin = {2, 4, 6, 8};
+            check(native->set_style(style), "explicit style did not apply to the custom control");
+            scene.layout(viewport);
+            check(scene.frame().at(1)._margin_box == rect{20, 30, 112, 82} &&
+                      scene.frame().at(1)._bounds == rect{28, 32, 108, 76} &&
+                      scene.frame().at(1)._content_box == rect{41, 35, 101, 65} &&
+                      scene.frame().at(2)._bounds == scene.frame().at(1)._content_box && !scene.hit({28, 32}) &&
+                      scene.hit({41, 35}) == button,
+                  "styled native edges must override virtual padding and agree with the child bounds");
+            style._padding = insets{};
+            style._margin = {};
+            check(native->set_style(style), "explicit zero must override native padding");
+            scene.layout(viewport);
+            check(scene.frame().at(1)._bounds == rect{20, 30, 80, 60} &&
+                      scene.frame().at(2)._bounds == scene.frame().at(1)._bounds && scene.hit({20, 30}) == button,
+                  "explicit zero used virtual padding");
+            style._padding.reset();
+            check(native->set_style(style), "removing padding does not restore native behavior");
+            scene.layout(viewport);
+            check(scene.frame().at(1)._content_box == rect{20 + pad, 30 + pad, 80 + pad, 60 + pad},
+                  "native padding not restored after removing style");
+        }
+    }
+
+    void border_layout() {
+        type_registry registry;
+        register_builtin_ctrls(registry);
+        uitree tree(registry);
+        const auto root = tree.create(node_kind::view, std::make_unique<intrinsic_parent>());
+        const auto card = tree.create(*registry.find("column"), node_kind::column);
+        const auto action = tree.create(*registry.find("button"), node_kind::button);
+        check(tree.insert(root, card) && tree.insert(card, action) && tree.set_text(action, "Child"),
+              "attach border probe");
+        tree.set_prop(card, "padding", 5);
+        tree.set_prop(card, "focusable", true);
+        tree.set_prop(action, "flat", true);
+        ctrl_scene scene(tree, root);
+        constexpr rect room{10, 20, 210, 220};
+        const auto layout_before = tree.revisions()._layout;
+        tree.set_prop(card, "borderWidth", 2);
+        check(tree.revisions()._layout == layout_before, "legacy overlay changed layout");
+        scene.layout(room);
+        check(scene.frame()[1]._bounds == rect{10, 20, 140, 68}, "legacy stroke incorrectly increased intrinsic size");
+        tree.set_prop(card, "boxSizing", std::string("border-box"));
+        check(tree.revisions()._layout > layout_before, "turning a stroke into a layout border left stale geometry");
+        scene.layout(room);
+        const auto &box = scene.frame().at(1);
+        check(box._bounds == rect{10, 20, 144, 72} && box._padding_box == rect{12, 22, 142, 70} &&
+                  box._content_box == rect{17, 27, 137, 65} && scene.frame().at(2)._bounds == box._content_box,
+              "an intrinsic box must add both border and padding even when its border color is transparent");
+        for (const auto scale : {1.0f, 1.5f}) {
+            recording_painter recorder;
+            gfx::scaled_painter device(recorder, scale);
+            scene.paint(device);
+            const auto expected = scale == 1.0f ? rect{17, 27, 137, 65} : rect{26, 41, 206, 98};
+            check(recorder._text == expected && recorder._text_clip == expected && recorder._clips.empty(),
+                  "child paint/clip did not track the same logical box at 96/144 DPI");
+            check(scene.hit({gfx::unscale_coord(expected._left, scale), gfx::unscale_coord(expected._top, scale)}) ==
+                          action &&
+                      scene.hit({gfx::unscale_coord(expected._right, scale),
+                                 gfx::unscale_coord(expected._top, scale)}) == card,
+                  "scaled half-open hit disagrees with child geometry");
+        }
+        tree.set_prop(card, "width", 40);
+        scene.layout(room);
+        check(scene.frame().at(1)._bounds == rect{10, 20, 50, 72}, "explicit width was not border-inclusive");
+        tree.set_prop(card, "width", -1);
+        tree.set_prop(card, "height", 25);
+        scene.layout(room);
+        check(scene.frame().at(1)._bounds == rect{10, 20, 144, 45}, "explicit height or auto width used the wrong box");
+        tree.set_prop(card, "width", 3);
+        tree.set_prop(card, "height", 7);
+        constexpr gfx::color stroke{10, 20, 30};
+        tree.set_prop(card, "borderColor", stroke);
+        scene.layout(room);
+        const auto &thin = scene.frame().at(1);
+        check(scene.frame().size() == 2 && thin._bounds == rect{10, 20, 13, 27} &&
+                  thin._padding_box == rect{12, 22, 12, 25} && thin._content_box.empty() &&
+                  scene.hit({12, 26}) == card && !scene.hit({13, 26}),
+              "an oversized border inverted its content or left a phantom child on an odd pixel");
+        recording_painter clipped;
+        scene.paint(clipped);
+        check(clipped._fill == thin._bounds && clipped._color == stroke && !clipped._text,
+              "a collapsed border left a hole or painted its child");
+    }
+
+    void tile_border_layout() {
+        for (const auto kind : {node_kind::row, node_kind::grid}) {
+            type_registry registry;
+            register_builtin_ctrls(registry);
+            uitree tree(registry);
+            const auto root = tree.create(*registry.find("column"), node_kind::column);
+            const auto tiles = tree.create(*registry.find(kind == node_kind::row ? "row" : "grid"), kind);
+            tree.insert(root, tiles);
+            tree.set_prop(tiles, "boxSizing", std::string("border-box"));
+            tree.set_prop(tiles, "padding", 5);
+            tree.set_prop(tiles, "borderWidth", 3);
+            tree.set_prop(tiles, "gap", 4);
+            for (int i = 0; i < 2; ++i) {
+                const auto id = tree.create(*registry.find("button"), node_kind::button);
+                tree.insert(tiles, id);
+                tree.set_prop(id, "height", 26);
+            }
+            ctrl_scene scene(tree, root);
+            scene.layout({0, 0, 104, 100});
+            const auto &frame = scene.frame();
+            check(frame.size() == 4 && frame[1]._bounds == rect{0, 0, 104, 42} &&
+                      frame[1]._content_box == rect{8, 8, 96, 34} && frame[2]._bounds == rect{8, 8, 50, 34} &&
+                      frame[3]._bounds == rect{54, 8, 96, 34},
+                  "row or grid applied the border during only one of measure/arrange");
+        }
+    }
+
+    void focusable_card() {
+        using namespace elt::core::input;
+        constexpr gfx::color idle{196, 197, 215}, accent{0, 55, 176};
+        type_registry registry;
+        register_builtin_ctrls(registry);
+        uitree tree(registry);
+        const auto root = tree.create(*registry.find("column"), node_kind::column);
+        const auto card = tree.create(*registry.find("column"), node_kind::column);
+        const auto action = tree.create(*registry.find("button"), node_kind::button);
+        check(tree.insert(root, card) && tree.insert(card, action), "attach card and action");
+        tree.set_prop(card, "height", 90);
+        tree.set_prop(card, "padding", 12);
+        tree.set_prop(card, "borderWidth", 1);
+        tree.set_prop(card, "borderColor", idle);
+        tree.set_prop(card, "hoverBorderColor", accent);
+        tree.set_prop(card, "focusable", true);
+        tree.set_prop(action, "flat", true);
+        tree.set_prop(action, "width", 38);
+        tree.set_prop(action, "height", 18);
+
+        ctrl_scene scene(tree, root);
+        const elt::rect viewport{0, 0, 200, 150};
+        scene.layout(viewport);
+        recording_painter p;
+        scene.paint(p);
+        check(p._stroke_color == idle && !scene.focused(), "card initially has only a normal border");
+        check(scene.hover(elt::pt{100, 80}) && !scene.hover(elt::pt{20, 17}),
+              "enter must repaint, moving within a descendant must not reschedule hover paint");
+        scene.paint(p);
+        check(p._stroke_color == accent && scene.hit({20, 17}) == action, "child must be hovered and still hit first");
+        check(scene.hover(std::nullopt) && !scene.hover(std::nullopt), "leaving clears only changed hover");
+        scene.paint(p);
+        check(p._stroke_color == idle, "outline sticks after pointer leaves");
+
+        const key_event tab{key_code::tab, key_phase::down};
+        const key_event enter{key_code::enter, key_phase::down};
+        check(scene.key(tab)._handled && scene.focused() == card, "Tab focuses the card");
+        scene.paint(p);
+        check(p._stroke_color == accent && !scene.key(enter)._click, "focused card has a ring but no action");
+        check(scene.key(tab)._handled && scene.focused() == action && scene.key(enter)._click == action,
+              "Tab and Enter still activate the actual child button");
+
+        scene.pointer(ptr_phase::down, {20, 17});
+        scene.hover(std::nullopt);
+        check(scene.pointer(ptr_phase::up, {20, 17})._click == action, "hover does not cancel a child press");
+        check(scene.pointer(ptr_phase::down, {100, 80})._handled && scene.focused() == card &&
+                  !scene.pointer(ptr_phase::up, {100, 80})._click,
+              "the whole card focuses without toggling its child");
+        scene.hover(elt::pt{100, 80});
+        tree.set_enabled(root, false);
+        scene.layout(viewport);
+        scene.paint(p);
+        check(p._stroke_color == idle && !scene.focused() && !scene.hit({100, 80}), "disabled card is inert");
     }
 
     void keyboard_focus() {
@@ -188,8 +455,13 @@ namespace {
 
 int elt::test::run_ctrl() {
     try {
+        icon_background();
         constrained_btn();
+        border_layout();
+        tile_border_layout();
+        legacy_native_padding();
         column_layout();
+        focusable_card();
         keyboard_focus();
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

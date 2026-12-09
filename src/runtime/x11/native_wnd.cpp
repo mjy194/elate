@@ -117,7 +117,7 @@ namespace elt::runtime::x11 {
         XSelectInput(_display, root, PropertyChangeMask);
         XSelectInput(_display, _handle,
                      ExposureMask | StructureNotifyMask | ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
-                         PropertyChangeMask | FocusChangeMask | KeyPressMask | KeyReleaseMask);
+                         LeaveWindowMask | PropertyChangeMask | FocusChangeMask | KeyPressMask | KeyReleaseMask);
     }
 
     native_wnd::~native_wnd() {

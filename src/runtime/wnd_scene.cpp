@@ -143,6 +143,7 @@ namespace elt::runtime {
         if (event._phase == wnd_ev::ptr_phase::down && custom()) {
             _armed = make_frame(area).action_at(pos._x, pos._y);
             if (_armed) {
+                _scene.hover(std::nullopt);
                 _wnd.req_redraw();
                 return;
             }
@@ -163,13 +164,18 @@ namespace elt::runtime {
         const int top_px = content_top_px(area);
         const float eff = effective_scale();
         const elt::pt logical_pos{gfx::unscale_coord(pos._x, eff), gfx::unscale_coord(pos._y, eff, top_px)};
+        if (_scene.hover(area.contains(pos) ? std::optional{logical_pos} : std::nullopt))
+            _wnd.req_redraw();
         apply(_scene.pointer(phase, logical_pos));
     }
 
     void wnd_scene::route(const ui::wnd_event &event) {
         if (const auto *mouse = std::get_if<wnd_ev::ptr>(&event))
             pointer(*mouse);
-        else if (const auto *key = std::get_if<wnd_ev::key>(&event)) {
+        else if (std::holds_alternative<wnd_ev::ptr_leave>(event)) {
+            if (_scene.hover(std::nullopt))
+                _wnd.req_redraw();
+        } else if (const auto *key = std::get_if<wnd_ev::key>(&event)) {
             layout(bounds());
             apply(_scene.key(key->_input));
         } else if (const auto *focus = std::get_if<wnd_ev::focus>(&event)) {

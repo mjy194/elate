@@ -1,0 +1,25 @@
+.picker { height: 303px; padding: 1px; border-width: 1px; border-color: #C4C5D7; border-radius: 6px; background-color: #FFFFFF; }
+.spectrum { height: 128px; }
+.controls { height: 72px; }
+.control-side { width: 8px; height: 1px; }
+.tools { height: 28px; gap: 8px; }
+.eye-box { width: 24px; height: 28px; }
+.eye { height: 24px; color: #434655; font-size: 16px; border-radius: 3px; }
+.preview { width: 28px; height: 28px; border-radius: 14px; border-width: 1px; border-color: #C4C5D7; }
+.tracks { flex-grow: 1; height: 28px; }
+.hue, .alpha { height: 10px; border-radius: 5px; }
+.alpha { border-width: 1px; border-color: #C4C5D7; }
+.value-row { height: 26px; gap: 4px; }
+.value { height: 26px; flex-grow: 1; font-family: "Space Mono"; font-size: 11px; text-align: center; background-color: #F3F2FE; border-width: 1px; border-radius: 4px; border-color: #C4C5D7; color: #1A1B23; }
+.invalid { border-color: #BA1A1A; }
+.format-box { width: 24px; height: 26px; }
+.format { height: 24px; font-size: 14px; border-radius: 4px; border-width: 1px; border-color: #C4C5D7; background-color: #F3F2FE; color: #434655; }
+.caption { height: 16px; font-family: "Space Mono"; font-size: 11px; color: #434655; text-align: center; }
+.divider { height: 1px; background-color: #C4C5D7; }
+.palette { padding: 8px; gap: 6px; height: 76px; }
+.cell-row { height: 16px; gap: 6px; }
+.swatch { width: 16px; height: 16px; border-width: 1px; border-color: #C4C5D7; border-radius: 2px; }
+.bottom { height: 101px; }
+.menu-row { height: 84px; }
+.menu { width: 112px; height: 82px; padding: 1px; background-color: #FFFFFF; border-width: 1px; border-color: #C4C5D7; border-radius: 4px; }
+.option { height: 26px; font-family: "Space Mono"; font-size: 11px; text-align: left; color: #1A1B23; background-color: #FFFFFF; }

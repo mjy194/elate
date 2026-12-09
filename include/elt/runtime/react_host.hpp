@@ -2,13 +2,41 @@
 
 #include <chrono>
 #include <elt/core/uitree.hpp>
+#include <elt/runtime/react_source.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/wnd.hpp>
 #include <functional>
 #include <memory>
+#include <span>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace elt::runtime {
+
+    struct react_inspect_prop {
+            std::string _name;
+            std::string _value;
+    };
+
+    struct react_inspect_node {
+            int _id;
+            int _parent;  // Zero means a React root child.
+            std::string _name;
+            std::optional<core::node_id> _native;
+            std::vector<react_inspect_prop> _props;
+            std::optional<react_source_location> _source{};
+    };
+
+    struct live_property {
+            std::string_view _name;
+            core::prop_kind _kind;
+            core::prop_value _value;
+            bool _modified;
+            bool _is_default;
+            bool _style;
+            bool _authored;  // A source declaration exists even when its value is the native default.
+    };
 
     // Single UI thread. Caller owns the host event loop.
     class react_host {
@@ -28,7 +56,25 @@ namespace elt::runtime {
             elt::szf window_client_sz() const noexcept;
             void on_window_title(std::function<void(std::string_view)>);
             bool click(core::node_id id);
-            // Debug override on a mounted native node. The next script update may replace it.
+            // Opt-in, per-instance channel. Unconfigured apps have no native messaging or desktop permissions.
+            // Outgoing callbacks must not destroy or re-enter this host; process returned actions after dispatch.
+            void on_message(std::function<void(std::string_view)>);
+            bool send_message(std::string_view);
+            std::string_view tool_tag(core::node_id id) const noexcept;
+            // Enable before evaluating a bundle. No React inspector hook is installed by default.
+            void enable_inspection();
+            bool has_inspection_tree() const noexcept;
+            std::span<const react_inspect_node> inspection_tree() const noexcept;
+            std::uint64_t inspection_revision() const noexcept;
+            const react_source_file *inspection_source(int file) const noexcept;
+            std::vector<live_property> live_properties(core::node_id id) const;
+            // Read-only source trace and transient, per-node cascade controls; no file writes.
+            std::string_view style_sources(core::node_id id) const noexcept;
+            bool change_style_source(core::node_id id, std::string_view command);
+            bool live_prop_modified(core::node_id id, std::string_view name) const;
+            bool reset_live_prop(core::node_id id, std::string_view name);
+            // A preview edit survives stylesheet/theme resolution and unchanged JSX declarations.
+            // Reset picks up the latest resolved value; a new JSX declaration supersedes the edit.
             bool set_live_prop(core::node_id id, std::string_view name, const core::prop_value &value);
             void collect_garbage();  // At a host boundary, never inside a JS callback.
             bool committing() const noexcept;

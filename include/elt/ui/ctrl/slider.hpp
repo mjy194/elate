@@ -29,7 +29,16 @@ namespace elt::ui {
             core::key_result on_pointer_input(core::ptr_phase, bool, elt::pt, elt::rect) noexcept override;
             core::key_result on_key(const core::input::key_event &) noexcept override;
 
+            bool set_track_only(bool value) noexcept {
+                if (_track_only == value)
+                    return false;
+                _track_only = value;
+                mark_dirty(core::dirty_flag::paint);
+                return true;
+            }
+
         private:
+            bool _track_only{};
             std::optional<double> propose(double value) noexcept;
             double _value{};
             bool _dragging{}, _controlled{};

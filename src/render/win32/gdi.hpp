@@ -15,6 +15,7 @@ namespace elt::render::gdi {
             painter(const painter &) = delete;
             painter &operator=(const painter &) = delete;
             void fill(elt::rect, gfx::color) override;
+            void fill_gradient(elt::rect, const gfx::gradient &) override;
             void stroke_rect(elt::rect, gfx::color, int width = 1) override;
             void draw_line(elt::pt, elt::pt, gfx::color, int width = 1) override;
             void draw_text(elt::rect, std::string_view, gfx::color, gfx::text_align = gfx::text_align::left,
@@ -23,6 +24,11 @@ namespace elt::render::gdi {
             void pop_clip() noexcept override;
 
         private:
+            void blend_mask(elt::rect, std::span<const unsigned char>, gfx::color, gfx::color) override;
+
+            void composite(elt::rect, gfx::color, const std::function<void(painter &)> &paint = {},
+                           std::span<const unsigned char> coverage = {});
+
             struct clip_state {
                     int _saved;
                     bool _blocked;

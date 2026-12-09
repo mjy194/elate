@@ -3,6 +3,7 @@
 #endif
 #include "wnd_backend.hpp"
 
+#include <dwmapi.h>
 #include <windowsx.h>
 
 #include <cmath>
@@ -11,6 +12,7 @@
 
 #include "render/win32/gdi.hpp"
 #include "win32/native_wnd.hpp"
+#include "win32/screen_pick.hpp"
 #include "win32/uiloop.hpp"
 
 namespace elt::runtime {
@@ -26,6 +28,8 @@ namespace elt::runtime {
                 return static_cast<input::key_code>(static_cast<int>(digit_0) + vk - '0');
             if (vk >= VK_NUMPAD0 && vk <= VK_NUMPAD9)
                 return static_cast<input::key_code>(static_cast<int>(digit_0) + vk - VK_NUMPAD0);
+            if (vk >= 'A' && vk <= 'Z')
+                return input::ascii_letters[static_cast<std::size_t>(vk - 'A')];
             switch (vk) {
                 case VK_TAB:
                     return tab;
@@ -55,10 +59,18 @@ namespace elt::runtime {
                     return backspace;
                 case VK_DELETE:
                     return del;
+                case VK_OEM_COMMA:
+                    return comma;
+                case VK_OEM_2:
+                    return slash;
+                case VK_OEM_PERIOD:
+                case VK_DECIMAL:
+                    return period;
+                case VK_OEM_MINUS:
+                case VK_SUBTRACT:
+                    return minus;
                 case VK_F5:
                     return f5;
-                case 'C':
-                    return c;
                 case VK_F12:
                     return f12;
                 default:
@@ -106,6 +118,7 @@ namespace elt::runtime {
 
                 ~win32_wnd_backend() override {
                     _ready = false;
+                    drop_pick_surface();
                     _native.reset();
                 }
 
@@ -127,6 +140,7 @@ namespace elt::runtime {
                     if (!w || _closing)
                         return;
                     _closing = true;
+                    cancel_screen_pick();
                     cancel(w);
                     if (!DestroyWindow(w)) {
                         _closing = false;
@@ -179,6 +193,26 @@ namespace elt::runtime {
                     return action(_state != wnd_state::normal, SW_RESTORE);
                 }
 
+                bool can_pick_screen_color() const override {
+                    return handle() && !_closing;
+                }
+
+                bool pick_screen_color(std::uint64_t request) override {
+                    const auto w = handle();
+                    if (!w || _closing || _pick_surface || _buttons || GetCapture() || GetForegroundWindow() != w ||
+                        GetFocus() != w)
+                        return false;
+                    _pick_request = request;
+                    _pick_surface = win32::make_pick_surface(w);
+                    return _pick_surface != nullptr;
+                }
+
+                void cancel_screen_pick() override {
+                    if (drop_pick_surface())
+                        _hooks._event(
+                            wnd_ev::screen_pick{wnd_ev::pick_status::cancelled, 0, std::exchange(_pick_request, 0)});
+                }
+
                 std::optional<elt::rect> surface() const override {
                     const auto w = handle();
                     if (!w || _closing || !IsWindowVisible(w) || IsIconic(w))
@@ -210,6 +244,39 @@ namespace elt::runtime {
                 }
 
             private:
+                bool drop_pick_surface() noexcept {
+                    const auto surface = std::exchange(_pick_surface, nullptr);
+                    if (!surface)
+                        return false;
+                    if (GetCapture() == surface)
+                        ReleaseCapture();
+                    DestroyWindow(surface);
+                    return true;
+                }
+
+                void finish_screen_pick(int x, int y) {
+                    const auto request = _pick_request;
+                    if (!drop_pick_surface())
+                        return;
+                    _pick_request = 0;
+                    COLORREF color = CLR_INVALID;
+                    // Both the input event and the screen DC use physical coordinates in the
+                    // per-monitor-aware UI loop; virtual desktop origins may be negative.
+                    if (MonitorFromPoint({x, y}, MONITOR_DEFAULTTONULL) && SUCCEEDED(DwmFlush())) {
+                        if (const auto dc = GetDC(nullptr)) {
+                            color = GetPixel(dc, x, y);
+                            ReleaseDC(nullptr, dc);
+                        }
+                    }
+                    if (color == CLR_INVALID) {
+                        _hooks._event(wnd_ev::screen_pick{wnd_ev::pick_status::unavailable, 0, request});
+                        return;
+                    }
+                    const auto rgb = (std::uint32_t(GetRValue(color)) << 16) | (std::uint32_t(GetGValue(color)) << 8) |
+                                     std::uint32_t(GetBValue(color));
+                    _hooks._event(wnd_ev::screen_pick{wnd_ev::pick_status::selected, rgb, request});
+                }
+
                 HWND handle() const noexcept {
                     return _native ? _native->handle() : nullptr;
                 }
@@ -306,12 +373,30 @@ namespace elt::runtime {
                         return std::nullopt;
                     if (msg == WM_NCDESTROY) {
                         _closing = true;
+                        cancel_screen_pick();
                         cancel(w);
                         _hooks._event(wnd_ev::closed{});
                         return 0;
                     }
                     if (_closing)
                         return std::nullopt;
+                    if (_pick_surface) {
+                        if (msg == win32::pick_commit) {
+                            if (GetCapture() == _pick_surface && GetWindowLongPtrW(_pick_surface, 0) == WM_LBUTTONDOWN)
+                                finish_screen_pick(static_cast<int>(wp), static_cast<int>(lp));
+                            else
+                                cancel_screen_pick();
+                            return 0;
+                        }
+                        if (msg == win32::pick_cancel || msg == WM_CANCELMODE || msg == WM_DISPLAYCHANGE ||
+                            msg == WM_KILLFOCUS || (msg == WM_ACTIVATEAPP && !wp))
+                            cancel_screen_pick();
+                        if (msg == WM_KEYDOWN || msg == WM_KEYUP || msg == WM_CHAR) {
+                            if (msg == WM_KEYDOWN && wp == VK_ESCAPE)
+                                cancel_screen_pick();
+                            return 0;
+                        }
+                    }
                     switch (msg) {
                         case WM_CLOSE:
                             _hooks._event(wnd_ev::close_req{});
@@ -341,13 +426,23 @@ namespace elt::runtime {
                                                   static_cast<float>(GET_WHEEL_DELTA_WPARAM(wp)) / WHEEL_DELTA});
                             return 0;
                         }
+                        case WM_MOUSELEAVE:
+                            _tracking_pointer = false;
+                            _hooks._event(wnd_ev::ptr_leave{});
+                            return 0;
+                        case WM_MOUSEMOVE:
+                            if (!_tracking_pointer) {
+                                TRACKMOUSEEVENT tracking{sizeof(TRACKMOUSEEVENT), TME_LEAVE, w, 0};
+                                _tracking_pointer = TrackMouseEvent(&tracking) != 0;
+                            }
+                            pointer(w, msg, lp);
+                            return 0;
                         case WM_LBUTTONDOWN:
                         case WM_MBUTTONDOWN:
                         case WM_RBUTTONDOWN:
                         case WM_LBUTTONUP:
                         case WM_MBUTTONUP:
                         case WM_RBUTTONUP:
-                        case WM_MOUSEMOVE:
                             pointer(w, msg, lp);
                             return 0;
                         case WM_KEYDOWN:
@@ -393,6 +488,9 @@ namespace elt::runtime {
                 bool _ready{}, _closing{};
                 elt::ptf _last_pos{};
                 unsigned _buttons{};
+                bool _tracking_pointer{};
+                std::uint64_t _pick_request{};
+                HWND _pick_surface{};
                 std::unique_ptr<win32::native_wnd> _native;
         };
 

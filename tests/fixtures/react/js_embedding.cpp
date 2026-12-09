@@ -114,6 +114,52 @@ namespace {
         require(finalized == 2 && called == 0, "teardown ran a job or failed to finalize the wrapper exactly once");
     }
 
+    void verify_instance_messages() {
+        runtime::react_host target, tool;
+        target.evaluate("if (typeof __eltMessages !== 'undefined') throw Error('unexpected native messaging');");
+        std::string observed;
+        tool.on_message([&](std::string_view msg) {
+            observed = msg;
+        });
+        tool.evaluate("__eltMessages.listen(x => { __eltMessages.post(x); return x !== 'ignored'; });");
+        const std::string payload = "quote '\"; not JS";
+        require(tool.send_message(payload) && observed == payload, "message should round-trip as data");
+        require(!target.send_message("sample"), "untrusted host should not route native tool messages");
+        require(!tool.send_message("ignored"), "honor unhandled messages");
+        tool.on_message({});
+        require(!tool.send_message("sample"), "revoked message channel must stop dispatching");
+    }
+
+    void verify_embedded_sources() {
+        runtime::react_host preview;
+        preview.enable_inspection();
+        preview.evaluate(R"(
+            const i=__elateInspector;
+            for(const path of ['/etc/passwd','../private','a/../../escape','a//x','a/.hidden/x','node_modules/pkg/a.jsx',
+                               'file:///keys','C:\\private','https://host/secret'])
+                if(i.source(path,'no') !== 0) throw Error('invalid display path accepted');
+            const f=i.source('view/a.jsx','first\n  <button />\r\nlast');
+            if(!f || i.source('view/a.jsx','first\n  <button />\r\nlast') !== f ||
+               i.source('view/a.jsx','replaced') !== 0 || i.source('huge.jsx','z'.repeat(256*1024+1)) !== 0)
+                throw Error('source must be immutable and bounded');
+            i.begin();
+            i.row(1,0,'old-bundle',undefined,{}); // Old bundles have no fabricated source.
+            i.row(2,0,'invalid-file',undefined,{},f+1,2,3);
+            i.row(3,0,'invalid-line',undefined,{},f,7,3);
+            i.row(4,0,'valid',undefined,{},f,2,3);
+            i.end();
+        )");
+        const auto nodes = preview.inspection_tree();
+        require(nodes.size() == 4 && !nodes[0]._source && !nodes[1]._source && !nodes[2]._source && nodes[3]._source,
+                "source validation failed or legacy node gained invented source");
+        const auto *doc = preview.inspection_source(nodes[3]._source->_file);
+        require(doc && doc->line(2) == "  <button />" && !preview.inspection_source(0),
+                "embedded source reader lost the original line");
+        runtime::react_host other;
+        other.enable_inspection();
+        require(!other.inspection_source(nodes[3]._source->_file), "source leaked across preview runtimes");
+    }
+
     void verify_old_host() {
         runtime::react_host live;
         live.evaluate(R"(
@@ -162,6 +208,8 @@ int elt::test::run_js_embedding() {
     try {
         verify_failed_candidate();
         verify_old_host();
+        verify_instance_messages();
+        verify_embedded_sources();
         return 0;
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';

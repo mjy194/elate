@@ -67,3 +67,16 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
 C++ 命名：类型/函数/文件用 snake_case，数据成员用 `_name`。
 允许 `wnd`、`sz`、`req`、`opts` 这类清晰简写；保留 `client_sz` 而不是 `clnt_sz`。
 React 不改名，继续使用 `<Window>` 和 camelCase 属性。
+
+### 用户主动发起的屏幕取色
+
+`wnd::can_pick_screen_color()` 只查询后端是否具备取色能力，不抓取输入或读取像素。焦点或抓取冲突仍可能让随后由用户发起的取色失败。Viewer 在 XWayland 等不支持整屏取色的环境中不显示吸管，其他颜色编辑操作不受影响。
+
+原生 UI 可在按钮释放或键盘激活后调用 `wnd::pick_screen_color()`。不能取得本次输入时返回
+`false`；成功启动后等待一个 `event::wnd::screen_pick`。左键点击只取该位置的一个屏幕 RGB
+像素（0xRRGGBB），不会保存屏幕图像。Esc、右键、失焦或 `cancel_screen_pick()` 取消且不返回
+颜色；平台读色失败报 `unavailable`。调用者应在窗口销毁时丢弃未完成状态。能力不发布到被预览
+的 JavaScript。当前支持 Win32 普通交互桌面和原生 X11 TrueColor；不支持 Wayland/XWayland
+全桌面或受保护内容。物理采样坐标不经过预览 DPI 或逻辑单位转换。
+
+需要区分重叠的编辑会话时，把自己的非零标识传给 `pick_screen_color(request)`；完成事件的 `_request` 对应原来成功启动的请求，失败的重复启动不会覆盖它。

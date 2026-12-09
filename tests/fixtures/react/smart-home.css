@@ -1,0 +1,42 @@
+:root {
+  --ink: #1A1B23; --muted: #434655; --accent: #0037B0; --line: #C4C5D7;
+  --card: #F3F2FE; --surface: #FFFFFF; --rail: #E2E1ED; --success: #15803D;
+}
+[data-theme="away"] {
+  --ink: #E4E8F7; --muted: #B8C3DA; --accent: #B4C6FF; --line: #5B6687;
+  --card: #272E45; --surface: #181E30; --rail: #43506B; --success: #8BD5A4;
+}
+.screen { padding: 16px; gap: 24px; height: 401px; background-color: var(--surface); }
+.header { gap: 8px; height: 54px; }
+.heading { flex-grow: 1; }
+.scene { width: 71px; }
+.pill-inset { height: 15px; }
+.title { height: 30px; font-family: "Space Grotesk"; font-size: 20px; font-weight: 600; text-align: left; color: var(--ink); }
+.subtitle { height: 20px; font-family: Ubuntu; font-size: 13px; text-align: left; color: var(--muted); }
+.card, .pill { background-color: var(--card); border-color: var(--line); border-width: 1px; border-radius: 4px; }
+.pill { width: 71px; height: 24px; border-radius: 12px; color: var(--ink); font-family: Ubuntu; font-size: 11px; font-weight: 500; }
+.card { box-sizing: border-box; }
+.thermostat { padding: 16px; gap: 12px; height: 130px; }
+.device-header { gap: 8px; height: 20px; }
+.device-icon { width: 20px; height: 20px; color: var(--accent); }
+.device-heading { flex-grow: 1; height: 20px; font-family: "Space Grotesk"; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); }
+.device-subheading { width: 105px; height: 20px; font-family: "Space Mono"; font-size: 11px; text-align: right; color: var(--accent); }
+.temperature-row { gap: 8px; height: 44px; }
+.temperature { flex-grow: 1; height: 44px; font-family: "Space Grotesk"; font-size: 36px; font-weight: bold; text-align: left; color: var(--ink); }
+.temperature-note { width: 142px; height: 44px; font-family: Ubuntu; font-size: 13px; text-align: right; color: var(--muted); }
+.temperature-slider { height: 8px; color: var(--accent); background-color: var(--rail); border-radius: 4px; }
+.devices { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tile { padding: 12px; gap: 4px; height: 90px; -elate-hover-border-color: var(--accent); }
+.tile-header { gap: 6px; height: 18px; }
+.tile-icon { width: 18px; height: 18px; color: var(--accent); }
+.muted-icon { color: var(--muted); }
+.spacer { flex-grow: 1; }
+.tile-toggle { width: 38px; height: 18px; color: var(--muted); font-family: "Space Mono"; font-size: 11px; text-align: right; }
+.state-on { color: var(--success); }
+.tile-name { height: 20px; font-family: "Space Grotesk"; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); }
+.tile-detail { height: 18px; font-family: Ubuntu; font-size: 13px; text-align: left; color: var(--muted); }
+.quick-inset { height: 4px; }
+.quick { gap: 8px; height: 18px; }
+.quick-divider { height: 1px; background-color: var(--line); }
+.quick-title { height: 18px; font-family: Ubuntu; font-size: 13px; text-align: left; color: var(--muted); }
+.primary { width: 62px; height: 18px; font-family: Ubuntu; font-size: 12px; font-weight: 500; color: var(--accent); text-align: right; }

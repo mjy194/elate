@@ -185,6 +185,12 @@ namespace elt::core {
         if (prop->_kind == prop_kind::integer) {
             if (!prop_in_range(*prop, static_cast<double>(std::get<int>(value))))
                 throw std::invalid_argument("Elate property value out of range");
+        } else if (prop->_kind == prop_kind::spacing) {
+            const auto *edges = std::get_if<insets>(&value);
+            const auto e = edges ? *edges : insets::uniform(std::get<int>(value));
+            for (int side : {e._top, e._right, e._bottom, e._left})
+                if (!prop_in_range(*prop, side))
+                    throw std::invalid_argument("Elate spacing out of range");
         } else if (prop->_kind == prop_kind::number) {
             const double raw = std::get<double>(value);
             if (!std::isfinite(raw) || !prop_in_range(*prop, raw))

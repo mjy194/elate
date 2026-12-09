@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, Window } from '../../../packages/react/react_adapter.js';
+import { render, setStyleSheet, setTheme, Window } from '../../../packages/react/react_adapter.js';
 
 function Counter() {
   const [count, setCount] = useState(0);
@@ -8,11 +8,11 @@ function Counter() {
     <button key="inc" onClick={() => Promise.resolve().then(() => setCount(n => n + 1))}>+1</button>,
   ];
   // Reorder on alternating renders to verify that keyed nodes retain their native IDs.
-  return <column padding={20} gap={8}>{count % 2 ? children.reverse() : children}</column>;
+  return <column padding={count < 2 ? 20 : 12} gap={8}>{count % 2 ? children.reverse() : children}</column>;
 }
 
 render(<Window title="Elate | React Counter" decorations={globalThis.elateDemoDecorations}>
-  <Counter />
+  <Counter tone="normal" />
 </Window>);
 globalThis.unmountCounter = () => render(null);
 
@@ -50,4 +50,20 @@ function SliderReview() {
 globalThis.renderSliderReview = () => {
   globalThis.sliderReviewEvents = [];
   render(<Window><SliderReview /></Window>);
+};
+
+
+globalThis.renderCssProbe = () => {
+  setStyleSheet(`
+    :root { --accent: #2468ac; --unit: 8px; }
+    [data-theme="dark"] { --accent: #e7ab12; --unit: 12px; }
+    .header { gap: var(--unit); }
+    .grow { flex-grow: 1; height: 24px; }
+    .fixed { width: 78px; height: 24px; background-color: var(--accent); border-radius: 5px; border-width: 0px; }
+  `);
+  globalThis.darkCssProbe = () => setTheme('dark');
+  render(<row className="header">
+    <text className="grow">Flexible title</text>
+    <button className="fixed">Mode</button>
+  </row>);
 };

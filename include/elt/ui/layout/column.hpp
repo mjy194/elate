@@ -11,13 +11,17 @@ namespace elt::ui {
                 return true;
             }
 
-            bool set_padding(int padding) noexcept;
+            bool focusable() const noexcept override {
+                return _focusable;
+            }
+
+            bool accepts_pointer() const noexcept override {
+                return _focusable;
+            }
+
+            bool set_focusable(bool) noexcept;
             bool set_gap(int gap) noexcept;
             bool set_spacing(int padding, int gap) noexcept;
-
-            int padding() const noexcept {
-                return _padding;
-            }
 
             int gap() const noexcept {
                 return _gap;
@@ -28,8 +32,8 @@ namespace elt::ui {
             void arrange(elt::rect, layout::children &) const override;
 
         private:
-            int _padding{};
             int _gap{};
+            bool _focusable{};
     };
 
 }  // namespace elt::ui
