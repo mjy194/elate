@@ -175,6 +175,11 @@ namespace {
             if (re.exec('clock:42')?.[2] !== '42') throw Error('RegExp bytecode');
             const r = Math.random();
             if (!(r >= 0 && r < 1)) throw Error('invalid initial random state');
+            if (Infinity !== Number.POSITIVE_INFINITY || -Infinity !== Number.NEGATIVE_INFINITY ||
+                Number(' +Infinity ') !== Infinity || Number(' -Infinity ') !== -Infinity ||
+                parseFloat('+Infinity suffix') !== Infinity || parseFloat('-Infinity suffix') !== -Infinity ||
+                Math.min() !== Infinity || Math.max() !== -Infinity)
+                throw Error('incorrect signed infinity');
 
             // Exercise conversions between borrowed and owned JS values across VM/host paths.
             class Branded {

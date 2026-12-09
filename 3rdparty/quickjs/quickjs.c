@@ -12776,6 +12776,13 @@ static JSValue JS_CompactBigInt(JSContext *ctx, JSBigInt *p)
 /* accept -0x1 */
 #define ATOD_ACCEPT_PREFIX_AFTER_SIGN (1 << 10)
 
+/* Some C libraries implement INFINITY with floating-point overflow. */
+static inline double js_signed_infinity(BOOL negative)
+{
+    return uint64_as_float64(negative ? UINT64_C(0xfff0000000000000)
+                                      : UINT64_C(0x7ff0000000000000));
+}
+
 /* return an exception in case of memory error. Return JS_NAN if
    invalid syntax */
 /* XXX: directly use js_atod() */
@@ -12847,10 +12854,7 @@ static JSValue js_atof(JSContext *ctx, const char *str, const char **pp,
         if (!(flags & ATOD_INT_ONLY) &&
             (atod_type == ATOD_TYPE_FLOAT64) &&
             strstart(p, "Infinity", &p)) {
-            double d = 1.0 / 0.0;
-            if (is_neg)
-                d = -d;
-            val = JS_NewFloat64(ctx, d);
+            val = JS_NewFloat64(ctx, js_signed_infinity(is_neg));
             goto done;
         }
     }
@@ -23305,9 +23309,7 @@ static int json_parse_number(JSParseState *s, const uint8_t **pp)
     if (!is_digit(*p)) {
         if (s->ext_json) {
             if (strstart((const char *)p, "Infinity", (const char **)&p)) {
-                d = 1.0 / 0.0;
-                if (*p_start == '-')
-                    d = -d;
+                d = js_signed_infinity(*p_start == '-');
                 goto done;
             } else if (strstart((const char *)p, "NaN", (const char **)&p)) {
                 d = NAN;
@@ -46750,7 +46752,7 @@ static JSValue js_math_min_max(JSContext *ctx, JSValueConst this_val,
     uint32_t tag;
 
     if (unlikely(argc == 0)) {
-        return __JS_NewFloat64(ctx, is_max ? -1.0 / 0.0 : 1.0 / 0.0);
+        return __JS_NewFloat64(ctx, js_signed_infinity(is_max));
     }
 
     tag = JS_VALUE_GET_TAG(argv[0]);
@@ -54808,7 +54810,7 @@ static const JSCFunctionListEntry js_global_funcs[] = {
     JS_CFUNC_MAGIC_DEF("encodeURIComponent", 1, js_global_encodeURI, 1 ),
     JS_CFUNC_DEF("escape", 1, js_global_escape ),
     JS_CFUNC_DEF("unescape", 1, js_global_unescape ),
-    JS_PROP_DOUBLE_DEF("Infinity", 1.0 / 0.0, 0 ),
+    JS_PROP_DOUBLE_DEF("Infinity", INFINITY, 0 ),
     JS_PROP_DOUBLE_DEF("NaN", NAN, 0 ),
     JS_PROP_UNDEFINED_DEF("undefined", 0 ),
     JS_PROP_STRING_DEF("[Symbol.toStringTag]", "global", JS_PROP_CONFIGURABLE ),
