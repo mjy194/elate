@@ -167,6 +167,17 @@ namespace {
         const auto now = duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
         host.evaluate("if (Math.abs(Date.now() - " + std::to_string(now) +
                       ") > 120000) throw Error('JS wall clock is not Unix milliseconds');");
+        // The Viewer bootstraps its global script once and uses the closures on later draws.
+        host.evaluate(R"(
+            let frame = 0;
+            const step = 2;
+            function makeNext() { return () => frame += step; }
+            globalThis.nextFrame = makeNext();
+        )");
+        host.evaluate(R"(
+            if (nextFrame() !== 2 || nextFrame() !== 4 || frame !== 4)
+                throw Error('global closure did not preserve its kind or capture');
+        )");
         host.evaluate(R"(
             const n = (1n<<104n)+17n;
             const q = 209097006223213097154095374082n;
