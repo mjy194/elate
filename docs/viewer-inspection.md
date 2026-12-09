@@ -7,7 +7,7 @@ Elements 显示已提交的 React 组件和实际原生控件，点击预览选�
 Esc/返回回到原树和选择。没有源码数据时显示“无 JSX 源码位置”，不会按名字猜。
 
 ```sh
-# 或直接用 eltviewer path/to/App.jsx；保存入口或依赖会自动重建
+# 安装可选开发包后可直接用 eltviewer path/to/App.jsx；保存会自动重建
 node tools/eltviewer/bundle.mjs path/to/App.jsx preview.js
 # 包含入口目录之外、同一项目内的 JSX/TSX，请显式指定项目根
 node tools/eltviewer/bundle.mjs src/pages/App.jsx preview.js --source-root ./src

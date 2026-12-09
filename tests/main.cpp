@@ -30,6 +30,10 @@ int main(int argc, char **argv) {
     if (argc == 2 && std::string_view(argv[1]) == "elate.x11.screen_pick")
         return elt::test::desktop::run_screen_pick();
 #endif
+#ifdef ELATE_TEST_JSX_COMPILER
+    if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.jsx_compiler")
+        return elt::test::run_jsx_compiler();
+#endif
 #ifdef ELATE_TEST_REACT
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.cascade")
         return elt::test::run_cascade(argv[2]);

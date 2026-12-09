@@ -1,6 +1,15 @@
 add_executable(eltviewer main.cpp viewer.cpp file_dialog.cpp jsx_builder.cpp)
-target_link_libraries(eltviewer PRIVATE Elate::elt)
-configure_file(jsx_tool_path.hpp.in jsx_tool_path.hpp @ONLY)
+target_link_libraries(eltviewer PRIVATE Elate::elt ${CMAKE_DL_LIBS})
+set(ELATE_VIEWER_STAGE_COMPILER "" CACHE PATH "Optional prebuilt JSX compiler pack to stage next to eltviewer")
+if(ELATE_VIEWER_STAGE_COMPILER)
+    if(NOT EXISTS "${ELATE_VIEWER_STAGE_COMPILER}/renderer/react_adapter.js")
+        message(FATAL_ERROR "ELATE_VIEWER_STAGE_COMPILER must point to a built JSX compiler pack")
+    endif()
+    add_custom_target(eltviewer_compiler_pack ALL
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${ELATE_VIEWER_STAGE_COMPILER}"
+                "$<TARGET_FILE_DIR:eltviewer>/jsx-compiler"
+        DEPENDS eltviewer VERBATIM)
+endif()
 
 if(WIN32)
     target_compile_definitions(eltviewer PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)

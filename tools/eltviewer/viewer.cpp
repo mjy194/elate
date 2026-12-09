@@ -452,7 +452,7 @@ namespace elt::viewer {
                 using clock = std::chrono::steady_clock;
 
                 void update_jsx() {
-                    if ((!_jsx || (!_jsx->active() && !_jsx_pending)) || clock::now() < _jsx_poll)
+                    if ((!_jsx || (!_jsx->needs_poll() && !_jsx_pending)) || clock::now() < _jsx_poll)
                         return;
                     using namespace std::chrono_literals;
                     _jsx_poll = clock::now() + 50ms;
@@ -472,7 +472,8 @@ namespace elt::viewer {
                         if (_jsx_pending->committing())
                             throw std::runtime_error("Bundle left a React commit open");
                         const auto *root = _jsx_pending->uitree().inspect(_jsx_pending->root());
-                        if (root && !root->_children.empty()) {
+                        // A real React commit can deliberately have no native children.
+                        if (_jsx_pending->has_inspection_tree() || (root && !root->_children.empty())) {
                             activate_preview(std::move(_jsx_pending));
                         } else if (!_jsx_pending->next_task_delay() || clock::now() >= _jsx_mount_deadline) {
                             throw std::runtime_error(
@@ -487,7 +488,7 @@ namespace elt::viewer {
                 std::optional<std::chrono::milliseconds> delay() const {
                     using namespace std::chrono;
                     auto delay = _host && !_failed ? _host->next_task_delay() : std::nullopt;
-                    if ((_jsx && _jsx->active()) || _jsx_pending) {
+                    if ((_jsx && _jsx->needs_poll()) || _jsx_pending) {
                         const auto poll = std::max(milliseconds::zero(), ceil<milliseconds>(_jsx_poll - clock::now()));
                         if (!delay || poll < *delay)
                             delay = poll;

@@ -1,335 +1,257 @@
 #include "jsx_builder.hpp"
 
-#include <array>
-#include <cerrno>
-#include <charconv>
-#include <cstdint>
+#include <chrono>
+#include <condition_variable>
 #include <cstdlib>
-#include <fstream>
-#include <random>
+#include <mutex>
 #include <stdexcept>
 #include <string_view>
-#include <system_error>
 #include <thread>
 #include <utility>
+
+#include "compiler/abi.h"
 
 #ifdef _WIN32
 #include <windows.h>
 #else
-#include <signal.h>
-#include <spawn.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-extern char **environ;
+#include <dlfcn.h>
 #endif
-
-#include "jsx_tool_path.hpp"
 
 namespace elt::viewer {
     namespace {
         namespace fs = std::filesystem;
-        constexpr std::streamoff bundle_limit = 16 * 1024 * 1024;
-        using native_string = fs::path::string_type;
-        using native_view = std::basic_string_view<fs::path::value_type>;
+        constexpr std::size_t result_limit = 16 * 1024 * 1024;
 
+        fs::path compiler_dir() {
 #ifdef _WIN32
-        native_string environment_value(const wchar_t *name) {
-            const auto size = GetEnvironmentVariableW(name, nullptr, 0);
-            if (!size)
-                return {};
-            native_string value(size, L'\0');
-            const auto n = GetEnvironmentVariableW(name, value.data(), size);
-            if (n >= size)
-                return {};
-            value.resize(n);
-            return value;
-        }
-
-        constexpr auto node_variable = L"ELATE_VIEWER_NODE";
-        constexpr auto dev_root_variable = L"ELATE_VIEWER_DEV_ROOT";
-        constexpr auto opts_variable = L"NODE_OPTIONS";
-        constexpr auto path_variable = L"PATH";
-        constexpr auto path_delimiter = L';';
-        constexpr auto node_filename = L"node.exe";
-#else
-        native_string environment_value(const char *name) {
-            const auto *value = std::getenv(name);
-            return value ? native_string(value) : native_string{};
-        }
-
-        constexpr auto node_variable = "ELATE_VIEWER_NODE";
-        constexpr auto dev_root_variable = "ELATE_VIEWER_DEV_ROOT";
-        constexpr auto opts_variable = "NODE_OPTIONS";
-        constexpr auto path_variable = "PATH";
-        constexpr auto path_delimiter = ':';
-        constexpr auto node_filename = "node";
-#endif
-
-        bool executable(const fs::path &path) {
-            if (!path.is_absolute() || !fs::is_regular_file(path))
-                return false;
-#ifdef _WIN32
-            return _wcsicmp(path.extension().c_str(), L".exe") == 0;
-#else
-            return ::access(path.c_str(), X_OK) == 0;
-#endif
-        }
-
-        fs::path node_path() {
-            if (const fs::path configured{environment_value(node_variable)}; !configured.empty()) {
-                if (!executable(configured))
-                    throw std::runtime_error("ELATE_VIEWER_NODE must be the absolute path to Node.js");
-                return configured;
+            std::wstring path(32768, L'\0');
+            const auto count =
+                GetEnvironmentVariableW(L"ELATE_VIEWER_COMPILER_DIR", path.data(), static_cast<DWORD>(path.size()));
+            if (count >= path.size())
+                throw std::runtime_error("ELATE_VIEWER_COMPILER_DIR is too long");
+            if (count) {
+                path.resize(count);
+                return path;
             }
-            const auto paths = environment_value(path_variable);
-            native_view remaining(paths);
-            while (!remaining.empty()) {
-                const auto stop = remaining.find(path_delimiter);
-                auto part = remaining.substr(0, stop);
-                if (part.size() >= 2 && part.front() == '"' && part.back() == '"')
-                    part = part.substr(1, part.size() - 2);
-                if (const fs::path base{part}; base.is_absolute()) {
-                    const auto node = base / node_filename;
-                    if (executable(node))
-                        return node;
+            const auto size = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+            if (!size || size == path.size())
+                throw std::runtime_error("Cannot locate eltviewer");
+            path.resize(size);
+            return fs::path(path).parent_path() / "jsx-compiler";
+#else
+            if (const auto *path = std::getenv("ELATE_VIEWER_COMPILER_DIR"); path && *path)
+                return path;
+            return fs::read_symlink("/proc/self/exe").parent_path() / "jsx-compiler";
+#endif
+        }
+
+        std::string utf8_path(const fs::path &path) {
+            const auto encoded = path.u8string();
+            return std::string(reinterpret_cast<const char *>(encoded.data()), encoded.size());
+        }
+
+        class compiler_api {
+            public:
+                explicit compiler_api(const fs::path &directory) : _renderer(directory / "renderer") {
+#ifdef _WIN32
+                    const auto path = directory / "elate_jsx_compiler.dll";
+#else
+                    const auto path = directory / "libelate_jsx_compiler.so";
+#endif
+                    if (!directory.is_absolute())
+                        throw std::runtime_error("ELATE_VIEWER_COMPILER_DIR must be an absolute path");
+                    if (!fs::is_regular_file(path) || !fs::is_regular_file(_renderer / "react_adapter.js"))
+                        throw std::runtime_error(
+                            "JSX compiler pack missing. Install it beside eltviewer as jsx-compiler"
+                            " or set ELATE_VIEWER_COMPILER_DIR. JS bundles still open without it.");
+#ifdef _WIN32
+                    _library = LoadLibraryExW(path.c_str(), nullptr,
+                                              LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+                    if (!_library)
+                        throw std::runtime_error("Could not load the JSX compiler DLL (Win32 error " +
+                                                 std::to_string(GetLastError()) + ")");
+#else
+                    _library = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+                    if (!_library)
+                        throw std::runtime_error(dlerror());
+#endif
+                    try {
+                        if (symbol<decltype(&elt_compiler_abi)>("elt_compiler_abi")() != ELT_COMPILER_ABI)
+                            throw std::runtime_error("JSX compiler pack ABI does not match this Viewer");
+                        _create = symbol<decltype(_create)>("elt_compiler_create");
+                        _watch = symbol<decltype(_watch)>("elt_compiler_watch");
+                        _rebuild = symbol<decltype(_rebuild)>("elt_compiler_rebuild");
+                        _take = symbol<decltype(_take)>("elt_compiler_take");
+                        _destroy = symbol<decltype(_destroy)>("elt_compiler_destroy");
+                        _free = symbol<decltype(_free)>("elt_compiler_free");
+                    } catch (const std::exception &e) {
+                        _incompatible = e.what();
+                    }
                 }
-                if (stop == native_view::npos)
-                    break;
-                remaining.remove_prefix(stop + 1);
-            }
-            throw std::runtime_error("Opening JSX requires Node.js on PATH or ELATE_VIEWER_NODE");
-        }
 
-        fs::path helper_path() {
-            fs::path root{environment_value(dev_root_variable)};
-            if (root.empty())
-                root = fs::path{jsx_dev_root};
-            const auto helper = root / "tools" / "eltviewer" / "jsx_watch.mjs";
-            if (!helper.is_absolute() || !fs::is_regular_file(helper))
-                throw std::runtime_error(
-                    "JSX helper unavailable; set ELATE_VIEWER_DEV_ROOT to the trusted Elate checkout");
-            return helper;
-        }
+                // Keep Go's runtime loaded for the process lifetime, including after the last context.
+                fs::path _renderer;
+                std::string _incompatible;
+                decltype(&elt_compiler_create) _create{};
+                decltype(&elt_compiler_watch) _watch{};
+                decltype(&elt_compiler_rebuild) _rebuild{};
+                decltype(&elt_compiler_take) _take{};
+                decltype(&elt_compiler_destroy) _destroy{};
+                decltype(&elt_compiler_free) _free{};
 
-        fs::path make_channel() {
+            private:
+                template <typename function>
+                function symbol(const char *name) {
 #ifdef _WIN32
-            std::random_device random;
-            for (int attempt = 0; attempt != 16; ++attempt) {
-                const auto name = "elate-jsx-" + std::to_string(random()) + "-" + std::to_string(random());
-                auto path = fs::temp_directory_path() / name;
-                if (fs::create_directory(path))
-                    return path;
-            }
+                    const auto result = GetProcAddress(_library, name);
 #else
-            auto name = (fs::temp_directory_path() / "elate-jsx-XXXXXX").native();
-            if (const auto *dir = ::mkdtemp(name.data()))
-                return fs::path(dir);
+                    const auto result = dlsym(_library, name);
 #endif
-            throw std::runtime_error("Could not create the private JSX result directory");
+                    if (!result)
+                        throw std::runtime_error(std::string("Invalid JSX compiler pack: missing ") + name);
+                    return reinterpret_cast<function>(result);
+                }
+#ifdef _WIN32
+                HMODULE _library{};
+#else
+                void *_library{};
+#endif
+        };
+
+        const compiler_api &installed_compiler() {
+            // Load only on the first JSX use; a missing pack can be installed and retried with F5.
+            // The process-lifetime handle also outlives any worker finishing shutdown.
+            static const auto *compiler = new compiler_api(compiler_dir().lexically_normal());
+            if (!compiler->_incompatible.empty())
+                throw std::runtime_error(compiler->_incompatible);
+            return *compiler;
         }
 
-#ifdef _WIN32
-        // Microsoft argv escaping, including spaces, quotes, and backslashes before a quote.
-        std::wstring quote_arg(std::wstring_view arg) {
-            std::wstring quoted{L"\""};
-            std::size_t slashes = 0;
-            for (const auto ch : arg) {
-                if (ch == L'\\') {
-                    ++slashes;
-                    continue;
+        struct compiler_buffer {
+                const compiler_api &_api;
+                elt_compiler_buffer _raw{};
+
+                ~compiler_buffer() {
+                    _api._free(&_raw);
                 }
-                quoted.append(ch == L'"' ? slashes * 2 + 1 : slashes, L'\\');
-                slashes = 0;
-                quoted += ch;
-            }
-            quoted.append(slashes * 2, L'\\');
-            return quoted + L'"';
-        }
-#endif
+
+                std::string read(std::string_view fallback = {}) const {
+                    if (!_raw.data || !_raw.length)
+                        return std::string(fallback);
+                    if (_raw.length > result_limit)
+                        throw std::runtime_error("Invalid JSX compiler result size");
+                    return std::string(_raw.data, _raw.length);
+                }
+        };
+
+        struct compiler_context {
+                const compiler_api &_api;
+                elt_compiler _id{};
+
+                ~compiler_context() {
+                    if (_id)
+                        _api._destroy(_id);
+                }
+        };
     }  // namespace
 
     struct jsx_builder::impl {
-            fs::path _channel;
-            std::uint64_t _sequence{};
-            bool _exited{}, _last_error{};
-#ifdef _WIN32
-            HANDLE _process{}, _job{};
-#else
-            pid_t _pid{-1};
-#endif
+            std::mutex _mutex;
+            std::condition_variable _wake;
+            std::optional<jsx_result> _latest;
+            bool _stop{}, _rebuild{}, _running = true;
 
-            ~impl() {
-#ifdef _WIN32
-                if (_job)
-                    CloseHandle(_job);  // Kills Node and its esbuild subprocess.
-                if (_process) {
-                    TerminateProcess(_process, 1);
-                    CloseHandle(_process);
-                }
-#else
-                if (_pid > 0) {
-                    const auto pid = _pid;
-                    ::kill(-pid, SIGKILL);  // Only the dedicated builder process group.
-                    if (::waitpid(pid, nullptr, WNOHANG) == 0) {
-                        const auto reap = [pid] {
-                            while (::waitpid(pid, nullptr, 0) < 0 && errno == EINTR) {}
-                        };
-                        try {
-                            std::thread(reap).detach();
-                        } catch (const std::system_error &) {
-                            reap();  // The process was already sent SIGKILL.
-                        }
+            void run(const fs::path &source) {
+                try {
+                    const auto &api = installed_compiler();
+                    compiler_context context{api};
+                    compiler_buffer diagnostic{api};
+                    auto input = utf8_path(source);
+                    auto renderer = utf8_path(api._renderer);
+                    if (api._create(input.data(), input.size(), renderer.data(), renderer.size(), &context._id,
+                                    &diagnostic._raw) != ELT_COMPILER_OK ||
+                        !context._id)
+                        throw std::runtime_error(diagnostic.read("Could not create JSX compiler context"));
+                    {
+                        std::lock_guard lock(_mutex);
+                        if (_stop)
+                            return;
                     }
-                }
-#endif
-                if (!_channel.empty()) {
-                    std::error_code error;
-                    fs::remove_all(_channel, error);
-                }
-            }
+                    api._free(&diagnostic._raw);
+                    if (api._watch(context._id, &diagnostic._raw) != ELT_COMPILER_OK)
+                        throw std::runtime_error(diagnostic.read("Could not watch JSX dependencies"));
 
-            void launch(const fs::path &source) {
-                const auto node = node_path();
-                const auto helper = helper_path();
-                if (!environment_value(opts_variable).empty())
-                    throw std::runtime_error("Unset NODE_OPTIONS before opening JSX in the Viewer");
-                _channel = make_channel();
-                const std::array args{node.native(), helper.native(), fs::absolute(source).native(), _channel.native()};
-#ifdef _WIN32
-                std::wstring command;
-                for (const auto &arg : args) {
-                    if (!command.empty())
-                        command += L' ';
-                    command += quote_arg(arg);
+                    using namespace std::chrono_literals;
+                    while (true) {
+                        std::unique_lock lock(_mutex);
+                        if (_stop)
+                            break;
+                        const auto request = std::exchange(_rebuild, false);
+                        lock.unlock();
+                        if (request && api._rebuild(context._id) != ELT_COMPILER_OK)
+                            throw std::runtime_error("Could not request JSX rebuild");
+                        compiler_buffer buffer{api};
+                        int kind{};
+                        const auto status = api._take(context._id, &kind, &buffer._raw);
+                        if (status != ELT_COMPILER_OK && status != ELT_COMPILER_EMPTY)
+                            throw std::runtime_error(buffer.read("Could not receive JSX compiler result"));
+                        std::optional<jsx_result> update;
+                        if (status == ELT_COMPILER_OK) {
+                            if (kind != ELT_COMPILER_BUNDLE && kind != ELT_COMPILER_DIAGNOSTIC)
+                                throw std::runtime_error("Invalid JSX compiler result");
+                            update.emplace(jsx_result{kind == ELT_COMPILER_BUNDLE, buffer.read()});
+                        }
+                        lock.lock();
+                        if (update && !_stop && !_rebuild)
+                            _latest = std::move(update);
+                        _wake.wait_for(lock, 30ms, [this] {
+                            return _stop || _rebuild;
+                        });
+                    }
+                } catch (const std::exception &e) {
+                    std::lock_guard lock(_mutex);
+                    if (!_stop)
+                        _latest = jsx_result{false, e.what()};
                 }
-                _job = CreateJobObjectW(nullptr, nullptr);
-                if (!_job)
-                    throw std::system_error(static_cast<int>(GetLastError()), std::system_category(), "Create JSX job");
-                JOBOBJECT_EXTENDED_LIMIT_INFORMATION limit{};
-                limit.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-                if (!SetInformationJobObject(_job, JobObjectExtendedLimitInformation, &limit, sizeof(limit)))
-                    throw std::system_error(static_cast<int>(GetLastError()), std::system_category(),
-                                            "Protect JSX job");
-                STARTUPINFOW info{};
-                info.cb = sizeof(info);
-                PROCESS_INFORMATION child{};
-                if (!CreateProcessW(node.c_str(), command.data(), nullptr, nullptr, FALSE,
-                                    CREATE_NO_WINDOW | CREATE_SUSPENDED, nullptr, nullptr, &info, &child))
-                    throw std::system_error(static_cast<int>(GetLastError()), std::system_category(),
-                                            "Start JSX builder");
-                _process = child.hProcess;
-                if (!AssignProcessToJobObject(_job, _process)) {
-                    const auto error = GetLastError();
-                    CloseHandle(child.hThread);
-                    throw std::system_error(static_cast<int>(error), std::system_category(),
-                                            "Attach JSX builder to job");
-                }
-                const auto resumed = ResumeThread(child.hThread);
-                const auto error = GetLastError();
-                CloseHandle(child.hThread);
-                if (resumed == static_cast<DWORD>(-1))
-                    throw std::system_error(static_cast<int>(error), std::system_category(), "Start JSX builder");
-#else
-                std::array<char *, 5> argv{};
-                for (std::size_t i = 0; i != args.size(); ++i)
-                    argv[i] = const_cast<char *>(args[i].c_str());
-                posix_spawnattr_t attributes;
-                auto error = posix_spawnattr_init(&attributes);
-                if (error)
-                    throw std::system_error(error, std::generic_category(), "Prepare JSX builder");
-                error = posix_spawnattr_setpgroup(&attributes, 0);
-                if (!error)
-                    error = posix_spawnattr_setflags(&attributes, POSIX_SPAWN_SETPGROUP);
-                if (!error)
-                    error = posix_spawn(&_pid, node.c_str(), nullptr, &attributes, argv.data(), environ);
-                posix_spawnattr_destroy(&attributes);
-                if (error) {
-                    _pid = -1;
-                    throw std::system_error(error, std::generic_category(), "Start JSX builder");
-                }
-#endif
-            }
-
-            std::optional<jsx_result> read_result() {
-                std::ifstream file(_channel / "result", std::ios::binary | std::ios::ate);
-                if (!file)
-                    return std::nullopt;
-                const auto size = file.tellg();
-                file.seekg(0);
-                std::array<char, 64> header{};
-                if (!file.getline(header.data(), static_cast<std::streamsize>(header.size())))
-                    return std::nullopt;
-                const std::string_view line{header.data()};
-                const auto split = line.find(' ');
-                if (split == line.npos)
-                    return std::nullopt;
-                std::uint64_t sequence{};
-                const auto [end, error] = std::from_chars(line.data(), line.data() + split, sequence);
-                if (error != std::errc{} || end != line.data() + split || sequence <= _sequence)
-                    return std::nullopt;
-                const auto type = line.substr(split + 1);
-                const auto start = file.tellg();
-                const auto count = size - start;
-                if ((type != "bundle" && type != "error") || start < 0 || count < 0 || count > bundle_limit) {
-                    _sequence = sequence;
-                    _last_error = true;
-                    return jsx_result{false, "Invalid JSX builder result"};
-                }
-                std::string body(static_cast<std::size_t>(count), '\0');
-                if (count && !file.read(body.data(), count))
-                    return std::nullopt;
-                _sequence = sequence;
-                _last_error = type == "error";
-                return jsx_result{!_last_error, std::move(body)};
-            }
-
-            std::optional<jsx_result> poll() {
-                if (_exited)
-                    return std::nullopt;
-                if (auto current = read_result())
-                    return current;
-#ifdef _WIN32
-                if (WaitForSingleObject(_process, 0) != WAIT_OBJECT_0)
-                    return std::nullopt;
-                if (_job) {
-                    CloseHandle(_job);
-                    _job = nullptr;
-                }
-#else
-                const auto result = ::waitpid(_pid, nullptr, WNOHANG);
-                if (result == 0 || (result < 0 && errno == EINTR))
-                    return std::nullopt;
-                _pid = -1;
-#endif
-                _exited = true;
-                // A startup failure can publish its diagnostic just before the child exits.
-                if (auto current = read_result())
-                    return current;
-                if (_last_error)
-                    return std::nullopt;
-                return jsx_result{false, "JSX builder stopped; press F5 to restart"};
+                std::lock_guard lock(_mutex);
+                _running = false;
             }
     };
 
-    jsx_builder::jsx_builder(const fs::path &source) : _impl(std::make_unique<impl>()) {
-        _impl->launch(source);
+    jsx_builder::jsx_builder(const fs::path &source) : _impl(std::make_shared<impl>()) {
+        // The worker owns only shared state and its absolute entry, never a Viewer or HWND.
+        // A selection change signals cancellation without waiting for Go while drawing.
+        std::thread([owner = _impl, path = fs::absolute(source)] {
+            owner->run(path);
+        }).detach();
     }
 
-    jsx_builder::~jsx_builder() = default;
+    jsx_builder::~jsx_builder() {
+        std::lock_guard lock(_impl->_mutex);
+        _impl->_stop = true;
+        _impl->_wake.notify_one();
+    }
 
     std::optional<jsx_result> jsx_builder::poll() {
-        return _impl->poll();
+        std::lock_guard lock(_impl->_mutex);
+        return std::exchange(_impl->_latest, std::nullopt);
     }
 
     bool jsx_builder::active() const {
-        return !_impl->_exited;
+        std::lock_guard lock(_impl->_mutex);
+        return _impl->_running;
+    }
+
+    bool jsx_builder::needs_poll() const {
+        std::lock_guard lock(_impl->_mutex);
+        return _impl->_running || _impl->_latest.has_value();
     }
 
     void jsx_builder::rebuild() {
-        std::ofstream request(_impl->_channel / "rebuild");
-        if (!request)
-            throw std::runtime_error("Could not request JSX rebuild");
+        std::lock_guard lock(_impl->_mutex);
+        _impl->_latest.reset();
+        _impl->_rebuild = true;
+        _impl->_wake.notify_one();
     }
 
     bool is_jsx_source(const fs::path &path) {

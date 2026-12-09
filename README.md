@@ -27,21 +27,15 @@ cmake -S . -B build-viewer
 cmake --build build-viewer
 ```
 
-打开已打包的 `.js` 不需要 Node、npm 或源码构建工具。要直接打开 `.jsx`，先给 Elate 源码目录安装锁定的开发依赖：
+打开已打包的 `.js` 不需要 Node、Go 或编译器包，旧 bundle 加载行为不变。直接打开 `.jsx` 时，把可选开发包 `jsx-compiler/` 放到 Viewer 可执行文件旁：
 
 ```sh
-npm --prefix packages/react ci --ignore-scripts
 ./build-viewer/tools/eltviewer/eltviewer path/to/app.jsx
 ```
 
-也可以用 **Ctrl+O** 选择文件。Viewer 用本地 esbuild 在后台持续增量构建，保存入口或依赖后自动更新；编译、运行或挂载失败会保留上次成功的预览。不会执行项目自带的构建脚本，不需要服务器，也不保留 React Hooks 状态。Node.js 18+ 通过 PATH 或绝对路径 `ELATE_VIEWER_NODE` 查找；二进制脱离构建时的源码目录使用时，把 `ELATE_VIEWER_DEV_ROOT` 指向可信的 Elate checkout。两项设置都只影响 JSX。
+也可以用 **Ctrl+O**。Viewer 在后台线程直接调用包内 esbuild API，不启动 Node、esbuild CLI 或编译助手。保存入口或相关文件会用同一上下文增量重建；错误保留上次成功画面，修复后自动恢复。切换文件会撤销旧上下文。重载不保留 React Hooks 状态。开发包可以用绝对路径 `ELATE_VIEWER_COMPILER_DIR` 覆盖；仅加载可信来源的包。
 
-要生成无需开发工具的独立 bundle，可用：
-
-```sh
-node tools/eltviewer/bundle.mjs path/to/app.jsx app.js
-./build-viewer/tools/eltviewer/eltviewer app.js
-```
+[制作可选 JSX 开发包和使用独立 esbuild CLI](docs/viewer-compiler.md)。默认 CMake 不构建或下载开发包。使用 `-DELATE_VIEWER_STAGE_COMPILER=/path/to/pack` 可将已经构建的开发包放到 Viewer 旁。预览部署仍可以只发独立 `.js` bundle。
 
 JSX 中可以从 `elate/react` 导入 `render` 和 `Window`。例如：
 

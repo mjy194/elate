@@ -15,6 +15,7 @@ namespace elt::test {
     int run_typed_event();
     int run_geom();
     int run_js_embedding();
+    int run_jsx_compiler();
     int run_cascade(const char *path);
     int run_smart_box(const char *path);
     int run_color_picker(const char *path);
