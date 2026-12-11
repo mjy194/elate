@@ -1,4 +1,4 @@
-// Only tools/eltviewer/bundle.mjs selects this JSX factory. Production React and the
+// The Elate compiler supplies this JSX factory. Production React and the
 // reconciler remain production builds; the compiler supplies a location for each JSX call.
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { linkSource } from './inspect_source.js';

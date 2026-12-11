@@ -4,6 +4,6 @@
 #include <optional>
 
 namespace elt::viewer {
-    // Returns no path on cancel. The Linux backend uses an installed desktop chooser.
-    std::optional<std::filesystem::path> pick_bundle();
+    // Returns no path on cancel. Linux uses an in-process X11 picker.
+    std::optional<std::filesystem::path> pick_bundle(const std::filesystem::path &current);
 }  // namespace elt::viewer

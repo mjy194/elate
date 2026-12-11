@@ -4,7 +4,7 @@
 #include <string_view>
 
 namespace elt::viewer {
-    // esbuild reports one-based UTF-16 columns. Slice only at actual UTF-8 code point boundaries.
+    // The source registry uses one-based UTF-16 columns. Slice only at actual UTF-8 code point boundaries.
     inline std::string_view source_slice(std::string_view text, int skip, int width) {
         std::size_t pos{};
         const auto advance = [&](int columns) {

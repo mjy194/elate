@@ -3,6 +3,12 @@
 
 #include "suite.hpp"
 
+#ifdef ELATE_TEST_X11_VIEWER_OPEN
+namespace elt::test::desktop {
+    int run_viewer_open(const char *viewer);
+}
+#endif
+
 #ifdef ELATE_TEST_X11_PICK
 namespace elt::test::desktop {
     int run_screen_pick();
@@ -26,6 +32,10 @@ namespace {
 }  // namespace
 
 int main(int argc, char **argv) {
+#ifdef ELATE_TEST_X11_VIEWER_OPEN
+    if (argc == 3 && std::string_view(argv[1]) == "elate.x11.viewer_open")
+        return elt::test::desktop::run_viewer_open(argv[2]);
+#endif
 #ifdef ELATE_TEST_X11_PICK
     if (argc == 2 && std::string_view(argv[1]) == "elate.x11.screen_pick")
         return elt::test::desktop::run_screen_pick();
@@ -35,6 +45,8 @@ int main(int argc, char **argv) {
         return elt::test::run_jsx_compiler();
 #endif
 #ifdef ELATE_TEST_REACT
+    if (argc == 3 && std::string_view(argv[1]) == "elate.build.verify_script")
+        return elt::test::run_standard_bundle(argv[2]);
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.cascade")
         return elt::test::run_cascade(argv[2]);
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.smart_box")

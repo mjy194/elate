@@ -1,6 +1,7 @@
 #pragma once
 
 #include <chrono>
+#include <elt/build/bundle.hpp>
 #include <elt/core/uitree.hpp>
 #include <elt/runtime/react_source.hpp>
 #include <elt/ui/ctrl_scene.hpp>
@@ -50,6 +51,7 @@ namespace elt::runtime {
             core::node_id root() const;
             ui::ctrl_scene &controls();
             void evaluate(std::string_view trusted_script);
+            void evaluate_modules(build::mod_graph trusted_modules);
             // The V1 host has one native window; creation-only options then become immutable.
             ui::wnd_decor take_window_decor();
             std::string_view window_title() const noexcept;

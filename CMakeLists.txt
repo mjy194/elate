@@ -1,11 +1,12 @@
 cmake_minimum_required(VERSION 3.18.6)
-project(Elate VERSION 0.1.0 LANGUAGES CXX)
+project(Elate VERSION 0.1.0 LANGUAGES C CXX)
 
 option(BUILD_SHARED_LIBS "Build libelt as a shared library" OFF)
 option(ELATE_BUILD_VIEWER "Build the native React Elements inspector" ON)
 option(ELATE_ENABLE_REACT "Build the QuickJS host (default: enabled for eltviewer)" "${ELATE_BUILD_VIEWER}")
 option(BUILD_TESTING "Build and register Elate tests" OFF)
 option(ELATE_STRICT_NAMING "Fail the C++ build on clang-tidy naming violations" OFF)
+set(ELATE_HOST_ELT "" CACHE FILEPATH "Native elt CLI for generating assets when cross-compiling")
 
 # Viewer source strings are UTF-8 regardless of the Windows user's code page.
 if(MSVC)
@@ -101,11 +102,15 @@ if(elate_has_desktop)
     target_sources(elt PRIVATE src/runtime/desktop.cpp src/runtime/wnd_scene.cpp)
 endif()
 
+# The bundler validates JS with the vendored compiler only; the React host is optional.
+add_subdirectory(3rdparty/quickjs)
+target_sources(elt PRIVATE src/runtime/js/engine.cpp)
+target_link_libraries(elt PRIVATE elate_quickjs)
+add_subdirectory(src/compiler)
+add_subdirectory(tools/elt)
+
 if(ELATE_ENABLE_REACT)
-    enable_language(C)
-    add_subdirectory(3rdparty/quickjs)
-    target_sources(elt PRIVATE src/runtime/react_host.cpp src/runtime/js/engine.cpp)
-    target_link_libraries(elt PRIVATE elate_quickjs)
+    target_sources(elt PRIVATE src/runtime/react_host.cpp)
     if(elate_has_desktop)
         target_sources(elt PRIVATE src/runtime/react_desktop.cpp)
     endif()

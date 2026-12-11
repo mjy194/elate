@@ -7,7 +7,9 @@
 
 int elt::test::run_desktop_counter(std::string_view mode) {
     try {
-        const std::string_view bundle(elate_counter_bundle, sizeof elate_counter_bundle);
+        std::string bundle;
+        for (const auto part : counter_bundle_parts)
+            bundle += part;
         if (mode == "backend")
             return test_counter_backend(bundle, {});
         if (mode == "system")

@@ -31,84 +31,76 @@ endforeach()
 
 if(ELATE_ENABLE_REACT)
     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_REACT)
-    target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp)
+    target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp
+        fixtures/react/standard_bundle.cpp)
     target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/runtime")
     target_include_directories(elt_tests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/quickjs")
     add_test(NAME elate.react.js_embedding COMMAND elt_tests elate.react.js_embedding)
     target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-    find_program(ELATE_TEST_NODE node REQUIRED)
-    add_test(NAME elate.react.style_sheet
-        COMMAND "${ELATE_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/react/style_sheet.mjs")
+    # Node-only unit checks are optional; production builds and executable fixtures use elt.
+    find_program(ELATE_TEST_NODE node)
     set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/react")
-    set(react_pkg "${PROJECT_SOURCE_DIR}/packages/react")
-    set(source_files "${react_pkg}/inspector_styles.js" "${react_pkg}/inspect_source.js" "${react_pkg}/inspect_jsx_runtime.js"
-        "${PROJECT_SOURCE_DIR}/tools/eltviewer/source_plugin.mjs")
-    add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
-    if(ELATE_BUILD_VIEWER AND ELATE_VIEWER_STAGE_COMPILER AND (WIN32 OR elate_has_x11))
+    if(ELATE_TEST_NODE)
+        add_test(NAME elate.react.style_sheet COMMAND "${ELATE_TEST_NODE}" "${fixture}/style_sheet.mjs")
+        add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
+            "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
+    endif()
+    if(ELATE_BUILD_VIEWER AND (WIN32 OR elate_has_x11))
         set(viewer_sources "${PROJECT_SOURCE_DIR}/tools/eltviewer")
         target_sources(elt_tests PRIVATE fixtures/react/jsx_compiler.cpp "${viewer_sources}/jsx_builder.cpp")
         target_include_directories(elt_tests PRIVATE "${viewer_sources}")
-        if(CMAKE_DL_LIBS)
-            target_link_libraries(elt_tests PRIVATE ${CMAKE_DL_LIBS})
-        endif()
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_JSX_COMPILER)
         add_test(NAME elate.viewer.jsx_compiler COMMAND elt_tests elate.viewer.jsx_compiler)
-        set_tests_properties(elate.viewer.jsx_compiler PROPERTIES TIMEOUT 30
-            ENVIRONMENT "ELATE_VIEWER_COMPILER_DIR=${ELATE_VIEWER_STAGE_COMPILER}")
+        set_tests_properties(elate.viewer.jsx_compiler PROPERTIES TIMEOUT 30)
     endif()
-    add_test(NAME elate.react.viewer_sources COMMAND "${ELATE_TEST_NODE}"
-        "${fixture}/viewer_sources.mjs")
+    if(CMAKE_CROSSCOMPILING)
+        if(NOT ELATE_HOST_ELT)
+            message(FATAL_ERROR "Cross-building React tests requires ELATE_HOST_ELT pointing to a matching native elt")
+        endif()
+        set(host_elt "${ELATE_HOST_ELT}")
+    else()
+        set(host_elt "$<TARGET_FILE:elt_cli>")
+    endif()
+    if(NOT CMAKE_CROSSCOMPILING)
+        add_test(NAME elate.build.standard_js
+            COMMAND "${CMAKE_COMMAND}" "-DELT=${host_elt}" "-DTESTS=$<TARGET_FILE:elt_tests>"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/standard-js"
+                    "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler/run.cmake")
+    endif()
+    function(elate_react_fixture target entry output)
+        add_custom_command(OUTPUT "${output}"
+            COMMAND "${host_elt}" build "${fixture}/${entry}" -o "${output}"
+            DEPENDS "${host_elt}" "${fixture}/${entry}" ${ARGN} VERBATIM)
+        add_custom_target("${target}" DEPENDS "${output}")
+        add_dependencies(elt_tests "${target}")
+    endfunction()
     set(cascade_bundle "${CMAKE_CURRENT_BINARY_DIR}/test-cascade.js")
-    add_custom_command(OUTPUT "${cascade_bundle}"
-        COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs" "${fixture}/cascade.jsx" "${cascade_bundle}"
-        DEPENDS "${fixture}/cascade.jsx" "${fixture}/cascade.css" "${react_pkg}/react_adapter.js"
-                "${react_pkg}/style_sheet.js" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs" ${source_files} VERBATIM)
-    add_custom_target(elt_test_cascade_bundle DEPENDS "${cascade_bundle}")
-    add_dependencies(elt_tests elt_test_cascade_bundle)
+    elate_react_fixture(elt_test_cascade_bundle cascade.jsx "${cascade_bundle}" "${fixture}/cascade.css")
     target_sources(elt_tests PRIVATE fixtures/react/cascade.cpp)
     add_test(NAME elate.react.cascade COMMAND elt_tests elate.react.cascade "${cascade_bundle}")
     set(home_bundle "${CMAKE_CURRENT_BINARY_DIR}/test-smart-home.js")
-    add_custom_command(OUTPUT "${home_bundle}"
-        COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs" "${fixture}/smart-home.jsx" "${home_bundle}"
-        DEPENDS "${fixture}/smart-home.jsx" "${fixture}/smart-home.css" "${fixture}/smart-symbols.mjs" ${source_files}
-                "${react_pkg}/react_adapter.js" "${react_pkg}/style_sheet.js" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs"
-        VERBATIM)
-    add_custom_target(elt_test_home_bundle DEPENDS "${home_bundle}")
-    add_dependencies(elt_tests elt_test_home_bundle)
+    elate_react_fixture(elt_test_home_bundle smart-home.jsx "${home_bundle}" "${fixture}/smart-home.css"
+        "${fixture}/smart-symbols.mjs")
     target_sources(elt_tests PRIVATE fixtures/react/smart_box.cpp)
     add_test(NAME elate.react.smart_box COMMAND elt_tests elate.react.smart_box "${home_bundle}")
     set(picker_bundle "${CMAKE_CURRENT_BINARY_DIR}/test-color-picker.js")
-    add_custom_command(OUTPUT "${picker_bundle}"
-        COMMAND "${ELATE_TEST_NODE}" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs"
-                "${fixture}/color-picker.jsx" "${picker_bundle}"
-        DEPENDS ${source_files} "${fixture}/color-picker.jsx" "${react_pkg}/components/color-picker.jsx"
-                "${react_pkg}/components/picker-color.js" "${react_pkg}/components/picker-symbols.js"
-                "${react_pkg}/components/color-picker.css" "${react_pkg}/react_adapter.js"
-                "${react_pkg}/style_sheet.js" "${PROJECT_SOURCE_DIR}/tools/eltviewer/bundle.mjs" VERBATIM)
-    add_custom_target(elt_test_picker_bundle DEPENDS "${picker_bundle}")
-    add_dependencies(elt_tests elt_test_picker_bundle)
+    elate_react_fixture(elt_test_picker_bundle color-picker.jsx "${picker_bundle}")
     target_sources(elt_tests PRIVATE fixtures/react/color_picker.cpp)
     add_test(NAME elate.react.color_picker COMMAND elt_tests elate.react.color_picker "${picker_bundle}")
-    # Exercise the exact checked-in bundle used by no-Node Viewer builds.
     target_sources(elt_tests PRIVATE fixtures/react/viewer_declarations.cpp)
     add_test(NAME elate.viewer.declaration_layout
         COMMAND elt_tests elate.viewer.declaration_layout "${PROJECT_SOURCE_DIR}/tools/eltviewer/ui/workbench.js")
     set(bundle "${CMAKE_CURRENT_BINARY_DIR}/counter.js")
-    add_custom_command(OUTPUT "${bundle}"
-        COMMAND "${ELATE_TEST_NODE}" "${fixture}/build-counter.mjs" "${bundle}"
-        DEPENDS ${source_files} "${fixture}/app.jsx" "${fixture}/build-counter.mjs"
-            "${react_pkg}/react_adapter.js" "${react_pkg}/style_sheet.js" "${react_pkg}/package.json" "${react_pkg}/package-lock.json"
-        VERBATIM)
-    add_custom_target(elt_test_bundle DEPENDS "${bundle}")
-    add_dependencies(elt_tests elt_test_bundle)
+    elate_react_fixture(elt_test_bundle app.jsx "${bundle}")
     add_test(NAME elate.react.counter COMMAND elt_tests elate.react.counter "${bundle}")
 
     if(elate_has_desktop)
         set(embedded "${CMAKE_CURRENT_BINARY_DIR}/counter_bundle.inc")
         add_custom_command(OUTPUT "${embedded}"
-            COMMAND "${ELATE_TEST_NODE}" "${fixture}/embed-counter.mjs" "${bundle}" "${embedded}"
-            DEPENDS "${bundle}" "${fixture}/embed-counter.mjs"
-            VERBATIM)
+            COMMAND "${CMAKE_COMMAND}" "-DINPUT=${bundle}" "-DOUTPUT=${embedded}" -DSYMBOL=counter_bundle_parts
+                    -P "${PROJECT_SOURCE_DIR}/cmake/embed_text.cmake"
+            DEPENDS "${bundle}" "${PROJECT_SOURCE_DIR}/cmake/embed_text.cmake" VERBATIM)
         target_sources(elt_tests PRIVATE
             desktop/counter_fixture.cpp desktop/counter_backend.cpp desktop/counter_wnd.cpp "${embedded}")
         target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
@@ -136,6 +128,14 @@ if(ELATE_ENABLE_REACT)
                         "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
                         $<TARGET_FILE:elt_tests> elate.x11.screen_pick)
                     set_tests_properties(elate.x11.screen_pick PROPERTIES TIMEOUT 20)
+                endif()
+                if(ELATE_BUILD_VIEWER)
+                    target_compile_definitions(elt_tests PRIVATE ELATE_TEST_X11_VIEWER_OPEN)
+                    target_sources(elt_tests PRIVATE desktop/viewer_open.cpp)
+                    add_test(NAME elate.x11.viewer_open COMMAND "${ELATE_XVFB_RUN}" -a
+                        "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
+                        $<TARGET_FILE:elt_tests> elate.x11.viewer_open "$<TARGET_FILE:eltviewer>")
+                    set_tests_properties(elate.x11.viewer_open PROPERTIES TIMEOUT 25)
                 endif()
                 set(test_platform x11)
                 set(test_prefix "${ELATE_XVFB_RUN}" -a)

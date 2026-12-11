@@ -27,15 +27,15 @@ cmake -S . -B build-viewer
 cmake --build build-viewer
 ```
 
-打开已打包的 `.js` 不需要 Node、Go 或编译器包，旧 bundle 加载行为不变。直接打开 `.jsx` 时，把可选开发包 `jsx-compiler/` 放到 Viewer 可执行文件旁：
+打开 JSX 不需要 Node、Go、esbuild 或额外编译包。Viewer 直接装载本地模块图，保存入口或相对依赖会重新加载，报错保留上次画面。已有全局 `.js` bundle 仍能打开。
 
 ```sh
-./build-viewer/tools/eltviewer/eltviewer path/to/app.jsx
+./build-viewer/tools/eltviewer/eltviewer path/to/App.jsx
+./build-viewer/tools/elt/elt build path/to/App.jsx -o app.js
+./build-viewer/tools/eltviewer/eltviewer app.js
 ```
 
-也可以用 **Ctrl+O**。Viewer 在后台线程直接调用包内 esbuild API，不启动 Node、esbuild CLI 或编译助手。保存入口或相关文件会用同一上下文增量重建；错误保留上次成功画面，修复后自动恢复。切换文件会撤销旧上下文。重载不保留 React Hooks 状态。开发包可以用绝对路径 `ELATE_VIEWER_COMPILER_DIR` 覆盖；仅加载可信来源的包。
-
-[制作可选 JSX 开发包和使用独立 esbuild CLI](docs/viewer-compiler.md)。默认 CMake 不构建或下载开发包。使用 `-DELATE_VIEWER_STAGE_COMPILER=/path/to/pack` 可将已经构建的开发包放到 Viewer 旁。预览部署仍可以只发独立 `.js` bundle。
+也可以用 **Ctrl+O**。发给别人的独立 `app.js` 不再需要项目源码目录，它是普通 JavaScript 脚本；React 项目运行时仍需要 Elate 的宿主接口。详见 [JSX 转换、模块与打包](docs/viewer-compiler.md)。
 
 JSX 中可以从 `elate/react` 导入 `render` 和 `Window`。例如：
 
@@ -67,7 +67,7 @@ import { ColorPicker } from 'elate/react/color-picker';
 
 不传 `requestSample` 时不展示吸管；若宿主获得授权，可以注入 `() => Promise<string | null>`（RGB 字符串，取消返回 null，不可用则 reject）。组件不读取桌面或当前应用的私有状态，也不替换应用的主题。通过格式菜单在 HEX、RGB、HSL 之间切换；透明度独立于色相。组件向宿主报告标准十六进制颜色，用最后两位表示非不透明的 Alpha。键盘事件只沿当前聚焦控件的祖先分发；`onKeyDown(event)` 返回 `true` 会阻止默认按键行为，不等同于文本输入/IME。
 
-Viewer 中点 Styles 的**色块**打开面板，点旁边的数值仍可直接编辑。也可用 **Ctrl+Shift+K** 打开所选元素的首个颜色。取色器位于样式声明之后、Box Model 之前。拖动二维色域、色相或透明度，或选择 3×8 色板，即时预览。输入有效颜色后按 Enter 或点面板外确认，Esc 撤销本次会话；高度不够时可滚动 Styles 区。**屏幕吸色**仅在用户激活后读取下一次选中的一个像素；Esc 或右键取消吸管。Win32 / 原生 X11 支持，XWayland 不提供跨桌面采样。工具 UI 与被检查的应用使用不同的 React/QuickJS 实例，普通 bundle 不获得桌面权限。内置面板无需 Node 即可运行；改动 JSX 后用 `node tools/eltviewer/ui/build.mjs` 刷新源代码发行包中的预编译产物。
+Viewer 中点 Styles 的**色块**打开面板，点旁边的数值仍可直接编辑。也可用 **Ctrl+Shift+K** 打开所选元素的首个颜色。取色器位于样式声明之后、Box Model 之前。拖动二维色域、色相或透明度，或选择 3×8 色板，即时预览。输入有效颜色后按 Enter 或点面板外确认，Esc 撤销本次会话；高度不够时可滚动 Styles 区。**屏幕吸色**仅在用户激活后读取下一次选中的一个像素；Esc 或右键取消吸管。Win32 / 原生 X11 支持，XWayland 不提供跨桌面采样。工具 UI 与被检查的应用使用不同的 React/QuickJS 实例，普通 bundle 不获得桌面权限。内置面板由原生 `elt build` 生成；交叉构建资产刷新步骤见[编译器文档](docs/viewer-compiler.md)。
 
 **主题 CSS。** Viewer 打包器把 `.css` 导入为字符串；应用通过 `setStyleSheet(css)` 注册样式，再用 `className` 和 `setTheme(name)`。支持单类选择器、`:root` 和 `[data-theme="…"]` 变量块、`var()` 和按声明顺序覆盖；同名 JSX 内联样式优先。Inspector 可为实际原生节点添加或临时覆盖已支持的样式属性。切换主题会刷新原声明的值，但保留当前临时覆盖；可单项或全部还原到最新声明。没有 CSS 继承、浏览器 DOM、动画或整节点透明度合成。
 

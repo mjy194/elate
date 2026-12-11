@@ -1,5 +1,6 @@
 #pragma once
 
+#include <elt/build/bundle.hpp>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -7,8 +8,8 @@
 
 namespace elt::viewer {
     struct jsx_result {
-            bool _bundle;
-            std::string _message;
+            std::optional<build::mod_graph> _graph;
+            std::string _msg;
     };
 
     // The compiler runs on a Viewer worker. poll() only reads completed in-memory results.

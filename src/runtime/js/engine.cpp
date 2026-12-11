@@ -196,6 +196,56 @@ namespace elt::js {
         auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "elate.js", JS_EVAL_TYPE_GLOBAL));
     }
 
+    void context::check_script(std::string_view source) {
+        const std::string terminated(source);
+        auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "generated-bundle.js",
+                                    JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY));
+    }
+
+    JSModuleDef *context::load_module(JSContext *ctx, const char *name, void *opaque) noexcept {
+        const auto &modules = static_cast<context *>(opaque)->_mods;
+        const auto source = modules.find(name);
+        if (source == modules.end()) {
+            JS_ThrowReferenceError(ctx, "Module is not in this Elate module graph: %s", name);
+            return nullptr;
+        }
+        const auto result = JS_Eval(ctx, source->second.c_str(), source->second.size(), name,
+                                    JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (JS_IsException(result))
+            return nullptr;
+        auto *module = static_cast<JSModuleDef *>(JS_VALUE_GET_PTR(result));
+        JS_FreeValue(ctx, result);  // Loaded module definitions are owned by the QuickJS context.
+        return module;
+    }
+
+    value context::module_entry(build::mod_graph graph, bool compile_only) {
+        if (!_mods.empty())
+            throw std::logic_error("A module graph is already installed in this host");
+        for (auto &module : graph._mods)
+            if (!_mods.emplace(std::move(module._id), std::move(module._src)).second)
+                throw std::invalid_argument("Duplicate Elate module");
+        const auto entry = _mods.find(graph._entry);
+        if (entry == _mods.end())
+            throw std::invalid_argument("Missing Elate entry module");
+        JS_SetModuleLoaderFunc(JS_GetRuntime(_ptr), nullptr, load_module, this);
+        const auto flags = JS_EVAL_TYPE_MODULE | (compile_only ? JS_EVAL_FLAG_COMPILE_ONLY : 0);
+        return adopt(JS_Eval(_ptr, entry->second.c_str(), entry->second.size(), entry->first.c_str(), flags));
+    }
+
+    void context::check_modules(build::mod_graph graph) {
+        auto result = module_entry(std::move(graph), true);
+    }
+
+    void context::evaluate_modules(build::mod_graph graph) {
+        auto promise = module_entry(std::move(graph), false);
+        if (JS_PromiseState(_ptr, promise._raw) == JS_PROMISE_REJECTED) {
+            JS_Throw(_ptr, JS_PromiseResult(_ptr, promise._raw));
+            fail();
+        }
+        if (JS_PromiseState(_ptr, promise._raw) == JS_PROMISE_PENDING)
+            throw std::runtime_error("Asynchronous module initialization is not supported");
+    }
+
     void context::call(value_view fn) {
         auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 0, nullptr));
     }

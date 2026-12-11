@@ -939,6 +939,11 @@ namespace elt::runtime {
         drain_ready_tasks();
     }
 
+    void react_host::evaluate_modules(build::mod_graph trusted_modules) {
+        _impl->_ctx.evaluate_modules(std::move(trusted_modules));
+        drain_ready_tasks();
+    }
+
     ui::wnd_decor react_host::take_window_decor() {
         _impl->_window_sealed = true;
         return _impl->_window_decor;

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, setStyleSheet, setTheme, Window } from '../../../packages/react/react_adapter.js';
+import { render, setStyleSheet, setTheme, Window } from 'elate/react';
 
 function Counter() {
   const [count, setCount] = useState(0);

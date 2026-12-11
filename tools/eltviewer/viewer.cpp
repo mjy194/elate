@@ -434,15 +434,21 @@ namespace elt::viewer {
                 void open_bundle() {
                     cancel();
                     try {
-                        if (auto path = pick_bundle()) {
-                            _jsx.reset();
-                            _jsx_pending.reset();
+                        if (auto path = pick_bundle(_input)) {
                             auto old = std::exchange(_input, std::move(*path));
-                            const bool source = is_jsx_source(_input);
-                            // Keep watching erroneous JSX so saving a correction recovers the preview.
-                            // Legacy bundles still fall back to their previous reload path on error.
-                            if (!load() && !source)
+                            if (is_jsx_source(_input)) {
+                                // Keep watching erroneous JSX so saving a correction recovers the preview.
+                                _jsx.reset();
+                                _jsx_pending.reset();
+                                load();
+                            } else if (load()) {
+                                // A successfully mounted script no longer needs the prior JSX worker.
+                                _jsx.reset();
+                                _jsx_pending.reset();
+                            } else {
+                                // Keep both the displayed preview and its original reload path alive.
                                 _input = std::move(old);
+                            }
                         }
                     } catch (const std::exception &e) {
                         source_error(e.what());
@@ -459,11 +465,14 @@ namespace elt::viewer {
                     try {
                         if (auto result = _jsx->poll()) {
                             _jsx_pending.reset();
-                            if (!result->_bundle) {
-                                source_error("JSX build: " + result->_message);
+                            if (!result->_graph) {
+                                source_error("JSX build: " + result->_msg);
                                 return;
                             }
-                            _jsx_pending = preview_candidate(result->_message);
+                            auto fresh = std::make_unique<runtime::react_host>();
+                            fresh->enable_inspection();
+                            fresh->evaluate_modules(std::move(*result->_graph));
+                            _jsx_pending = std::move(fresh);
                             _jsx_mount_deadline = clock::now() + 2s;
                         }
                         if (!_jsx_pending)

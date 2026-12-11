@@ -1,47 +1,1336 @@
-(()=>{var Ky=Object.create;var wm=Object.defineProperty;var Vy=Object.getOwnPropertyDescriptor;var Xy=Object.getOwnPropertyNames;var Zy=Object.getPrototypeOf,Jy=Object.prototype.hasOwnProperty;var _l=(u,i)=>()=>(i||u((i={exports:{}}).exports,i),i.exports);var ry=(u,i,o,m)=>{if(i&&typeof i=="object"||typeof i=="function")for(let s of Xy(i))!Jy.call(u,s)&&s!==o&&wm(u,s,{get:()=>i[s],enumerable:!(m=Vy(i,s))||m.enumerable});return u};var Vt=(u,i,o)=>(o=u!=null?Ky(Zy(u)):{},ry(i||!u||!u.__esModule?wm(o,"default",{value:u,enumerable:!0}):o,u));var c1=_l(Z=>{"use strict";/**
- * @license React
- * react.production.js
- *
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */var Ti=Symbol.for("react.transitional.element"),Ly=Symbol.for("react.portal"),Wy=Symbol.for("react.fragment"),Fy=Symbol.for("react.strict_mode"),wy=Symbol.for("react.profiler"),ky=Symbol.for("react.consumer"),Iy=Symbol.for("react.context"),Py=Symbol.for("react.forward_ref"),$y=Symbol.for("react.suspense"),ts=Symbol.for("react.memo"),t1=Symbol.for("react.lazy"),ls=Symbol.for("react.activity"),km=Symbol.iterator;function es(u){return u===null||typeof u!="object"?null:(u=km&&u[km]||u["@@iterator"],typeof u=="function"?u:null)}var l1={isMounted:function(){return!1},enqueueForceUpdate:function(){},enqueueReplaceState:function(){},enqueueSetState:function(){}},e1=Object.assign,a1={};function va(u,i,o){this.props=u,this.context=i,this.refs=a1,this.updater=o||l1}va.prototype.isReactComponent={};va.prototype.setState=function(u,i){if(typeof u!="object"&&typeof u!="function"&&u!=null)throw Error("takes an object of state variables to update or a function which returns an object of state variables.");this.updater.enqueueSetState(this,u,i,"setState")};va.prototype.forceUpdate=function(u){this.updater.enqueueForceUpdate(this,u,"forceUpdate")};function u1(){}u1.prototype=va.prototype;function Ni(u,i,o){this.props=u,this.context=i,this.refs=a1,this.updater=o||l1}var _i=Ni.prototype=new u1;_i.constructor=Ni;e1(_i,va.prototype);_i.isPureReactComponent=!0;var Im=Array.isArray;function zi(){}var ft={H:null,A:null,T:null,S:null},n1=Object.prototype.hasOwnProperty;function bi(u,i,o){var m=o.ref;return{$$typeof:Ti,type:u,key:i,ref:m!==void 0?m:null,props:o}}function as(u,i){return bi(u.type,i,u.props)}function Ci(u){return typeof u=="object"&&u!==null&&u.$$typeof===Ti}function us(u){var i={"=":"=0",":":"=2"};return"$"+u.replace(/[=:]/g,function(o){return i[o]})}var Pm=/\/+/g;function gi(u,i){return typeof u=="object"&&u!==null&&u.key!=null?us(""+u.key):i.toString(36)}function ns(u){switch(u.status){case"fulfilled":return u.value;case"rejected":throw u.reason;default:switch(typeof u.status=="string"?u.then(zi,zi):(u.status="pending",u.then(function(i){u.status==="pending"&&(u.status="fulfilled",u.value=i)},function(i){u.status==="pending"&&(u.status="rejected",u.reason=i)})),u.status){case"fulfilled":return u.value;case"rejected":throw u.reason}}throw u}function da(u,i,o,m,s){var d=typeof u;(d==="undefined"||d==="boolean")&&(u=null);var g=!1;if(u===null)g=!0;else switch(d){case"bigint":case"string":case"number":g=!0;break;case"object":switch(u.$$typeof){case Ti:case Ly:g=!0;break;case t1:return g=u._init,da(g(u._payload),i,o,m,s)}}if(g)return s=s(u),g=m===""?"."+gi(u,0):m,Im(s)?(o="",g!=null&&(o=g.replace(Pm,"$&/")+"/"),da(s,i,o,"",function(z){return z})):s!=null&&(Ci(s)&&(s=as(s,o+(s.key==null||u&&u.key===s.key?"":(""+s.key).replace(Pm,"$&/")+"/")+g)),i.push(s)),1;g=0;var O=m===""?".":m+":";if(Im(u))for(var _=0;_<u.length;_++)m=u[_],d=O+gi(m,_),g+=da(m,i,o,d,s);else if(_=es(u),typeof _=="function")for(u=_.call(u),_=0;!(m=u.next()).done;)m=m.value,d=O+gi(m,_++),g+=da(m,i,o,d,s);else if(d==="object"){if(typeof u.then=="function")return da(ns(u),i,o,m,s);throw i=String(u),Error("Objects are not valid as a React child (found: "+(i==="[object Object]"?"object with keys {"+Object.keys(u).join(", ")+"}":i)+"). If you meant to render a collection of children, use an array instead.")}return g}function gn(u,i,o){if(u==null)return u;var m=[],s=0;return da(u,m,"","",function(d){return i.call(o,d,s++)}),m}function cs(u){if(u._status===-1){var i=u._result;i=i(),i.then(function(o){(u._status===0||u._status===-1)&&(u._status=1,u._result=o)},function(o){(u._status===0||u._status===-1)&&(u._status=2,u._result=o)}),u._status===-1&&(u._status=0,u._result=i)}if(u._status===1)return u._result.default;throw u._result}var $m=typeof reportError=="function"?reportError:function(u){if(typeof window=="object"&&typeof window.ErrorEvent=="function"){var i=new window.ErrorEvent("error",{bubbles:!0,cancelable:!0,message:typeof u=="object"&&u!==null&&typeof u.message=="string"?String(u.message):String(u),error:u});if(!window.dispatchEvent(i))return}else if(typeof process=="object"&&typeof process.emit=="function"){process.emit("uncaughtException",u);return}console.error(u)},is={map:gn,forEach:function(u,i,o){gn(u,function(){i.apply(this,arguments)},o)},count:function(u){var i=0;return gn(u,function(){i++}),i},toArray:function(u){return gn(u,function(i){return i})||[]},only:function(u){if(!Ci(u))throw Error("React.Children.only expected to receive a single React element child.");return u}};Z.Activity=ls;Z.Children=is;Z.Component=va;Z.Fragment=Wy;Z.Profiler=wy;Z.PureComponent=Ni;Z.StrictMode=Fy;Z.Suspense=$y;Z.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE=ft;Z.__COMPILER_RUNTIME={__proto__:null,c:function(u){return ft.H.useMemoCache(u)}};Z.cache=function(u){return function(){return u.apply(null,arguments)}};Z.cacheSignal=function(){return null};Z.cloneElement=function(u,i,o){if(u==null)throw Error("The argument must be a React element, but you passed "+u+".");var m=e1({},u.props),s=u.key;if(i!=null)for(d in i.key!==void 0&&(s=""+i.key),i)!n1.call(i,d)||d==="key"||d==="__self"||d==="__source"||d==="ref"&&i.ref===void 0||(m[d]=i[d]);var d=arguments.length-2;if(d===1)m.children=o;else if(1<d){for(var g=Array(d),O=0;O<d;O++)g[O]=arguments[O+2];m.children=g}return bi(u.type,s,m)};Z.createContext=function(u){return u={$$typeof:Iy,_currentValue:u,_currentValue2:u,_threadCount:0,Provider:null,Consumer:null},u.Provider=u,u.Consumer={$$typeof:ky,_context:u},u};Z.createElement=function(u,i,o){var m,s={},d=null;if(i!=null)for(m in i.key!==void 0&&(d=""+i.key),i)n1.call(i,m)&&m!=="key"&&m!=="__self"&&m!=="__source"&&(s[m]=i[m]);var g=arguments.length-2;if(g===1)s.children=o;else if(1<g){for(var O=Array(g),_=0;_<g;_++)O[_]=arguments[_+2];s.children=O}if(u&&u.defaultProps)for(m in g=u.defaultProps,g)s[m]===void 0&&(s[m]=g[m]);return bi(u,d,s)};Z.createRef=function(){return{current:null}};Z.forwardRef=function(u){return{$$typeof:Py,render:u}};Z.isValidElement=Ci;Z.lazy=function(u){return{$$typeof:t1,_payload:{_status:-1,_result:u},_init:cs}};Z.memo=function(u,i){return{$$typeof:ts,type:u,compare:i===void 0?null:i}};Z.startTransition=function(u){var i=ft.T,o={};ft.T=o;try{var m=u(),s=ft.S;s!==null&&s(o,m),typeof m=="object"&&m!==null&&typeof m.then=="function"&&m.then(zi,$m)}catch(d){$m(d)}finally{i!==null&&o.types!==null&&(i.types=o.types),ft.T=i}};Z.unstable_useCacheRefresh=function(){return ft.H.useCacheRefresh()};Z.use=function(u){return ft.H.use(u)};Z.useActionState=function(u,i,o){return ft.H.useActionState(u,i,o)};Z.useCallback=function(u,i){return ft.H.useCallback(u,i)};Z.useContext=function(u){return ft.H.useContext(u)};Z.useDebugValue=function(){};Z.useDeferredValue=function(u,i){return ft.H.useDeferredValue(u,i)};Z.useEffect=function(u,i){return ft.H.useEffect(u,i)};Z.useEffectEvent=function(u){return ft.H.useEffectEvent(u)};Z.useId=function(){return ft.H.useId()};Z.useImperativeHandle=function(u,i,o){return ft.H.useImperativeHandle(u,i,o)};Z.useInsertionEffect=function(u,i){return ft.H.useInsertionEffect(u,i)};Z.useLayoutEffect=function(u,i){return ft.H.useLayoutEffect(u,i)};Z.useMemo=function(u,i){return ft.H.useMemo(u,i)};Z.useOptimistic=function(u,i){return ft.H.useOptimistic(u,i)};Z.useReducer=function(u,i,o){return ft.H.useReducer(u,i,o)};Z.useRef=function(u){return ft.H.useRef(u)};Z.useState=function(u){return ft.H.useState(u)};Z.useSyncExternalStore=function(u,i,o){return ft.H.useSyncExternalStore(u,i,o)};Z.useTransition=function(){return ft.H.useTransition()};Z.version="19.2.3"});var lu=_l((rs,i1)=>{"use strict";i1.exports=c1()});var S1=_l(mt=>{"use strict";/**
- * @license React
- * scheduler.production.js
- *
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */function Ui(u,i){var o=u.length;u.push(i);t:for(;0<o;){var m=o-1>>>1,s=u[m];if(0<zn(s,i))u[m]=i,u[o]=s,o=m;else break t}}function bl(u){return u.length===0?null:u[0]}function Nn(u){if(u.length===0)return null;var i=u[0],o=u.pop();if(o!==i){u[0]=o;t:for(var m=0,s=u.length,d=s>>>1;m<d;){var g=2*(m+1)-1,O=u[g],_=g+1,z=u[_];if(0>zn(O,o))_<s&&0>zn(z,O)?(u[m]=z,u[_]=o,m=_):(u[m]=O,u[g]=o,m=g);else if(_<s&&0>zn(z,o))u[m]=z,u[_]=o,m=_;else break t}}return i}function zn(u,i){var o=u.sortIndex-i.sortIndex;return o!==0?o:u.id-i.id}mt.unstable_now=void 0;typeof performance=="object"&&typeof performance.now=="function"?(f1=performance,mt.unstable_now=function(){return f1.now()}):(Ai=Date,m1=Ai.now(),mt.unstable_now=function(){return Ai.now()-m1});var f1,Ai,m1,Xl=[],me=[],fs=1,ol=null,Yt=3,Di=!1,eu=!1,au=!1,Oi=!1,s1=typeof setTimeout=="function"?setTimeout:null,d1=typeof clearTimeout=="function"?clearTimeout:null,o1=typeof setImmediate<"u"?setImmediate:null;function Tn(u){for(var i=bl(me);i!==null;){if(i.callback===null)Nn(me);else if(i.startTime<=u)Nn(me),i.sortIndex=i.expirationTime,Ui(Xl,i);else break;i=bl(me)}}function xi(u){if(au=!1,Tn(u),!eu)if(bl(Xl)!==null)eu=!0,ha||(ha=!0,pa());else{var i=bl(me);i!==null&&Bi(xi,i.startTime-u)}}var ha=!1,uu=-1,v1=5,p1=-1;function h1(){return Oi?!0:!(mt.unstable_now()-p1<v1)}function Hi(){if(Oi=!1,ha){var u=mt.unstable_now();p1=u;var i=!0;try{t:{eu=!1,au&&(au=!1,d1(uu),uu=-1),Di=!0;var o=Yt;try{l:{for(Tn(u),ol=bl(Xl);ol!==null&&!(ol.expirationTime>u&&h1());){var m=ol.callback;if(typeof m=="function"){ol.callback=null,Yt=ol.priorityLevel;var s=m(ol.expirationTime<=u);if(u=mt.unstable_now(),typeof s=="function"){ol.callback=s,Tn(u),i=!0;break l}ol===bl(Xl)&&Nn(Xl),Tn(u)}else Nn(Xl);ol=bl(Xl)}if(ol!==null)i=!0;else{var d=bl(me);d!==null&&Bi(xi,d.startTime-u),i=!1}}break t}finally{ol=null,Yt=o,Di=!1}i=void 0}}finally{i?pa():ha=!1}}}var pa;typeof o1=="function"?pa=function(){o1(Hi)}:typeof MessageChannel<"u"?(Mi=new MessageChannel,y1=Mi.port2,Mi.port1.onmessage=Hi,pa=function(){y1.postMessage(null)}):pa=function(){s1(Hi,0)};var Mi,y1;function Bi(u,i){uu=s1(function(){u(mt.unstable_now())},i)}mt.unstable_IdlePriority=5;mt.unstable_ImmediatePriority=1;mt.unstable_LowPriority=4;mt.unstable_NormalPriority=3;mt.unstable_Profiling=null;mt.unstable_UserBlockingPriority=2;mt.unstable_cancelCallback=function(u){u.callback=null};mt.unstable_forceFrameRate=function(u){0>u||125<u?console.error("forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported"):v1=0<u?Math.floor(1e3/u):5};mt.unstable_getCurrentPriorityLevel=function(){return Yt};mt.unstable_next=function(u){switch(Yt){case 1:case 2:case 3:var i=3;break;default:i=Yt}var o=Yt;Yt=i;try{return u()}finally{Yt=o}};mt.unstable_requestPaint=function(){Oi=!0};mt.unstable_runWithPriority=function(u,i){switch(u){case 1:case 2:case 3:case 4:case 5:break;default:u=3}var o=Yt;Yt=u;try{return i()}finally{Yt=o}};mt.unstable_scheduleCallback=function(u,i,o){var m=mt.unstable_now();switch(typeof o=="object"&&o!==null?(o=o.delay,o=typeof o=="number"&&0<o?m+o:m):o=m,u){case 1:var s=-1;break;case 2:s=250;break;case 5:s=1073741823;break;case 4:s=1e4;break;default:s=5e3}return s=o+s,u={id:fs++,callback:i,priorityLevel:u,startTime:o,expirationTime:s,sortIndex:-1},o>m?(u.sortIndex=o,Ui(me,u),bl(Xl)===null&&u===bl(me)&&(au?(d1(uu),uu=-1):au=!0,Bi(xi,o-m))):(u.sortIndex=s,Ui(Xl,u),eu||Di||(eu=!0,ha||(ha=!0,pa()))),u};mt.unstable_shouldYield=h1;mt.unstable_wrapCallback=function(u){var i=Yt;return function(){var o=Yt;Yt=i;try{return u.apply(this,arguments)}finally{Yt=o}}}});var g1=_l((Ws,E1)=>{"use strict";E1.exports=S1()});var z1=_l((Fs,nu)=>{"use strict";/**
- * @license React
- * react-reconciler.production.js
- *
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */nu.exports=function(u){function i(t,l,e,a){return new ro(t,l,e,a)}function o(){}function m(t){var l="https://react.dev/errors/"+t;if(1<arguments.length){l+="?args[]="+encodeURIComponent(arguments[1]);for(var e=2;e<arguments.length;e++)l+="&args[]="+encodeURIComponent(arguments[e])}return"Minified React error #"+t+"; visit "+l+" for the full message or use the non-minified dev environment for full errors and additional helpful warnings."}function s(t){var l=t,e=t;if(t.alternate)for(;l.return;)l=l.return;else{t=l;do l=t,(l.flags&4098)!==0&&(e=l.return),t=l.return;while(t)}return l.tag===3?e:null}function d(t){if(s(t)!==t)throw Error(m(188))}function g(t){var l=t.alternate;if(!l){if(l=s(t),l===null)throw Error(m(188));return l!==t?null:t}for(var e=t,a=l;;){var n=e.return;if(n===null)break;var c=n.alternate;if(c===null){if(a=n.return,a!==null){e=a;continue}break}if(n.child===c.child){for(c=n.child;c;){if(c===e)return d(n),t;if(c===a)return d(n),l;c=c.sibling}throw Error(m(188))}if(e.return!==a.return)e=n,a=c;else{for(var f=!1,y=n.child;y;){if(y===e){f=!0,e=n,a=c;break}if(y===a){f=!0,a=n,e=c;break}y=y.sibling}if(!f){for(y=c.child;y;){if(y===e){f=!0,e=c,a=n;break}if(y===a){f=!0,a=c,e=n;break}y=y.sibling}if(!f)throw Error(m(189))}}if(e.alternate!==a)throw Error(m(190))}if(e.tag!==3)throw Error(m(188));return e.stateNode.current===e?t:l}function O(t){var l=t.tag;if(l===5||l===26||l===27||l===6)return t;for(t=t.child;t!==null;){if(l=O(t),l!==null)return l;t=t.sibling}return null}function _(t){var l=t.tag;if(l===5||l===26||l===27||l===6)return t;for(t=t.child;t!==null;){if(t.tag!==4&&(l=_(t),l!==null))return l;t=t.sibling}return null}function z(t){return t===null||typeof t!="object"?null:(t=vm&&t[vm]||t["@@iterator"],typeof t=="function"?t:null)}function N(t){if(t==null)return null;if(typeof t=="function")return t.$$typeof===ko?null:t.displayName||t.name||null;if(typeof t=="string")return t;switch(t){case We:return"Fragment";case Gc:return"Profiler";case sm:return"StrictMode";case Vc:return"Suspense";case Xc:return"SuspenseList";case Jc:return"Activity"}if(typeof t=="object")switch(t.$$typeof){case Le:return"Portal";case Pl:return t.displayName||"Context";case dm:return(t._context.displayName||"Context")+".Consumer";case Kc:var l=t.render;return t=t.displayName,t||(t=l.displayName||l.name||"",t=t!==""?"ForwardRef("+t+")":"ForwardRef"),t;case Zc:return l=t.displayName||null,l!==null?l:N(t.type)||"Memo";case $l:l=t._payload,t=t._init;try{return N(t(l))}catch{}}return null}function B(t){return{current:t}}function C(t){0>ke||(t.current=kc[ke],kc[ke]=null,ke--)}function T(t,l){ke++,kc[ke]=t.current,t.current=l}function U(t){return t>>>=0,t===0?32:31-(by(t)/Cy|0)|0}function S(t){var l=t&42;if(l!==0)return l;switch(t&-t){case 1:return 1;case 2:return 2;case 4:return 4;case 8:return 8;case 16:return 16;case 32:return 32;case 64:return 64;case 128:return 128;case 256:case 512:case 1024:case 2048:case 4096:case 8192:case 16384:case 32768:case 65536:case 131072:return t&261888;case 262144:case 524288:case 1048576:case 2097152:return t&3932160;case 4194304:case 8388608:case 16777216:case 33554432:return t&62914560;case 67108864:return 67108864;case 134217728:return 134217728;case 268435456:return 268435456;case 536870912:return 536870912;case 1073741824:return 0;default:return t}}function x(t,l,e){var a=t.pendingLanes;if(a===0)return 0;var n=0,c=t.suspendedLanes,f=t.pingedLanes;t=t.warmLanes;var y=a&134217727;return y!==0?(a=y&~c,a!==0?n=S(a):(f&=y,f!==0?n=S(f):e||(e=y&~t,e!==0&&(n=S(e))))):(y=a&~c,y!==0?n=S(y):f!==0?n=S(f):e||(e=a&~t,e!==0&&(n=S(e)))),n===0?0:l!==0&&l!==n&&(l&c)===0&&(c=n&-n,e=l&-l,c>=e||c===32&&(e&4194048)!==0)?l:n}function V(t,l){return(t.pendingLanes&~(t.suspendedLanes&~t.pingedLanes)&l)===0}function r(t,l){switch(t){case 1:case 2:case 4:case 8:case 64:return l+250;case 16:case 32:case 128:case 256:case 512:case 1024:case 2048:case 4096:case 8192:case 16384:case 32768:case 65536:case 131072:case 262144:case 524288:case 1048576:case 2097152:return l+5e3;case 4194304:case 8388608:case 16777216:case 33554432:return-1;case 67108864:case 134217728:case 268435456:case 536870912:case 1073741824:return-1;default:return-1}}function dt(){var t=$u;return $u<<=1,($u&62914560)===0&&($u=4194304),t}function et(t){for(var l=[],e=0;31>e;e++)l.push(t);return l}function Wt(t,l){t.pendingLanes|=l,l!==268435456&&(t.suspendedLanes=0,t.pingedLanes=0,t.warmLanes=0)}function al(t,l,e,a,n,c){var f=t.pendingLanes;t.pendingLanes=e,t.suspendedLanes=0,t.pingedLanes=0,t.warmLanes=0,t.expiredLanes&=e,t.entangledLanes&=e,t.errorRecoveryDisabledLanes&=e,t.shellSuspendCounter=0;var y=t.entanglements,E=t.expirationTimes,b=t.hiddenUpdates;for(e=f&~e;0<e;){var D=31-It(e),A=1<<D;y[D]=0,E[D]=-1;var R=b[D];if(R!==null)for(b[D]=null,D=0;D<R.length;D++){var X=R[D];X!==null&&(X.lane&=-536870913)}e&=~A}a!==0&&L(t,a,0),c!==0&&n===0&&t.tag!==0&&(t.suspendedLanes|=c&~(f&~l))}function L(t,l,e){t.pendingLanes|=l,t.suspendedLanes&=~l;var a=31-It(l);t.entangledLanes|=l,t.entanglements[a]=t.entanglements[a]|1073741824|e&261930}function ht(t,l){var e=t.entangledLanes|=l;for(t=t.entanglements;e;){var a=31-It(e),n=1<<a;n&l|t[a]&l&&(t[a]|=l),e&=~n}}function hu(t,l){var e=l&-l;return e=(e&42)!==0?1:_a(e),(e&(t.suspendedLanes|l))!==0?0:e}function _a(t){switch(t){case 2:t=1;break;case 8:t=4;break;case 32:t=16;break;case 256:case 512:case 1024:case 2048:case 4096:case 8192:case 16384:case 32768:case 65536:case 131072:case 262144:case 524288:case 1048576:case 2097152:case 4194304:case 8388608:case 16777216:case 33554432:t=128;break;case 268435456:t=134217728;break;default:t=0}return t}function ba(t){return t&=-t,2<t?8<t?(t&134217727)!==0?32:268435456:8:2}function Jl(t){if(typeof Dy=="function"&&Oy(t),Pt&&typeof Pt.setStrictMode=="function")try{Pt.setStrictMode(Za,t)}catch{}}function go(t,l){return t===l&&(t!==0||1/t===1/l)||t!==t&&l!==l}function he(t){if($c===void 0)try{throw Error()}catch(e){var l=e.stack.trim().match(/\n( *(at )?)/);$c=l&&l[1]||"",Km=-1<e.stack.indexOf(`
-    at`)?" (<anonymous>)":-1<e.stack.indexOf("@")?"@unknown:0:0":""}return`
-`+$c+t+Km}function On(t,l){if(!t||ti)return"";ti=!0;var e=Error.prepareStackTrace;Error.prepareStackTrace=void 0;try{var a={DetermineComponentFrameRoot:function(){try{if(l){var A=function(){throw Error()};if(Object.defineProperty(A.prototype,"props",{set:function(){throw Error()}}),typeof Reflect=="object"&&Reflect.construct){try{Reflect.construct(A,[])}catch(X){var R=X}Reflect.construct(t,[],A)}else{try{A.call()}catch(X){R=X}t.call(A.prototype)}}else{try{throw Error()}catch(X){R=X}(A=t())&&typeof A.catch=="function"&&A.catch(function(){})}}catch(X){if(X&&R&&typeof X.stack=="string")return[X.stack,R.stack]}return[null,null]}};a.DetermineComponentFrameRoot.displayName="DetermineComponentFrameRoot";var n=Object.getOwnPropertyDescriptor(a.DetermineComponentFrameRoot,"name");n&&n.configurable&&Object.defineProperty(a.DetermineComponentFrameRoot,"name",{value:"DetermineComponentFrameRoot"});var c=a.DetermineComponentFrameRoot(),f=c[0],y=c[1];if(f&&y){var E=f.split(`
-`),b=y.split(`
-`);for(n=a=0;a<E.length&&!E[a].includes("DetermineComponentFrameRoot");)a++;for(;n<b.length&&!b[n].includes("DetermineComponentFrameRoot");)n++;if(a===E.length||n===b.length)for(a=E.length-1,n=b.length-1;1<=a&&0<=n&&E[a]!==b[n];)n--;for(;1<=a&&0<=n;a--,n--)if(E[a]!==b[n]){if(a!==1||n!==1)do if(a--,n--,0>n||E[a]!==b[n]){var D=`
-`+E[a].replace(" at new "," at ");return t.displayName&&D.includes("<anonymous>")&&(D=D.replace("<anonymous>",t.displayName)),D}while(1<=a&&0<=n);break}}}finally{ti=!1,Error.prepareStackTrace=e}return(e=t?t.displayName||t.name:"")?he(e):""}function zo(t,l){switch(t.tag){case 26:case 27:case 5:return he(t.type);case 16:return he("Lazy");case 13:return t.child!==l&&l!==null?he("Suspense Fallback"):he("Suspense");case 19:return he("SuspenseList");case 0:case 15:return On(t.type,!1);case 11:return On(t.type.render,!1);case 1:return On(t.type,!0);case 31:return he("Activity");default:return""}}function Fi(t){try{var l="",e=null;do l+=zo(t,e),e=t,t=t.return;while(t);return l}catch(a){return`
-Error generating stack: `+a.message+`
-`+a.stack}}function ul(t,l){if(typeof t=="object"&&t!==null){var e=Vm.get(t);return e!==void 0?e:(l={value:t,source:l,stack:Fi(l)},Vm.set(t,l),l)}return{value:t,source:l,stack:Fi(l)}}function Hl(t,l){Pe[$e++]=Ja,Pe[$e++]=ln,ln=t,Ja=l}function wi(t,l,e){nl[cl++]=Tl,nl[cl++]=Nl,nl[cl++]=te,te=t;var a=Tl;t=Nl;var n=32-It(a)-1;a&=~(1<<n),e+=1;var c=32-It(l)+n;if(30<c){var f=n-n%5;c=(a&(1<<f)-1).toString(32),a>>=f,n-=f,Tl=1<<32-It(l)+n|e<<n|a,Nl=c+t}else Tl=1<<c|e<<n|a,Nl=t}function xn(t){t.return!==null&&(Hl(t,1),wi(t,1,0))}function Bn(t){for(;t===ln;)ln=Pe[--$e],Pe[$e]=null,Ja=Pe[--$e],Pe[$e]=null;for(;t===te;)te=nl[--cl],nl[cl]=null,Nl=nl[--cl],nl[cl]=null,Tl=nl[--cl],nl[cl]=null}function ki(t,l){nl[cl++]=Tl,nl[cl++]=Nl,nl[cl++]=te,Tl=l.id,Nl=l.overflow,te=t}function Su(t,l){T(le,l),T(ra,t),T(Ot,null),t=$o(l),C(Ot),T(Ot,t)}function Qe(){C(Ot),C(ra),C(le)}function Rn(t){t.memoizedState!==null&&T(en,t);var l=Ot.current,e=t2(l,t.type);l!==e&&(T(ra,t),T(Ot,e))}function Eu(t){ra.current===t&&(C(Ot),C(ra)),en.current===t&&(C(en),ql?Ae._currentValue=Fe:Ae._currentValue2=Fe)}function Ml(t){var l=Error(m(418,1<arguments.length&&arguments[1]!==void 0&&arguments[1]?"text":"HTML",""));throw Ca(ul(l,t)),li}function Ii(t,l){if(!jt)throw Error(m(175));ty(t.stateNode,t.type,t.memoizedProps,l,t)||Ml(t,!0)}function Pi(t){for(xt=t.return;xt;)switch(xt.tag){case 5:case 31:case 13:il=!1;return;case 27:case 3:il=!0;return;default:xt=xt.return}}function Ge(t){if(!jt||t!==xt)return!1;if(!I)return Pi(t),I=!0,!1;var l=t.tag;if(_t?l!==3&&l!==27&&(l!==5||Hm(t.type)&&!ku(t.type,t.memoizedProps))&&ot&&Ml(t):l!==3&&(l!==5||Hm(t.type)&&!ku(t.type,t.memoizedProps))&&ot&&Ml(t),Pi(t),l===13){if(!jt)throw Error(m(316));if(t=t.memoizedState,t=t!==null?t.dehydrated:null,!t)throw Error(m(317));ot=ny(t)}else if(l===31){if(t=t.memoizedState,t=t!==null?t.dehydrated:null,!t)throw Error(m(317));ot=uy(t)}else ot=_t&&l===27?J2(t.type,ot):xt?Am(t.stateNode):null;return!0}function Se(){jt&&(ot=xt=null,I=!1)}function qn(){var t=ee;return t!==null&&(Lt===null?Lt=t:Lt.push.apply(Lt,t),ee=null),t}function Ca(t){ee===null?ee=[t]:ee.push(t)}function rl(t,l,e){ql?(T(an,l._currentValue),l._currentValue=e):(T(an,l._currentValue2),l._currentValue2=e)}function Ul(t){var l=an.current;ql?t._currentValue=l:t._currentValue2=l,C(an)}function jn(t,l,e){for(;t!==null;){var a=t.alternate;if((t.childLanes&l)!==l?(t.childLanes|=l,a!==null&&(a.childLanes|=l)):a!==null&&(a.childLanes&l)!==l&&(a.childLanes|=l),t===e)break;t=t.return}}function Yn(t,l,e,a){var n=t.child;for(n!==null&&(n.return=t);n!==null;){var c=n.dependencies;if(c!==null){var f=n.child;c=c.firstContext;t:for(;c!==null;){var y=c;c=n;for(var E=0;E<l.length;E++)if(y.context===l[E]){c.lanes|=e,y=c.alternate,y!==null&&(y.lanes|=e),jn(c.return,e,t),a||(f=null);break t}c=y.next}}else if(n.tag===18){if(f=n.return,f===null)throw Error(m(341));f.lanes|=e,c=f.alternate,c!==null&&(c.lanes|=e),jn(f,e,t),f=null}else f=n.child;if(f!==null)f.return=n;else for(f=n;f!==null;){if(f===t){f=null;break}if(n=f.sibling,n!==null){n.return=f.return,f=n;break}f=f.return}n=f}}function Ke(t,l,e,a){t=null;for(var n=l,c=!1;n!==null;){if(!c){if((n.flags&524288)!==0)c=!0;else if((n.flags&262144)!==0)break}if(n.tag===10){var f=n.alternate;if(f===null)throw Error(m(387));if(f=f.memoizedProps,f!==null){var y=n.type;$t(n.pendingProps.value,f.value)||(t!==null?t.push(y):t=[y])}}else if(n===en.current){if(f=n.alternate,f===null)throw Error(m(387));f.memoizedState.memoizedState!==n.memoizedState.memoizedState&&(t!==null?t.push(Ae):t=[Ae])}n=n.return}t!==null&&Yn(l,t,e,a),l.flags|=262144}function gu(t){for(t=t.firstContext;t!==null;){var l=t.context;if(!$t(ql?l._currentValue:l._currentValue2,t.memoizedValue))return!0;t=t.next}return!1}function Ee(t){He=t,Yl=null,t=t.dependencies,t!==null&&(t.firstContext=null)}function Ut(t){return $i(He,t)}function zu(t,l){return He===null&&Ee(t),$i(t,l)}function $i(t,l){var e=ql?l._currentValue:l._currentValue2;if(l={context:l,memoizedValue:e,next:null},Yl===null){if(t===null)throw Error(m(308));Yl=l,t.dependencies={lanes:0,firstContext:l},t.flags|=524288}else Yl=Yl.next=l;return e}function Qn(){return{controller:new By,data:new Map,refCount:0}}function Aa(t){t.refCount--,t.refCount===0&&Ry(qy,function(){t.controller.abort()})}function Tu(){}function El(t){t!==ta&&t.next===null&&(ta===null?un=ta=t:ta=ta.next=t),nn=!0,ei||(ei=!0,To())}function Ve(t,l){if(!ai&&nn){ai=!0;do for(var e=!1,a=un;a!==null;){if(!l)if(t!==0){var n=a.pendingLanes;if(n===0)var c=0;else{var f=a.suspendedLanes,y=a.pingedLanes;c=(1<<31-It(42|t)+1)-1,c&=n&~(f&~y),c=c&201326741?c&201326741|1:c?c|2:0}c!==0&&(e=!0,uf(a,c))}else c=k,c=x(a,a===ct?c:0,a.cancelPendingCommit!==null||a.timeoutHandle!==Ce),(c&3)===0||V(a,c)||(e=!0,uf(a,c));a=a.next}while(e);ai=!1}}function tf(){lf()}function lf(){nn=ei=!1;var t=0;Me!==0&&m2()&&(t=Me);for(var l=Jt(),e=null,a=un;a!==null;){var n=a.next,c=ef(a,l);c===0?(a.next=null,e===null?un=n:e.next=n,n===null&&(ta=e)):(e=a,(t!==0||(c&3)!==0)&&(nn=!0)),a=n}bt!==0&&bt!==5||Ve(t,!1),Me!==0&&(Me=0)}function ef(t,l){for(var e=t.suspendedLanes,a=t.pingedLanes,n=t.expirationTimes,c=t.pendingLanes&-62914561;0<c;){var f=31-It(c),y=1<<f,E=n[f];E===-1?((y&e)===0||(y&a)!==0)&&(n[f]=r(y,l)):E<=l&&(t.expiredLanes|=y),c&=~y}if(l=ct,e=k,e=x(t,t===l?e:0,t.cancelPendingCommit!==null||t.timeoutHandle!==Ce),a=t.callbackNode,e===0||t===l&&(at===2||at===9)||t.cancelPendingCommit!==null)return a!==null&&a!==null&&Ic(a),t.callbackNode=null,t.callbackPriority=0;if((e&3)===0||V(t,e)){if(l=e&-e,l===t.callbackPriority)return l;switch(a!==null&&Ic(a),ba(e)){case 2:case 8:e=My;break;case 32:e=Pc;break;case 268435456:e=Uy;break;default:e=Pc}return a=af.bind(null,t),e=tn(e,a),t.callbackPriority=l,t.callbackNode=e,l}return a!==null&&a!==null&&Ic(a),t.callbackPriority=2,t.callbackNode=null,2}function af(t,l){if(bt!==0&&bt!==5)return t.callbackNode=null,t.callbackPriority=0,null;var e=t.callbackNode;if(Ga()&&t.callbackNode!==e)return null;var a=k;return a=x(t,t===ct?a:0,t.cancelPendingCommit!==null||t.timeoutHandle!==Ce),a===0?null:(V0(t,a,l),ef(t,Jt()),t.callbackNode!=null&&t.callbackNode===e?af.bind(null,t):null)}function uf(t,l){if(Ga())return null;V0(t,l,!0)}function To(){h2?S2(function(){(F&6)!==0?tn(Qm,tf):lf()}):tn(Qm,tf)}function Gn(){if(Me===0){var t=la;t===0&&(t=Iu,Iu<<=1,(Iu&261888)===0&&(Iu=256)),Me=t}return Me}function No(t,l){if(La===null){var e=La=[];ui=0,la=Gn(),ea={status:"pending",value:void 0,then:function(a){e.push(a)}}}return ui++,l.then(nf,nf),l}function nf(){if(--ui===0&&La!==null){ea!==null&&(ea.status="fulfilled");var t=La;La=null,la=0,ea=null;for(var l=0;l<t.length;l++)(0,t[l])()}}function _o(t,l){var e=[],a={status:"pending",value:null,reason:null,then:function(n){e.push(n)}};return t.then(function(){a.status="fulfilled",a.value=l;for(var n=0;n<e.length;n++)(0,e[n])(l)},function(n){for(a.status="rejected",a.reason=n,n=0;n<e.length;n++)(0,e[n])(void 0)}),a}function Kn(){var t=Ue.current;return t!==null?t:ct.pooledCache}function Nu(t,l){l===null?T(Ue,Ue.current):T(Ue,l.pool)}function cf(){var t=Kn();return t===null?null:{parent:ql?yt._currentValue:yt._currentValue2,pool:t}}function _u(t,l){if($t(t,l))return!0;if(typeof t!="object"||t===null||typeof l!="object"||l===null)return!1;var e=Object.keys(t),a=Object.keys(l);if(e.length!==a.length)return!1;for(a=0;a<e.length;a++){var n=e[a];if(!xy.call(l,n)||!$t(t[n],l[n]))return!1}return!0}function ff(t){return t=t.status,t==="fulfilled"||t==="rejected"}function mf(t,l,e){switch(e=t[e],e===void 0?t.push(l):e!==l&&(l.then(Tu,Tu),l=e),l.status){case"fulfilled":return l.value;case"rejected":throw t=l.reason,yf(t),t;default:if(typeof l.status=="string")l.then(Tu,Tu);else{if(t=ct,t!==null&&100<t.shellSuspendCounter)throw Error(m(482));t=l,t.status="pending",t.then(function(a){if(l.status==="pending"){var n=l;n.status="fulfilled",n.value=a}},function(a){if(l.status==="pending"){var n=l;n.status="rejected",n.reason=a}})}switch(l.status){case"fulfilled":return l.value;case"rejected":throw t=l.reason,yf(t),t}throw De=l,aa}}function ge(t){try{var l=t._init;return l(t._payload)}catch(e){throw e!==null&&typeof e=="object"&&typeof e.then=="function"?(De=e,aa):e}}function of(){if(De===null)throw Error(m(459));var t=De;return De=null,t}function yf(t){if(t===aa||t===cn)throw Error(m(483))}function bu(t){var l=Wa;return Wa+=1,ua===null&&(ua=[]),mf(ua,t,l)}function Ha(t,l){l=l.props.ref,t.ref=l!==void 0?l:null}function Cu(t,l){throw l.$$typeof===Fo?Error(m(525)):(t=Object.prototype.toString.call(l),Error(m(31,t==="[object Object]"?"object with keys {"+Object.keys(l).join(", ")+"}":t)))}function sf(t){function l(p,v){if(t){var h=p.deletions;h===null?(p.deletions=[v],p.flags|=16):h.push(v)}}function e(p,v){if(!t)return null;for(;v!==null;)l(p,v),v=v.sibling;return null}function a(p){for(var v=new Map;p!==null;)p.key!==null?v.set(p.key,p):v.set(p.index,p),p=p.sibling;return v}function n(p,v){return p=Rl(p,v),p.index=0,p.sibling=null,p}function c(p,v,h){return p.index=h,t?(h=p.alternate,h!==null?(h=h.index,h<v?(p.flags|=67108866,v):h):(p.flags|=67108866,v)):(p.flags|=1048576,v)}function f(p){return t&&p.alternate===null&&(p.flags|=67108866),p}function y(p,v,h,H){return v===null||v.tag!==6?(v=qc(h,p.mode,H),v.return=p,v):(v=n(v,h),v.return=p,v)}function E(p,v,h,H){var Y=h.type;return Y===We?D(p,v,h.props.children,H,h.key):v!==null&&(v.elementType===Y||typeof Y=="object"&&Y!==null&&Y.$$typeof===$l&&ge(Y)===v.type)?(v=n(v,h.props),Ha(v,h),v.return=p,v):(v=Wu(h.type,h.key,h.props,null,p.mode,H),Ha(v,h),v.return=p,v)}function b(p,v,h,H){return v===null||v.tag!==4||v.stateNode.containerInfo!==h.containerInfo||v.stateNode.implementation!==h.implementation?(v=jc(h,p.mode,H),v.return=p,v):(v=n(v,h.children||[]),v.return=p,v)}function D(p,v,h,H,Y){return v===null||v.tag!==7?(v=be(h,p.mode,H,Y),v.return=p,v):(v=n(v,h),v.return=p,v)}function A(p,v,h){if(typeof v=="string"&&v!==""||typeof v=="number"||typeof v=="bigint")return v=qc(""+v,p.mode,h),v.return=p,v;if(typeof v=="object"&&v!==null){switch(v.$$typeof){case Fu:return h=Wu(v.type,v.key,v.props,null,p.mode,h),Ha(h,v),h.return=p,h;case Le:return v=jc(v,p.mode,h),v.return=p,v;case $l:return v=ge(v),A(p,v,h)}if(wu(v)||z(v))return v=be(v,p.mode,h,null),v.return=p,v;if(typeof v.then=="function")return A(p,bu(v),h);if(v.$$typeof===Pl)return A(p,zu(p,v),h);Cu(p,v)}return null}function R(p,v,h,H){var Y=v!==null?v.key:null;if(typeof h=="string"&&h!==""||typeof h=="number"||typeof h=="bigint")return Y!==null?null:y(p,v,""+h,H);if(typeof h=="object"&&h!==null){switch(h.$$typeof){case Fu:return h.key===Y?E(p,v,h,H):null;case Le:return h.key===Y?b(p,v,h,H):null;case $l:return h=ge(h),R(p,v,h,H)}if(wu(h)||z(h))return Y!==null?null:D(p,v,h,H,null);if(typeof h.then=="function")return R(p,v,bu(h),H);if(h.$$typeof===Pl)return R(p,v,zu(p,h),H);Cu(p,h)}return null}function X(p,v,h,H,Y){if(typeof H=="string"&&H!==""||typeof H=="number"||typeof H=="bigint")return p=p.get(h)||null,y(v,p,""+H,Y);if(typeof H=="object"&&H!==null){switch(H.$$typeof){case Fu:return p=p.get(H.key===null?h:H.key)||null,E(v,p,H,Y);case Le:return p=p.get(H.key===null?h:H.key)||null,b(v,p,H,Y);case $l:return H=ge(H),X(p,v,h,H,Y)}if(wu(H)||z(H))return p=p.get(h)||null,D(v,p,H,Y,null);if(typeof H.then=="function")return X(p,v,h,bu(H),Y);if(H.$$typeof===Pl)return X(p,v,h,zu(v,H),Y);Cu(v,H)}return null}function Bt(p,v,h,H){for(var Y=null,st=null,G=v,$=v=0,Ht=null;G!==null&&$<h.length;$++){G.index>$?(Ht=G,G=null):Ht=G.sibling;var tt=R(p,G,h[$],H);if(tt===null){G===null&&(G=Ht);break}t&&G&&tt.alternate===null&&l(p,G),v=c(tt,v,$),st===null?Y=tt:st.sibling=tt,st=tt,G=Ht}if($===h.length)return e(p,G),I&&Hl(p,$),Y;if(G===null){for(;$<h.length;$++)G=A(p,h[$],H),G!==null&&(v=c(G,v,$),st===null?Y=G:st.sibling=G,st=G);return I&&Hl(p,$),Y}for(G=a(G);$<h.length;$++)Ht=X(G,p,$,h[$],H),Ht!==null&&(t&&Ht.alternate!==null&&G.delete(Ht.key===null?$:Ht.key),v=c(Ht,v,$),st===null?Y=Ht:st.sibling=Ht,st=Ht);return t&&G.forEach(function(fe){return l(p,fe)}),I&&Hl(p,$),Y}function tu(p,v,h,H){if(h==null)throw Error(m(151));for(var Y=null,st=null,G=v,$=v=0,Ht=null,tt=h.next();G!==null&&!tt.done;$++,tt=h.next()){G.index>$?(Ht=G,G=null):Ht=G.sibling;var fe=R(p,G,tt.value,H);if(fe===null){G===null&&(G=Ht);break}t&&G&&fe.alternate===null&&l(p,G),v=c(fe,v,$),st===null?Y=fe:st.sibling=fe,st=fe,G=Ht}if(tt.done)return e(p,G),I&&Hl(p,$),Y;if(G===null){for(;!tt.done;$++,tt=h.next())tt=A(p,tt.value,H),tt!==null&&(v=c(tt,v,$),st===null?Y=tt:st.sibling=tt,st=tt);return I&&Hl(p,$),Y}for(G=a(G);!tt.done;$++,tt=h.next())tt=X(G,p,$,tt.value,H),tt!==null&&(t&&tt.alternate!==null&&G.delete(tt.key===null?$:tt.key),v=c(tt,v,$),st===null?Y=tt:st.sibling=tt,st=tt);return t&&G.forEach(function(Gy){return l(p,Gy)}),I&&Hl(p,$),Y}function Re(p,v,h,H){if(typeof h=="object"&&h!==null&&h.type===We&&h.key===null&&(h=h.props.children),typeof h=="object"&&h!==null){switch(h.$$typeof){case Fu:t:{for(var Y=h.key;v!==null;){if(v.key===Y){if(Y=h.type,Y===We){if(v.tag===7){e(p,v.sibling),H=n(v,h.props.children),H.return=p,p=H;break t}}else if(v.elementType===Y||typeof Y=="object"&&Y!==null&&Y.$$typeof===$l&&ge(Y)===v.type){e(p,v.sibling),H=n(v,h.props),Ha(H,h),H.return=p,p=H;break t}e(p,v);break}else l(p,v);v=v.sibling}h.type===We?(H=be(h.props.children,p.mode,H,h.key),H.return=p,p=H):(H=Wu(h.type,h.key,h.props,null,p.mode,H),Ha(H,h),H.return=p,p=H)}return f(p);case Le:t:{for(Y=h.key;v!==null;){if(v.key===Y)if(v.tag===4&&v.stateNode.containerInfo===h.containerInfo&&v.stateNode.implementation===h.implementation){e(p,v.sibling),H=n(v,h.children||[]),H.return=p,p=H;break t}else{e(p,v);break}else l(p,v);v=v.sibling}H=jc(h,p.mode,H),H.return=p,p=H}return f(p);case $l:return h=ge(h),Re(p,v,h,H)}if(wu(h))return Bt(p,v,h,H);if(z(h)){if(Y=z(h),typeof Y!="function")throw Error(m(150));return h=Y.call(h),tu(p,v,h,H)}if(typeof h.then=="function")return Re(p,v,bu(h),H);if(h.$$typeof===Pl)return Re(p,v,zu(p,h),H);Cu(p,h)}return typeof h=="string"&&h!==""||typeof h=="number"||typeof h=="bigint"?(h=""+h,v!==null&&v.tag===6?(e(p,v.sibling),H=n(v,h),H.return=p,p=H):(e(p,v),H=qc(h,p.mode,H),H.return=p,p=H),f(p)):e(p,v)}return function(p,v,h,H){try{Wa=0;var Y=Re(p,v,h,H);return ua=null,Y}catch(G){if(G===aa||G===cn)throw G;var st=i(29,G,null,p.mode);return st.lanes=H,st.return=p,st}finally{}}}function Au(){for(var t=na,l=ci=na=0;l<t;){var e=fl[l];fl[l++]=null;var a=fl[l];fl[l++]=null;var n=fl[l];fl[l++]=null;var c=fl[l];if(fl[l++]=null,a!==null&&n!==null){var f=a.pending;f===null?n.next=n:(n.next=f.next,f.next=n),a.pending=n}c!==0&&df(e,n,c)}}function Hu(t,l,e,a){fl[na++]=t,fl[na++]=l,fl[na++]=e,fl[na++]=a,ci|=a,t.lanes|=a,t=t.alternate,t!==null&&(t.lanes|=a)}function Vn(t,l,e,a){return Hu(t,l,e,a),Mu(t)}function ze(t,l){return Hu(t,null,null,l),Mu(t)}function df(t,l,e){t.lanes|=e;var a=t.alternate;a!==null&&(a.lanes|=e);for(var n=!1,c=t.return;c!==null;)c.childLanes|=e,a=c.alternate,a!==null&&(a.childLanes|=e),c.tag===22&&(t=c.stateNode,t===null||t._visibility&1||(n=!0)),t=c,c=c.return;return t.tag===3?(c=t.stateNode,n&&l!==null&&(n=31-It(e),t=c.hiddenUpdates,a=t[n],a===null?t[n]=[l]:a.push(l),l.lane=e|536870912),c):null}function Mu(t){if(50<$a)throw $a=0,Ei=null,Error(m(185));for(var l=t.return;l!==null;)t=l,l=t.return;return t.tag===3?t.stateNode:null}function Xn(t){t.updateQueue={baseState:t.memoizedState,firstBaseUpdate:null,lastBaseUpdate:null,shared:{pending:null,lanes:0,hiddenCallbacks:null},callbacks:null}}function Zn(t,l){t=t.updateQueue,l.updateQueue===t&&(l.updateQueue={baseState:t.baseState,firstBaseUpdate:t.firstBaseUpdate,lastBaseUpdate:t.lastBaseUpdate,shared:t.shared,callbacks:null})}function Ll(t){return{lane:t,tag:0,payload:null,callback:null,next:null}}function Wl(t,l,e){var a=t.updateQueue;if(a===null)return null;if(a=a.shared,(F&2)!==0){var n=a.pending;return n===null?l.next=l:(l.next=n.next,n.next=l),a.pending=l,l=Mu(t),df(t,null,e),l}return Hu(t,a,l,e),Mu(t)}function Ma(t,l,e){if(l=l.updateQueue,l!==null&&(l=l.shared,(e&4194048)!==0)){var a=l.lanes;a&=t.pendingLanes,e|=a,l.lanes=e,ht(t,e)}}function Jn(t,l){var e=t.updateQueue,a=t.alternate;if(a!==null&&(a=a.updateQueue,e===a)){var n=null,c=null;if(e=e.firstBaseUpdate,e!==null){do{var f={lane:e.lane,tag:e.tag,payload:e.payload,callback:null,next:null};c===null?n=c=f:c=c.next=f,e=e.next}while(e!==null);c===null?n=c=l:c=c.next=l}else n=c=l;e={baseState:a.baseState,firstBaseUpdate:n,lastBaseUpdate:c,shared:a.shared,callbacks:a.callbacks},t.updateQueue=e;return}t=e.lastBaseUpdate,t===null?e.firstBaseUpdate=l:t.next=l,e.lastBaseUpdate=l}function Ua(){if(ii){var t=ea;if(t!==null)throw t}}function Da(t,l,e,a){ii=!1;var n=t.updateQueue;ae=!1;var c=n.firstBaseUpdate,f=n.lastBaseUpdate,y=n.shared.pending;if(y!==null){n.shared.pending=null;var E=y,b=E.next;E.next=null,f===null?c=b:f.next=b,f=E;var D=t.alternate;D!==null&&(D=D.updateQueue,y=D.lastBaseUpdate,y!==f&&(y===null?D.firstBaseUpdate=b:y.next=b,D.lastBaseUpdate=E))}if(c!==null){var A=n.baseState;f=0,D=b=E=null,y=c;do{var R=y.lane&-536870913,X=R!==y.lane;if(X?(k&R)===R:(a&R)===R){R!==0&&R===la&&(ii=!0),D!==null&&(D=D.next={lane:0,tag:y.tag,payload:y.payload,callback:null,next:null});t:{var Bt=t,tu=y;R=l;var Re=e;switch(tu.tag){case 1:if(Bt=tu.payload,typeof Bt=="function"){A=Bt.call(Re,A,R);break t}A=Bt;break t;case 3:Bt.flags=Bt.flags&-65537|128;case 0:if(Bt=tu.payload,R=typeof Bt=="function"?Bt.call(Re,A,R):Bt,R==null)break t;A=Qc({},A,R);break t;case 2:ae=!0}}R=y.callback,R!==null&&(t.flags|=64,X&&(t.flags|=8192),X=n.callbacks,X===null?n.callbacks=[R]:X.push(R))}else X={lane:R,tag:y.tag,payload:y.payload,callback:y.callback,next:null},D===null?(b=D=X,E=A):D=D.next=X,f|=R;if(y=y.next,y===null){if(y=n.shared.pending,y===null)break;X=y,y=X.next,X.next=null,n.lastBaseUpdate=X,n.shared.pending=null}}while(!0);D===null&&(E=A),n.baseState=E,n.firstBaseUpdate=b,n.lastBaseUpdate=D,c===null&&(n.shared.lanes=0),ne|=f,t.lanes=f,t.memoizedState=A}}function vf(t,l){if(typeof t!="function")throw Error(m(191,t));t.call(l)}function pf(t,l){var e=t.callbacks;if(e!==null)for(t.callbacks=null,t=0;t<e.length;t++)vf(e[t],l)}function hf(t,l){t=Kl,T(mn,t),T(ca,l),Kl=t|l.baseLanes}function rn(){T(mn,Kl),T(ca,ca.current)}function Ln(){Kl=mn.current,C(ca),C(mn)}function Fl(t){var l=t.alternate;T(Et,Et.current&1),T(tl,t),ml===null&&(l===null||ca.current!==null||l.memoizedState!==null)&&(ml=t)}function Wn(t){T(Et,Et.current),T(tl,t),ml===null&&(ml=t)}function Sf(t){t.tag===22?(T(Et,Et.current),T(tl,t),ml===null&&(ml=t)):wl(t)}function wl(){T(Et,Et.current),T(tl,tl.current)}function Ft(t){C(tl),ml===t&&(ml=null),C(Et)}function Uu(t){for(var l=t;l!==null;){if(l.tag===13){var e=l.memoizedState;if(e!==null&&(e=e.dehydrated,e===null||Wc(e)||Fc(e)))return l}else if(l.tag===19&&(l.memoizedProps.revealOrder==="forwards"||l.memoizedProps.revealOrder==="backwards"||l.memoizedProps.revealOrder==="unstable_legacy-backwards"||l.memoizedProps.revealOrder==="together")){if((l.flags&128)!==0)return l}else if(l.child!==null){l.child.return=l,l=l.child;continue}if(l===t)break;for(;l.sibling===null;){if(l.return===null||l.return===t)return null;l=l.return}l.sibling.return=l.return,l=l.sibling}return null}function vt(){throw Error(m(321))}function Fn(t,l){if(l===null)return!1;for(var e=0;e<l.length&&e<t.length;e++)if(!$t(t[e],l[e]))return!1;return!0}function wn(t,l,e,a,n,c){return Ql=c,J=l,l.memoizedState=null,l.updateQueue=null,l.lanes=0,j.H=t===null||t.memoizedState===null?Jm:fi,xe=!1,c=e(a,n),xe=!1,ia&&(c=gf(l,e,a,n)),Ef(t),c}function Ef(t){j.H=wa;var l=nt!==null&&nt.next!==null;if(Ql=0,gt=nt=J=null,on=!1,Fa=0,fa=null,l)throw Error(m(300));t===null||zt||(t=t.dependencies,t!==null&&gu(t)&&(zt=!0))}function gf(t,l,e,a){J=t;var n=0;do{if(ia&&(fa=null),Fa=0,ia=!1,25<=n)throw Error(m(301));if(n+=1,gt=nt=null,t.updateQueue!=null){var c=t.updateQueue;c.lastEffect=null,c.events=null,c.stores=null,c.memoCache!=null&&(c.memoCache.index=0)}j.H=rm,c=l(e,a)}while(ia);return c}function bo(){var t=j.H,l=t.useState()[0];return l=typeof l.then=="function"?Oa(l):l,t=t.useState()[0],(nt!==null?nt.memoizedState:null)!==t&&(J.flags|=1024),l}function kn(){var t=yn!==0;return yn=0,t}function In(t,l,e){l.updateQueue=t.updateQueue,l.flags&=-2053,t.lanes&=~e}function Pn(t){if(on){for(t=t.memoizedState;t!==null;){var l=t.queue;l!==null&&(l.pending=null),t=t.next}on=!1}Ql=0,gt=nt=J=null,ia=!1,Fa=yn=0,fa=null}function Gt(){var t={memoizedState:null,baseState:null,baseQueue:null,queue:null,next:null};return gt===null?J.memoizedState=gt=t:gt=gt.next=t,gt}function St(){if(nt===null){var t=J.alternate;t=t!==null?t.memoizedState:null}else t=nt.next;var l=gt===null?J.memoizedState:gt.next;if(l!==null)gt=l,nt=t;else{if(t===null)throw J.alternate===null?Error(m(467)):Error(m(310));nt=t,t={memoizedState:nt.memoizedState,baseState:nt.baseState,baseQueue:nt.baseQueue,queue:nt.queue,next:null},gt===null?J.memoizedState=gt=t:gt=gt.next=t}return gt}function Du(){return{lastEffect:null,events:null,stores:null,memoCache:null}}function Oa(t){var l=Fa;return Fa+=1,fa===null&&(fa=[]),t=mf(fa,t,l),l=J,(gt===null?l.memoizedState:gt.next)===null&&(l=l.alternate,j.H=l===null||l.memoizedState===null?Jm:fi),t}function Ou(t){if(t!==null&&typeof t=="object"){if(typeof t.then=="function")return Oa(t);if(t.$$typeof===Pl)return Ut(t)}throw Error(m(438,String(t)))}function $n(t){var l=null,e=J.updateQueue;if(e!==null&&(l=e.memoCache),l==null){var a=J.alternate;a!==null&&(a=a.updateQueue,a!==null&&(a=a.memoCache,a!=null&&(l={data:a.data.map(function(n){return n.slice()}),index:0})))}if(l==null&&(l={data:[],index:0}),e===null&&(e=Du(),J.updateQueue=e),e.memoCache=l,e=l.data[l.index],e===void 0)for(e=l.data[l.index]=Array(t),a=0;a<t;a++)e[a]=wo;return l.index++,e}function Dl(t,l){return typeof l=="function"?l(t):l}function xu(t){var l=St();return tc(l,nt,t)}function tc(t,l,e){var a=t.queue;if(a===null)throw Error(m(311));a.lastRenderedReducer=e;var n=t.baseQueue,c=a.pending;if(c!==null){if(n!==null){var f=n.next;n.next=c.next,c.next=f}l.baseQueue=n=c,a.pending=null}if(c=t.baseState,n===null)t.memoizedState=c;else{l=n.next;var y=f=null,E=null,b=l,D=!1;do{var A=b.lane&-536870913;if(A!==b.lane?(k&A)===A:(Ql&A)===A){var R=b.revertLane;if(R===0)E!==null&&(E=E.next={lane:0,revertLane:0,gesture:null,action:b.action,hasEagerState:b.hasEagerState,eagerState:b.eagerState,next:null}),A===la&&(D=!0);else if((Ql&R)===R){b=b.next,R===la&&(D=!0);continue}else A={lane:0,revertLane:b.revertLane,gesture:null,action:b.action,hasEagerState:b.hasEagerState,eagerState:b.eagerState,next:null},E===null?(y=E=A,f=c):E=E.next=A,J.lanes|=R,ne|=R;A=b.action,xe&&e(c,A),c=b.hasEagerState?b.eagerState:e(c,A)}else R={lane:A,revertLane:b.revertLane,gesture:b.gesture,action:b.action,hasEagerState:b.hasEagerState,eagerState:b.eagerState,next:null},E===null?(y=E=R,f=c):E=E.next=R,J.lanes|=A,ne|=A;b=b.next}while(b!==null&&b!==l);if(E===null?f=c:E.next=y,!$t(c,t.memoizedState)&&(zt=!0,D&&(e=ea,e!==null)))throw e;t.memoizedState=c,t.baseState=f,t.baseQueue=E,a.lastRenderedState=c}return n===null&&(a.lanes=0),[t.memoizedState,a.dispatch]}function lc(t){var l=St(),e=l.queue;if(e===null)throw Error(m(311));e.lastRenderedReducer=t;var a=e.dispatch,n=e.pending,c=l.memoizedState;if(n!==null){e.pending=null;var f=n=n.next;do c=t(c,f.action),f=f.next;while(f!==n);$t(c,l.memoizedState)||(zt=!0),l.memoizedState=c,l.baseQueue===null&&(l.baseState=c),e.lastRenderedState=c}return[c,a]}function zf(t,l,e){var a=J,n=St(),c=I;if(c){if(e===void 0)throw Error(m(407));e=e()}else e=l();var f=!$t((nt||n).memoizedState,e);if(f&&(n.memoizedState=e,zt=!0),n=n.queue,uc(_f.bind(null,a,n,t),[t]),n.getSnapshot!==l||f||gt!==null&&gt.memoizedState.tag&1){if(a.flags|=2048,Xe(9,{destroy:void 0},Nf.bind(null,a,n,e,l),null),ct===null)throw Error(m(349));c||(Ql&127)!==0||Tf(a,l,e)}return e}function Tf(t,l,e){t.flags|=16384,t={getSnapshot:l,value:e},l=J.updateQueue,l===null?(l=Du(),J.updateQueue=l,l.stores=[t]):(e=l.stores,e===null?l.stores=[t]:e.push(t))}function Nf(t,l,e,a){l.value=e,l.getSnapshot=a,bf(l)&&Cf(t)}function _f(t,l,e){return e(function(){bf(l)&&Cf(t)})}function bf(t){var l=t.getSnapshot;t=t.value;try{var e=l();return!$t(t,e)}catch{return!0}}function Cf(t){var l=ze(t,2);l!==null&&Zt(l,t,2)}function ec(t){var l=Gt();if(typeof t=="function"){var e=t;if(t=e(),xe){Jl(!0);try{e()}finally{Jl(!1)}}}return l.memoizedState=l.baseState=t,l.queue={pending:null,lanes:0,dispatch:null,lastRenderedReducer:Dl,lastRenderedState:t},l}function Af(t,l,e,a){return t.baseState=e,tc(t,nt,typeof a=="function"?a:Dl)}function Co(t,l,e,a,n){if(qu(t))throw Error(m(485));if(t=l.action,t!==null){var c={payload:n,action:t,next:null,isTransition:!0,status:"pending",value:null,reason:null,listeners:[],then:function(f){c.listeners.push(f)}};j.T!==null?e(!0):c.isTransition=!1,a(c),e=l.pending,e===null?(c.next=l.pending=c,Hf(l,c)):(c.next=e.next,l.pending=e.next=c)}}function Hf(t,l){var e=l.action,a=l.payload,n=t.state;if(l.isTransition){var c=j.T,f={};j.T=f;try{var y=e(n,a),E=j.S;E!==null&&E(f,y),Mf(t,l,y)}catch(b){ac(t,l,b)}finally{c!==null&&f.types!==null&&(c.types=f.types),j.T=c}}else try{c=e(n,a),Mf(t,l,c)}catch(b){ac(t,l,b)}}function Mf(t,l,e){e!==null&&typeof e=="object"&&typeof e.then=="function"?e.then(function(a){Uf(t,l,a)},function(a){return ac(t,l,a)}):Uf(t,l,e)}function Uf(t,l,e){l.status="fulfilled",l.value=e,Df(l),t.state=e,l=t.pending,l!==null&&(e=l.next,e===l?t.pending=null:(e=e.next,l.next=e,Hf(t,e)))}function ac(t,l,e){var a=t.pending;if(t.pending=null,a!==null){a=a.next;do l.status="rejected",l.reason=e,Df(l),l=l.next;while(l!==a)}t.action=null}function Df(t){t=t.listeners;for(var l=0;l<t.length;l++)(0,t[l])()}function Of(t,l){return l}function xf(t,l){if(I){var e=ct.formState;if(e!==null){t:{var a=J;if(I){if(ot){var n=X2(ot,il);if(n){ot=Am(n),a=Z2(n);break t}}Ml(a)}a=!1}a&&(l=e[0])}}e=Gt(),e.memoizedState=e.baseState=l,a={pending:null,lanes:0,dispatch:null,lastRenderedReducer:Of,lastRenderedState:l},e.queue=a,e=kf.bind(null,J,a),a.dispatch=e,a=ec(!1);var c=fc.bind(null,J,!1,a.queue);return a=Gt(),n={state:l,dispatch:null,action:t,pending:null},a.queue=n,e=Co.bind(null,J,n,c,e),n.dispatch=e,a.memoizedState=t,[l,e,!1]}function Bf(t){var l=St();return Rf(l,nt,t)}function Rf(t,l,e){if(l=tc(t,l,Of)[0],t=xu(Dl)[0],typeof l=="object"&&l!==null&&typeof l.then=="function")try{var a=Oa(l)}catch(f){throw f===aa?cn:f}else a=l;l=St();var n=l.queue,c=n.dispatch;return e!==l.memoizedState&&(J.flags|=2048,Xe(9,{destroy:void 0},Ao.bind(null,n,e),null)),[a,c,t]}function Ao(t,l){t.action=l}function qf(t){var l=St(),e=nt;if(e!==null)return Rf(l,e,t);St(),l=l.memoizedState,e=St();var a=e.queue.dispatch;return e.memoizedState=t,[l,a,!1]}function Xe(t,l,e,a){return t={tag:t,create:e,deps:a,inst:l,next:null},l=J.updateQueue,l===null&&(l=Du(),J.updateQueue=l),e=l.lastEffect,e===null?l.lastEffect=t.next=t:(a=e.next,e.next=t,t.next=a,l.lastEffect=t),t}function jf(){return St().memoizedState}function Bu(t,l,e,a){var n=Gt();J.flags|=t,n.memoizedState=Xe(1|l,{destroy:void 0},e,a===void 0?null:a)}function Ru(t,l,e,a){var n=St();a=a===void 0?null:a;var c=n.memoizedState.inst;nt!==null&&a!==null&&Fn(a,nt.memoizedState.deps)?n.memoizedState=Xe(l,c,e,a):(J.flags|=t,n.memoizedState=Xe(1|l,c,e,a))}function Yf(t,l){Bu(8390656,8,t,l)}function uc(t,l){Ru(2048,8,t,l)}function Ho(t){J.flags|=4;var l=J.updateQueue;if(l===null)l=Du(),J.updateQueue=l,l.events=[t];else{var e=l.events;e===null?l.events=[t]:e.push(t)}}function Qf(t){var l=St().memoizedState;return Ho({ref:l,nextImpl:t}),function(){if((F&2)!==0)throw Error(m(440));return l.impl.apply(void 0,arguments)}}function Gf(t,l){return Ru(4,2,t,l)}function Kf(t,l){return Ru(4,4,t,l)}function Vf(t,l){if(typeof l=="function"){t=t();var e=l(t);return function(){typeof e=="function"?e():l(null)}}if(l!=null)return t=t(),l.current=t,function(){l.current=null}}function Xf(t,l,e){e=e!=null?e.concat([t]):null,Ru(4,4,Vf.bind(null,l,t),e)}function nc(){}function Zf(t,l){var e=St();l=l===void 0?null:l;var a=e.memoizedState;return l!==null&&Fn(l,a[1])?a[0]:(e.memoizedState=[t,l],t)}function Jf(t,l){var e=St();l=l===void 0?null:l;var a=e.memoizedState;if(l!==null&&Fn(l,a[1]))return a[0];if(a=t(),xe){Jl(!0);try{t()}finally{Jl(!1)}}return e.memoizedState=[a,l],a}function cc(t,l,e){return e===void 0||(Ql&1073741824)!==0&&(k&261930)===0?t.memoizedState=l:(t.memoizedState=e,t=K0(),J.lanes|=t,ne|=t,e)}function rf(t,l,e,a){return $t(e,l)?e:ca.current!==null?(t=cc(t,e,a),$t(t,l)||(zt=!0),t):(Ql&42)===0||(Ql&1073741824)!==0&&(k&261930)===0?(zt=!0,t.memoizedState=e):(t=K0(),J.lanes|=t,ne|=t,l)}function Lf(t,l,e,a,n){var c=jl();Ct(c!==0&&8>c?c:8);var f=j.T,y={};j.T=y,fc(t,!1,l,e);try{var E=n(),b=j.S;if(b!==null&&b(y,E),E!==null&&typeof E=="object"&&typeof E.then=="function"){var D=_o(E,a);xa(t,l,D,wt(t))}else xa(t,l,a,wt(t))}catch(A){xa(t,l,{then:function(){},status:"rejected",reason:A},wt())}finally{Ct(c),f!==null&&y.types!==null&&(f.types=y.types),j.T=f}}function Wf(t){var l=t.memoizedState;if(l!==null)return l;l={memoizedState:Fe,baseState:Fe,baseQueue:null,queue:{pending:null,lanes:0,dispatch:null,lastRenderedReducer:Dl,lastRenderedState:Fe},next:null};var e={};return l.next={memoizedState:e,baseState:e,baseQueue:null,queue:{pending:null,lanes:0,dispatch:null,lastRenderedReducer:Dl,lastRenderedState:e},next:null},t.memoizedState=l,t=t.alternate,t!==null&&(t.memoizedState=l),l}function ic(){return Ut(Ae)}function Ff(){return St().memoizedState}function wf(){return St().memoizedState}function Mo(t){for(var l=t.return;l!==null;){switch(l.tag){case 24:case 3:var e=wt();t=Ll(e);var a=Wl(l,t,e);a!==null&&(Zt(a,l,e),Ma(a,l,e)),l={cache:Qn()},t.payload=l;return}l=l.return}}function Uo(t,l,e){var a=wt();e={lane:a,revertLane:0,gesture:null,action:e,hasEagerState:!1,eagerState:null,next:null},qu(t)?If(l,e):(e=Vn(t,l,e,a),e!==null&&(Zt(e,t,a),Pf(e,l,a)))}function kf(t,l,e){var a=wt();xa(t,l,e,a)}function xa(t,l,e,a){var n={lane:a,revertLane:0,gesture:null,action:e,hasEagerState:!1,eagerState:null,next:null};if(qu(t))If(l,n);else{var c=t.alternate;if(t.lanes===0&&(c===null||c.lanes===0)&&(c=l.lastRenderedReducer,c!==null))try{var f=l.lastRenderedState,y=c(f,e);if(n.hasEagerState=!0,n.eagerState=y,$t(y,f))return Hu(t,l,n,0),ct===null&&Au(),!1}catch{}finally{}if(e=Vn(t,l,n,a),e!==null)return Zt(e,t,a),Pf(e,l,a),!0}return!1}function fc(t,l,e,a){if(a={lane:2,revertLane:Gn(),gesture:null,action:a,hasEagerState:!1,eagerState:null,next:null},qu(t)){if(l)throw Error(m(479))}else l=Vn(t,e,a,2),l!==null&&Zt(l,t,2)}function qu(t){var l=t.alternate;return t===J||l!==null&&l===J}function If(t,l){ia=on=!0;var e=t.pending;e===null?l.next=l:(l.next=e.next,e.next=l),t.pending=l}function Pf(t,l,e){if((e&4194048)!==0){var a=l.lanes;a&=t.pendingLanes,e|=a,l.lanes=e,ht(t,e)}}function mc(t,l,e,a){l=t.memoizedState,e=e(a,l),e=e==null?l:Qc({},l,e),t.memoizedState=e,t.lanes===0&&(t.updateQueue.baseState=e)}function $f(t,l,e,a,n,c,f){return t=t.stateNode,typeof t.shouldComponentUpdate=="function"?t.shouldComponentUpdate(a,c,f):l.prototype&&l.prototype.isPureReactComponent?!_u(e,a)||!_u(n,c):!0}function t0(t,l,e,a){t=l.state,typeof l.componentWillReceiveProps=="function"&&l.componentWillReceiveProps(e,a),typeof l.UNSAFE_componentWillReceiveProps=="function"&&l.UNSAFE_componentWillReceiveProps(e,a),l.state!==t&&mi.enqueueReplaceState(l,l.state,null)}function Te(t,l){var e=l;if("ref"in l){e={};for(var a in l)a!=="ref"&&(e[a]=l[a])}if(t=t.defaultProps){e===l&&(e=Qc({},e));for(var n in t)e[n]===void 0&&(e[n]=t[n])}return e}function ju(t,l){try{var e=t.onUncaughtError;e(l.value,{componentStack:l.stack})}catch(a){setTimeout(function(){throw a})}}function l0(t,l,e){try{var a=t.onCaughtError;a(e.value,{componentStack:e.stack,errorBoundary:l.tag===1?l.stateNode:null})}catch(n){setTimeout(function(){throw n})}}function oc(t,l,e){return e=Ll(e),e.tag=3,e.payload={element:null},e.callback=function(){ju(t,l)},e}function e0(t){return t=Ll(t),t.tag=3,t}function a0(t,l,e,a){var n=e.type.getDerivedStateFromError;if(typeof n=="function"){var c=a.value;t.payload=function(){return n(c)},t.callback=function(){l0(l,e,a)}}var f=e.stateNode;f!==null&&typeof f.componentDidCatch=="function"&&(t.callback=function(){l0(l,e,a),typeof n!="function"&&(ce===null?ce=new Set([this]):ce.add(this));var y=a.stack;this.componentDidCatch(a.value,{componentStack:y!==null?y:""})})}function Do(t,l,e,a,n){if(e.flags|=32768,a!==null&&typeof a=="object"&&typeof a.then=="function"){if(l=e.alternate,l!==null&&Ke(l,e,n,!0),e=tl.current,e!==null){switch(e.tag){case 31:case 13:return ml===null?ru():e.alternate===null&&pt===0&&(pt=3),e.flags&=-257,e.flags|=65536,e.lanes=n,a===fn?e.flags|=16384:(l=e.updateQueue,l===null?e.updateQueue=new Set([a]):l.add(a),Bc(t,a,n)),!1;case 22:return e.flags|=65536,a===fn?e.flags|=16384:(l=e.updateQueue,l===null?(l={transitions:null,markerInstances:null,retryQueue:new Set([a])},e.updateQueue=l):(e=l.retryQueue,e===null?l.retryQueue=new Set([a]):e.add(a)),Bc(t,a,n)),!1}throw Error(m(435,e.tag))}return Bc(t,a,n),ru(),!1}if(I)return l=tl.current,l!==null?((l.flags&65536)===0&&(l.flags|=256),l.flags|=65536,l.lanes=n,a!==li&&(t=Error(m(422),{cause:a}),Ca(ul(t,e)))):(a!==li&&(l=Error(m(423),{cause:a}),Ca(ul(l,e))),t=t.current.alternate,t.flags|=65536,n&=-n,t.lanes|=n,a=ul(a,e),n=oc(t.stateNode,a,n),Jn(t,n),pt!==4&&(pt=2)),!1;var c=Error(m(520),{cause:a});if(c=ul(c,e),Ia===null?Ia=[c]:Ia.push(c),pt!==4&&(pt=2),l===null)return!0;a=ul(a,e),e=l;do{switch(e.tag){case 3:return e.flags|=65536,t=n&-n,e.lanes|=t,t=oc(e.stateNode,a,t),Jn(e,t),!1;case 1:if(l=e.type,c=e.stateNode,(e.flags&128)===0&&(typeof l.getDerivedStateFromError=="function"||c!==null&&typeof c.componentDidCatch=="function"&&(ce===null||!ce.has(c))))return e.flags|=65536,n&=-n,e.lanes|=n,n=e0(n),a0(n,t,e,a),Jn(e,n),!1}e=e.return}while(e!==null);return!1}function Dt(t,l,e,a){l.child=t===null?Zm(l,null,e,a):Oe(l,t.child,e,a)}function u0(t,l,e,a,n){e=e.render;var c=l.ref;if("ref"in a){var f={};for(var y in a)y!=="ref"&&(f[y]=a[y])}else f=a;return Ee(l),a=wn(t,l,e,f,c,n),y=kn(),t!==null&&!zt?(In(t,l,n),Ol(t,l,n)):(I&&y&&xn(l),l.flags|=1,Dt(t,l,a,n),l.child)}function n0(t,l,e,a,n){if(t===null){var c=e.type;return typeof c=="function"&&!Rc(c)&&c.defaultProps===void 0&&e.compare===null?(l.tag=15,l.type=c,c0(t,l,c,a,n)):(t=Wu(e.type,null,a,l,l.mode,n),t.ref=l.ref,t.return=l,l.child=t)}if(c=t.child,!Sc(t,n)){var f=c.memoizedProps;if(e=e.compare,e=e!==null?e:_u,e(f,a)&&t.ref===l.ref)return Ol(t,l,n)}return l.flags|=1,t=Rl(c,a),t.ref=l.ref,t.return=l,l.child=t}function c0(t,l,e,a,n){if(t!==null){var c=t.memoizedProps;if(_u(c,a)&&t.ref===l.ref)if(zt=!1,l.pendingProps=a=c,Sc(t,n))(t.flags&131072)!==0&&(zt=!0);else return l.lanes=t.lanes,Ol(t,l,n)}return yc(t,l,e,a,n)}function i0(t,l,e,a){var n=a.children,c=t!==null?t.memoizedState:null;if(t===null&&l.stateNode===null&&(l.stateNode={_visibility:1,_pendingMarkers:null,_retryCache:null,_transitions:null}),a.mode==="hidden"){if((l.flags&128)!==0){if(c=c!==null?c.baseLanes|e:e,t!==null){for(a=l.child=t.child,n=0;a!==null;)n=n|a.lanes|a.childLanes,a=a.sibling;a=n&~c}else a=0,l.child=null;return f0(t,l,c,e,a)}if((e&536870912)!==0)l.memoizedState={baseLanes:0,cachePool:null},t!==null&&Nu(l,c!==null?c.cachePool:null),c!==null?hf(l,c):rn(),Sf(l);else return a=l.lanes=536870912,f0(t,l,c!==null?c.baseLanes|e:e,e,a)}else c!==null?(Nu(l,c.cachePool),hf(l,c),wl(l),l.memoizedState=null):(t!==null&&Nu(l,null),rn(),wl(l));return Dt(t,l,n,e),l.child}function Ba(t,l){return t!==null&&t.tag===22||l.stateNode!==null||(l.stateNode={_visibility:1,_pendingMarkers:null,_retryCache:null,_transitions:null}),l.sibling}function f0(t,l,e,a,n){var c=Kn();return c=c===null?null:{parent:ql?yt._currentValue:yt._currentValue2,pool:c},l.memoizedState={baseLanes:e,cachePool:c},t!==null&&Nu(l,null),rn(),Sf(l),t!==null&&Ke(t,l,a,!0),l.childLanes=n,null}function Yu(t,l){return l=Gu({mode:l.mode,children:l.children},t.mode),l.ref=t.ref,t.child=l,l.return=t,l}function m0(t,l,e){return Oe(l,t.child,null,e),t=Yu(l,l.pendingProps),t.flags|=2,Ft(l),l.memoizedState=null,t}function Oo(t,l,e){var a=l.pendingProps,n=(l.flags&128)!==0;if(l.flags&=-129,t===null){if(I){if(a.mode==="hidden")return t=Yu(l,a),l.lanes=536870912,Ba(null,t);if(Wn(l),(t=ot)?(t=P2(t,il),t!==null&&(l.memoizedState={dehydrated:t,treeContext:te!==null?{id:Tl,overflow:Nl}:null,retryLane:536870912,hydrationErrors:null},e=cm(t),e.return=l,l.child=e,xt=l,ot=null)):t=null,t===null)throw Ml(l);return l.lanes=536870912,null}return Yu(l,a)}var c=t.memoizedState;if(c!==null){var f=c.dehydrated;if(Wn(l),n)if(l.flags&256)l.flags&=-257,l=m0(t,l,e);else if(l.memoizedState!==null)l.child=t.child,l.flags|=128,l=null;else throw Error(m(558));else if(zt||Ke(t,l,e,!1),n=(e&t.childLanes)!==0,zt||n){if(a=ct,a!==null&&(f=hu(a,e),f!==0&&f!==c.retryLane))throw c.retryLane=f,ze(t,f),Zt(a,t,f),oi;ru(),l=m0(t,l,e)}else t=c.treeContext,jt&&(ot=W2(f),xt=l,I=!0,ee=null,il=!1,t!==null&&ki(l,t)),l=Yu(l,a),l.flags|=4096;return l}return t=Rl(t.child,{mode:a.mode,children:a.children}),t.ref=l.ref,l.child=t,t.return=l,t}function Qu(t,l){var e=l.ref;if(e===null)t!==null&&t.ref!==null&&(l.flags|=4194816);else{if(typeof e!="function"&&typeof e!="object")throw Error(m(284));(t===null||t.ref!==e)&&(l.flags|=4194816)}}function yc(t,l,e,a,n){return Ee(l),e=wn(t,l,e,a,void 0,n),a=kn(),t!==null&&!zt?(In(t,l,n),Ol(t,l,n)):(I&&a&&xn(l),l.flags|=1,Dt(t,l,e,n),l.child)}function o0(t,l,e,a,n,c){return Ee(l),l.updateQueue=null,e=gf(l,a,e,n),Ef(t),a=kn(),t!==null&&!zt?(In(t,l,c),Ol(t,l,c)):(I&&a&&xn(l),l.flags|=1,Dt(t,l,e,c),l.child)}function y0(t,l,e,a,n){if(Ee(l),l.stateNode===null){var c=Ie,f=e.contextType;typeof f=="object"&&f!==null&&(c=Ut(f)),c=new e(a,c),l.memoizedState=c.state!==null&&c.state!==void 0?c.state:null,c.updater=mi,l.stateNode=c,c._reactInternals=l,c=l.stateNode,c.props=a,c.state=l.memoizedState,c.refs={},Xn(l),f=e.contextType,c.context=typeof f=="object"&&f!==null?Ut(f):Ie,c.state=l.memoizedState,f=e.getDerivedStateFromProps,typeof f=="function"&&(mc(l,e,f,a),c.state=l.memoizedState),typeof e.getDerivedStateFromProps=="function"||typeof c.getSnapshotBeforeUpdate=="function"||typeof c.UNSAFE_componentWillMount!="function"&&typeof c.componentWillMount!="function"||(f=c.state,typeof c.componentWillMount=="function"&&c.componentWillMount(),typeof c.UNSAFE_componentWillMount=="function"&&c.UNSAFE_componentWillMount(),f!==c.state&&mi.enqueueReplaceState(c,c.state,null),Da(l,a,c,n),Ua(),c.state=l.memoizedState),typeof c.componentDidMount=="function"&&(l.flags|=4194308),a=!0}else if(t===null){c=l.stateNode;var y=l.memoizedProps,E=Te(e,y);c.props=E;var b=c.context,D=e.contextType;f=Ie,typeof D=="object"&&D!==null&&(f=Ut(D));var A=e.getDerivedStateFromProps;D=typeof A=="function"||typeof c.getSnapshotBeforeUpdate=="function",y=l.pendingProps!==y,D||typeof c.UNSAFE_componentWillReceiveProps!="function"&&typeof c.componentWillReceiveProps!="function"||(y||b!==f)&&t0(l,c,a,f),ae=!1;var R=l.memoizedState;c.state=R,Da(l,a,c,n),Ua(),b=l.memoizedState,y||R!==b||ae?(typeof A=="function"&&(mc(l,e,A,a),b=l.memoizedState),(E=ae||$f(l,e,E,a,R,b,f))?(D||typeof c.UNSAFE_componentWillMount!="function"&&typeof c.componentWillMount!="function"||(typeof c.componentWillMount=="function"&&c.componentWillMount(),typeof c.UNSAFE_componentWillMount=="function"&&c.UNSAFE_componentWillMount()),typeof c.componentDidMount=="function"&&(l.flags|=4194308)):(typeof c.componentDidMount=="function"&&(l.flags|=4194308),l.memoizedProps=a,l.memoizedState=b),c.props=a,c.state=b,c.context=f,a=E):(typeof c.componentDidMount=="function"&&(l.flags|=4194308),a=!1)}else{c=l.stateNode,Zn(t,l),f=l.memoizedProps,D=Te(e,f),c.props=D,A=l.pendingProps,R=c.context,b=e.contextType,E=Ie,typeof b=="object"&&b!==null&&(E=Ut(b)),y=e.getDerivedStateFromProps,(b=typeof y=="function"||typeof c.getSnapshotBeforeUpdate=="function")||typeof c.UNSAFE_componentWillReceiveProps!="function"&&typeof c.componentWillReceiveProps!="function"||(f!==A||R!==E)&&t0(l,c,a,E),ae=!1,R=l.memoizedState,c.state=R,Da(l,a,c,n),Ua();var X=l.memoizedState;f!==A||R!==X||ae||t!==null&&t.dependencies!==null&&gu(t.dependencies)?(typeof y=="function"&&(mc(l,e,y,a),X=l.memoizedState),(D=ae||$f(l,e,D,a,R,X,E)||t!==null&&t.dependencies!==null&&gu(t.dependencies))?(b||typeof c.UNSAFE_componentWillUpdate!="function"&&typeof c.componentWillUpdate!="function"||(typeof c.componentWillUpdate=="function"&&c.componentWillUpdate(a,X,E),typeof c.UNSAFE_componentWillUpdate=="function"&&c.UNSAFE_componentWillUpdate(a,X,E)),typeof c.componentDidUpdate=="function"&&(l.flags|=4),typeof c.getSnapshotBeforeUpdate=="function"&&(l.flags|=1024)):(typeof c.componentDidUpdate!="function"||f===t.memoizedProps&&R===t.memoizedState||(l.flags|=4),typeof c.getSnapshotBeforeUpdate!="function"||f===t.memoizedProps&&R===t.memoizedState||(l.flags|=1024),l.memoizedProps=a,l.memoizedState=X),c.props=a,c.state=X,c.context=E,a=D):(typeof c.componentDidUpdate!="function"||f===t.memoizedProps&&R===t.memoizedState||(l.flags|=4),typeof c.getSnapshotBeforeUpdate!="function"||f===t.memoizedProps&&R===t.memoizedState||(l.flags|=1024),a=!1)}return c=a,Qu(t,l),a=(l.flags&128)!==0,c||a?(c=l.stateNode,e=a&&typeof e.getDerivedStateFromError!="function"?null:c.render(),l.flags|=1,t!==null&&a?(l.child=Oe(l,t.child,null,n),l.child=Oe(l,null,e,n)):Dt(t,l,e,n),l.memoizedState=c.state,t=l.child):t=Ol(t,l,n),t}function s0(t,l,e,a){return Se(),l.flags|=256,Dt(t,l,e,a),l.child}function sc(t){return{baseLanes:t,cachePool:cf()}}function dc(t,l,e){return t=t!==null?t.childLanes&~e:0,l&&(t|=el),t}function d0(t,l,e){var a=l.pendingProps,n=!1,c=(l.flags&128)!==0,f;if((f=c)||(f=t!==null&&t.memoizedState===null?!1:(Et.current&2)!==0),f&&(n=!0,l.flags&=-129),f=(l.flags&32)!==0,l.flags&=-33,t===null){if(I){if(n?Fl(l):wl(l),(t=ot)?(t=$2(t,il),t!==null&&(l.memoizedState={dehydrated:t,treeContext:te!==null?{id:Tl,overflow:Nl}:null,retryLane:536870912,hydrationErrors:null},e=cm(t),e.return=l,l.child=e,xt=l,ot=null)):t=null,t===null)throw Ml(l);return Fc(t)?l.lanes=32:l.lanes=536870912,null}var y=a.children;return a=a.fallback,n?(wl(l),n=l.mode,y=Gu({mode:"hidden",children:y},n),a=be(a,n,e,null),y.return=l,a.return=l,y.sibling=a,l.child=y,a=l.child,a.memoizedState=sc(e),a.childLanes=dc(t,f,e),l.memoizedState=yi,Ba(null,a)):(Fl(l),vc(l,y))}var E=t.memoizedState;if(E!==null&&(y=E.dehydrated,y!==null)){if(c)l.flags&256?(Fl(l),l.flags&=-257,l=pc(t,l,e)):l.memoizedState!==null?(wl(l),l.child=t.child,l.flags|=128,l=null):(wl(l),y=a.fallback,n=l.mode,a=Gu({mode:"visible",children:a.children},n),y=be(y,n,e,null),y.flags|=2,a.return=l,y.return=l,a.sibling=y,l.child=a,Oe(l,t.child,null,e),a=l.child,a.memoizedState=sc(e),a.childLanes=dc(t,f,e),l.memoizedState=yi,l=Ba(null,a));else if(Fl(l),Fc(y))f=K2(y).digest,a=Error(m(419)),a.stack="",a.digest=f,Ca({value:a,source:null,stack:null}),l=pc(t,l,e);else if(zt||Ke(t,l,e,!1),f=(e&t.childLanes)!==0,zt||f){if(f=ct,f!==null&&(a=hu(f,e),a!==0&&a!==E.retryLane))throw E.retryLane=a,ze(t,a),Zt(f,t,a),oi;Wc(y)||ru(),l=pc(t,l,e)}else Wc(y)?(l.flags|=192,l.child=t.child,l=null):(t=E.treeContext,jt&&(ot=F2(y),xt=l,I=!0,ee=null,il=!1,t!==null&&ki(l,t)),l=vc(l,a.children),l.flags|=4096);return l}return n?(wl(l),y=a.fallback,n=l.mode,E=t.child,c=E.sibling,a=Rl(E,{mode:"hidden",children:a.children}),a.subtreeFlags=E.subtreeFlags&65011712,c!==null?y=Rl(c,y):(y=be(y,n,e,null),y.flags|=2),y.return=l,a.return=l,a.sibling=y,l.child=a,Ba(null,a),a=l.child,y=t.child.memoizedState,y===null?y=sc(e):(n=y.cachePool,n!==null?(E=ql?yt._currentValue:yt._currentValue2,n=n.parent!==E?{parent:E,pool:E}:n):n=cf(),y={baseLanes:y.baseLanes|e,cachePool:n}),a.memoizedState=y,a.childLanes=dc(t,f,e),l.memoizedState=yi,Ba(t.child,a)):(Fl(l),e=t.child,t=e.sibling,e=Rl(e,{mode:"visible",children:a.children}),e.return=l,e.sibling=null,t!==null&&(f=l.deletions,f===null?(l.deletions=[t],l.flags|=16):f.push(t)),l.child=e,l.memoizedState=null,e)}function vc(t,l){return l=Gu({mode:"visible",children:l},t.mode),l.return=t,t.child=l}function Gu(t,l){return t=i(22,t,null,l),t.lanes=0,t}function pc(t,l,e){return Oe(l,t.child,null,e),t=vc(l,l.pendingProps.children),t.flags|=2,l.memoizedState=null,t}function v0(t,l,e){t.lanes|=l;var a=t.alternate;a!==null&&(a.lanes|=l),jn(t.return,l,e)}function hc(t,l,e,a,n,c){var f=t.memoizedState;f===null?t.memoizedState={isBackwards:l,rendering:null,renderingStartTime:0,last:a,tail:e,tailMode:n,treeForkCount:c}:(f.isBackwards=l,f.rendering=null,f.renderingStartTime=0,f.last=a,f.tail=e,f.tailMode=n,f.treeForkCount=c)}function p0(t,l,e){var a=l.pendingProps,n=a.revealOrder,c=a.tail;a=a.children;var f=Et.current,y=(f&2)!==0;if(y?(f=f&1|2,l.flags|=128):f&=1,T(Et,f),Dt(t,l,a,e),a=I?Ja:0,!y&&t!==null&&(t.flags&128)!==0)t:for(t=l.child;t!==null;){if(t.tag===13)t.memoizedState!==null&&v0(t,e,l);else if(t.tag===19)v0(t,e,l);else if(t.child!==null){t.child.return=t,t=t.child;continue}if(t===l)break t;for(;t.sibling===null;){if(t.return===null||t.return===l)break t;t=t.return}t.sibling.return=t.return,t=t.sibling}switch(n){case"forwards":for(e=l.child,n=null;e!==null;)t=e.alternate,t!==null&&Uu(t)===null&&(n=e),e=e.sibling;e=n,e===null?(n=l.child,l.child=null):(n=e.sibling,e.sibling=null),hc(l,!1,n,e,c,a);break;case"backwards":case"unstable_legacy-backwards":for(e=null,n=l.child,l.child=null;n!==null;){if(t=n.alternate,t!==null&&Uu(t)===null){l.child=n;break}t=n.sibling,n.sibling=e,e=n,n=t}hc(l,!0,e,null,c,a);break;case"together":hc(l,!1,null,null,void 0,a);break;default:l.memoizedState=null}return l.child}function Ol(t,l,e){if(t!==null&&(l.dependencies=t.dependencies),ne|=l.lanes,(e&l.childLanes)===0)if(t!==null){if(Ke(t,l,e,!1),(e&l.childLanes)===0)return null}else return null;if(t!==null&&l.child!==t.child)throw Error(m(153));if(l.child!==null){for(t=l.child,e=Rl(t,t.pendingProps),l.child=e,e.return=l;t.sibling!==null;)t=t.sibling,e=e.sibling=Rl(t,t.pendingProps),e.return=l;e.sibling=null}return l.child}function Sc(t,l){return(t.lanes&l)!==0?!0:(t=t.dependencies,!!(t!==null&&gu(t)))}function xo(t,l,e){switch(l.tag){case 3:Su(l,l.stateNode.containerInfo),rl(l,yt,t.memoizedState.cache),Se();break;case 27:case 5:Rn(l);break;case 4:Su(l,l.stateNode.containerInfo);break;case 10:rl(l,l.type,l.memoizedProps.value);break;case 31:if(l.memoizedState!==null)return l.flags|=128,Wn(l),null;break;case 13:var a=l.memoizedState;if(a!==null)return a.dehydrated!==null?(Fl(l),l.flags|=128,null):(e&l.child.childLanes)!==0?d0(t,l,e):(Fl(l),t=Ol(t,l,e),t!==null?t.sibling:null);Fl(l);break;case 19:var n=(t.flags&128)!==0;if(a=(e&l.childLanes)!==0,a||(Ke(t,l,e,!1),a=(e&l.childLanes)!==0),n){if(a)return p0(t,l,e);l.flags|=128}if(n=l.memoizedState,n!==null&&(n.rendering=null,n.tail=null,n.lastEffect=null),T(Et,Et.current),a)break;return null;case 22:return l.lanes=0,i0(t,l,e,l.pendingProps);case 24:rl(l,yt,t.memoizedState.cache)}return Ol(t,l,e)}function h0(t,l,e){if(t!==null)if(t.memoizedProps!==l.pendingProps)zt=!0;else{if(!Sc(t,e)&&(l.flags&128)===0)return zt=!1,xo(t,l,e);zt=(t.flags&131072)!==0}else zt=!1,I&&(l.flags&1048576)!==0&&wi(l,Ja,l.index);switch(l.lanes=0,l.tag){case 16:t:{var a=l.pendingProps;if(t=ge(l.elementType),l.type=t,typeof t=="function")Rc(t)?(a=Te(t,a),l.tag=1,l=y0(null,l,t,a,e)):(l.tag=0,l=yc(null,l,t,a,e));else{if(t!=null){var n=t.$$typeof;if(n===Kc){l.tag=11,l=u0(null,l,t,a,e);break t}else if(n===Zc){l.tag=14,l=n0(null,l,t,a,e);break t}}throw l=N(t)||t,Error(m(306,l,""))}}return l;case 0:return yc(t,l,l.type,l.pendingProps,e);case 1:return a=l.type,n=Te(a,l.pendingProps),y0(t,l,a,n,e);case 3:t:{if(Su(l,l.stateNode.containerInfo),t===null)throw Error(m(387));var c=l.pendingProps;n=l.memoizedState,a=n.element,Zn(t,l),Da(l,c,null,e);var f=l.memoizedState;if(c=f.cache,rl(l,yt,c),c!==n.cache&&Yn(l,[yt],e,!0),Ua(),c=f.element,jt&&n.isDehydrated)if(n={element:c,isDehydrated:!1,cache:f.cache},l.updateQueue.baseState=n,l.memoizedState=n,l.flags&256){l=s0(t,l,c,e);break t}else if(c!==a){a=ul(Error(m(424)),l),Ca(a),l=s0(t,l,c,e);break t}else for(jt&&(ot=L2(l.stateNode.containerInfo),xt=l,I=!0,ee=null,il=!0),e=Zm(l,null,c,e),l.child=e;e;)e.flags=e.flags&-3|4096,e=e.sibling;else{if(Se(),c===a){l=Ol(t,l,e);break t}Dt(t,l,c,e)}l=l.child}return l;case 26:if(vl)return Qu(t,l),t===null?(e=Um(l.type,null,l.pendingProps,null))?l.memoizedState=e:I||(l.stateNode=gy(l.type,l.pendingProps,le.current,l)):l.memoizedState=Um(l.type,t.memoizedProps,l.pendingProps,t.memoizedState),null;case 27:if(_t)return Rn(l),t===null&&_t&&I&&(a=l.stateNode=qm(l.type,l.pendingProps,le.current,Ot.current,!1),xt=l,il=!0,ot=w2(l.type,a,ot)),Dt(t,l,l.pendingProps.children,e),Qu(t,l),t===null&&(l.flags|=4194304),l.child;case 5:return t===null&&I&&(hy(l.type,l.pendingProps,Ot.current),(n=a=ot)&&(a=k2(a,l.type,l.pendingProps,il),a!==null?(l.stateNode=a,xt=l,ot=r2(a),il=!1,n=!0):n=!1),n||Ml(l)),Rn(l),n=l.type,c=l.pendingProps,f=t!==null?t.memoizedProps:null,a=c.children,ku(n,c)?a=null:f!==null&&ku(n,f)&&(l.flags|=32),l.memoizedState!==null&&(n=wn(t,l,bo,null,null,e),ql?Ae._currentValue=n:Ae._currentValue2=n),Qu(t,l),Dt(t,l,a,e),l.child;case 6:return t===null&&I&&(Sy(l.pendingProps,Ot.current),(t=e=ot)&&(e=I2(e,l.pendingProps,il),e!==null?(l.stateNode=e,xt=l,ot=null,t=!0):t=!1),t||Ml(l)),null;case 13:return d0(t,l,e);case 4:return Su(l,l.stateNode.containerInfo),a=l.pendingProps,t===null?l.child=Oe(l,null,a,e):Dt(t,l,a,e),l.child;case 11:return u0(t,l,l.type,l.pendingProps,e);case 7:return Dt(t,l,l.pendingProps,e),l.child;case 8:return Dt(t,l,l.pendingProps.children,e),l.child;case 12:return Dt(t,l,l.pendingProps.children,e),l.child;case 10:return a=l.pendingProps,rl(l,l.type,a.value),Dt(t,l,a.children,e),l.child;case 9:return n=l.type._context,a=l.pendingProps.children,Ee(l),n=Ut(n),a=a(n),l.flags|=1,Dt(t,l,a,e),l.child;case 14:return n0(t,l,l.type,l.pendingProps,e);case 15:return c0(t,l,l.type,l.pendingProps,e);case 19:return p0(t,l,e);case 31:return Oo(t,l,e);case 22:return i0(t,l,e,l.pendingProps);case 24:return Ee(l),a=Ut(yt),t===null?(n=Kn(),n===null&&(n=ct,c=Qn(),n.pooledCache=c,c.refCount++,c!==null&&(n.pooledCacheLanes|=e),n=c),l.memoizedState={parent:a,cache:n},Xn(l),rl(l,yt,n)):((t.lanes&e)!==0&&(Zn(t,l),Da(l,null,null,e),Ua()),n=t.memoizedState,c=l.memoizedState,n.parent!==a?(n={parent:a,cache:a},l.memoizedState=n,l.lanes===0&&(l.memoizedState=l.updateQueue.baseState=n),rl(l,yt,a)):(a=c.cache,rl(l,yt,a),a!==n.cache&&Yn(l,[yt],e,!0))),Dt(t,l,l.pendingProps.children,e),l.child;case 29:throw l.pendingProps}throw Error(m(156,l.tag))}function yl(t){t.flags|=4}function Ku(t){zl&&(t.flags|=8)}function S0(t,l){if(t!==null&&t.child===l.child)return!1;if((l.flags&16)!==0)return!0;for(t=l.child;t!==null;){if((t.flags&8218)!==0||(t.subtreeFlags&8218)!==0)return!0;t=t.sibling}return!1}function Ec(t,l,e,a){if(qt)for(e=l.child;e!==null;){if(e.tag===5||e.tag===6)rc(t,e.stateNode);else if(!(e.tag===4||_t&&e.tag===27)&&e.child!==null){e.child.return=e,e=e.child;continue}if(e===l)break;for(;e.sibling===null;){if(e.return===null||e.return===l)return;e=e.return}e.sibling.return=e.return,e=e.sibling}else if(zl)for(var n=l.child;n!==null;){if(n.tag===5){var c=n.stateNode;e&&a&&(c=bm(c,n.type,n.memoizedProps)),rc(t,c)}else if(n.tag===6)c=n.stateNode,e&&a&&(c=Cm(c,n.memoizedProps)),rc(t,c);else if(n.tag!==4){if(n.tag===22&&n.memoizedState!==null)c=n.child,c!==null&&(c.return=n),Ec(t,n,!0,!0);else if(n.child!==null){n.child.return=n,n=n.child;continue}}if(n===l)break;for(;n.sibling===null;){if(n.return===null||n.return===l)return;n=n.return}n.sibling.return=n.return,n=n.sibling}}function E0(t,l,e,a){var n=!1;if(zl)for(var c=l.child;c!==null;){if(c.tag===5){var f=c.stateNode;e&&a&&(f=bm(f,c.type,c.memoizedProps)),Nm(t,f)}else if(c.tag===6)f=c.stateNode,e&&a&&(f=Cm(f,c.memoizedProps)),Nm(t,f);else if(c.tag!==4){if(c.tag===22&&c.memoizedState!==null)n=c.child,n!==null&&(n.return=c),E0(t,c,!0,!0),n=!0;else if(c.child!==null){c.child.return=c,c=c.child;continue}}if(c===l)break;for(;c.sibling===null;){if(c.return===null||c.return===l)return n;c=c.return}c.sibling.return=c.return,c=c.sibling}return n}function g0(t,l){if(zl&&S0(t,l)){t=l.stateNode;var e=t.containerInfo,a=Tm();E0(a,l,!1,!1),t.pendingChildren=a,yl(l),G2(e,a)}}function gc(t,l,e,a){if(qt)t.memoizedProps!==a&&yl(l);else if(zl){var n=t.stateNode,c=t.memoizedProps;if((t=S0(t,l))||c!==a){var f=Ot.current;c=Q2(n,e,c,a,!t,null),c===n?l.stateNode=n:(Ku(l),hm(c,e,a,f)&&yl(l),l.stateNode=c,t&&Ec(c,l,!1,!1))}else l.stateNode=n}}function zc(t,l,e,a,n){if((t.mode&32)!==0&&(e===null?y2(l,a):s2(l,e,a))){if(t.flags|=16777216,(n&335544128)===n||Lc(l,a))if(Em(t.stateNode,l,a))t.flags|=8192;else if(r0())t.flags|=8192;else throw De=fn,ni}else t.flags&=-16777217}function z0(t,l){if(Ty(l)){if(t.flags|=16777216,!Rm(l))if(r0())t.flags|=8192;else throw De=fn,ni}else t.flags&=-16777217}function Vu(t,l){l!==null&&(t.flags|=4),t.flags&16384&&(l=t.tag!==22?dt():536870912,t.lanes|=l,ya|=l)}function Ra(t,l){if(!I)switch(t.tailMode){case"hidden":l=t.tail;for(var e=null;l!==null;)l.alternate!==null&&(e=l),l=l.sibling;e===null?t.tail=null:e.sibling=null;break;case"collapsed":e=t.tail;for(var a=null;e!==null;)e.alternate!==null&&(a=e),e=e.sibling;a===null?l||t.tail===null?t.tail=null:t.tail.sibling=null:a.sibling=null}}function it(t){var l=t.alternate!==null&&t.alternate.child===t.child,e=0,a=0;if(l)for(var n=t.child;n!==null;)e|=n.lanes|n.childLanes,a|=n.subtreeFlags&65011712,a|=n.flags&65011712,n.return=t,n=n.sibling;else for(n=t.child;n!==null;)e|=n.lanes|n.childLanes,a|=n.subtreeFlags,a|=n.flags,n.return=t,n=n.sibling;return t.subtreeFlags|=a,t.childLanes=e,l}function Bo(t,l,e){var a=l.pendingProps;switch(Bn(l),l.tag){case 16:case 15:case 0:case 11:case 7:case 8:case 12:case 9:case 14:return it(l),null;case 1:return it(l),null;case 3:return e=l.stateNode,a=null,t!==null&&(a=t.memoizedState.cache),l.memoizedState.cache!==a&&(l.flags|=2048),Ul(yt),Qe(),e.pendingContext&&(e.context=e.pendingContext,e.pendingContext=null),(t===null||t.child===null)&&(Ge(l)?yl(l):t===null||t.memoizedState.isDehydrated&&(l.flags&256)===0||(l.flags|=1024,qn())),g0(t,l),it(l),null;case 26:if(vl){var n=l.type,c=l.memoizedState;return t===null?(yl(l),c!==null?(it(l),z0(l,c)):(it(l),zc(l,n,null,a,e))):c?c!==t.memoizedState?(yl(l),it(l),z0(l,c)):(it(l),l.flags&=-16777217):(c=t.memoizedProps,qt?c!==a&&yl(l):gc(t,l,n,a),it(l),zc(l,n,c,a,e)),null}case 27:if(_t){if(Eu(l),e=le.current,n=l.type,t!==null&&l.stateNode!=null)qt?t.memoizedProps!==a&&yl(l):gc(t,l,n,a);else{if(!a){if(l.stateNode===null)throw Error(m(166));return it(l),null}t=Ot.current,Ge(l)?Ii(l,t):(t=qm(n,a,e,t,!0),l.stateNode=t,yl(l))}return it(l),null}case 5:if(Eu(l),n=l.type,t!==null&&l.stateNode!=null)gc(t,l,n,a);else{if(!a){if(l.stateNode===null)throw Error(m(166));return it(l),null}if(c=Ot.current,Ge(l))Ii(l,c),oy(l.stateNode,n,a,c)&&(l.flags|=64);else{var f=a2(n,a,le.current,c,l);Ku(l),Ec(f,l,!1,!1),l.stateNode=f,hm(f,n,a,c)&&yl(l)}}return it(l),zc(l,l.type,t===null?null:t.memoizedProps,l.pendingProps,e),null;case 6:if(t&&l.stateNode!=null)e=t.memoizedProps,qt?e!==a&&yl(l):zl&&(e!==a?(t=le.current,e=Ot.current,Ku(l),l.stateNode=Sm(a,t,e,l)):l.stateNode=t.stateNode);else{if(typeof a!="string"&&l.stateNode===null)throw Error(m(166));if(t=le.current,e=Ot.current,Ge(l)){if(!jt)throw Error(m(176));if(t=l.stateNode,e=l.memoizedProps,a=null,n=xt,n!==null)switch(n.tag){case 27:case 5:a=n.memoizedProps}ly(t,e,l,a)||Ml(l,!0)}else Ku(l),l.stateNode=Sm(a,t,e,l)}return it(l),null;case 31:if(e=l.memoizedState,t===null||t.memoizedState!==null){if(a=Ge(l),e!==null){if(t===null){if(!a)throw Error(m(318));if(!jt)throw Error(m(556));if(t=l.memoizedState,t=t!==null?t.dehydrated:null,!t)throw Error(m(557));ey(t,l)}else Se(),(l.flags&128)===0&&(l.memoizedState=null),l.flags|=4;it(l),t=!1}else e=qn(),t!==null&&t.memoizedState!==null&&(t.memoizedState.hydrationErrors=e),t=!0;if(!t)return l.flags&256?(Ft(l),l):(Ft(l),null);if((l.flags&128)!==0)throw Error(m(558))}return it(l),null;case 13:if(a=l.memoizedState,t===null||t.memoizedState!==null&&t.memoizedState.dehydrated!==null){if(n=Ge(l),a!==null&&a.dehydrated!==null){if(t===null){if(!n)throw Error(m(318));if(!jt)throw Error(m(344));if(n=l.memoizedState,n=n!==null?n.dehydrated:null,!n)throw Error(m(317));ay(n,l)}else Se(),(l.flags&128)===0&&(l.memoizedState=null),l.flags|=4;it(l),n=!1}else n=qn(),t!==null&&t.memoizedState!==null&&(t.memoizedState.hydrationErrors=n),n=!0;if(!n)return l.flags&256?(Ft(l),l):(Ft(l),null)}return Ft(l),(l.flags&128)!==0?(l.lanes=e,l):(e=a!==null,t=t!==null&&t.memoizedState!==null,e&&(a=l.child,n=null,a.alternate!==null&&a.alternate.memoizedState!==null&&a.alternate.memoizedState.cachePool!==null&&(n=a.alternate.memoizedState.cachePool.pool),c=null,a.memoizedState!==null&&a.memoizedState.cachePool!==null&&(c=a.memoizedState.cachePool.pool),c!==n&&(a.flags|=2048)),e!==t&&e&&(l.child.flags|=8192),Vu(l,l.updateQueue),it(l),null);case 4:return Qe(),g0(t,l),t===null&&i2(l.stateNode.containerInfo),it(l),null;case 10:return Ul(l.type),it(l),null;case 19:if(C(Et),a=l.memoizedState,a===null)return it(l),null;if(n=(l.flags&128)!==0,c=a.rendering,c===null)if(n)Ra(a,!1);else{if(pt!==0||t!==null&&(t.flags&128)!==0)for(t=l.child;t!==null;){if(c=Uu(t),c!==null){for(l.flags|=128,Ra(a,!1),t=c.updateQueue,l.updateQueue=t,Vu(l,t),l.subtreeFlags=0,t=e,e=l.child;e!==null;)nm(e,t),e=e.sibling;return T(Et,Et.current&1|2),I&&Hl(l,a.treeForkCount),l.child}t=t.sibling}a.tail!==null&&Jt()>Pa&&(l.flags|=128,n=!0,Ra(a,!1),l.lanes=4194304)}else{if(!n)if(t=Uu(c),t!==null){if(l.flags|=128,n=!0,t=t.updateQueue,l.updateQueue=t,Vu(l,t),Ra(a,!0),a.tail===null&&a.tailMode==="hidden"&&!c.alternate&&!I)return it(l),null}else 2*Jt()-a.renderingStartTime>Pa&&e!==536870912&&(l.flags|=128,n=!0,Ra(a,!1),l.lanes=4194304);a.isBackwards?(c.sibling=l.child,l.child=c):(t=a.last,t!==null?t.sibling=c:l.child=c,a.last=c)}return a.tail!==null?(t=a.tail,a.rendering=t,a.tail=t.sibling,a.renderingStartTime=Jt(),t.sibling=null,e=Et.current,T(Et,n?e&1|2:e&1),I&&Hl(l,a.treeForkCount),t):(it(l),null);case 22:case 23:return Ft(l),Ln(),a=l.memoizedState!==null,t!==null?t.memoizedState!==null!==a&&(l.flags|=8192):a&&(l.flags|=8192),a?(e&536870912)!==0&&(l.flags&128)===0&&(it(l),l.subtreeFlags&6&&(l.flags|=8192)):it(l),e=l.updateQueue,e!==null&&Vu(l,e.retryQueue),e=null,t!==null&&t.memoizedState!==null&&t.memoizedState.cachePool!==null&&(e=t.memoizedState.cachePool.pool),a=null,l.memoizedState!==null&&l.memoizedState.cachePool!==null&&(a=l.memoizedState.cachePool.pool),a!==e&&(l.flags|=2048),t!==null&&C(Ue),null;case 24:return e=null,t!==null&&(e=t.memoizedState.cache),l.memoizedState.cache!==e&&(l.flags|=2048),Ul(yt),it(l),null;case 25:return null;case 30:return null}throw Error(m(156,l.tag))}function Ro(t,l){switch(Bn(l),l.tag){case 1:return t=l.flags,t&65536?(l.flags=t&-65537|128,l):null;case 3:return Ul(yt),Qe(),t=l.flags,(t&65536)!==0&&(t&128)===0?(l.flags=t&-65537|128,l):null;case 26:case 27:case 5:return Eu(l),null;case 31:if(l.memoizedState!==null){if(Ft(l),l.alternate===null)throw Error(m(340));Se()}return t=l.flags,t&65536?(l.flags=t&-65537|128,l):null;case 13:if(Ft(l),t=l.memoizedState,t!==null&&t.dehydrated!==null){if(l.alternate===null)throw Error(m(340));Se()}return t=l.flags,t&65536?(l.flags=t&-65537|128,l):null;case 19:return C(Et),null;case 4:return Qe(),null;case 10:return Ul(l.type),null;case 22:case 23:return Ft(l),Ln(),t!==null&&C(Ue),t=l.flags,t&65536?(l.flags=t&-65537|128,l):null;case 24:return Ul(yt),null;case 25:return null;default:return null}}function T0(t,l){switch(Bn(l),l.tag){case 3:Ul(yt),Qe();break;case 26:case 27:case 5:Eu(l);break;case 4:Qe();break;case 31:l.memoizedState!==null&&Ft(l);break;case 13:Ft(l);break;case 19:C(Et);break;case 10:Ul(l.type);break;case 22:case 23:Ft(l),Ln(),t!==null&&C(Ue);break;case 24:Ul(yt)}}function qa(t,l){try{var e=l.updateQueue,a=e!==null?e.lastEffect:null;if(a!==null){var n=a.next;e=n;do{if((e.tag&t)===t){a=void 0;var c=e.create,f=e.inst;a=c(),f.destroy=a}e=e.next}while(e!==n)}}catch(y){P(l,l.return,y)}}function kl(t,l,e){try{var a=l.updateQueue,n=a!==null?a.lastEffect:null;if(n!==null){var c=n.next;a=c;do{if((a.tag&t)===t){var f=a.inst,y=f.destroy;if(y!==void 0){f.destroy=void 0,n=l;var E=e,b=y;try{b()}catch(D){P(n,E,D)}}}a=a.next}while(a!==c)}}catch(D){P(l,l.return,D)}}function N0(t){var l=t.updateQueue;if(l!==null){var e=t.stateNode;try{pf(l,e)}catch(a){P(t,t.return,a)}}}function _0(t,l,e){e.props=Te(t.type,t.memoizedProps),e.state=t.memoizedState;try{e.componentWillUnmount()}catch(a){P(t,l,a)}}function ja(t,l){try{var e=t.ref;if(e!==null){switch(t.tag){case 26:case 27:case 5:var a=Ka(t.stateNode);break;case 30:a=t.stateNode;break;default:a=t.stateNode}typeof e=="function"?t.refCleanup=e(a):e.current=a}}catch(n){P(t,l,n)}}function gl(t,l){var e=t.ref,a=t.refCleanup;if(e!==null)if(typeof a=="function")try{a()}catch(n){P(t,l,n)}finally{t.refCleanup=null,t=t.alternate,t!=null&&(t.refCleanup=null)}else if(typeof e=="function")try{e(null)}catch(n){P(t,l,n)}else e.current=null}function b0(t){var l=t.type,e=t.memoizedProps,a=t.stateNode;try{H2(a,l,e,t)}catch(n){P(t,t.return,n)}}function Tc(t,l,e){try{M2(t.stateNode,t.type,e,l,t)}catch(a){P(t,t.return,a)}}function C0(t){return t.tag===5||t.tag===3||(vl?t.tag===26:!1)||(_t?t.tag===27&&we(t.type):!1)||t.tag===4}function Nc(t){t:for(;;){for(;t.sibling===null;){if(t.return===null||C0(t.return))return null;t=t.return}for(t.sibling.return=t.return,t=t.sibling;t.tag!==5&&t.tag!==6&&t.tag!==18;){if(_t&&t.tag===27&&we(t.type)||t.flags&2||t.child===null||t.tag===4)continue t;t.child.return=t,t=t.child}if(!(t.flags&2))return t.stateNode}}function _c(t,l,e){var a=t.tag;if(a===5||a===6)t=t.stateNode,l?D2(e,t,l):C2(e,t);else if(a!==4&&(_t&&a===27&&we(t.type)&&(e=t.stateNode,l=null),t=t.child,t!==null))for(_c(t,l,e),t=t.sibling;t!==null;)_c(t,l,e),t=t.sibling}function Xu(t,l,e){var a=t.tag;if(a===5||a===6)t=t.stateNode,l?U2(e,t,l):b2(e,t);else if(a!==4&&(_t&&a===27&&we(t.type)&&(e=t.stateNode),t=t.child,t!==null))for(Xu(t,l,e),t=t.sibling;t!==null;)Xu(t,l,e),t=t.sibling}function A0(t,l,e){t=t.containerInfo;try{_m(t,e)}catch(a){P(l,l.return,a)}}function H0(t){var l=t.stateNode,e=t.memoizedProps;try{_y(t.type,e,l,t)}catch(a){P(t,t.return,a)}}function qo(t,l){for(l2(t.containerInfo),At=l;At!==null;)if(t=At,l=t.child,(t.subtreeFlags&1028)!==0&&l!==null)l.return=t,At=l;else for(;At!==null;){t=At;var e=t.alternate;switch(l=t.flags,t.tag){case 0:if((l&4)!==0&&(l=t.updateQueue,l=l!==null?l.events:null,l!==null))for(var a=0;a<l.length;a++){var n=l[a];n.ref.impl=n.nextImpl}break;case 11:case 15:break;case 1:if((l&1024)!==0&&e!==null){l=void 0,a=t,n=e.memoizedProps,e=e.memoizedState;var c=a.stateNode;try{var f=Te(a.type,n);l=c.getSnapshotBeforeUpdate(f,e),c.__reactInternalSnapshotBeforeUpdate=l}catch(y){P(a,a.return,y)}}break;case 3:(l&1024)!==0&&qt&&Y2(t.stateNode.containerInfo);break;case 5:case 26:case 27:case 6:case 4:case 17:break;default:if((l&1024)!==0)throw Error(m(163))}if(l=t.sibling,l!==null){l.return=t.return,At=l;break}At=t.return}}function M0(t,l,e){var a=e.flags;switch(e.tag){case 0:case 11:case 15:xl(t,e),a&4&&qa(5,e);break;case 1:if(xl(t,e),a&4)if(t=e.stateNode,l===null)try{t.componentDidMount()}catch(f){P(e,e.return,f)}else{var n=Te(e.type,l.memoizedProps);l=l.memoizedState;try{t.componentDidUpdate(n,l,t.__reactInternalSnapshotBeforeUpdate)}catch(f){P(e,e.return,f)}}a&64&&N0(e),a&512&&ja(e,e.return);break;case 3:if(xl(t,e),a&64&&(a=e.updateQueue,a!==null)){if(t=null,e.child!==null)switch(e.child.tag){case 27:case 5:t=Ka(e.child.stateNode);break;case 1:t=e.child.stateNode}try{pf(a,t)}catch(f){P(e,e.return,f)}}break;case 27:_t&&l===null&&a&4&&H0(e);case 26:case 5:if(xl(t,e),l===null){if(a&4)b0(e);else if(a&64){t=e.type,l=e.memoizedProps,n=e.stateNode;try{cy(n,t,l,e)}catch(f){P(e,e.return,f)}}}a&512&&ja(e,e.return);break;case 12:xl(t,e);break;case 31:xl(t,e),a&4&&D0(t,e);break;case 13:xl(t,e),a&4&&O0(t,e),a&64&&(a=e.memoizedState,a!==null&&(a=a.dehydrated,a!==null&&(e=Xo.bind(null,e),V2(a,e))));break;case 22:if(a=e.memoizedState!==null||Gl,!a){l=l!==null&&l.memoizedState!==null||Tt,n=Gl;var c=Tt;Gl=a,(Tt=l)&&!c?Bl(t,e,(e.subtreeFlags&8772)!==0):xl(t,e),Gl=n,Tt=c}break;case 30:break;default:xl(t,e)}}function U0(t){var l=t.alternate;l!==null&&(t.alternate=null,U0(l)),t.child=null,t.deletions=null,t.sibling=null,t.tag===5&&(l=t.stateNode,l!==null&&o2(l)),t.stateNode=null,t.return=null,t.dependencies=null,t.memoizedProps=null,t.memoizedState=null,t.pendingProps=null,t.stateNode=null,t.updateQueue=null}function sl(t,l,e){for(e=e.child;e!==null;)bc(t,l,e),e=e.sibling}function bc(t,l,e){if(Pt&&typeof Pt.onCommitFiberUnmount=="function")try{Pt.onCommitFiberUnmount(Za,e)}catch{}switch(e.tag){case 26:if(vl){Tt||gl(e,l),sl(t,l,e),e.memoizedState?Om(e.memoizedState):e.stateNode&&Bm(e.stateNode);break}case 27:if(_t){Tt||gl(e,l);var a=Nt,n=rt;we(e.type)&&(Nt=e.stateNode,rt=!1),sl(t,l,e),jm(e.stateNode),Nt=a,rt=n;break}case 5:Tt||gl(e,l);case 6:if(qt){if(a=Nt,n=rt,Nt=null,sl(t,l,e),Nt=a,rt=n,Nt!==null)if(rt)try{x2(Nt,e.stateNode)}catch(c){P(e,l,c)}else try{O2(Nt,e.stateNode)}catch(c){P(e,l,c)}}else sl(t,l,e);break;case 18:qt&&Nt!==null&&(rt?dy(Nt,e.stateNode):sy(Nt,e.stateNode));break;case 4:qt?(a=Nt,n=rt,Nt=e.stateNode.containerInfo,rt=!0,sl(t,l,e),Nt=a,rt=n):(zl&&A0(e.stateNode,e,Tm()),sl(t,l,e));break;case 0:case 11:case 14:case 15:kl(2,e,l),Tt||kl(4,e,l),sl(t,l,e);break;case 1:Tt||(gl(e,l),a=e.stateNode,typeof a.componentWillUnmount=="function"&&_0(e,l,a)),sl(t,l,e);break;case 21:sl(t,l,e);break;case 22:Tt=(a=Tt)||e.memoizedState!==null,sl(t,l,e),Tt=a;break;default:sl(t,l,e)}}function D0(t,l){if(jt&&l.memoizedState===null&&(t=l.alternate,t!==null&&(t=t.memoizedState,t!==null))){t=t.dehydrated;try{fy(t)}catch(e){P(l,l.return,e)}}}function O0(t,l){if(jt&&l.memoizedState===null&&(t=l.alternate,t!==null&&(t=t.memoizedState,t!==null&&(t=t.dehydrated,t!==null))))try{my(t)}catch(e){P(l,l.return,e)}}function jo(t){switch(t.tag){case 31:case 13:case 19:var l=t.stateNode;return l===null&&(l=t.stateNode=new Lm),l;case 22:return t=t.stateNode,l=t._retryCache,l===null&&(l=t._retryCache=new Lm),l;default:throw Error(m(435,t.tag))}}function Zu(t,l){var e=jo(t);l.forEach(function(a){if(!e.has(a)){e.add(a);var n=Zo.bind(null,t,a);a.then(n,n)}})}function Rt(t,l){var e=l.deletions;if(e!==null)for(var a=0;a<e.length;a++){var n=e[a],c=t,f=l;if(qt){var y=f;t:for(;y!==null;){switch(y.tag){case 27:if(_t){if(we(y.type)){Nt=y.stateNode,rt=!1;break t}break}case 5:Nt=y.stateNode,rt=!1;break t;case 3:case 4:Nt=y.stateNode.containerInfo,rt=!0;break t}y=y.return}if(Nt===null)throw Error(m(160));bc(c,f,n),Nt=null,rt=!1}else bc(c,f,n);c=n.alternate,c!==null&&(c.return=null),n.return=null}if(l.subtreeFlags&13886)for(l=l.child;l!==null;)x0(l,t),l=l.sibling}function x0(t,l){var e=t.alternate,a=t.flags;switch(t.tag){case 0:case 11:case 14:case 15:Rt(l,t),Kt(t),a&4&&(kl(3,t,t.return),qa(3,t),kl(5,t,t.return));break;case 1:Rt(l,t),Kt(t),a&512&&(Tt||e===null||gl(e,e.return)),a&64&&Gl&&(t=t.updateQueue,t!==null&&(a=t.callbacks,a!==null&&(e=t.shared.hiddenCallbacks,t.shared.hiddenCallbacks=e===null?a:e.concat(a))));break;case 26:if(vl){var n=pl;if(Rt(l,t),Kt(t),a&512&&(Tt||e===null||gl(e,e.return)),a&4){a=e!==null?e.memoizedState:null;var c=t.memoizedState;e===null?c===null?t.stateNode===null?t.stateNode=Ey(n,t.type,t.memoizedProps,t):xm(n,t.type,t.stateNode):t.stateNode=Dm(n,c,t.memoizedProps):a!==c?(a===null?e.stateNode!==null&&Bm(e.stateNode):Om(a),c===null?xm(n,t.type,t.stateNode):Dm(n,c,t.memoizedProps)):c===null&&t.stateNode!==null&&Tc(t,t.memoizedProps,e.memoizedProps)}break}case 27:if(_t){Rt(l,t),Kt(t),a&512&&(Tt||e===null||gl(e,e.return)),e!==null&&a&4&&Tc(t,t.memoizedProps,e.memoizedProps);break}case 5:if(Rt(l,t),Kt(t),a&512&&(Tt||e===null||gl(e,e.return)),qt){if(t.flags&32){n=t.stateNode;try{zm(n)}catch(A){P(t,t.return,A)}}a&4&&t.stateNode!=null&&(n=t.memoizedProps,Tc(t,n,e!==null?e.memoizedProps:n)),a&1024&&(si=!0)}else zl&&t.alternate!==null&&(t.alternate.stateNode=t.stateNode);break;case 6:if(Rt(l,t),Kt(t),a&4&&qt){if(t.stateNode===null)throw Error(m(162));a=t.memoizedProps,e=e!==null?e.memoizedProps:a,n=t.stateNode;try{A2(n,e,a)}catch(A){P(t,t.return,A)}}break;case 3:if(vl?(zy(),n=pl,pl=wc(l.containerInfo),Rt(l,t),pl=n):Rt(l,t),Kt(t),a&4){if(qt&&jt&&e!==null&&e.memoizedState.isDehydrated)try{iy(l.containerInfo)}catch(A){P(t,t.return,A)}if(zl){a=l.containerInfo,e=l.pendingChildren;try{_m(a,e)}catch(A){P(t,t.return,A)}}}si&&(si=!1,B0(t));break;case 4:vl?(e=pl,pl=wc(t.stateNode.containerInfo),Rt(l,t),Kt(t),pl=e):(Rt(l,t),Kt(t)),a&4&&zl&&A0(t.stateNode,t,t.stateNode.pendingChildren);break;case 12:Rt(l,t),Kt(t);break;case 31:Rt(l,t),Kt(t),a&4&&(a=t.updateQueue,a!==null&&(t.updateQueue=null,Zu(t,a)));break;case 13:Rt(l,t),Kt(t),t.child.flags&8192&&t.memoizedState!==null!=(e!==null&&e.memoizedState!==null)&&(Sn=Jt()),a&4&&(a=t.updateQueue,a!==null&&(t.updateQueue=null,Zu(t,a)));break;case 22:n=t.memoizedState!==null;var f=e!==null&&e.memoizedState!==null,y=Gl,E=Tt;if(Gl=y||n,Tt=E||f,Rt(l,t),Tt=E,Gl=y,Kt(t),a&8192&&(l=t.stateNode,l._visibility=n?l._visibility&-2:l._visibility|1,n&&(e===null||f||Gl||Tt||Ne(t)),qt)){t:if(e=null,qt)for(l=t;;){if(l.tag===5||vl&&l.tag===26){if(e===null){f=e=l;try{c=f.stateNode,n?B2(c):q2(f.stateNode,f.memoizedProps)}catch(A){P(f,f.return,A)}}}else if(l.tag===6){if(e===null){f=l;try{var b=f.stateNode;n?R2(b):j2(b,f.memoizedProps)}catch(A){P(f,f.return,A)}}}else if(l.tag===18){if(e===null){f=l;try{var D=f.stateNode;n?vy(D):py(f.stateNode)}catch(A){P(f,f.return,A)}}}else if((l.tag!==22&&l.tag!==23||l.memoizedState===null||l===t)&&l.child!==null){l.child.return=l,l=l.child;continue}if(l===t)break t;for(;l.sibling===null;){if(l.return===null||l.return===t)break t;e===l&&(e=null),l=l.return}e===l&&(e=null),l.sibling.return=l.return,l=l.sibling}}a&4&&(a=t.updateQueue,a!==null&&(e=a.retryQueue,e!==null&&(a.retryQueue=null,Zu(t,e))));break;case 19:Rt(l,t),Kt(t),a&4&&(a=t.updateQueue,a!==null&&(t.updateQueue=null,Zu(t,a)));break;case 30:break;case 21:break;default:Rt(l,t),Kt(t)}}function Kt(t){var l=t.flags;if(l&2){try{for(var e,a=t.return;a!==null;){if(C0(a)){e=a;break}a=a.return}if(qt){if(e==null)throw Error(m(160));switch(e.tag){case 27:if(_t){var n=e.stateNode,c=Nc(t);Xu(t,c,n);break}case 5:var f=e.stateNode;e.flags&32&&(zm(f),e.flags&=-33);var y=Nc(t);Xu(t,y,f);break;case 3:case 4:var E=e.stateNode.containerInfo,b=Nc(t);_c(t,b,E);break;default:throw Error(m(161))}}}catch(D){P(t,t.return,D)}t.flags&=-3}l&4096&&(t.flags&=-4097)}function B0(t){if(t.subtreeFlags&1024)for(t=t.child;t!==null;){var l=t;B0(l),l.tag===5&&l.flags&1024&&p2(l.stateNode),t=t.sibling}}function xl(t,l){if(l.subtreeFlags&8772)for(l=l.child;l!==null;)M0(t,l.alternate,l),l=l.sibling}function Ne(t){for(t=t.child;t!==null;){var l=t;switch(l.tag){case 0:case 11:case 14:case 15:kl(4,l,l.return),Ne(l);break;case 1:gl(l,l.return);var e=l.stateNode;typeof e.componentWillUnmount=="function"&&_0(l,l.return,e),Ne(l);break;case 27:_t&&jm(l.stateNode);case 26:case 5:gl(l,l.return),Ne(l);break;case 22:l.memoizedState===null&&Ne(l);break;case 30:Ne(l);break;default:Ne(l)}t=t.sibling}}function Bl(t,l,e){for(e=e&&(l.subtreeFlags&8772)!==0,l=l.child;l!==null;){var a=l.alternate,n=t,c=l,f=c.flags;switch(c.tag){case 0:case 11:case 15:Bl(n,c,e),qa(4,c);break;case 1:if(Bl(n,c,e),a=c,n=a.stateNode,typeof n.componentDidMount=="function")try{n.componentDidMount()}catch(b){P(a,a.return,b)}if(a=c,n=a.updateQueue,n!==null){var y=a.stateNode;try{var E=n.shared.hiddenCallbacks;if(E!==null)for(n.shared.hiddenCallbacks=null,n=0;n<E.length;n++)vf(E[n],y)}catch(b){P(a,a.return,b)}}e&&f&64&&N0(c),ja(c,c.return);break;case 27:_t&&H0(c);case 26:case 5:Bl(n,c,e),e&&a===null&&f&4&&b0(c),ja(c,c.return);break;case 12:Bl(n,c,e);break;case 31:Bl(n,c,e),e&&f&4&&D0(n,c);break;case 13:Bl(n,c,e),e&&f&4&&O0(n,c);break;case 22:c.memoizedState===null&&Bl(n,c,e),ja(c,c.return);break;case 30:break;default:Bl(n,c,e)}l=l.sibling}}function Cc(t,l){var e=null;t!==null&&t.memoizedState!==null&&t.memoizedState.cachePool!==null&&(e=t.memoizedState.cachePool.pool),t=null,l.memoizedState!==null&&l.memoizedState.cachePool!==null&&(t=l.memoizedState.cachePool.pool),t!==e&&(t!=null&&t.refCount++,e!=null&&Aa(e))}function Ac(t,l){t=null,l.alternate!==null&&(t=l.alternate.memoizedState.cache),l=l.memoizedState.cache,l!==t&&(l.refCount++,t!=null&&Aa(t))}function dl(t,l,e,a){if(l.subtreeFlags&10256)for(l=l.child;l!==null;)R0(t,l,e,a),l=l.sibling}function R0(t,l,e,a){var n=l.flags;switch(l.tag){case 0:case 11:case 15:dl(t,l,e,a),n&2048&&qa(9,l);break;case 1:dl(t,l,e,a);break;case 3:dl(t,l,e,a),n&2048&&(t=null,l.alternate!==null&&(t=l.alternate.memoizedState.cache),l=l.memoizedState.cache,l!==t&&(l.refCount++,t!=null&&Aa(t)));break;case 12:if(n&2048){dl(t,l,e,a),t=l.stateNode;try{var c=l.memoizedProps,f=c.id,y=c.onPostCommit;typeof y=="function"&&y(f,l.alternate===null?"mount":"update",t.passiveEffectDuration,-0)}catch(E){P(l,l.return,E)}}else dl(t,l,e,a);break;case 31:dl(t,l,e,a);break;case 13:dl(t,l,e,a);break;case 23:break;case 22:c=l.stateNode,f=l.alternate,l.memoizedState!==null?c._visibility&2?dl(t,l,e,a):Ya(t,l):c._visibility&2?dl(t,l,e,a):(c._visibility|=2,Ze(t,l,e,a,(l.subtreeFlags&10256)!==0||!1)),n&2048&&Cc(f,l);break;case 24:dl(t,l,e,a),n&2048&&Ac(l.alternate,l);break;default:dl(t,l,e,a)}}function Ze(t,l,e,a,n){for(n=n&&((l.subtreeFlags&10256)!==0||!1),l=l.child;l!==null;){var c=t,f=l,y=e,E=a,b=f.flags;switch(f.tag){case 0:case 11:case 15:Ze(c,f,y,E,n),qa(8,f);break;case 23:break;case 22:var D=f.stateNode;f.memoizedState!==null?D._visibility&2?Ze(c,f,y,E,n):Ya(c,f):(D._visibility|=2,Ze(c,f,y,E,n)),n&&b&2048&&Cc(f.alternate,f);break;case 24:Ze(c,f,y,E,n),n&&b&2048&&Ac(f.alternate,f);break;default:Ze(c,f,y,E,n)}l=l.sibling}}function Ya(t,l){if(l.subtreeFlags&10256)for(l=l.child;l!==null;){var e=t,a=l,n=a.flags;switch(a.tag){case 22:Ya(e,a),n&2048&&Cc(a.alternate,a);break;case 24:Ya(e,a),n&2048&&Ac(a.alternate,a);break;default:Ya(e,a)}l=l.sibling}}function _e(t,l,e){if(t.subtreeFlags&ma)for(t=t.child;t!==null;)q0(t,l,e),t=t.sibling}function q0(t,l,e){switch(t.tag){case 26:if(_e(t,l,e),t.flags&ma)if(t.memoizedState!==null)Ny(e,pl,t.memoizedState,t.memoizedProps);else{var a=t.stateNode,n=t.type;t=t.memoizedProps,((l&335544128)===l||Lc(n,t))&&gm(e,a,n,t)}break;case 5:_e(t,l,e),t.flags&ma&&(a=t.stateNode,n=t.type,t=t.memoizedProps,((l&335544128)===l||Lc(n,t))&&gm(e,a,n,t));break;case 3:case 4:vl?(a=pl,pl=wc(t.stateNode.containerInfo),_e(t,l,e),pl=a):_e(t,l,e);break;case 22:t.memoizedState===null&&(a=t.alternate,a!==null&&a.memoizedState!==null?(a=ma,ma=16777216,_e(t,l,e),ma=a):_e(t,l,e));break;default:_e(t,l,e)}}function j0(t){var l=t.alternate;if(l!==null&&(t=l.child,t!==null)){l.child=null;do l=t.sibling,t.sibling=null,t=l;while(t!==null)}}function Qa(t){var l=t.deletions;if((t.flags&16)!==0){if(l!==null)for(var e=0;e<l.length;e++){var a=l[e];At=a,Q0(a,t)}j0(t)}if(t.subtreeFlags&10256)for(t=t.child;t!==null;)Y0(t),t=t.sibling}function Y0(t){switch(t.tag){case 0:case 11:case 15:Qa(t),t.flags&2048&&kl(9,t,t.return);break;case 3:Qa(t);break;case 12:Qa(t);break;case 22:var l=t.stateNode;t.memoizedState!==null&&l._visibility&2&&(t.return===null||t.return.tag!==13)?(l._visibility&=-3,Ju(t)):Qa(t);break;default:Qa(t)}}function Ju(t){var l=t.deletions;if((t.flags&16)!==0){if(l!==null)for(var e=0;e<l.length;e++){var a=l[e];At=a,Q0(a,t)}j0(t)}for(t=t.child;t!==null;){switch(l=t,l.tag){case 0:case 11:case 15:kl(8,l,l.return),Ju(l);break;case 22:e=l.stateNode,e._visibility&2&&(e._visibility&=-3,Ju(l));break;default:Ju(l)}t=t.sibling}}function Q0(t,l){for(;At!==null;){var e=At;switch(e.tag){case 0:case 11:case 15:kl(8,e,l);break;case 23:case 22:if(e.memoizedState!==null&&e.memoizedState.cachePool!==null){var a=e.memoizedState.cachePool.pool;a!=null&&a.refCount++}break;case 24:Aa(e.memoizedState.cache)}if(a=e.child,a!==null)a.return=e,At=a;else t:for(e=t;At!==null;){a=At;var n=a.sibling,c=a.return;if(U0(a),a===e){At=null;break t}if(n!==null){n.return=c,At=n;break t}At=c}}}function Hc(t){var l=c2(t);if(l!=null){if(typeof l.memoizedProps["data-testname"]!="string")throw Error(m(364));return l}if(t=E2(t),t===null)throw Error(m(362));return t.stateNode.current}function Mc(t,l){var e=t.tag;switch(l.$$typeof){case sn:if(t.type===l.value)return!0;break;case dn:t:{for(l=l.value,t=[t,0],e=0;e<t.length;){var a=t[e++],n=a.tag,c=t[e++],f=l[c];if(n!==5&&n!==26&&n!==27||!Xa(a)){for(;f!=null&&Mc(a,f);)c++,f=l[c];if(c===l.length){l=!0;break t}else for(a=a.child;a!==null;)t.push(a,c),a=a.sibling}}l=!1}return l;case vn:if((e===5||e===26||e===27)&&T2(t.stateNode,l.value))return!0;break;case hn:if((e===5||e===6||e===26||e===27)&&(t=z2(t),t!==null&&0<=t.indexOf(l.value)))return!0;break;case pn:if((e===5||e===26||e===27)&&(t=t.memoizedProps["data-testname"],typeof t=="string"&&t.toLowerCase()===l.value.toLowerCase()))return!0;break;default:throw Error(m(365))}return!1}function Uc(t){switch(t.$$typeof){case sn:return"<"+(N(t.value)||"Unknown")+">";case dn:return":has("+(Uc(t)||"")+")";case vn:return'[role="'+t.value+'"]';case hn:return'"'+t.value+'"';case pn:return'[data-testname="'+t.value+'"]';default:throw Error(m(365))}}function G0(t,l){var e=[];t=[t,0];for(var a=0;a<t.length;){var n=t[a++],c=n.tag,f=t[a++],y=l[f];if(c!==5&&c!==26&&c!==27||!Xa(n)){for(;y!=null&&Mc(n,y);)f++,y=l[f];if(f===l.length)e.push(n);else for(n=n.child;n!==null;)t.push(n,f),n=n.sibling}}return e}function Dc(t,l){if(!Va)throw Error(m(363));t=Hc(t),t=G0(t,l),l=[],t=Array.from(t);for(var e=0;e<t.length;){var a=t[e++],n=a.tag;if(n===5||n===26||n===27)Xa(a)||l.push(a.stateNode);else for(a=a.child;a!==null;)t.push(a),a=a.sibling}return l}function wt(){return(F&2)!==0&&k!==0?k&-k:j.T!==null?Gn():f2()}function K0(){if(el===0)if((k&536870912)===0||I){var t=Pu;Pu<<=1,(Pu&3932160)===0&&(Pu=262144),el=t}else el=536870912;return t=tl.current,t!==null&&(t.flags|=32),el}function Zt(t,l,e){(t===ct&&(at===2||at===9)||t.cancelPendingCommit!==null)&&(Je(t,0),Il(t,k,el,!1)),Wt(t,e),((F&2)===0||t!==ct)&&(t===ct&&((F&2)===0&&(Be|=e),pt===4&&Il(t,k,el,!1)),El(t))}function V0(t,l,e){if((F&6)!==0)throw Error(m(327));var a=!e&&(l&127)===0&&(l&t.expiredLanes)===0||V(t,l),n=a?Go(t,l):xc(t,l,!0),c=a;do{if(n===0){oa&&!a&&Il(t,l,0,!1);break}else{if(e=t.current.alternate,c&&!Yo(e)){n=xc(t,l,!1),c=!1;continue}if(n===2){if(c=l,t.errorRecoveryDisabledLanes&c)var f=0;else f=t.pendingLanes&-536870913,f=f!==0?f:f&536870912?536870912:0;if(f!==0){l=f;t:{var y=t;n=Ia;var E=jt&&y.current.memoizedState.isDehydrated;if(E&&(Je(y,f).flags|=256),f=xc(y,f,!1),f!==2){if(di&&!E){y.errorRecoveryDisabledLanes|=c,Be|=c,n=4;break t}c=Lt,Lt=n,c!==null&&(Lt===null?Lt=c:Lt.push.apply(Lt,c))}n=f}if(c=!1,n!==2)continue}}if(n===1){Je(t,0),Il(t,l,0,!0);break}t:{switch(a=t,c=n,c){case 0:case 1:throw Error(m(345));case 4:if((l&4194048)!==l)break;case 6:Il(a,l,el,!ue);break t;case 2:Lt=null;break;case 3:case 5:break;default:throw Error(m(329))}if((l&62914560)===l&&(n=Sn+300-Jt(),10<n)){if(Il(a,l,el,!ue),x(a,0,!0)!==0)break t;Vl=l,a.timeoutHandle=u2(X0.bind(null,a,e,Lt,En,pi,l,el,Be,ya,ue,c,"Throttled",-0,0),n);break t}X0(a,e,Lt,En,pi,l,el,Be,ya,ue,c,null,-0,0)}}break}while(!0);El(t)}function X0(t,l,e,a,n,c,f,y,E,b,D,A,R,X){if(t.timeoutHandle=Ce,A=l.subtreeFlags,A&8192||(A&16785408)===16785408){A=d2(),q0(l,c,A);var Bt=(c&62914560)===c?Sn-Jt():(c&4194048)===c?Wm-Jt():0;if(Bt=v2(A,Bt),Bt!==null){Vl=c,t.cancelPendingCommit=Bt(I0.bind(null,t,l,c,e,a,n,f,y,E,D,A,null,R,X)),Il(t,c,f,!b);return}}I0(t,l,c,e,a,n,f,y,E)}function Yo(t){for(var l=t;;){var e=l.tag;if((e===0||e===11||e===15)&&l.flags&16384&&(e=l.updateQueue,e!==null&&(e=e.stores,e!==null)))for(var a=0;a<e.length;a++){var n=e[a],c=n.getSnapshot;n=n.value;try{if(!$t(c(),n))return!1}catch{return!1}}if(e=l.child,l.subtreeFlags&16384&&e!==null)e.return=l,l=e;else{if(l===t)break;for(;l.sibling===null;){if(l.return===null||l.return===t)return!0;l=l.return}l.sibling.return=l.return,l=l.sibling}}return!0}function Il(t,l,e,a){l&=~vi,l&=~Be,t.suspendedLanes|=l,t.pingedLanes&=~l,a&&(t.warmLanes|=l),a=t.expirationTimes;for(var n=l;0<n;){var c=31-It(n),f=1<<c;a[c]=-1,n&=~f}e!==0&&L(t,e,l)}function Z0(){return(F&6)===0?(Ve(0,!1),!1):!0}function Oc(){if(w!==null){if(at===0)var t=w.return;else t=w,Yl=He=null,Pn(t),ua=null,Wa=0,t=w;for(;t!==null;)T0(t.alternate,t),t=t.return;w=null}}function Je(t,l){var e=t.timeoutHandle;e!==Ce&&(t.timeoutHandle=Ce,n2(e)),e=t.cancelPendingCommit,e!==null&&(t.cancelPendingCommit=null,e()),Vl=0,Oc(),ct=t,w=e=Rl(t.current,null),k=l,at=0,ll=null,ue=!1,oa=V(t,l),di=!1,ya=el=vi=Be=ne=pt=0,Lt=Ia=null,pi=!1,(l&8)!==0&&(l|=l&32);var a=t.entangledLanes;if(a!==0)for(t=t.entanglements,a&=l;0<a;){var n=31-It(a),c=1<<n;l|=t[n],a&=~c}return Kl=l,Au(),e}function J0(t,l){J=null,j.H=wa,l===aa||l===cn?(l=of(),at=3):l===ni?(l=of(),at=4):at=l===oi?8:l!==null&&typeof l=="object"&&typeof l.then=="function"?6:1,ll=l,w===null&&(pt=1,ju(t,ul(l,t.current)))}function r0(){var t=tl.current;return t===null?!0:(k&4194048)===k?ml===null:(k&62914560)===k||(k&536870912)!==0?t===ml:!1}function L0(){var t=j.H;return j.H=wa,t===null?wa:t}function W0(){var t=j.A;return j.A=Yy,t}function ru(){pt=4,ue||(k&4194048)!==k&&tl.current!==null||(oa=!0),(ne&134217727)===0&&(Be&134217727)===0||ct===null||Il(ct,k,el,!1)}function xc(t,l,e){var a=F;F|=2;var n=L0(),c=W0();(ct!==t||k!==l)&&(En=null,Je(t,l)),l=!1;var f=pt;t:do try{if(at!==0&&w!==null){var y=w,E=ll;switch(at){case 8:Oc(),f=6;break t;case 3:case 2:case 9:case 6:tl.current===null&&(l=!0);var b=at;if(at=0,ll=null,re(t,y,E,b),e&&oa){f=0;break t}break;default:b=at,at=0,ll=null,re(t,y,E,b)}}Qo(),f=pt;break}catch(D){J0(t,D)}while(!0);return l&&t.shellSuspendCounter++,Yl=He=null,F=a,j.H=n,j.A=c,w===null&&(ct=null,k=0,Au()),f}function Qo(){for(;w!==null;)F0(w)}function Go(t,l){var e=F;F|=2;var a=L0(),n=W0();ct!==t||k!==l?(En=null,Pa=Jt()+500,Je(t,l)):oa=V(t,l);t:do try{if(at!==0&&w!==null){l=w;var c=ll;l:switch(at){case 1:at=0,ll=null,re(t,l,c,1);break;case 2:case 9:if(ff(c)){at=0,ll=null,w0(l);break}l=function(){at!==2&&at!==9||ct!==t||(at=7),El(t)},c.then(l,l);break t;case 3:at=7;break t;case 4:at=5;break t;case 7:ff(c)?(at=0,ll=null,w0(l)):(at=0,ll=null,re(t,l,c,7));break;case 5:var f=null;switch(w.tag){case 26:f=w.memoizedState;case 5:case 27:var y=w,E=y.type,b=y.pendingProps;if(f?Rm(f):Em(y.stateNode,E,b)){at=0,ll=null;var D=y.sibling;if(D!==null)w=D;else{var A=y.return;A!==null?(w=A,Lu(A)):w=null}break l}}at=0,ll=null,re(t,l,c,5);break;case 6:at=0,ll=null,re(t,l,c,6);break;case 8:Oc(),pt=6;break t;default:throw Error(m(462))}}Ko();break}catch(R){J0(t,R)}while(!0);return Yl=He=null,j.H=a,j.A=n,F=e,w!==null?0:(ct=null,k=0,Au(),pt)}function Ko(){for(;w!==null&&!Ay();)F0(w)}function F0(t){var l=h0(t.alternate,t,Kl);t.memoizedProps=t.pendingProps,l===null?Lu(t):w=l}function w0(t){var l=t,e=l.alternate;switch(l.tag){case 15:case 0:l=o0(e,l,l.pendingProps,l.type,void 0,k);break;case 11:l=o0(e,l,l.pendingProps,l.type.render,l.ref,k);break;case 5:Pn(l);default:T0(e,l),l=w=nm(l,Kl),l=h0(e,l,Kl)}t.memoizedProps=t.pendingProps,l===null?Lu(t):w=l}function re(t,l,e,a){Yl=He=null,Pn(l),ua=null,Wa=0;var n=l.return;try{if(Do(t,n,l,e,k)){pt=1,ju(t,ul(e,t.current)),w=null;return}}catch(c){if(n!==null)throw w=n,c;pt=1,ju(t,ul(e,t.current)),w=null;return}l.flags&32768?(I||a===1?t=!0:oa||(k&536870912)!==0?t=!1:(ue=t=!0,(a===2||a===9||a===3||a===6)&&(a=tl.current,a!==null&&a.tag===13&&(a.flags|=16384))),k0(l,t)):Lu(l)}function Lu(t){var l=t;do{if((l.flags&32768)!==0){k0(l,ue);return}t=l.return;var e=Bo(l.alternate,l,Kl);if(e!==null){w=e;return}if(l=l.sibling,l!==null){w=l;return}w=l=t}while(l!==null);pt===0&&(pt=5)}function k0(t,l){do{var e=Ro(t.alternate,t);if(e!==null){e.flags&=32767,w=e;return}if(e=t.return,e!==null&&(e.flags|=32768,e.subtreeFlags=0,e.deletions=null),!l&&(t=t.sibling,t!==null)){w=t;return}w=t=e}while(t!==null);pt=6,w=null}function I0(t,l,e,a,n,c,f,y,E){t.cancelPendingCommit=null;do Ga();while(bt!==0);if((F&6)!==0)throw Error(m(327));if(l!==null){if(l===t.current)throw Error(m(177));if(c=l.lanes|l.childLanes,c|=ci,al(t,e,c,f,y,E),t===ct&&(w=ct=null,k=0),sa=l,ie=t,Vl=e,hi=c,Si=n,Fm=a,(l.subtreeFlags&10256)!==0||(l.flags&10256)!==0?(t.callbackNode=null,t.callbackPriority=0,Jo(Pc,function(){return em(),null})):(t.callbackNode=null,t.callbackPriority=0),a=(l.flags&13878)!==0,(l.subtreeFlags&13878)!==0||a){a=j.T,j.T=null,n=jl(),Ct(2),f=F,F|=4;try{qo(t,l,e)}finally{F=f,Ct(n),j.T=a}}bt=1,P0(),$0(),tm()}}function P0(){if(bt===1){bt=0;var t=ie,l=sa,e=(l.flags&13878)!==0;if((l.subtreeFlags&13878)!==0||e){e=j.T,j.T=null;var a=jl();Ct(2);var n=F;F|=4;try{x0(l,t),e2(t.containerInfo)}finally{F=n,Ct(a),j.T=e}}t.current=l,bt=2}}function $0(){if(bt===2){bt=0;var t=ie,l=sa,e=(l.flags&8772)!==0;if((l.subtreeFlags&8772)!==0||e){e=j.T,j.T=null;var a=jl();Ct(2);var n=F;F|=4;try{M0(t,l.alternate,l)}finally{F=n,Ct(a),j.T=e}}bt=3}}function tm(){if(bt===4||bt===3){bt=0,Hy();var t=ie,l=sa,e=Vl,a=Fm;(l.subtreeFlags&10256)!==0||(l.flags&10256)!==0?bt=5:(bt=0,sa=ie=null,lm(t,t.pendingLanes));var n=t.pendingLanes;if(n===0&&(ce=null),ba(e),l=l.stateNode,Pt&&typeof Pt.onCommitFiberRoot=="function")try{Pt.onCommitFiberRoot(Za,l,void 0,(l.current.flags&128)===128)}catch{}if(a!==null){l=j.T,n=jl(),Ct(2),j.T=null;try{for(var c=t.onRecoverableError,f=0;f<a.length;f++){var y=a[f];c(y.value,{componentStack:y.stack})}}finally{j.T=l,Ct(n)}}(Vl&3)!==0&&Ga(),El(t),n=t.pendingLanes,(e&261930)!==0&&(n&42)!==0?t===Ei?$a++:($a=0,Ei=t):$a=0,jt&&yy(),Ve(0,!1)}}function lm(t,l){(t.pooledCacheLanes&=l)===0&&(l=t.pooledCache,l!=null&&(t.pooledCache=null,Aa(l)))}function Ga(){return P0(),$0(),tm(),em()}function em(){if(bt!==5)return!1;var t=ie,l=hi;hi=0;var e=ba(Vl),a=32>e?32:e;e=j.T;var n=jl();try{Ct(a),j.T=null,a=Si,Si=null;var c=ie,f=Vl;if(bt=0,sa=ie=null,Vl=0,(F&6)!==0)throw Error(m(331));var y=F;if(F|=4,Y0(c.current),R0(c,c.current,f,a),F=y,Ve(0,!1),Pt&&typeof Pt.onPostCommitFiberRoot=="function")try{Pt.onPostCommitFiberRoot(Za,c)}catch{}return!0}finally{Ct(n),j.T=e,lm(t,l)}}function am(t,l,e){l=ul(e,l),l=oc(t.stateNode,l,2),t=Wl(t,l,2),t!==null&&(Wt(t,2),El(t))}function P(t,l,e){if(t.tag===3)am(t,t,e);else for(;l!==null;){if(l.tag===3){am(l,t,e);break}else if(l.tag===1){var a=l.stateNode;if(typeof l.type.getDerivedStateFromError=="function"||typeof a.componentDidCatch=="function"&&(ce===null||!ce.has(a))){t=ul(e,t),e=e0(2),a=Wl(l,e,2),a!==null&&(a0(e,a,l,t),Wt(a,2),El(a));break}}l=l.return}}function Bc(t,l,e){var a=t.pingCache;if(a===null){a=t.pingCache=new Qy;var n=new Set;a.set(l,n)}else n=a.get(l),n===void 0&&(n=new Set,a.set(l,n));n.has(e)||(di=!0,n.add(e),t=Vo.bind(null,t,l,e),l.then(t,t))}function Vo(t,l,e){var a=t.pingCache;a!==null&&a.delete(l),t.pingedLanes|=t.suspendedLanes&e,t.warmLanes&=~e,ct===t&&(k&e)===e&&(pt===4||pt===3&&(k&62914560)===k&&300>Jt()-Sn?(F&2)===0&&Je(t,0):vi|=e,ya===k&&(ya=0)),El(t)}function um(t,l){l===0&&(l=dt()),t=ze(t,l),t!==null&&(Wt(t,l),El(t))}function Xo(t){var l=t.memoizedState,e=0;l!==null&&(e=l.retryLane),um(t,e)}function Zo(t,l){var e=0;switch(t.tag){case 31:case 13:var a=t.stateNode,n=t.memoizedState;n!==null&&(e=n.retryLane);break;case 19:a=t.stateNode;break;case 22:a=t.stateNode._retryCache;break;default:throw Error(m(314))}a!==null&&a.delete(l),um(t,e)}function Jo(t,l){return tn(t,l)}function ro(t,l,e,a){this.tag=t,this.key=e,this.sibling=this.child=this.return=this.stateNode=this.type=this.elementType=null,this.index=0,this.refCleanup=this.ref=null,this.pendingProps=l,this.dependencies=this.memoizedState=this.updateQueue=this.memoizedProps=null,this.mode=a,this.subtreeFlags=this.flags=0,this.deletions=null,this.childLanes=this.lanes=0,this.alternate=null}function Rc(t){return t=t.prototype,!(!t||!t.isReactComponent)}function Rl(t,l){var e=t.alternate;return e===null?(e=i(t.tag,l,t.key,t.mode),e.elementType=t.elementType,e.type=t.type,e.stateNode=t.stateNode,e.alternate=t,t.alternate=e):(e.pendingProps=l,e.type=t.type,e.flags=0,e.subtreeFlags=0,e.deletions=null),e.flags=t.flags&65011712,e.childLanes=t.childLanes,e.lanes=t.lanes,e.child=t.child,e.memoizedProps=t.memoizedProps,e.memoizedState=t.memoizedState,e.updateQueue=t.updateQueue,l=t.dependencies,e.dependencies=l===null?null:{lanes:l.lanes,firstContext:l.firstContext},e.sibling=t.sibling,e.index=t.index,e.ref=t.ref,e.refCleanup=t.refCleanup,e}function nm(t,l){t.flags&=65011714;var e=t.alternate;return e===null?(t.childLanes=0,t.lanes=l,t.child=null,t.subtreeFlags=0,t.memoizedProps=null,t.memoizedState=null,t.updateQueue=null,t.dependencies=null,t.stateNode=null):(t.childLanes=e.childLanes,t.lanes=e.lanes,t.child=e.child,t.subtreeFlags=0,t.deletions=null,t.memoizedProps=e.memoizedProps,t.memoizedState=e.memoizedState,t.updateQueue=e.updateQueue,t.type=e.type,l=e.dependencies,t.dependencies=l===null?null:{lanes:l.lanes,firstContext:l.firstContext}),t}function Wu(t,l,e,a,n,c){var f=0;if(a=t,typeof t=="function")Rc(t)&&(f=1);else if(typeof t=="string")f=vl&&_t?Mm(t,e,Ot.current)?26:Ym(t)?27:5:vl?Mm(t,e,Ot.current)?26:5:_t&&Ym(t)?27:5;else t:switch(t){case Jc:return t=i(31,e,l,n),t.elementType=Jc,t.lanes=c,t;case We:return be(e.children,n,c,l);case sm:f=8,n|=24;break;case Gc:return t=i(12,e,l,n|2),t.elementType=Gc,t.lanes=c,t;case Vc:return t=i(13,e,l,n),t.elementType=Vc,t.lanes=c,t;case Xc:return t=i(19,e,l,n),t.elementType=Xc,t.lanes=c,t;default:if(typeof t=="object"&&t!==null)switch(t.$$typeof){case Pl:f=10;break t;case dm:f=9;break t;case Kc:f=11;break t;case Zc:f=14;break t;case $l:f=16,a=null;break t}f=29,e=Error(m(130,t===null?"null":typeof t,"")),a=null}return l=i(f,e,l,n),l.elementType=t,l.type=a,l.lanes=c,l}function be(t,l,e,a){return t=i(7,t,a,l),t.lanes=e,t}function qc(t,l,e){return t=i(6,t,null,l),t.lanes=e,t}function cm(t){var l=i(18,null,null,0);return l.stateNode=t,l}function jc(t,l,e){return l=i(4,t.children!==null?t.children:[],t.key,l),l.lanes=e,l.stateNode={containerInfo:t.containerInfo,pendingChildren:null,implementation:t.implementation},l}function Lo(t,l,e,a,n,c,f,y,E){this.tag=1,this.containerInfo=t,this.pingCache=this.current=this.pendingChildren=null,this.timeoutHandle=Ce,this.callbackNode=this.next=this.pendingContext=this.context=this.cancelPendingCommit=null,this.callbackPriority=0,this.expirationTimes=et(-1),this.entangledLanes=this.shellSuspendCounter=this.errorRecoveryDisabledLanes=this.expiredLanes=this.warmLanes=this.pingedLanes=this.suspendedLanes=this.pendingLanes=0,this.entanglements=et(0),this.hiddenUpdates=et(null),this.identifierPrefix=a,this.onUncaughtError=n,this.onCaughtError=c,this.onRecoverableError=f,this.pooledCache=null,this.pooledCacheLanes=0,this.formState=E,this.incompleteTransitions=new Map}function im(t,l,e,a,n,c,f,y,E,b,D,A){return t=new Lo(t,l,e,f,E,b,D,A,y),l=1,c===!0&&(l|=24),c=i(3,null,null,l),t.current=c,c.stateNode=t,l=Qn(),l.refCount++,t.pooledCache=l,l.refCount++,c.memoizedState={element:a,isDehydrated:e,cache:l},Xn(c),t}function fm(t){return t?(t=Ie,t):Ie}function mm(t){var l=t._reactInternals;if(l===void 0)throw typeof t.render=="function"?Error(m(188)):(t=Object.keys(t).join(","),Error(m(268,t)));return t=g(l),t=t!==null?O(t):null,t===null?null:Ka(t.stateNode)}function om(t,l,e,a,n,c){n=fm(n),a.context===null?a.context=n:a.pendingContext=n,a=Ll(l),a.payload={element:e},c=c===void 0?null:c,c!==null&&(a.callback=c),e=Wl(t,a,l),e!==null&&(Zt(e,t,l),Ma(e,t,l))}function ym(t,l){if(t=t.memoizedState,t!==null&&t.dehydrated!==null){var e=t.retryLane;t.retryLane=e!==0&&e<l?e:l}}function Yc(t,l){ym(t,l),(t=t.alternate)&&ym(t,l)}var W={},Wo=lu(),kt=g1(),Qc=Object.assign,Fo=Symbol.for("react.element"),Fu=Symbol.for("react.transitional.element"),Le=Symbol.for("react.portal"),We=Symbol.for("react.fragment"),sm=Symbol.for("react.strict_mode"),Gc=Symbol.for("react.profiler"),dm=Symbol.for("react.consumer"),Pl=Symbol.for("react.context"),Kc=Symbol.for("react.forward_ref"),Vc=Symbol.for("react.suspense"),Xc=Symbol.for("react.suspense_list"),Zc=Symbol.for("react.memo"),$l=Symbol.for("react.lazy");Symbol.for("react.scope");var Jc=Symbol.for("react.activity");Symbol.for("react.legacy_hidden"),Symbol.for("react.tracing_marker");var wo=Symbol.for("react.memo_cache_sentinel");Symbol.for("react.view_transition");var vm=Symbol.iterator,ko=Symbol.for("react.client.reference"),wu=Array.isArray,j=Wo.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,Io=u.rendererVersion,Po=u.rendererPackageName,pm=u.extraDevToolsConfig,Ka=u.getPublicInstance,$o=u.getRootHostContext,t2=u.getChildHostContext,l2=u.prepareForCommit,e2=u.resetAfterCommit,a2=u.createInstance;u.cloneMutableInstance;var rc=u.appendInitialChild,hm=u.finalizeInitialChildren,ku=u.shouldSetTextContent,Sm=u.createTextInstance;u.cloneMutableTextInstance;var u2=u.scheduleTimeout,n2=u.cancelTimeout,Ce=u.noTimeout,ql=u.isPrimaryRenderer;u.warnsIfNotActing;var qt=u.supportsMutation,zl=u.supportsPersistence,jt=u.supportsHydration,c2=u.getInstanceFromNode;u.beforeActiveInstanceBlur;var i2=u.preparePortalMount;u.prepareScopeUpdate,u.getInstanceFromScope;var Ct=u.setCurrentUpdatePriority,jl=u.getCurrentUpdatePriority,f2=u.resolveUpdatePriority;u.trackSchedulerEvent,u.resolveEventType,u.resolveEventTimeStamp;var m2=u.shouldAttemptEagerTransition,o2=u.detachDeletedInstance;u.requestPostPaintCallback;var y2=u.maySuspendCommit,s2=u.maySuspendCommitOnUpdate,Lc=u.maySuspendCommitInSyncRender,Em=u.preloadInstance,d2=u.startSuspendingCommit,gm=u.suspendInstance;u.suspendOnActiveViewTransition;var v2=u.waitForCommitToBeReady;u.getSuspendedCommitReason;var Fe=u.NotPendingTransition,Ae=u.HostTransitionContext,p2=u.resetFormInstance;u.bindToConsole;var h2=u.supportsMicrotasks,S2=u.scheduleMicrotask,Va=u.supportsTestSelectors,E2=u.findFiberRoot,g2=u.getBoundingRect,z2=u.getTextContent,Xa=u.isHiddenSubtree,T2=u.matchAccessibilityRole,N2=u.setFocusIfFocusable,_2=u.setupIntersectionObserver,b2=u.appendChild,C2=u.appendChildToContainer,A2=u.commitTextUpdate,H2=u.commitMount,M2=u.commitUpdate,U2=u.insertBefore,D2=u.insertInContainerBefore,O2=u.removeChild,x2=u.removeChildFromContainer,zm=u.resetTextContent,B2=u.hideInstance,R2=u.hideTextInstance,q2=u.unhideInstance,j2=u.unhideTextInstance;u.cancelViewTransitionName,u.cancelRootViewTransitionName,u.restoreRootViewTransitionName,u.cloneRootViewTransitionContainer,u.removeRootViewTransitionClone,u.measureClonedInstance,u.hasInstanceChanged,u.hasInstanceAffectedParent,u.startViewTransition,u.startGestureTransition,u.stopViewTransition,u.getCurrentGestureOffset,u.createViewTransitionInstance;var Y2=u.clearContainer;u.createFragmentInstance,u.updateFragmentInstanceFiber,u.commitNewChildToFragmentInstance,u.deleteChildFromFragmentInstance;var Q2=u.cloneInstance,Tm=u.createContainerChildSet,Nm=u.appendChildToContainerChildSet,G2=u.finalizeContainerChildren,_m=u.replaceContainerChildren,bm=u.cloneHiddenInstance,Cm=u.cloneHiddenTextInstance,Wc=u.isSuspenseInstancePending,Fc=u.isSuspenseInstanceFallback,K2=u.getSuspenseInstanceFallbackErrorDetails,V2=u.registerSuspenseInstanceRetry,X2=u.canHydrateFormStateMarker,Z2=u.isFormStateMarkerMatching,Am=u.getNextHydratableSibling,J2=u.getNextHydratableSiblingAfterSingleton,r2=u.getFirstHydratableChild,L2=u.getFirstHydratableChildWithinContainer,W2=u.getFirstHydratableChildWithinActivityInstance,F2=u.getFirstHydratableChildWithinSuspenseInstance,w2=u.getFirstHydratableChildWithinSingleton,k2=u.canHydrateInstance,I2=u.canHydrateTextInstance,P2=u.canHydrateActivityInstance,$2=u.canHydrateSuspenseInstance,ty=u.hydrateInstance,ly=u.hydrateTextInstance,ey=u.hydrateActivityInstance,ay=u.hydrateSuspenseInstance,uy=u.getNextHydratableInstanceAfterActivityInstance,ny=u.getNextHydratableInstanceAfterSuspenseInstance,cy=u.commitHydratedInstance,iy=u.commitHydratedContainer,fy=u.commitHydratedActivityInstance,my=u.commitHydratedSuspenseInstance,oy=u.finalizeHydratedChildren,yy=u.flushHydrationEvents;u.clearActivityBoundary;var sy=u.clearSuspenseBoundary;u.clearActivityBoundaryFromContainer;var dy=u.clearSuspenseBoundaryFromContainer,vy=u.hideDehydratedBoundary,py=u.unhideDehydratedBoundary,Hm=u.shouldDeleteUnhydratedTailInstances;u.diffHydratedPropsForDevWarnings,u.diffHydratedTextForDevWarnings,u.describeHydratableInstanceForDevWarnings;var hy=u.validateHydratableInstance,Sy=u.validateHydratableTextInstance,vl=u.supportsResources,Mm=u.isHostHoistableType,wc=u.getHoistableRoot,Um=u.getResource,Dm=u.acquireResource,Om=u.releaseResource,Ey=u.hydrateHoistable,xm=u.mountHoistable,Bm=u.unmountHoistable,gy=u.createHoistableInstance,zy=u.prepareToCommitHoistables,Ty=u.mayResourceSuspendCommit,Rm=u.preloadResource,Ny=u.suspendResource,_t=u.supportsSingletons,qm=u.resolveSingletonInstance,_y=u.acquireSingletonInstance,jm=u.releaseSingletonInstance,Ym=u.isHostSingletonType,we=u.isSingletonScope,kc=[],ke=-1,Ie={},It=Math.clz32?Math.clz32:U,by=Math.log,Cy=Math.LN2,Iu=256,Pu=262144,$u=4194304,tn=kt.unstable_scheduleCallback,Ic=kt.unstable_cancelCallback,Ay=kt.unstable_shouldYield,Hy=kt.unstable_requestPaint,Jt=kt.unstable_now,Qm=kt.unstable_ImmediatePriority,My=kt.unstable_UserBlockingPriority,Pc=kt.unstable_NormalPriority,Uy=kt.unstable_IdlePriority,Dy=kt.log,Oy=kt.unstable_setDisableYieldValue,Za=null,Pt=null,$t=typeof Object.is=="function"?Object.is:go,Gm=typeof reportError=="function"?reportError:function(t){if(typeof window=="object"&&typeof window.ErrorEvent=="function"){var l=new window.ErrorEvent("error",{bubbles:!0,cancelable:!0,message:typeof t=="object"&&t!==null&&typeof t.message=="string"?String(t.message):String(t),error:t});if(!window.dispatchEvent(l))return}else if(typeof process=="object"&&typeof process.emit=="function"){process.emit("uncaughtException",t);return}console.error(t)},xy=Object.prototype.hasOwnProperty,$c,Km,ti=!1,Vm=new WeakMap,Pe=[],$e=0,ln=null,Ja=0,nl=[],cl=0,te=null,Tl=1,Nl="",Ot=B(null),ra=B(null),le=B(null),en=B(null),xt=null,ot=null,I=!1,ee=null,il=!1,li=Error(m(519)),an=B(null),He=null,Yl=null,By=typeof AbortController<"u"?AbortController:function(){var t=[],l=this.signal={aborted:!1,addEventListener:function(e,a){t.push(a)}};this.abort=function(){l.aborted=!0,t.forEach(function(e){return e()})}},Ry=kt.unstable_scheduleCallback,qy=kt.unstable_NormalPriority,yt={$$typeof:Pl,Consumer:null,Provider:null,_currentValue:null,_currentValue2:null,_threadCount:0},un=null,ta=null,ei=!1,nn=!1,ai=!1,Me=0,La=null,ui=0,la=0,ea=null,Xm=j.S;j.S=function(t,l){Wm=Jt(),typeof l=="object"&&l!==null&&typeof l.then=="function"&&No(t,l),Xm!==null&&Xm(t,l)};var Ue=B(null),aa=Error(m(460)),ni=Error(m(474)),cn=Error(m(542)),fn={then:function(){}},De=null,ua=null,Wa=0,Oe=sf(!0),Zm=sf(!1),fl=[],na=0,ci=0,ae=!1,ii=!1,ca=B(null),mn=B(0),tl=B(null),ml=null,Et=B(0),Ql=0,J=null,nt=null,gt=null,on=!1,ia=!1,xe=!1,yn=0,Fa=0,fa=null,jy=0,wa={readContext:Ut,use:Ou,useCallback:vt,useContext:vt,useEffect:vt,useImperativeHandle:vt,useLayoutEffect:vt,useInsertionEffect:vt,useMemo:vt,useReducer:vt,useRef:vt,useState:vt,useDebugValue:vt,useDeferredValue:vt,useTransition:vt,useSyncExternalStore:vt,useId:vt,useHostTransitionStatus:vt,useFormState:vt,useActionState:vt,useOptimistic:vt,useMemoCache:vt,useCacheRefresh:vt};wa.useEffectEvent=vt;var Jm={readContext:Ut,use:Ou,useCallback:function(t,l){return Gt().memoizedState=[t,l===void 0?null:l],t},useContext:Ut,useEffect:Yf,useImperativeHandle:function(t,l,e){e=e!=null?e.concat([t]):null,Bu(4194308,4,Vf.bind(null,l,t),e)},useLayoutEffect:function(t,l){return Bu(4194308,4,t,l)},useInsertionEffect:function(t,l){Bu(4,2,t,l)},useMemo:function(t,l){var e=Gt();l=l===void 0?null:l;var a=t();if(xe){Jl(!0);try{t()}finally{Jl(!1)}}return e.memoizedState=[a,l],a},useReducer:function(t,l,e){var a=Gt();if(e!==void 0){var n=e(l);if(xe){Jl(!0);try{e(l)}finally{Jl(!1)}}}else n=l;return a.memoizedState=a.baseState=n,t={pending:null,lanes:0,dispatch:null,lastRenderedReducer:t,lastRenderedState:n},a.queue=t,t=t.dispatch=Uo.bind(null,J,t),[a.memoizedState,t]},useRef:function(t){var l=Gt();return t={current:t},l.memoizedState=t},useState:function(t){t=ec(t);var l=t.queue,e=kf.bind(null,J,l);return l.dispatch=e,[t.memoizedState,e]},useDebugValue:nc,useDeferredValue:function(t,l){var e=Gt();return cc(e,t,l)},useTransition:function(){var t=ec(!1);return t=Lf.bind(null,J,t.queue,!0,!1),Gt().memoizedState=t,[!1,t]},useSyncExternalStore:function(t,l,e){var a=J,n=Gt();if(I){if(e===void 0)throw Error(m(407));e=e()}else{if(e=l(),ct===null)throw Error(m(349));(k&127)!==0||Tf(a,l,e)}n.memoizedState=e;var c={value:e,getSnapshot:l};return n.queue=c,Yf(_f.bind(null,a,c,t),[t]),a.flags|=2048,Xe(9,{destroy:void 0},Nf.bind(null,a,c,e,l),null),e},useId:function(){var t=Gt(),l=ct.identifierPrefix;if(I){var e=Nl,a=Tl;e=(a&~(1<<32-It(a)-1)).toString(32)+e,l="_"+l+"R_"+e,e=yn++,0<e&&(l+="H"+e.toString(32)),l+="_"}else e=jy++,l="_"+l+"r_"+e.toString(32)+"_";return t.memoizedState=l},useHostTransitionStatus:ic,useFormState:xf,useActionState:xf,useOptimistic:function(t){var l=Gt();l.memoizedState=l.baseState=t;var e={pending:null,lanes:0,dispatch:null,lastRenderedReducer:null,lastRenderedState:null};return l.queue=e,l=fc.bind(null,J,!0,e),e.dispatch=l,[t,l]},useMemoCache:$n,useCacheRefresh:function(){return Gt().memoizedState=Mo.bind(null,J)},useEffectEvent:function(t){var l=Gt(),e={impl:t};return l.memoizedState=e,function(){if((F&2)!==0)throw Error(m(440));return e.impl.apply(void 0,arguments)}}},fi={readContext:Ut,use:Ou,useCallback:Zf,useContext:Ut,useEffect:uc,useImperativeHandle:Xf,useInsertionEffect:Gf,useLayoutEffect:Kf,useMemo:Jf,useReducer:xu,useRef:jf,useState:function(){return xu(Dl)},useDebugValue:nc,useDeferredValue:function(t,l){var e=St();return rf(e,nt.memoizedState,t,l)},useTransition:function(){var t=xu(Dl)[0],l=St().memoizedState;return[typeof t=="boolean"?t:Oa(t),l]},useSyncExternalStore:zf,useId:Ff,useHostTransitionStatus:ic,useFormState:Bf,useActionState:Bf,useOptimistic:function(t,l){var e=St();return Af(e,nt,t,l)},useMemoCache:$n,useCacheRefresh:wf};fi.useEffectEvent=Qf;var rm={readContext:Ut,use:Ou,useCallback:Zf,useContext:Ut,useEffect:uc,useImperativeHandle:Xf,useInsertionEffect:Gf,useLayoutEffect:Kf,useMemo:Jf,useReducer:lc,useRef:jf,useState:function(){return lc(Dl)},useDebugValue:nc,useDeferredValue:function(t,l){var e=St();return nt===null?cc(e,t,l):rf(e,nt.memoizedState,t,l)},useTransition:function(){var t=lc(Dl)[0],l=St().memoizedState;return[typeof t=="boolean"?t:Oa(t),l]},useSyncExternalStore:zf,useId:Ff,useHostTransitionStatus:ic,useFormState:qf,useActionState:qf,useOptimistic:function(t,l){var e=St();return nt!==null?Af(e,nt,t,l):(e.baseState=t,[t,e.queue.dispatch])},useMemoCache:$n,useCacheRefresh:wf};rm.useEffectEvent=Qf;var mi={enqueueSetState:function(t,l,e){t=t._reactInternals;var a=wt(),n=Ll(a);n.payload=l,e!=null&&(n.callback=e),l=Wl(t,n,a),l!==null&&(Zt(l,t,a),Ma(l,t,a))},enqueueReplaceState:function(t,l,e){t=t._reactInternals;var a=wt(),n=Ll(a);n.tag=1,n.payload=l,e!=null&&(n.callback=e),l=Wl(t,n,a),l!==null&&(Zt(l,t,a),Ma(l,t,a))},enqueueForceUpdate:function(t,l){t=t._reactInternals;var e=wt(),a=Ll(e);a.tag=2,l!=null&&(a.callback=l),l=Wl(t,a,e),l!==null&&(Zt(l,t,e),Ma(l,t,e))}},oi=Error(m(461)),zt=!1,yi={dehydrated:null,treeContext:null,retryLane:0,hydrationErrors:null},Gl=!1,Tt=!1,si=!1,Lm=typeof WeakSet=="function"?WeakSet:Set,At=null,Nt=null,rt=!1,pl=null,ma=8192,Yy={getCacheForType:function(t){var l=Ut(yt),e=l.data.get(t);return e===void 0&&(e=t(),l.data.set(t,e)),e},cacheSignal:function(){return Ut(yt).controller.signal}},sn=0,dn=1,vn=2,pn=3,hn=4;if(typeof Symbol=="function"&&Symbol.for){var ka=Symbol.for;sn=ka("selector.component"),dn=ka("selector.has_pseudo_class"),vn=ka("selector.role"),pn=ka("selector.test_id"),hn=ka("selector.text")}var Qy=typeof WeakMap=="function"?WeakMap:Map,F=0,ct=null,w=null,k=0,at=0,ll=null,ue=!1,oa=!1,di=!1,Kl=0,pt=0,ne=0,Be=0,vi=0,el=0,ya=0,Ia=null,Lt=null,pi=!1,Sn=0,Wm=0,Pa=1/0,En=null,ce=null,bt=0,ie=null,sa=null,Vl=0,hi=0,Si=null,Fm=null,$a=0,Ei=null;return W.attemptContinuousHydration=function(t){if(t.tag===13||t.tag===31){var l=ze(t,67108864);l!==null&&Zt(l,t,67108864),Yc(t,67108864)}},W.attemptHydrationAtCurrentPriority=function(t){if(t.tag===13||t.tag===31){var l=wt();l=_a(l);var e=ze(t,l);e!==null&&Zt(e,t,l),Yc(t,l)}},W.attemptSynchronousHydration=function(t){switch(t.tag){case 3:if(t=t.stateNode,t.current.memoizedState.isDehydrated){var l=S(t.pendingLanes);if(l!==0){for(t.pendingLanes|=2,t.entangledLanes|=2;l;){var e=1<<31-It(l);t.entanglements[1]|=e,l&=~e}El(t),(F&6)===0&&(Pa=Jt()+500,Ve(0,!1))}}break;case 31:case 13:l=ze(t,2),l!==null&&Zt(l,t,2),Z0(),Yc(t,2)}},W.batchedUpdates=function(t,l){return t(l)},W.createComponentSelector=function(t){return{$$typeof:sn,value:t}},W.createContainer=function(t,l,e,a,n,c,f,y,E,b){return im(t,l,!1,null,e,a,c,null,f,y,E,b)},W.createHasPseudoClassSelector=function(t){return{$$typeof:dn,value:t}},W.createHydrationContainer=function(t,l,e,a,n,c,f,y,E,b,D,A,R,X){return t=im(e,a,!0,t,n,c,y,X,E,b,D,A),t.context=fm(null),e=t.current,a=wt(),a=_a(a),n=Ll(a),n.callback=l??null,Wl(e,n,a),l=a,t.current.lanes=l,Wt(t,l),El(t),t},W.createPortal=function(t,l,e){var a=3<arguments.length&&arguments[3]!==void 0?arguments[3]:null;return{$$typeof:Le,key:a==null?null:""+a,children:t,containerInfo:l,implementation:e}},W.createRoleSelector=function(t){return{$$typeof:vn,value:t}},W.createTestNameSelector=function(t){return{$$typeof:pn,value:t}},W.createTextSelector=function(t){return{$$typeof:hn,value:t}},W.defaultOnCaughtError=function(t){console.error(t)},W.defaultOnRecoverableError=function(t){Gm(t)},W.defaultOnUncaughtError=function(t){Gm(t)},W.deferredUpdates=function(t){var l=j.T,e=jl();try{return Ct(32),j.T=null,t()}finally{Ct(e),j.T=l}},W.discreteUpdates=function(t,l,e,a,n){var c=j.T,f=jl();try{return Ct(2),j.T=null,t(l,e,a,n)}finally{Ct(f),j.T=c,F===0&&(Pa=Jt()+500)}},W.findAllNodes=Dc,W.findBoundingRects=function(t,l){if(!Va)throw Error(m(363));l=Dc(t,l),t=[];for(var e=0;e<l.length;e++)t.push(g2(l[e]));for(l=t.length-1;0<l;l--){e=t[l];for(var a=e.x,n=a+e.width,c=e.y,f=c+e.height,y=l-1;0<=y;y--)if(l!==y){var E=t[y],b=E.x,D=b+E.width,A=E.y,R=A+E.height;if(a>=b&&c>=A&&n<=D&&f<=R){t.splice(l,1);break}else if(a!==b||e.width!==E.width||R<c||A>f){if(!(c!==A||e.height!==E.height||D<a||b>n)){b>a&&(E.width+=b-a,E.x=a),D<n&&(E.width=n-b),t.splice(l,1);break}}else{A>c&&(E.height+=A-c,E.y=c),R<f&&(E.height=f-A),t.splice(l,1);break}}}return t},W.findHostInstance=mm,W.findHostInstanceWithNoPortals=function(t){return t=g(t),t=t!==null?_(t):null,t===null?null:Ka(t.stateNode)},W.findHostInstanceWithWarning=function(t){return mm(t)},W.flushPassiveEffects=Ga,W.flushSyncFromReconciler=function(t){var l=F;F|=1;var e=j.T,a=jl();try{if(Ct(2),j.T=null,t)return t()}finally{Ct(a),j.T=e,F=l,(F&6)===0&&Ve(0,!1)}},W.flushSyncWork=Z0,W.focusWithin=function(t,l){if(!Va)throw Error(m(363));for(t=Hc(t),l=G0(t,l),l=Array.from(l),t=0;t<l.length;){var e=l[t++],a=e.tag;if(!Xa(e)){if((a===5||a===26||a===27)&&N2(e.stateNode))return!0;for(e=e.child;e!==null;)l.push(e),e=e.sibling}}return!1},W.getFindAllNodesFailureDescription=function(t,l){if(!Va)throw Error(m(363));var e=0,a=[];t=[Hc(t),0];for(var n=0;n<t.length;){var c=t[n++],f=c.tag,y=t[n++],E=l[y];if((f!==5&&f!==26&&f!==27||!Xa(c))&&(Mc(c,E)&&(a.push(Uc(E)),y++,y>e&&(e=y)),y<l.length))for(c=c.child;c!==null;)t.push(c,y),c=c.sibling}if(e<l.length){for(t=[];e<l.length;e++)t.push(Uc(l[e]));return`findAllNodes was able to match part of the selector:
-  `+(a.join(" > ")+`
+(function(factories){
+var r=[],make,g,i;
+var own=Object.defineProperty;
+var bind=function(o,n,f){own(o,n,{get:f,enumerable:true});};
+r[0]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[1]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[2]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[3]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[4]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[5]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[6]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[7]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[8]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[9]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[10]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[11]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[12]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[13]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[14]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[15]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[16]={ns:Object.create(null),scope:Object.create(null),state:0};
+r[17]={ns:Object.create(null),scope:Object.create(null),state:0};
+bind(r[0].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
+bind(r[0].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
+bind(r[0].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
+make=factories[0](r[0].scope,bind.bind(null,r[0].ns));
+g=make();g.next();r[0].body=g;
+r[0].deps=[8,9,];
+make=factories[1](r[1].scope,bind.bind(null,r[1].ns));
+g=make();g.next();r[1].body=g;
+r[1].deps=[];
+bind(r[2].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
+bind(r[2].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
+bind(r[2].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
+bind(r[2].scope,"tree",()=>r[1].ns["tree"]);
+bind(r[2].scope,"lens",()=>r[1].ns["search"]);
+make=factories[2](r[2].scope,bind.bind(null,r[2].ns));
+g=make();g.next();r[2].body=g;
+r[2].deps=[8,9,1,];
+bind(r[3].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
+bind(r[3].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
+bind(r[3].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
+bind(r[3].scope,"DeclarationToggle",()=>r[0].ns["DeclarationToggle"]);
+bind(r[3].scope,"DeclarationFocus",()=>r[0].ns["DeclarationFocus"]);
+bind(r[3].scope,"useEffect",()=>r[14].ns["useEffect"]);
+bind(r[3].scope,"useRef",()=>r[14].ns["useRef"]);
+bind(r[3].scope,"useState",()=>r[14].ns["useState"]);
+make=factories[3](r[3].scope,bind.bind(null,r[3].ns));
+g=make();g.next();r[3].body=g;
+r[3].deps=[8,9,0,14,];
+make=factories[4](r[4].scope,bind.bind(null,r[4].ns));
+g=make();g.next();r[4].body=g;
+r[4].deps=[];
+make=factories[5](r[5].scope,bind.bind(null,r[5].ns));
+g=make();g.next();r[5].body=g;
+r[5].deps=[];
+bind(r[6].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
+bind(r[6].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
+bind(r[6].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
+bind(r[6].scope,"useLayoutEffect",()=>r[14].ns["useLayoutEffect"]);
+bind(r[6].scope,"useState",()=>r[14].ns["useState"]);
+bind(r[6].scope,"arrangeTitlebar",()=>r[4].ns["arrangeTitlebar"]);
+bind(r[6].scope,"dpiLabels",()=>r[4].ns["dpiLabels"]);
+bind(r[6].scope,"dpiShort",()=>r[4].ns["dpiShort"]);
+bind(r[6].scope,"titleHeight",()=>r[4].ns["titleHeight"]);
+bind(r[6].scope,"widths",()=>r[4].ns["widths"]);
+bind(r[6].scope,"titleSymbols",()=>r[5].ns["titleSymbols"]);
+make=factories[6](r[6].scope,bind.bind(null,r[6].ns));
+g=make();g.next();r[6].body=g;
+r[6].deps=[8,9,14,4,5,];
+bind(r[7].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
+bind(r[7].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
+bind(r[7].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
+bind(r[7].scope,"render",()=>r[11].ns["render"]);
+bind(r[7].scope,"Titlebar",()=>r[6].ns["Titlebar"]);
+bind(r[7].scope,"Elements",()=>r[2].ns["Elements"]);
+bind(r[7].scope,"Inspector",()=>r[3].ns["Inspector"]);
+make=factories[7](r[7].scope,bind.bind(null,r[7].ns));
+g=make();g.next();r[7].body=g;
+r[7].deps=[8,9,11,6,2,3,];
+bind(r[8].scope,"jsx",()=>r[13].ns["jsx"]);
+bind(r[8].scope,"jsxs",()=>r[13].ns["jsxs"]);
+bind(r[8].scope,"Fragment",()=>r[13].ns["Fragment"]);
+bind(r[8].scope,"linkSource",()=>r[9].ns["linkSource"]);
+make=factories[8](r[8].scope,bind.bind(null,r[8].ns));
+g=make();g.next();r[8].body=g;
+r[8].deps=[13,9,];
+make=factories[9](r[9].scope,bind.bind(null,r[9].ns));
+g=make();g.next();r[9].body=g;
+r[9].deps=[];
+bind(r[10].scope,"edgeProperty",()=>r[12].ns["edgeProperty"]);
+bind(r[10].scope,"normalizeSpacing",()=>r[12].ns["normalizeSpacing"]);
+bind(r[10].scope,"resolveDeclarations",()=>r[12].ns["resolveDeclarations"]);
+make=factories[10](r[10].scope,bind.bind(null,r[10].ns));
+g=make();g.next();r[10].body=g;
+r[10].deps=[12,];
+bind(r[11].scope,"useLayoutEffect",()=>r[14].ns["useLayoutEffect"]);
+bind(r[11].scope,"Reconciler",()=>r[15].ns["default"]);
+bind(r[11].scope,"sourceOf",()=>r[9].ns["sourceOf"]);
+bind(r[11].scope,"parseStyleSheet",()=>r[12].ns["parseStyleSheet"]);
+bind(r[11].scope,"resolveDeclarations",()=>r[12].ns["resolveDeclarations"]);
+bind(r[11].scope,"inspectorStyles",()=>r[10].ns["inspectorStyles"]);
+bind(r[11].scope,"authoredStyles",()=>r[10].ns["authoredStyles"]);
+bind(r[11].scope,"ConcurrentRoot",()=>r[16].ns["ConcurrentRoot"]);
+bind(r[11].scope,"DefaultEventPriority",()=>r[16].ns["DefaultEventPriority"]);
+bind(r[11].scope,"NoEventPriority",()=>r[16].ns["NoEventPriority"]);
+make=factories[11](r[11].scope,bind.bind(null,r[11].ns));
+g=make();g.next();r[11].body=g;
+r[11].deps=[14,15,9,12,10,16,];
+make=factories[12](r[12].scope,bind.bind(null,r[12].ns));
+g=make();g.next();r[12].body=g;
+r[12].deps=[];
+bind(r[13].scope,"__react",()=>r[14].ns["default"]);
+make=factories[13](r[13].scope,bind.bind(null,r[13].ns));
+g=make();g.next();r[13].body=g;
+r[13].deps=[14,];
+make=factories[14](r[14].scope,bind.bind(null,r[14].ns));
+g=make();g.next();r[14].body=g;
+r[14].deps=[];
+bind(r[15].scope,"__react",()=>r[14].ns["default"]);
+bind(r[15].scope,"__scheduler",()=>r[17].ns["default"]);
+make=factories[15](r[15].scope,bind.bind(null,r[15].ns));
+g=make();g.next();r[15].body=g;
+r[15].deps=[14,17,];
+make=factories[16](r[16].scope,bind.bind(null,r[16].ns));
+g=make();g.next();r[16].body=g;
+r[16].deps=[];
+make=factories[17](r[17].scope,bind.bind(null,r[17].ns));
+g=make();g.next();r[17].body=g;
+r[17].deps=[];
+for(i=0;i<r.length;++i){Object.preventExtensions(r[i].scope);Object.preventExtensions(r[i].ns);}
+function run(i){var m=r[i];if(m.state)return;m.state=1;for(var j of m.deps)run(j);m.body.next();m.state=2;}
+run(7);
+})([
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("DeclarationFocus",()=>DeclarationFocus);
+__eltelem_bind("DeclarationToggle",()=>DeclarationToggle);
+yield;
+;;
+(0,__elt_jsx_register)("declaration-toggle.jsx","// Tailwind Forms' checked path (16-unit SVG), flattened onto Elate's vector grid.\u000a// The form control uses background-origin: border-box, so its SVG fills all 14×14 dp.\u000aconst tick='732 288 741 298 747 310 750 323 750 337 747 350 741 362 732 372 432 672 422 681 410 687 397 690 383 690 370 687 358 681 348 672 228 552 219 542 213 530 210 517 210 503 213 490 219 478 228 468 238 459 250 453 263 450 277 450 290 453 302 459 312 468 390 545 648 288 658 279 670 273 683 270 697 270 710 273 722 279 732 288';\u000aconst side=14, square={width:side,height:side};\u000aconst space=h=><view style={{height:h}}/>;\u000aconst gap=w=><view style={{width:w,height:1}}/>;\u000a\u000aexport function DeclarationToggle({checked,disabled=false,backdrop='#FFFFFF',tag,onChange}) {\u000a  // The enabled hit/focus target is independent of the CSS declaration's checked state.\u000a  // Paint after the button so the toolkit's generic button focus border doesn't leak through.\u000a  return <stack style={square}>\u000a    <button flat disabled={disabled} uiTag={tag} style={square} onKeyDown={e=>e.key==='Enter'} onClick={disabled?undefined:onChange}>{''}</button>\u000a    <view style={{...square,backgroundColor:backdrop}}/>\u000a    <icon uiTag={'art-'+tag} outline={checked?tick:''} style={{...square,borderRadius:2,\u000a      backgroundColor:checked?(disabled?'#809BD8':'#0037B0'):'#FFFFFF',color:'#FFFFFF',\u000a      borderWidth:checked?0:1,borderColor:'#E1E2EB'}}/>\u000a  </stack>;\u000a}\u000a\u000a// Decorative only; the keyboard halo never enlarges pointer hit-testing. The\u000a// rectangle comes from the focused native button's real unscrolled layout.\u000aexport function DeclarationFocus({box:[x,y],checked}) {\u000a  if(x<4||y<4)return null;\u000a  return <row>{gap(x-4)}<column style={{width:22}}>{space(y-4)}\u000a    <stack style={{width:22,height:22}}>\u000a      <view style={{width:22,height:22,borderRadius:6,borderWidth:2,borderColor:checked?'#2563EB':'#92B1F5'}}/>\u000a      <row>{gap(2)}<column style={{width:18}}>{space(2)}<view style={{width:18,height:18,borderRadius:4,borderWidth:2,borderColor:'#FFFFFF'}}/></column></row>\u000a    </stack>\u000a  </column></row>;\u000a}\u000a");
+// Tailwind Forms' checked path (16-unit SVG), flattened onto Elate's vector grid.
+// The form control uses background-origin: border-box, so its SVG fills all 14×14 dp.
+const tick='732 288 741 298 747 310 750 323 750 337 747 350 741 362 732 372 432 672 422 681 410 687 397 690 383 690 370 687 358 681 348 672 228 552 219 542 213 530 210 517 210 503 213 490 219 478 228 468 238 459 250 453 263 450 277 450 290 453 302 459 312 468 390 545 648 288 658 279 670 273 683 270 697 270 710 273 722 279 732 288';
+const side=14, square={width:side,height:side};
+const space=h=>(0,__elt_jsx)("view",{["style"]:({height:h}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:5,columnNumber:16});
+const gap=w=>(0,__elt_jsx)("view",{["style"]:({width:w,height:1}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:6,columnNumber:14});
 
-No matching component was found for:
-  `)+t.join(" > ")}return null},W.getPublicRootInstance=function(t){if(t=t.current,!t.child)return null;switch(t.child.tag){case 27:case 5:return Ka(t.child.stateNode);default:return t.child.stateNode}},W.injectIntoDevTools=function(){var t={bundleType:0,version:Io,rendererPackageName:Po,currentDispatcherRef:j,reconcilerVersion:"19.2.0"};if(pm!==null&&(t.rendererConfig=pm),typeof __REACT_DEVTOOLS_GLOBAL_HOOK__>"u")t=!1;else{var l=__REACT_DEVTOOLS_GLOBAL_HOOK__;if(l.isDisabled||!l.supportsFiber)t=!0;else{try{Za=l.inject(t),Pt=l}catch{}t=!!l.checkDCE}}return t},W.isAlreadyRendering=function(){return(F&6)!==0},W.observeVisibleRects=function(t,l,e,a){if(!Va)throw Error(m(363));t=Dc(t,l);var n=_2(t,e,a).disconnect;return{disconnect:function(){n()}}},W.shouldError=function(){return null},W.shouldSuspend=function(){return!1},W.startHostTransition=function(t,l,e,a){if(t.tag!==5)throw Error(m(476));var n=Wf(t).queue;Lf(t,n,l,Fe,e===null?o:function(){var c=Wf(t);return c.next===null&&(c=t.alternate.memoizedState),xa(t,c.next.queue,{},wt()),e(a)})},W.updateContainer=function(t,l,e,a){var n=l.current,c=wt();return om(n,c,t,l,e,a),c},W.updateContainerSync=function(t,l,e,a){return om(l.current,2,t,l,e,a),2},W};nu.exports.default=nu.exports;Object.defineProperty(nu.exports,"__esModule",{value:!0})});var N1=_l((ws,T1)=>{"use strict";T1.exports=z1()});var j1=_l(oe=>{"use strict";/**
- * @license React
- * react-reconciler-constants.production.js
- *
- * Copyright (c) Meta Platforms, Inc. and affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */oe.ConcurrentRoot=1;oe.ContinuousEventPriority=8;oe.DefaultEventPriority=32;oe.DiscreteEventPriority=2;oe.IdleEventPriority=268435456;oe.LegacyRoot=0;oe.NoEventPriority=0});var Q1=_l((ld,Y1)=>{"use strict";Y1.exports=j1()});var I1=_l(An=>{"use strict";/**
+function DeclarationToggle({checked,disabled=false,backdrop='#FFFFFF',tag,onChange}) {
+  // The enabled hit/focus target is independent of the CSS declaration's checked state.
+  // Paint after the button so the toolkit's generic button focus border doesn't leak through.
+  return (0,__elt_jsx)("stack",{["style"]:(square),children:[(0,__elt_jsx)("button",{["flat"]:true,["disabled"]:(disabled),["uiTag"]:(tag),["style"]:(square),["onKeyDown"]:(e=>e.key==='Enter'),["onClick"]:(disabled?undefined:onChange),children:('')},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:12,columnNumber:5}),(0,__elt_jsx)("view",{["style"]:({...square,backgroundColor:backdrop}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:13,columnNumber:5}),(0,__elt_jsx)("icon",{["uiTag"]:('art-'+tag),["outline"]:(checked?tick:''),["style"]:({...square,borderRadius:2,
+      backgroundColor:checked?(disabled?'#809BD8':'#0037B0'):'#FFFFFF',color:'#FFFFFF',
+      borderWidth:checked?0:1,borderColor:'#E1E2EB'}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:14,columnNumber:5}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:11,columnNumber:10});
+}
+
+// Decorative only; the keyboard halo never enlarges pointer hit-testing. The
+// rectangle comes from the focused native button's real unscrolled layout.
+function DeclarationFocus({box:[x,y],checked}) {
+  if(x<4||y<4)return null;
+  return (0,__elt_jsx)("row",{children:[(gap(x-4)),(0,__elt_jsx)("column",{["style"]:({width:22}),children:[(space(y-4)),(0,__elt_jsx)("stack",{["style"]:({width:22,height:22}),children:[(0,__elt_jsx)("view",{["style"]:({width:22,height:22,borderRadius:6,borderWidth:2,borderColor:checked?'#2563EB':'#92B1F5'}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:26,columnNumber:7}),(0,__elt_jsx)("row",{children:[(gap(2)),(0,__elt_jsx)("column",{["style"]:({width:18}),children:[(space(2)),(0,__elt_jsx)("view",{["style"]:({width:18,height:18,borderRadius:4,borderWidth:2,borderColor:'#FFFFFF'}),},void 0,false,{fileName:"declaration-toggle.jsx",lineNumber:27,columnNumber:57}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:27,columnNumber:20}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:27,columnNumber:7}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:25,columnNumber:5}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:24,columnNumber:25}),]},void 0,true,{fileName:"declaration-toggle.jsx",lineNumber:24,columnNumber:10});
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("search",()=>search);
+__eltelem_bind("tree",()=>tree);
+yield;
+// Material Symbols Outlined (Apache-2.0), see 3rdparty/material-symbols.
+const tree = '600 840 600 720 440 720 440 320 360 320 360 440 80 440 80 120 360 120 360 240 600 240 600 120 880 120 880 440 600 440 600 320 520 320 520 640 600 640 600 520 880 520 880 840;680 360 800 360 800 200 680 200;680 760 800 760 800 600 680 600;160 360 280 360 280 200 160 200';
+const search = '784 840 532 588 500 610 463 626 423 636 380 640 338 637 298 628 261 613 227 592 196 564 168 533 147 499 132 462 123 422 120 380 123 338 132 298 147 261 168 227 196 196 227 168 261 147 298 132 338 123 380 120 422 123 462 132 499 147 533 168 564 196 592 227 613 261 628 298 637 338 640 380 636 423 626 463 610 500 588 532 840 784;380 560 416 557 449 547 480 530 508 508 530 480 547 449 557 416 560 380 557 344 547 311 530 280 508 252 480 230 449 213 416 203 380 200 344 203 311 213 280 230 252 252 230 280 213 311 203 344 200 380 203 416 213 449 230 480 252 508 280 530 311 547 344 557';
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Elements",()=>Elements);
+yield;
+;;
+(0,__elt_jsx_register)("elements.jsx","import {tree, search as lens} from './elements-symbols.js';\u000a\u000aconst c = {paper:'#ffffff',chrome:'#f3f2fe',border:'#c4c5d7',ink:'#1a1b23',muted:'#434655',cyan:'#006591',\u000a  accent:'#0037b0',selection:'#c9e6ff',hover:'#ededf9',onSelection:'#004666',string:'#5c1900',green:'#15803d'};\u000aconst font = {fontFamily:'Space Mono',fontSize:11,textAlign:'left'};\u000aconst plain = {fontFamily:'Ubuntu',fontSize:11,textAlign:'left'};\u000aconst wedge = {down:'330 410 640 410 490 720',right:'336 405 646 558 336 715'};\u000aconst gap = (n,h=1) => <view style={{width:Math.max(0,n),height:h}}/>;\u000aconst space = h => <view style={{height:Math.max(0,h)}}/>;\u000aconst text = (s,st) => <text style={{...font,height:24,color:c.ink,...st}}>{s}</text>;\u000a\u000a// These are committed React rows, not reconstructed pseudo-elements. Size reservations use\u000a// measurements of the actual code font provided by the host, including CJK and monitor DPI.\u000afunction runs(m,row,room) {\u000a  const out=[];\u000a  let available=room;\u000a  const w = s => Object.hasOwn(m.widths,s) ? m.widths[s] : 0;\u000a  const add=(s,color,limit=available) => {\u000a    const width = Math.max(0,Math.min(available,limit,w(s)));\u000a    if (width && s) out.push(<text key={out.length} style={{...font,width,height:24,color}}>{s}</text>);\u000a    available-=width;\u000a  };\u000a  if (row.end) { add('</'+row.name+'>',c.muted);return out; }\u000a  if (row.name === '#text') { add(row.text,c.green);return out; }\u000a  add('<',c.muted);\u000a  add(row.name,row.sel?c.onSelection:row.native?(row.enabled?c.cyan:c.muted):c.ink);\u000a  const tail = row.branch||row.text?'>' : ' />';\u000a  const close = row.text && !row.branch ? '</'+row.name+'>' : '';\u000a  const reserve=w(tail)+w(close)+Math.min(w(row.text),Math.max(0,available-w(tail)-w(close)));\u000a  let truncated=false;\u000a  for (const [name,raw] of row.props) {\u000a    const quoted=raw.startsWith('\"');\u000a    const value=quoted?raw:raw==='[function]'||raw==='[object]'?'{…}':'{'+raw+'}';\u000a    if (w(' '+name)+w('=')+w(value)>available-reserve) {\u000a      if (w(' …')<=available-reserve) add(' …',c.muted);\u000a      truncated=true;break;\u000a    }\u000a    add(' '+name,c.cyan);add('=',c.muted);add(value,quoted?c.string:c.accent);\u000a  }\u000a  if (row.branch&&!row.open&&!truncated&&w(' …')<=available-reserve) add(' …',c.muted);\u000a  add(tail,c.muted);\u000a  if (close) {\u000a    if (w(row.text)<=available-w(close)) add(row.text,c.ink);\u000a    else if (available>=w(close)+w('…')) {\u000a      add(row.text,c.ink,available-w(close)-w('…'));add('…',c.muted);\u000a    }\u000a    add(close,c.muted);\u000a  }\u000a  return out;\u000a}\u000a\u000afunction TreeRow({m,row,act}) {\u000a  const h=24, width=Math.max(0,m.width-20), offset=row.indent;\u000a  const bg=row.sel?c.selection:row.hot?c.hover:c.paper;\u000a  const mark=row.sel ? (m.widths['== $0']??36)+5 : 0;\u000a  const tokenRoom=Math.max(0,width-22-offset-mark-4);\u000a  const rails=Array.from({length:Math.floor(offset/13)},(_,i)=><row key={i} style={{width:13,height:h}}>\u000a    {gap(9)}<view style={{width:1,height:h,backgroundColor:c.border}}/>{gap(3)}\u000a  </row>);\u000a  return <row style={{height:h}}>{gap(10)}\u000a    <stack style={{grow:1,height:h,backgroundColor:bg}}>\u000a      <button uiTag={'elements-row-'+row.id} flat style={{height:h}} onClick={()=>act('select',row.id)}>{''}</button>\u000a      <row style={{height:h}}>{rails}{gap(7)}\u000a        {row.branch&&!row.end\u000a          ? <iconButton uiTag={'elements-branch-'+row.id} outline={row.open?wedge.down:wedge.right}\u000a                style={{width:14,height:h,color:row.sel?c.onSelection:c.muted}}\u000a                onClick={()=>act('branch',row.id)}/>\u000a          : gap(14)}\u000a        {gap(1)}\u000a        <row style={{grow:1,height:h}}>{runs(m,row,tokenRoom)}<view style={{grow:1,height:1}}/></row>\u000a        {row.sel&&text('== $0',{width:mark,color:c.accent,textAlign:'right'})}{gap(4)}\u000a      </row>\u000a    </stack>{gap(10)}\u000a  </row>;\u000a}\u000a\u000afunction Toolbar({m,act}) {\u000a  const searchWidth=Math.max(0,Math.min(160,m.width-123));\u000a  return <column style={{height:31,backgroundColor:c.chrome}}>\u000a    <row style={{height:30}}>{gap(6)}\u000a      <column style={{width:27,height:30}}>{space(3)}\u000a        <stack style={{height:24,backgroundColor:m.pick?c.selection:c.chrome}}>\u000a          <button uiTag=\"elements-pick\" flat onClick={()=>act('pick')}>{''}</button>\u000a          <row style={{height:24}}>{gap(5)}<icon outline={tree} style={{width:17,height:24,color:c.accent}}/>{gap(5)}</row>\u000a        </stack>\u000a      </column>\u000a      {text(m.react?'Elements':'Native tree',{...plain,fontSize:12,fontWeight:700,grow:1,height:30})}\u000a      <column style={{width:searchWidth,height:30}}>{space(4)}\u000a        <stack style={{height:22,backgroundColor:c.paper,borderWidth:1,borderColor:m.searchFocus?c.accent:c.border}}>\u000a          <button uiTag=\"elements-search\" flat style={{height:22}} onClick={()=>act('search')}>{''}</button>\u000a          <row style={{height:22}}>{gap(5)}<icon outline={lens} style={{width:14,height:22,color:c.muted}}/>{gap(4)}\u000a            {text(m.search||'筛选 (Ctrl+F)',{...plain,height:22,grow:1,color:m.search?c.ink:c.muted})}{gap(4)}\u000a          </row>\u000a        </stack>\u000a      </column>{gap(12)}\u000a    </row><view style={{height:1,backgroundColor:c.border}}/>\u000a  </column>;\u000a}\u000a\u000afunction SourceLink({m,act}) {\u000a  return <column style={{height:24,backgroundColor:c.chrome}}>\u000a    <view style={{height:1,backgroundColor:c.border}}/>\u000a    <button uiTag=\"elements-source\" flat disabled={!m.file} style={{...font,height:23,color:m.file?c.accent:c.muted}}\u000a      onClick={()=>act('source',m.selected)}>{m.file?'  ↗ '+m.file:'  无 JSX 源码位置'}</button>\u000a  </column>;\u000a}\u000afunction SourceView({m,act}) {\u000a  // Embedded text only. Render code as text controls, never evaluate it. The coordinates\u000a  // shown are 1-based JSX construction-site coordinates, not the component definition.\u000a  return <column uiTag=\"elements-source-view\" style={{backgroundColor:c.paper}}>\u000a    <row style={{height:31,backgroundColor:c.chrome}}>\u000a      <button flat uiTag=\"elements-source-back\" style={{...plain,width:56,height:31,color:c.accent,textAlign:'center'}}\u000a        onClick={()=>act('back')}>‹ 返回</button>\u000a      {text(m.file,{height:31,grow:1,fontWeight:700})}{gap(5)}\u000a    </row>\u000a    <view style={{height:1,backgroundColor:c.border}}/>\u000a    {m.lines.map(([n,value])=><row key={n} style={{height:20,backgroundColor:n===m.line?c.selection:c.paper}}>\u000a      {text(String(n),{height:20,width:42,textAlign:'right',color:n===m.line?c.accent:c.muted})}{gap(7)}\u000a      <text uiTag={n===m.line?'elements-source-line':undefined}\u000a            style={{...font,grow:1,height:20,color:n===m.line?c.onSelection:c.ink}}>{value}</text>\u000a    </row>)}\u000a  </column>;\u000a}\u000a\u000aexport function Elements({model:m,action}) {\u000a  if (!m || m.width<=0 || m.height<=0) return null;\u000a  const act=(name,id='')=>action(name,m.epoch+':'+id);\u000a  if (m.source) return <SourceView m={m} act={act}/>;\u000a  const h=Math.max(0,m.height-39-(m.selected?24:0));\u000a  return <column uiTag=\"elements-tree\" style={{height:m.height,backgroundColor:c.paper}}>\u000a    <Toolbar m={m} act={act}/>{space(8)}\u000a    <stack style={{height:h}}>\u000a      <column>{m.rows.length?m.rows.map(row=><TreeRow key={row.id+':'+row.end} m={m} row={row} act={act}/>)\u000a        :text(m.search?'    No matches':'    No inspectable tree',{color:c.muted,height:38})}</column>\u000a      {m.thumb>0&&<row style={{height:h}}><view style={{grow:1,height:1}}/>\u000a        <column style={{width:4,height:m.track,backgroundColor:c.chrome}}>{space(m.thumbTop)}\u000a          <view style={{height:m.thumb,backgroundColor:c.muted}}/>\u000a        </column>{gap(2)}\u000a      </row>}\u000a    </stack>\u000a    {m.selected&&<SourceLink m={m} act={act}/>}\u000a  </column>;\u000a}\u000a");
+;
+
+const c = {paper:'#ffffff',chrome:'#f3f2fe',border:'#c4c5d7',ink:'#1a1b23',muted:'#434655',cyan:'#006591',
+  accent:'#0037b0',selection:'#c9e6ff',hover:'#ededf9',onSelection:'#004666',string:'#5c1900',green:'#15803d'};
+const font = {fontFamily:'Space Mono',fontSize:11,textAlign:'left'};
+const plain = {fontFamily:'Ubuntu',fontSize:11,textAlign:'left'};
+const wedge = {down:'330 410 640 410 490 720',right:'336 405 646 558 336 715'};
+const gap = (n,h=1) => (0,__elt_jsx)("view",{["style"]:({width:Math.max(0,n),height:h}),},void 0,false,{fileName:"elements.jsx",lineNumber:8,columnNumber:24});
+const space = h => (0,__elt_jsx)("view",{["style"]:({height:Math.max(0,h)}),},void 0,false,{fileName:"elements.jsx",lineNumber:9,columnNumber:20});
+const text = (s,st) => (0,__elt_jsx)("text",{["style"]:({...font,height:24,color:c.ink,...st}),children:(s)},void 0,false,{fileName:"elements.jsx",lineNumber:10,columnNumber:24});
+
+// These are committed React rows, not reconstructed pseudo-elements. Size reservations use
+// measurements of the actual code font provided by the host, including CJK and monitor DPI.
+function runs(m,row,room) {
+  const out=[];
+  let available=room;
+  const w = s => Object.hasOwn(m.widths,s) ? m.widths[s] : 0;
+  const add=(s,color,limit=available) => {
+    const width = Math.max(0,Math.min(available,limit,w(s)));
+    if (width && s) out.push((0,__elt_jsx)("text",{["key"]:(out.length),["style"]:({...font,width,height:24,color}),children:(s)},void 0,false,{fileName:"elements.jsx",lineNumber:20,columnNumber:30}));
+    available-=width;
+  };
+  if (row.end) { add('</'+row.name+'>',c.muted);return out; }
+  if (row.name === '#text') { add(row.text,c.green);return out; }
+  add('<',c.muted);
+  add(row.name,row.sel?c.onSelection:row.native?(row.enabled?c.cyan:c.muted):c.ink);
+  const tail = row.branch||row.text?'>' : ' />';
+  const close = row.text && !row.branch ? '</'+row.name+'>' : '';
+  const reserve=w(tail)+w(close)+Math.min(w(row.text),Math.max(0,available-w(tail)-w(close)));
+  let truncated=false;
+  for (const [name,raw] of row.props) {
+    const quoted=raw.startsWith('"');
+    const value=quoted?raw:raw==='[function]'||raw==='[object]'?'{…}':'{'+raw+'}';
+    if (w(' '+name)+w('=')+w(value)>available-reserve) {
+      if (w(' …')<=available-reserve) add(' …',c.muted);
+      truncated=true;break;
+    }
+    add(' '+name,c.cyan);add('=',c.muted);add(value,quoted?c.string:c.accent);
+  }
+  if (row.branch&&!row.open&&!truncated&&w(' …')<=available-reserve) add(' …',c.muted);
+  add(tail,c.muted);
+  if (close) {
+    if (w(row.text)<=available-w(close)) add(row.text,c.ink);
+    else if (available>=w(close)+w('…')) {
+      add(row.text,c.ink,available-w(close)-w('…'));add('…',c.muted);
+    }
+    add(close,c.muted);
+  }
+  return out;
+}
+
+function TreeRow({m,row,act}) {
+  const h=24, width=Math.max(0,m.width-20), offset=row.indent;
+  const bg=row.sel?c.selection:row.hot?c.hover:c.paper;
+  const mark=row.sel ? (m.widths['== $0']??36)+5 : 0;
+  const tokenRoom=Math.max(0,width-22-offset-mark-4);
+  const rails=Array.from({length:Math.floor(offset/13)},(_,i)=>(0,__elt_jsx)("row",{["key"]:(i),["style"]:({width:13,height:h}),children:[(gap(9)),(0,__elt_jsx)("view",{["style"]:({width:1,height:h,backgroundColor:c.border}),},void 0,false,{fileName:"elements.jsx",lineNumber:58,columnNumber:13}),(gap(3)),]},void 0,true,{fileName:"elements.jsx",lineNumber:57,columnNumber:64}));
+  return (0,__elt_jsx)("row",{["style"]:({height:h}),children:[(gap(10)),(0,__elt_jsx)("stack",{["style"]:({grow:1,height:h,backgroundColor:bg}),children:[(0,__elt_jsx)("button",{["uiTag"]:('elements-row-'+row.id),["flat"]:true,["style"]:({height:h}),["onClick"]:(()=>act('select',row.id)),children:('')},void 0,false,{fileName:"elements.jsx",lineNumber:62,columnNumber:7}),(0,__elt_jsx)("row",{["style"]:({height:h}),children:[(rails),(gap(7)),(row.branch&&!row.end
+          ? (0,__elt_jsx)("iconButton",{["uiTag"]:('elements-branch-'+row.id),["outline"]:(row.open?wedge.down:wedge.right),["style"]:({width:14,height:h,color:row.sel?c.onSelection:c.muted}),["onClick"]:(()=>act('branch',row.id)),},void 0,false,{fileName:"elements.jsx",lineNumber:65,columnNumber:13})
+          : gap(14)),(gap(1)),(0,__elt_jsx)("row",{["style"]:({grow:1,height:h}),children:[(runs(m,row,tokenRoom)),(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"elements.jsx",lineNumber:70,columnNumber:63}),]},void 0,true,{fileName:"elements.jsx",lineNumber:70,columnNumber:9}),(row.sel&&text('== $0',{width:mark,color:c.accent,textAlign:'right'})),(gap(4)),]},void 0,true,{fileName:"elements.jsx",lineNumber:63,columnNumber:7}),]},void 0,true,{fileName:"elements.jsx",lineNumber:61,columnNumber:5}),(gap(10)),]},void 0,true,{fileName:"elements.jsx",lineNumber:60,columnNumber:10});
+}
+
+function Toolbar({m,act}) {
+  const searchWidth=Math.max(0,Math.min(160,m.width-123));
+  return (0,__elt_jsx)("column",{["style"]:({height:31,backgroundColor:c.chrome}),children:[(0,__elt_jsx)("row",{["style"]:({height:30}),children:[(gap(6)),(0,__elt_jsx)("column",{["style"]:({width:27,height:30}),children:[(space(3)),(0,__elt_jsx)("stack",{["style"]:({height:24,backgroundColor:m.pick?c.selection:c.chrome}),children:[(0,__elt_jsx)("button",{["uiTag"]:"elements-pick",["flat"]:true,["onClick"]:(()=>act('pick')),children:('')},void 0,false,{fileName:"elements.jsx",lineNumber:83,columnNumber:11}),(0,__elt_jsx)("row",{["style"]:({height:24}),children:[(gap(5)),(0,__elt_jsx)("icon",{["outline"]:(tree),["style"]:({width:17,height:24,color:c.accent}),},void 0,false,{fileName:"elements.jsx",lineNumber:84,columnNumber:44}),(gap(5)),]},void 0,true,{fileName:"elements.jsx",lineNumber:84,columnNumber:11}),]},void 0,true,{fileName:"elements.jsx",lineNumber:82,columnNumber:9}),]},void 0,true,{fileName:"elements.jsx",lineNumber:81,columnNumber:7}),(text(m.react?'Elements':'Native tree',{...plain,fontSize:12,fontWeight:700,grow:1,height:30})),(0,__elt_jsx)("column",{["style"]:({width:searchWidth,height:30}),children:[(space(4)),(0,__elt_jsx)("stack",{["style"]:({height:22,backgroundColor:c.paper,borderWidth:1,borderColor:m.searchFocus?c.accent:c.border}),children:[(0,__elt_jsx)("button",{["uiTag"]:"elements-search",["flat"]:true,["style"]:({height:22}),["onClick"]:(()=>act('search')),children:('')},void 0,false,{fileName:"elements.jsx",lineNumber:90,columnNumber:11}),(0,__elt_jsx)("row",{["style"]:({height:22}),children:[(gap(5)),(0,__elt_jsx)("icon",{["outline"]:(lens),["style"]:({width:14,height:22,color:c.muted}),},void 0,false,{fileName:"elements.jsx",lineNumber:91,columnNumber:44}),(gap(4)),(text(m.search||'筛选 (Ctrl+F)',{...plain,height:22,grow:1,color:m.search?c.ink:c.muted})),(gap(4)),]},void 0,true,{fileName:"elements.jsx",lineNumber:91,columnNumber:11}),]},void 0,true,{fileName:"elements.jsx",lineNumber:89,columnNumber:9}),]},void 0,true,{fileName:"elements.jsx",lineNumber:88,columnNumber:7}),(gap(12)),]},void 0,true,{fileName:"elements.jsx",lineNumber:80,columnNumber:5}),(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:c.border}),},void 0,false,{fileName:"elements.jsx",lineNumber:96,columnNumber:11}),]},void 0,true,{fileName:"elements.jsx",lineNumber:79,columnNumber:10});
+}
+
+function SourceLink({m,act}) {
+  return (0,__elt_jsx)("column",{["style"]:({height:24,backgroundColor:c.chrome}),children:[(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:c.border}),},void 0,false,{fileName:"elements.jsx",lineNumber:102,columnNumber:5}),(0,__elt_jsx)("button",{["uiTag"]:"elements-source",["flat"]:true,["disabled"]:(!m.file),["style"]:({...font,height:23,color:m.file?c.accent:c.muted}),["onClick"]:(()=>act('source',m.selected)),children:(m.file?'  ↗ '+m.file:'  无 JSX 源码位置')},void 0,false,{fileName:"elements.jsx",lineNumber:103,columnNumber:5}),]},void 0,true,{fileName:"elements.jsx",lineNumber:101,columnNumber:10});
+}
+function SourceView({m,act}) {
+  // Embedded text only. Render code as text controls, never evaluate it. The coordinates
+  // shown are 1-based JSX construction-site coordinates, not the component definition.
+  return (0,__elt_jsx)("column",{["uiTag"]:"elements-source-view",["style"]:({backgroundColor:c.paper}),children:[(0,__elt_jsx)("row",{["style"]:({height:31,backgroundColor:c.chrome}),children:[(0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:"elements-source-back",["style"]:({...plain,width:56,height:31,color:c.accent,textAlign:'center'}),["onClick"]:(()=>act('back')),children:"‹ 返回"},void 0,false,{fileName:"elements.jsx",lineNumber:112,columnNumber:7}),(text(m.file,{height:31,grow:1,fontWeight:700})),(gap(5)),]},void 0,true,{fileName:"elements.jsx",lineNumber:111,columnNumber:5}),(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:c.border}),},void 0,false,{fileName:"elements.jsx",lineNumber:116,columnNumber:5}),(m.lines.map(([n,value])=>(0,__elt_jsx)("row",{["key"]:(n),["style"]:({height:20,backgroundColor:n===m.line?c.selection:c.paper}),children:[(text(String(n),{height:20,width:42,textAlign:'right',color:n===m.line?c.accent:c.muted})),(gap(7)),(0,__elt_jsx)("text",{["uiTag"]:(n===m.line?'elements-source-line':undefined),["style"]:({...font,grow:1,height:20,color:n===m.line?c.onSelection:c.ink}),children:(value)},void 0,false,{fileName:"elements.jsx",lineNumber:119,columnNumber:7}),]},void 0,true,{fileName:"elements.jsx",lineNumber:117,columnNumber:31}))),]},void 0,true,{fileName:"elements.jsx",lineNumber:110,columnNumber:10});
+}
+
+function Elements({model:m,action}) {
+  if (!m || m.width<=0 || m.height<=0) return null;
+  const act=(name,id='')=>action(name,m.epoch+':'+id);
+  if (m.source) return (0,__elt_jsx)(SourceView,{["m"]:(m),["act"]:(act),},void 0,false,{fileName:"elements.jsx",lineNumber:128,columnNumber:24});
+  const h=Math.max(0,m.height-39-(m.selected?24:0));
+  return (0,__elt_jsx)("column",{["uiTag"]:"elements-tree",["style"]:({height:m.height,backgroundColor:c.paper}),children:[(0,__elt_jsx)(Toolbar,{["m"]:(m),["act"]:(act),},void 0,false,{fileName:"elements.jsx",lineNumber:131,columnNumber:5}),(space(8)),(0,__elt_jsx)("stack",{["style"]:({height:h}),children:[(0,__elt_jsx)("column",{children:(m.rows.length?m.rows.map(row=>(0,__elt_jsx)(TreeRow,{["key"]:(row.id+':'+row.end),["m"]:(m),["row"]:(row),["act"]:(act),},void 0,false,{fileName:"elements.jsx",lineNumber:133,columnNumber:46}))
+        :text(m.search?'    No matches':'    No inspectable tree',{color:c.muted,height:38}))},void 0,false,{fileName:"elements.jsx",lineNumber:133,columnNumber:7}),(m.thumb>0&&(0,__elt_jsx)("row",{["style"]:({height:h}),children:[(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"elements.jsx",lineNumber:135,columnNumber:43}),(0,__elt_jsx)("column",{["style"]:({width:4,height:m.track,backgroundColor:c.chrome}),children:[(space(m.thumbTop)),(0,__elt_jsx)("view",{["style"]:({height:m.thumb,backgroundColor:c.muted}),},void 0,false,{fileName:"elements.jsx",lineNumber:137,columnNumber:11}),]},void 0,true,{fileName:"elements.jsx",lineNumber:136,columnNumber:9}),(gap(2)),]},void 0,true,{fileName:"elements.jsx",lineNumber:135,columnNumber:19})),]},void 0,true,{fileName:"elements.jsx",lineNumber:132,columnNumber:5}),(m.selected&&(0,__elt_jsx)(SourceLink,{["m"]:(m),["act"]:(act),},void 0,false,{fileName:"elements.jsx",lineNumber:141,columnNumber:18})),]},void 0,true,{fileName:"elements.jsx",lineNumber:130,columnNumber:10});
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("BoxModel",()=>BoxModel);
+__eltelem_bind("Computed",()=>Computed);
+__eltelem_bind("Declaration",()=>Declaration);
+__eltelem_bind("Inspector",()=>Inspector);
+__eltelem_bind("InspectorTabs",()=>InspectorTabs);
+__eltelem_bind("Styles",()=>Styles);
+__eltelem_bind("declarationLayout",()=>declarationLayout);
+yield;
+;;
+(0,__elt_jsx_register)("inspector.jsx","import {DeclarationToggle,DeclarationFocus} from './declaration-toggle.jsx';\u000aimport {useEffect,useRef,useState} from 'react';\u000a\u000aconst ink='#1A1B23', muted='#434655', dim='#747686', accent='#0037B0', rule='#5C1900', line='#C4C5D7', faint='#EDEDF9',\u000a  chrome='#F3F2FE', paper='#FFFFFF', changed='#FFF1D4', amber='#984A04', select='#C9E6FF';\u000aconst mono={fontFamily:'Space Mono',fontSize:11,color:ink,textAlign:'left'};\u000aconst font={fontFamily:'Space Grotesk',fontWeight:600,fontSize:12,color:muted};\u000aconst txt=(more={})=>({...mono,height:24,...more});\u000afunction Label({children,style}){return <text style={txt(style)}>{String(children??'')}</text>;}\u000afunction Btn({children,onClick,style,tag}){return <button flat uiTag={tag} style={txt({textAlign:'center',backgroundColor:paper,...style})} onClick={onClick}>{String(children??'')}</button>;}\u000aconst pad=(width)=> <view style={{width,height:1}}/>;\u000aconst space=height=><view style={{height}}/>;\u000aconst divider= <view style={{height:1,backgroundColor:line}}/>;\u000a\u000aexport function InspectorTabs({tab,onTab}){\u000a  return <column style={{height:35,backgroundColor:chrome}}>\u000a    <row style={{height:34,backgroundColor:chrome}}>{['Styles','Computed'].map((name,i)=>\u000a      <column key={name} style={{width:i?90:66,height:34,backgroundColor:chrome}}>\u000a        <Btn tag={'tab-'+name} onClick={()=>onTab(name)} style={{...font,color:tab===name?accent:muted,height:32,backgroundColor:chrome}}>{name}</Btn>\u000a        <view style={{height:2,backgroundColor:tab===name?accent:chrome}}/>\u000a      </column>)}<view style={{grow:1,height:1}}/></row>{divider}\u000a  </column>;\u000a}\u000a\u000aconst side=(outer,inner)=>[inner[1]-outer[1],outer[2]-inner[2],outer[3]-inner[3],inner[0]-outer[0]];\u000aconst sides=v=>v.every(x=>x===v[0])?String(v[0]):v.join(' / ');\u000aconst extent=rect=>(rect[2]-rect[0])+' × '+(rect[3]-rect[1]);\u000afunction Band({label,number,color,children}){\u000a  return <column padding={5} style={{backgroundColor:color}}>\u000a    <row style={{height:19}}><Label style={{grow:1,height:18,fontSize:10}}>{label}</Label>\u000a      <Label style={{grow:1,height:18,textAlign:'right',fontSize:10}}>{number}</Label></row>{children}\u000a  </column>;\u000a}\u000aexport function BoxModel({box}){\u000a  return <column uiTag=\"box-model\">\u000a    <Label style={{...font,height:25}}>Box Model</Label>\u000a    {!box?<Label style={{color:dim}}>No single native layout box.</Label>:\u000a    <Band label=\"margin\" number={box.marginBox?sides(side(box.marginBox,box.outer)):'n/a'} color=\"#F9CC9D\">\u000a      <Band label=\"border\" number={sides(side(box.outer,box.paddingBox))} color=\"#F7E5AA\">\u000a        <Band label=\"padding\" number={sides(side(box.paddingBox,box.content))} color=\"#C3D08B\">\u000a          <Label style={{height:24,textAlign:'center',backgroundColor:'#8CB6C0'}}>{extent(box.content)}</Label>\u000a        </Band>\u000a      </Band>\u000a    </Band>}\u000a  </column>;\u000a}\u000a\u000aexport function Computed({model}){\u000a  return <column>{space(7)}{model.computed.map(([name,value])=><column key={name}>\u000a    <row style={{height:23}}><Label style={{grow:1,height:23,color:muted}}>{name}</Label>\u000a      <Label style={{grow:1,height:23,textAlign:'right',color:name==='Layout Pass'?'#15803D':name==='C++ Render Node'?accent:ink}}>{value}</Label></row>\u000a    <view style={{height:1,backgroundColor:faint}}/></column>)}{space(10)}<BoxModel box={model.box}/></column>;\u000a}\u000a\u000afunction sourceList(model) {\u000a  try {\u000a    const all=JSON.parse(model.sources||'[]');\u000a    return Array.isArray(all)?all.filter(x=>x&&typeof x.property==='string'&&typeof x.key==='string'&&typeof x.origin==='string'&&typeof x.raw==='string'): [];\u000a  }catch{return [];}\u000a}\u000a\u000aexport function declarationLayout(width, name, value, hasSwatch) {\u000a  // The 11dp Space Mono design has a 7dp Latin advance. Bound long strings\u000a  // before allocating tracks so resizing never pushes the checkbox out of reach.\u000a  const extent = text => {\u000a    let units = 0;\u000a    for (const c of text) {\u000a      units += c.codePointAt(0) < 128 ? 7 : 11;\u000a      if (units >= width) break;\u000a    }\u000a    return units;\u000a  };\u000a  const fixed = 12+14+6+6+7+4+(hasSwatch?20:0)+6+14+4;\u000a  const room = Math.max(0,width-fixed);\u000a  const wantedName = extent(name);\u000a  const minimumName = Math.min(wantedName,56,Math.floor(room/2));\u000a  const valueWidth = Math.min(extent(value),room-minimumName);\u000a  return {nameWidth:Math.min(wantedName,room-valueWidth),valueWidth};\u000a}\u000a\u000a// Row content is boxed on the 16dp type line (at y=2) or the 14dp control\u000a// line (at y=3). Both share the centerline of the 20dp visual row.\u000afunction DeclarationSlot({width, inset, children}) {\u000a  return width>0 && <column style={{width,height:20}}>{space(inset)}{children}</column>;\u000a}\u000afunction DeclarationField({width,tag,style,label,strike,onClick}) {\u000a  if (width<=0) return null;\u000a  return <DeclarationSlot width={width} inset={2}>\u000a    <stack style={{width,height:16}}>\u000a      <Btn tag={tag} style={{...style,width,height:16}} onClick={onClick}>{label}</Btn>\u000a      {strike&&<column style={{width,height:16}}>{space(8)}<view style={{height:1,backgroundColor:style.color}}/></column>}\u000a    </stack>\u000a  </DeclarationSlot>;\u000a}\u000a\u000aexport function Declaration({row,width,hovered,editing,onEdit,onPick,onToggle,onDelete}){\u000a  const [details,show]=useState(false);\u000a  const p=row.prop, hidden=row.state==='disabled', loses=hidden||row.state==='overridden';\u000a  const fg=hidden?'#8D8D91':row.changed?amber:loses?muted:ink;\u000a  const labelFg=hidden?'#BF9280':loses?dim:'#7F2500';\u000a  const value=String(editing??(row.changed||row.effective?p.label:row.raw));\u000a  const color=p.kind==='color' ? row.effective?p.value:typeof row.resolved==='string'?row.resolved:null : null;\u000a  const {nameWidth,valueWidth}=declarationLayout(width,row.name,value,Boolean(color));\u000a  const bg=hovered?(hidden?'#F9F8FF':chrome):paper;\u000a  return <column>\u000a    <row style={{height:20}}>{pad(8)}<row uiTag={'declaration-'+row.key} style={{grow:1,height:20,backgroundColor:bg,borderRadius:2}}>\u000a      {pad(4)}\u000a      {row.toggle?<DeclarationSlot width={14} inset={3}>\u000a        <DeclarationToggle backdrop={bg} checked={!hidden} tag={'toggle-'+row.key} onChange={onToggle}/>\u000a      </DeclarationSlot>:pad(14)}\u000a      {pad(6)}\u000a      <DeclarationField width={nameWidth} tag={'name-'+row.key} label={row.name} strike={hidden}\u000a        onClick={()=>show(!details)} style={{textAlign:'left',backgroundColor:bg,color:labelFg}}/>\u000a      {pad(6)}<DeclarationSlot width={7} inset={2}>\u000a        <Label style={{width:7,height:16,color:hidden?'#A1A2AA':muted}}>:</Label>\u000a      </DeclarationSlot>\u000a      {pad(4)}<view style={{grow:1,height:1}}/>\u000a      {color&&<><DeclarationSlot width={14} inset={3}><button flat uiTag={'swatch-'+row.key}\u000a        style={{height:14,width:14,borderWidth:1,borderColor:line,borderRadius:2,backgroundColor:color}} onClick={onPick}>{''}</button></DeclarationSlot>{pad(6)}</>}\u000a      <DeclarationField width={valueWidth} tag={'value-'+row.key} label={value} strike={hidden&&editing===undefined}\u000a        onClick={onEdit} style={{textAlign:'right',color:fg,backgroundColor:editing!==undefined?select:row.changed?changed:bg}}/>\u000a      {pad(6)}\u000a      {row.remove?<DeclarationSlot width={14} inset={3}><Btn tag={'delete-'+row.key} style={{width:14,height:14,color:dim,backgroundColor:bg}} onClick={onDelete}>×</Btn></DeclarationSlot>:pad(14)}\u000a      {pad(4)}\u000a    </row></row>\u000a    {details&&<column style={{backgroundColor:chrome}}>\u000a      <Label style={{height:20,color:accent}}>{row.state+' · '+(row.file?row.file+':'+row.line:row.key)}</Label>\u000a      <Label style={{height:20,color:rule}}>{String(row.raw??row.prop.value)+' → '+(row.effective?row.prop.value:String(row.resolved??row.raw))}</Label>\u000a    </column>}\u000a  </column>;\u000a}\u000a\u000a\u000afunction typeKey(e,text,replace){\u000a  if(e.ctrlKey||e.altKey||e.metaKey)return;\u000a  if(e.key==='Backspace')return replace?'':text.slice(0,-1);\u000a  if(e.key==='Delete')return '';\u000a  if(e.key.length===1 && text.length<160)return (replace?'':text)+e.key;\u000a}\u000aexport function Styles({model,send}){\u000a  const [edit,setEdit]=useState(null),[form,setForm]=useState(null);\u000a  const ack=useRef(model.ack);\u000a  useEffect(()=>{if(model.ack!==ack.current){setEdit(null);setForm(null);ack.current=model.ack;}},[model.ack]);\u000a  const props=new Map(model.props.map(p=>[p.name,p]));\u000a  const sources=sourceList(model), reported=new Set(sources.map(r=>r.group??r.property));\u000a  const groups=new Map();\u000a  function add(origin,key,row){\u000a    if(!groups.has(key))groups.set(key,{origin,rows:[]});groups.get(key).rows.push(row);\u000a  }\u000a  for(const p of model.props)if(p.modified||p.disabled!==undefined||model.colorName===p.name) {\u000a    const disabled=p.disabled!==undefined&&!p.modified;\u000a    add(p.modified||disabled?'Inspector overrides':'Color preview','override',{key:'override/'+p.name,name:p.name,prop:p,changed:p.modified,raw:disabled?p.disabled:p.value,\u000a      state:disabled?'disabled':'active',toggle:p.modified||disabled,remove:p.modified||disabled,effective:!disabled,override:true});\u000a  }\u000a  for(const d of [...sources].reverse()) {\u000a    if(d.state==='deleted')continue;\u000a    const base=props.get(d.group??d.property);if(!base)continue;\u000a    const isSide=d.side>=0, isSpacing=d.group!==undefined;\u000a    const p=isSide?{...base,label:String(d.value),value:String(d.value)}:isSpacing?{...base,label:String(d.raw)}:base;\u000a    const filename=typeof d.file==='string'&&d.file?d.file.split('/').pop():'stylesheet';\u000a    const origin=d.kind==='rule'?d.origin+' · '+filename+':'+d.line:d.origin;\u000a    const state=p.modified&&(d.state==='active'||d.state==='partial')?'overridden':d.state;\u000a    add(origin,origin,{key:d.key,name:d.css??d.property,prop:p,side:d.side,changed:d.kind==='spacingOverride'&&(state==='active'||state==='partial'),state,raw:d.raw,resolved:d.value,file:d.file,line:d.line,\u000a      effective:state==='active'||state==='partial',toggle:true,remove:true});\u000a  }\u000a  for(const p of model.props)if(p.visible&&!reported.has(p.name)&&!p.modified&&p.disabled===undefined)\u000a    add('Native properties','native',{key:'native/'+p.name,name:p.name,prop:p,state:'active',effective:true});\u000a  const names=model.props.filter(p=>!p.modified&&!p.visible&&!reported.has(p.name)&&p.name.toLowerCase().includes((form?.query??'').toLowerCase()));\u000a  const choose=p=>{if(p)setForm({...form,selected:p.name,value:p.value,replace:true});};\u000a  function keys(e) {\u000a    if(!edit&&!form)return false;\u000a    if(e.key==='Escape'){setEdit(null);setForm(null);return true;}\u000a    if(e.ctrlKey&&e.key.toLowerCase()==='a'){\u000a      if(edit)setEdit({...edit,replace:true});else setForm({...form,replace:true});return true;\u000a    }\u000a    if(edit){\u000a      if(e.key==='Enter'){\u000a        send(edit.side>=0?'setEdge':'set',(edit.side>=0?edit.key:edit.prop)+'\\n'+edit.value);return true;\u000a      }\u000a      const v=typeKey(e,edit.value,edit.replace);if(v!==undefined){setEdit({...edit,value:v,replace:false});return true;}\u000a    }else{\u000a      if(e.key==='Enter'){\u000a        if(form.selected)send('set',form.selected+'\\n'+form.value);\u000a        else choose(names[form.index]??names[0]);return true;\u000a      }\u000a      if(!form.selected&&(e.key==='ArrowDown'||e.key==='ArrowUp')){\u000a        setForm({...form,index:Math.max(0,Math.min(names.length-1,form.index+(e.key==='ArrowDown'?1:-1)))});return true;\u000a      }\u000a      const k=form.selected?'value':'query', v=typeKey(e,form[k],form.replace);\u000a      if(v!==undefined){setForm({...form,[k]:v,replace:false,index:0});return true;}\u000a    }\u000a    return false;\u000a  }\u000a  return <column onKeyDown={keys}>{space(6)}\u000a    <row style={{height:26}}><Label style={{grow:1,...font,color:rule,height:26}}>{'element.style {'}</Label>\u000a      {model.editable&&<Btn tag=\"add\" style={{width:48,height:22,color:accent,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}} onClick={()=>{setEdit(null);setForm(form?null:{query:'',index:0,replace:true});}}>+ 添加</Btn>}\u000a      {pad(4)}{model.editable&&<Btn tag=\"reset\" style={{width:39,height:22,color:muted,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}} onClick={()=>{setEdit(null);setForm(null);send('reset');}}>重置</Btn>}\u000a    </row>\u000a    {form&&<column style={{backgroundColor:chrome}}>\u000a      <Btn onClick={()=>setForm({...form,replace:true})} style={{textAlign:'left',color:accent,backgroundColor:select}}>\u000a        {form.selected?form.selected+': '+form.value:(form.query||'Filter available properties…')}</Btn>\u000a      {!form.selected&&names.slice(Math.max(0,form.index-2),Math.max(0,form.index-2)+4).map(p=>\u000a        <Btn key={p.name} tag={'add-'+p.name} onClick={()=>choose(p)} style={{height:22,textAlign:'left',backgroundColor:names[form.index]===p?select:paper}}>{p.name}</Btn>)}\u000a      {form.selected&&<Btn style={{textAlign:'right',color:accent}} onClick={()=>send('set',form.selected+'\\n'+form.value)}>Apply</Btn>}\u000a    </column>}\u000a    {model.error&&<Label style={{color:'#BA1A1A'}}>{model.error}</Label>}\u000a    {[...groups.entries()].map(([group,{origin,rows}])=><column key={group}>\u000a      <Label style={{height:19,fontSize:10,color:dim}}>{origin}</Label>\u000a      <column gap={4}>{rows.map(r=><Declaration key={r.key} row={r} width={model.declarationWidth} hovered={model.hoverRow==='declaration-'+r.key} editing={edit?.key===r.key?edit.value:undefined}\u000a        onToggle={()=>send(r.override?'overrideToggle':'toggle',r.override?r.prop.name:r.key)}\u000a        onDelete={()=>send(r.override?'overrideDelete':'delete',r.override?r.prop.name:r.key)}\u000a        onPick={()=>send('color',r.prop.name)}\u000a        onEdit={()=>{setForm(null);setEdit({key:r.key,prop:r.prop.name,side:r.side,value:r.prop.value,replace:true});}}/>)}</column>\u000a    </column>)}\u000a    {!model.editable&&<Label style={{color:dim}}>Select a single native child to edit styles.</Label>}\u000a    <Label style={{height:20,color:muted}}>{'}'}</Label>\u000a    {model.color&&<view uiTag=\"picker-anchor\" style={{height:303}}/>}\u000a    {space(6)}{divider}<BoxModel box={model.box}/>\u000a  </column>;\u000a}\u000aexport function Inspector({model,action}){\u000a  const send=(kind,arg='')=>action(kind,model.token+'\\n'+arg);\u000a  const key=model.focusBox?.[2];\u000a  const checked=key?.startsWith('override/')?model.props.some(p=>p.name===key.slice(9)&&p.modified):\u000a    !key||!sourceList(model).some(r=>r.key===key&&r.state==='disabled');\u000a  return <stack><column style={{backgroundColor:paper}}>\u000a    <InspectorTabs tab={model.tab} onTab={name=>send('tab',name)}/>\u000a    <row><view style={{width:12,height:1}}/><column style={{grow:1}}>\u000a      {!model.selected?<Label style={{color:muted}}>No element selected</Label>:\u000a        model.tab==='Computed'?<Computed model={model}/>:<Styles key={model.token} model={model} send={send}/>}\u000a    </column><view style={{width:12,height:1}}/></row>\u000a    <view uiTag=\"scroll-end\" style={{height:3}}/>\u000a  </column>{model.focusBox&&<DeclarationFocus box={model.focusBox} checked={checked}/>}</stack>;\u000a}\u000a");
+;
+;
+
+const ink='#1A1B23', muted='#434655', dim='#747686', accent='#0037B0', rule='#5C1900', line='#C4C5D7', faint='#EDEDF9',
+  chrome='#F3F2FE', paper='#FFFFFF', changed='#FFF1D4', amber='#984A04', select='#C9E6FF';
+const mono={fontFamily:'Space Mono',fontSize:11,color:ink,textAlign:'left'};
+const font={fontFamily:'Space Grotesk',fontWeight:600,fontSize:12,color:muted};
+const txt=(more={})=>({...mono,height:24,...more});
+function Label({children,style}){return (0,__elt_jsx)("text",{["style"]:(txt(style)),children:(String(children??''))},void 0,false,{fileName:"inspector.jsx",lineNumber:9,columnNumber:41});}
+function Btn({children,onClick,style,tag}){return (0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:(tag),["style"]:(txt({textAlign:'center',backgroundColor:paper,...style})),["onClick"]:(onClick),children:(String(children??''))},void 0,false,{fileName:"inspector.jsx",lineNumber:10,columnNumber:51});}
+const pad=(width)=> (0,__elt_jsx)("view",{["style"]:({width,height:1}),},void 0,false,{fileName:"inspector.jsx",lineNumber:11,columnNumber:21});
+const space=height=>(0,__elt_jsx)("view",{["style"]:({height}),},void 0,false,{fileName:"inspector.jsx",lineNumber:12,columnNumber:21});
+const divider= (0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:line}),},void 0,false,{fileName:"inspector.jsx",lineNumber:13,columnNumber:16});
+
+function InspectorTabs({tab,onTab}){
+  return (0,__elt_jsx)("column",{["style"]:({height:35,backgroundColor:chrome}),children:[(0,__elt_jsx)("row",{["style"]:({height:34,backgroundColor:chrome}),children:[(['Styles','Computed'].map((name,i)=>
+      (0,__elt_jsx)("column",{["key"]:(name),["style"]:({width:i?90:66,height:34,backgroundColor:chrome}),children:[(0,__elt_jsx)(Btn,{["tag"]:('tab-'+name),["onClick"]:(()=>onTab(name)),["style"]:({...font,color:tab===name?accent:muted,height:32,backgroundColor:chrome}),children:(name)},void 0,false,{fileName:"inspector.jsx",lineNumber:19,columnNumber:9}),(0,__elt_jsx)("view",{["style"]:({height:2,backgroundColor:tab===name?accent:chrome}),},void 0,false,{fileName:"inspector.jsx",lineNumber:20,columnNumber:9}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:18,columnNumber:7}))),(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"inspector.jsx",lineNumber:21,columnNumber:18}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:17,columnNumber:5}),(divider),]},void 0,true,{fileName:"inspector.jsx",lineNumber:16,columnNumber:10});
+}
+
+const side=(outer,inner)=>[inner[1]-outer[1],outer[2]-inner[2],outer[3]-inner[3],inner[0]-outer[0]];
+const sides=v=>v.every(x=>x===v[0])?String(v[0]):v.join(' / ');
+const extent=rect=>(rect[2]-rect[0])+' × '+(rect[3]-rect[1]);
+function Band({label,number,color,children}){
+  return (0,__elt_jsx)("column",{["padding"]:(5),["style"]:({backgroundColor:color}),children:[(0,__elt_jsx)("row",{["style"]:({height:19}),children:[(0,__elt_jsx)(Label,{["style"]:({grow:1,height:18,fontSize:10}),children:(label)},void 0,false,{fileName:"inspector.jsx",lineNumber:30,columnNumber:30}),(0,__elt_jsx)(Label,{["style"]:({grow:1,height:18,textAlign:'right',fontSize:10}),children:(number)},void 0,false,{fileName:"inspector.jsx",lineNumber:31,columnNumber:7}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:30,columnNumber:5}),(children),]},void 0,true,{fileName:"inspector.jsx",lineNumber:29,columnNumber:10});
+}
+function BoxModel({box}){
+  return (0,__elt_jsx)("column",{["uiTag"]:"box-model",children:[(0,__elt_jsx)(Label,{["style"]:({...font,height:25}),children:"Box Model"},void 0,false,{fileName:"inspector.jsx",lineNumber:36,columnNumber:5}),(!box?(0,__elt_jsx)(Label,{["style"]:({color:dim}),children:"No single native layout box."},void 0,false,{fileName:"inspector.jsx",lineNumber:37,columnNumber:11}):
+    (0,__elt_jsx)(Band,{["label"]:"margin",["number"]:(box.marginBox?sides(side(box.marginBox,box.outer)):'n/a'),["color"]:"#F9CC9D",children:(0,__elt_jsx)(Band,{["label"]:"border",["number"]:(sides(side(box.outer,box.paddingBox))),["color"]:"#F7E5AA",children:(0,__elt_jsx)(Band,{["label"]:"padding",["number"]:(sides(side(box.paddingBox,box.content))),["color"]:"#C3D08B",children:(0,__elt_jsx)(Label,{["style"]:({height:24,textAlign:'center',backgroundColor:'#8CB6C0'}),children:(extent(box.content))},void 0,false,{fileName:"inspector.jsx",lineNumber:41,columnNumber:11})},void 0,false,{fileName:"inspector.jsx",lineNumber:40,columnNumber:9})},void 0,false,{fileName:"inspector.jsx",lineNumber:39,columnNumber:7})},void 0,false,{fileName:"inspector.jsx",lineNumber:38,columnNumber:5})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:35,columnNumber:10});
+}
+
+function Computed({model}){
+  return (0,__elt_jsx)("column",{children:[(space(7)),(model.computed.map(([name,value])=>(0,__elt_jsx)("column",{["key"]:(name),children:[(0,__elt_jsx)("row",{["style"]:({height:23}),children:[(0,__elt_jsx)(Label,{["style"]:({grow:1,height:23,color:muted}),children:(name)},void 0,false,{fileName:"inspector.jsx",lineNumber:50,columnNumber:30}),(0,__elt_jsx)(Label,{["style"]:({grow:1,height:23,textAlign:'right',color:name==='Layout Pass'?'#15803D':name==='C++ Render Node'?accent:ink}),children:(value)},void 0,false,{fileName:"inspector.jsx",lineNumber:51,columnNumber:7}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:50,columnNumber:5}),(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:faint}),},void 0,false,{fileName:"inspector.jsx",lineNumber:52,columnNumber:5}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:49,columnNumber:64}))),(space(10)),(0,__elt_jsx)(BoxModel,{["box"]:(model.box),},void 0,false,{fileName:"inspector.jsx",lineNumber:52,columnNumber:75}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:49,columnNumber:10});
+}
+
+function sourceList(model) {
+  try {
+    const all=JSON.parse(model.sources||'[]');
+    return Array.isArray(all)?all.filter(x=>x&&typeof x.property==='string'&&typeof x.key==='string'&&typeof x.origin==='string'&&typeof x.raw==='string'): [];
+  }catch{return [];}
+}
+
+function declarationLayout(width, name, value, hasSwatch) {
+  // The 11dp Space Mono design has a 7dp Latin advance. Bound long strings
+  // before allocating tracks so resizing never pushes the checkbox out of reach.
+  const extent = text => {
+    let units = 0;
+    for (const c of text) {
+      units += c.codePointAt(0) < 128 ? 7 : 11;
+      if (units >= width) break;
+    }
+    return units;
+  };
+  const fixed = 12+14+6+6+7+4+(hasSwatch?20:0)+6+14+4;
+  const room = Math.max(0,width-fixed);
+  const wantedName = extent(name);
+  const minimumName = Math.min(wantedName,56,Math.floor(room/2));
+  const valueWidth = Math.min(extent(value),room-minimumName);
+  return {nameWidth:Math.min(wantedName,room-valueWidth),valueWidth};
+}
+
+// Row content is boxed on the 16dp type line (at y=2) or the 14dp control
+// line (at y=3). Both share the centerline of the 20dp visual row.
+function DeclarationSlot({width, inset, children}) {
+  return width>0 && (0,__elt_jsx)("column",{["style"]:({width,height:20}),children:[(space(inset)),(children),]},void 0,true,{fileName:"inspector.jsx",lineNumber:84,columnNumber:21});
+}
+function DeclarationField({width,tag,style,label,strike,onClick}) {
+  if (width<=0) return null;
+  return (0,__elt_jsx)(DeclarationSlot,{["width"]:(width),["inset"]:(2),children:(0,__elt_jsx)("stack",{["style"]:({width,height:16}),children:[(0,__elt_jsx)(Btn,{["tag"]:(tag),["style"]:({...style,width,height:16}),["onClick"]:(onClick),children:(label)},void 0,false,{fileName:"inspector.jsx",lineNumber:90,columnNumber:7}),(strike&&(0,__elt_jsx)("column",{["style"]:({width,height:16}),children:[(space(8)),(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:style.color}),},void 0,false,{fileName:"inspector.jsx",lineNumber:91,columnNumber:60}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:91,columnNumber:16})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:89,columnNumber:5})},void 0,false,{fileName:"inspector.jsx",lineNumber:88,columnNumber:10});
+}
+
+function Declaration({row,width,hovered,editing,onEdit,onPick,onToggle,onDelete}){
+  const [details,show]=(0,useState)(false);
+  const p=row.prop, hidden=row.state==='disabled', loses=hidden||row.state==='overridden';
+  const fg=hidden?'#8D8D91':row.changed?amber:loses?muted:ink;
+  const labelFg=hidden?'#BF9280':loses?dim:'#7F2500';
+  const value=String(editing??(row.changed||row.effective?p.label:row.raw));
+  const color=p.kind==='color' ? row.effective?p.value:typeof row.resolved==='string'?row.resolved:null : null;
+  const {nameWidth,valueWidth}=declarationLayout(width,row.name,value,Boolean(color));
+  const bg=hovered?(hidden?'#F9F8FF':chrome):paper;
+  return (0,__elt_jsx)("column",{children:[(0,__elt_jsx)("row",{["style"]:({height:20}),children:[(pad(8)),(0,__elt_jsx)("row",{["uiTag"]:('declaration-'+row.key),["style"]:({grow:1,height:20,backgroundColor:bg,borderRadius:2}),children:[(pad(4)),(row.toggle?(0,__elt_jsx)(DeclarationSlot,{["width"]:(14),["inset"]:(3),children:(0,__elt_jsx)(DeclarationToggle,{["backdrop"]:(bg),["checked"]:(!hidden),["tag"]:('toggle-'+row.key),["onChange"]:(onToggle),},void 0,false,{fileName:"inspector.jsx",lineNumber:109,columnNumber:9})},void 0,false,{fileName:"inspector.jsx",lineNumber:108,columnNumber:19}):pad(14)),(pad(6)),(0,__elt_jsx)(DeclarationField,{["width"]:(nameWidth),["tag"]:('name-'+row.key),["label"]:(row.name),["strike"]:(hidden),["onClick"]:(()=>show(!details)),["style"]:({textAlign:'left',backgroundColor:bg,color:labelFg}),},void 0,false,{fileName:"inspector.jsx",lineNumber:112,columnNumber:7}),(pad(6)),(0,__elt_jsx)(DeclarationSlot,{["width"]:(7),["inset"]:(2),children:(0,__elt_jsx)(Label,{["style"]:({width:7,height:16,color:hidden?'#A1A2AA':muted}),children:":"},void 0,false,{fileName:"inspector.jsx",lineNumber:115,columnNumber:9})},void 0,false,{fileName:"inspector.jsx",lineNumber:114,columnNumber:15}),(pad(4)),(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"inspector.jsx",lineNumber:117,columnNumber:15}),(color&&(0,__elt_jsx)(__elt_jsx_fragment,{children:[(0,__elt_jsx)(DeclarationSlot,{["width"]:(14),["inset"]:(3),children:(0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:('swatch-'+row.key),["style"]:({height:14,width:14,borderWidth:1,borderColor:line,borderRadius:2,backgroundColor:color}),["onClick"]:(onPick),children:('')},void 0,false,{fileName:"inspector.jsx",lineNumber:118,columnNumber:55})},void 0,false,{fileName:"inspector.jsx",lineNumber:118,columnNumber:17}),(pad(6)),]},void 0,true,{fileName:"inspector.jsx",lineNumber:118,columnNumber:15})),(0,__elt_jsx)(DeclarationField,{["width"]:(valueWidth),["tag"]:('value-'+row.key),["label"]:(value),["strike"]:(hidden&&editing===undefined),["onClick"]:(onEdit),["style"]:({textAlign:'right',color:fg,backgroundColor:editing!==undefined?select:row.changed?changed:bg}),},void 0,false,{fileName:"inspector.jsx",lineNumber:120,columnNumber:7}),(pad(6)),(row.remove?(0,__elt_jsx)(DeclarationSlot,{["width"]:(14),["inset"]:(3),children:(0,__elt_jsx)(Btn,{["tag"]:('delete-'+row.key),["style"]:({width:14,height:14,color:dim,backgroundColor:bg}),["onClick"]:(onDelete),children:"×"},void 0,false,{fileName:"inspector.jsx",lineNumber:123,columnNumber:57})},void 0,false,{fileName:"inspector.jsx",lineNumber:123,columnNumber:19}):pad(14)),(pad(4)),]},void 0,true,{fileName:"inspector.jsx",lineNumber:106,columnNumber:38}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:106,columnNumber:5}),(details&&(0,__elt_jsx)("column",{["style"]:({backgroundColor:chrome}),children:[(0,__elt_jsx)(Label,{["style"]:({height:20,color:accent}),children:(row.state+' · '+(row.file?row.file+':'+row.line:row.key))},void 0,false,{fileName:"inspector.jsx",lineNumber:127,columnNumber:7}),(0,__elt_jsx)(Label,{["style"]:({height:20,color:rule}),children:(String(row.raw??row.prop.value)+' → '+(row.effective?row.prop.value:String(row.resolved??row.raw)))},void 0,false,{fileName:"inspector.jsx",lineNumber:128,columnNumber:7}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:126,columnNumber:15})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:105,columnNumber:10});
+}
+
+
+function typeKey(e,text,replace){
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.key==='Backspace')return replace?'':text.slice(0,-1);
+  if(e.key==='Delete')return '';
+  if(e.key.length===1 && text.length<160)return (replace?'':text)+e.key;
+}
+function Styles({model,send}){
+  const [edit,setEdit]=(0,useState)(null),[form,setForm]=(0,useState)(null);
+  const ack=(0,useRef)(model.ack);
+  (0,useEffect)(()=>{if(model.ack!==ack.current){setEdit(null);setForm(null);ack.current=model.ack;}},[model.ack]);
+  const props=new Map(model.props.map(p=>[p.name,p]));
+  const sources=sourceList(model), reported=new Set(sources.map(r=>r.group??r.property));
+  const groups=new Map();
+  function add(origin,key,row){
+    if(!groups.has(key))groups.set(key,{origin,rows:[]});groups.get(key).rows.push(row);
+  }
+  for(const p of model.props)if(p.modified||p.disabled!==undefined||model.colorName===p.name) {
+    const disabled=p.disabled!==undefined&&!p.modified;
+    add(p.modified||disabled?'Inspector overrides':'Color preview','override',{key:'override/'+p.name,name:p.name,prop:p,changed:p.modified,raw:disabled?p.disabled:p.value,
+      state:disabled?'disabled':'active',toggle:p.modified||disabled,remove:p.modified||disabled,effective:!disabled,override:true});
+  }
+  for(const d of [...sources].reverse()) {
+    if(d.state==='deleted')continue;
+    const base=props.get(d.group??d.property);if(!base)continue;
+    const isSide=d.side>=0, isSpacing=d.group!==undefined;
+    const p=isSide?{...base,label:String(d.value),value:String(d.value)}:isSpacing?{...base,label:String(d.raw)}:base;
+    const filename=typeof d.file==='string'&&d.file?d.file.split('/').pop():'stylesheet';
+    const origin=d.kind==='rule'?d.origin+' · '+filename+':'+d.line:d.origin;
+    const state=p.modified&&(d.state==='active'||d.state==='partial')?'overridden':d.state;
+    add(origin,origin,{key:d.key,name:d.css??d.property,prop:p,side:d.side,changed:d.kind==='spacingOverride'&&(state==='active'||state==='partial'),state,raw:d.raw,resolved:d.value,file:d.file,line:d.line,
+      effective:state==='active'||state==='partial',toggle:true,remove:true});
+  }
+  for(const p of model.props)if(p.visible&&!reported.has(p.name)&&!p.modified&&p.disabled===undefined)
+    add('Native properties','native',{key:'native/'+p.name,name:p.name,prop:p,state:'active',effective:true});
+  const names=model.props.filter(p=>!p.modified&&!p.visible&&!reported.has(p.name)&&p.name.toLowerCase().includes((form?.query??'').toLowerCase()));
+  const choose=p=>{if(p)setForm({...form,selected:p.name,value:p.value,replace:true});};
+  function keys(e) {
+    if(!edit&&!form)return false;
+    if(e.key==='Escape'){setEdit(null);setForm(null);return true;}
+    if(e.ctrlKey&&e.key.toLowerCase()==='a'){
+      if(edit)setEdit({...edit,replace:true});else setForm({...form,replace:true});return true;
+    }
+    if(edit){
+      if(e.key==='Enter'){
+        send(edit.side>=0?'setEdge':'set',(edit.side>=0?edit.key:edit.prop)+'\n'+edit.value);return true;
+      }
+      const v=typeKey(e,edit.value,edit.replace);if(v!==undefined){setEdit({...edit,value:v,replace:false});return true;}
+    }else{
+      if(e.key==='Enter'){
+        if(form.selected)send('set',form.selected+'\n'+form.value);
+        else choose(names[form.index]??names[0]);return true;
+      }
+      if(!form.selected&&(e.key==='ArrowDown'||e.key==='ArrowUp')){
+        setForm({...form,index:Math.max(0,Math.min(names.length-1,form.index+(e.key==='ArrowDown'?1:-1)))});return true;
+      }
+      const k=form.selected?'value':'query', v=typeKey(e,form[k],form.replace);
+      if(v!==undefined){setForm({...form,[k]:v,replace:false,index:0});return true;}
+    }
+    return false;
+  }
+  return (0,__elt_jsx)("column",{["onKeyDown"]:(keys),children:[(space(6)),(0,__elt_jsx)("row",{["style"]:({height:26}),children:[(0,__elt_jsx)(Label,{["style"]:({grow:1,...font,color:rule,height:26}),children:('element.style {')},void 0,false,{fileName:"inspector.jsx",lineNumber:195,columnNumber:30}),(model.editable&&(0,__elt_jsx)(Btn,{["tag"]:"add",["style"]:({width:48,height:22,color:accent,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}),["onClick"]:(()=>{setEdit(null);setForm(form?null:{query:'',index:0,replace:true});}),children:"+ 添加"},void 0,false,{fileName:"inspector.jsx",lineNumber:196,columnNumber:24})),(pad(4)),(model.editable&&(0,__elt_jsx)(Btn,{["tag"]:"reset",["style"]:({width:39,height:22,color:muted,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}),["onClick"]:(()=>{setEdit(null);setForm(null);send('reset');}),children:"重置"},void 0,false,{fileName:"inspector.jsx",lineNumber:197,columnNumber:32})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:195,columnNumber:5}),(form&&(0,__elt_jsx)("column",{["style"]:({backgroundColor:chrome}),children:[(0,__elt_jsx)(Btn,{["onClick"]:(()=>setForm({...form,replace:true})),["style"]:({textAlign:'left',color:accent,backgroundColor:select}),children:(form.selected?form.selected+': '+form.value:(form.query||'Filter available properties…'))},void 0,false,{fileName:"inspector.jsx",lineNumber:200,columnNumber:7}),(!form.selected&&names.slice(Math.max(0,form.index-2),Math.max(0,form.index-2)+4).map(p=>
+        (0,__elt_jsx)(Btn,{["key"]:(p.name),["tag"]:('add-'+p.name),["onClick"]:(()=>choose(p)),["style"]:({height:22,textAlign:'left',backgroundColor:names[form.index]===p?select:paper}),children:(p.name)},void 0,false,{fileName:"inspector.jsx",lineNumber:203,columnNumber:9}))),(form.selected&&(0,__elt_jsx)(Btn,{["style"]:({textAlign:'right',color:accent}),["onClick"]:(()=>send('set',form.selected+'\n'+form.value)),children:"Apply"},void 0,false,{fileName:"inspector.jsx",lineNumber:204,columnNumber:23})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:199,columnNumber:12})),(model.error&&(0,__elt_jsx)(Label,{["style"]:({color:'#BA1A1A'}),children:(model.error)},void 0,false,{fileName:"inspector.jsx",lineNumber:206,columnNumber:19})),([...groups.entries()].map(([group,{origin,rows}])=>(0,__elt_jsx)("column",{["key"]:(group),children:[(0,__elt_jsx)(Label,{["style"]:({height:19,fontSize:10,color:dim}),children:(origin)},void 0,false,{fileName:"inspector.jsx",lineNumber:208,columnNumber:7}),(0,__elt_jsx)("column",{["gap"]:(4),children:(rows.map(r=>(0,__elt_jsx)(Declaration,{["key"]:(r.key),["row"]:(r),["width"]:(model.declarationWidth),["hovered"]:(model.hoverRow==='declaration-'+r.key),["editing"]:(edit?.key===r.key?edit.value:undefined),["onToggle"]:(()=>send(r.override?'overrideToggle':'toggle',r.override?r.prop.name:r.key)),["onDelete"]:(()=>send(r.override?'overrideDelete':'delete',r.override?r.prop.name:r.key)),["onPick"]:(()=>send('color',r.prop.name)),["onEdit"]:(()=>{setForm(null);setEdit({key:r.key,prop:r.prop.name,side:r.side,value:r.prop.value,replace:true});}),},void 0,false,{fileName:"inspector.jsx",lineNumber:209,columnNumber:36})))},void 0,false,{fileName:"inspector.jsx",lineNumber:209,columnNumber:7}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:207,columnNumber:57}))),(!model.editable&&(0,__elt_jsx)(Label,{["style"]:({color:dim}),children:"Select a single native child to edit styles."},void 0,false,{fileName:"inspector.jsx",lineNumber:215,columnNumber:23})),(0,__elt_jsx)(Label,{["style"]:({height:20,color:muted}),children:('}')},void 0,false,{fileName:"inspector.jsx",lineNumber:216,columnNumber:5}),(model.color&&(0,__elt_jsx)("view",{["uiTag"]:"picker-anchor",["style"]:({height:303}),},void 0,false,{fileName:"inspector.jsx",lineNumber:217,columnNumber:19})),(space(6)),(divider),(0,__elt_jsx)(BoxModel,{["box"]:(model.box),},void 0,false,{fileName:"inspector.jsx",lineNumber:218,columnNumber:24}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:194,columnNumber:10});
+}
+function Inspector({model,action}){
+  const send=(kind,arg='')=>action(kind,model.token+'\n'+arg);
+  const key=model.focusBox?.[2];
+  const checked=key?.startsWith('override/')?model.props.some(p=>p.name===key.slice(9)&&p.modified):
+    !key||!sourceList(model).some(r=>r.key===key&&r.state==='disabled');
+  return (0,__elt_jsx)("stack",{children:[(0,__elt_jsx)("column",{["style"]:({backgroundColor:paper}),children:[(0,__elt_jsx)(InspectorTabs,{["tab"]:(model.tab),["onTab"]:(name=>send('tab',name)),},void 0,false,{fileName:"inspector.jsx",lineNumber:227,columnNumber:5}),(0,__elt_jsx)("row",{children:[(0,__elt_jsx)("view",{["style"]:({width:12,height:1}),},void 0,false,{fileName:"inspector.jsx",lineNumber:228,columnNumber:10}),(0,__elt_jsx)("column",{["style"]:({grow:1}),children:(!model.selected?(0,__elt_jsx)(Label,{["style"]:({color:muted}),children:"No element selected"},void 0,false,{fileName:"inspector.jsx",lineNumber:229,columnNumber:24}):
+        model.tab==='Computed'?(0,__elt_jsx)(Computed,{["model"]:(model),},void 0,false,{fileName:"inspector.jsx",lineNumber:230,columnNumber:32}):(0,__elt_jsx)(Styles,{["key"]:(model.token),["model"]:(model),["send"]:(send),},void 0,false,{fileName:"inspector.jsx",lineNumber:230,columnNumber:58}))},void 0,false,{fileName:"inspector.jsx",lineNumber:228,columnNumber:45}),(0,__elt_jsx)("view",{["style"]:({width:12,height:1}),},void 0,false,{fileName:"inspector.jsx",lineNumber:231,columnNumber:14}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:228,columnNumber:5}),(0,__elt_jsx)("view",{["uiTag"]:"scroll-end",["style"]:({height:3}),},void 0,false,{fileName:"inspector.jsx",lineNumber:232,columnNumber:5}),]},void 0,true,{fileName:"inspector.jsx",lineNumber:226,columnNumber:17}),(model.focusBox&&(0,__elt_jsx)(DeclarationFocus,{["box"]:(model.focusBox),["checked"]:(checked),},void 0,false,{fileName:"inspector.jsx",lineNumber:233,columnNumber:29})),]},void 0,true,{fileName:"inspector.jsx",lineNumber:226,columnNumber:10});
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("arrangeTitlebar",()=>arrangeTitlebar);
+__eltelem_bind("dpiLabels",()=>dpiLabels);
+__eltelem_bind("dpiShort",()=>dpiShort);
+__eltelem_bind("titleHeight",()=>titleHeight);
+__eltelem_bind("widths",()=>widths);
+yield;
+// Same logical coordinates feed the JSX controls and the native drag marker. Only text
+// measurement comes from the host (using the active monitor and available fallback fonts).
+const titleHeight = 44;
+const dpiLabels = ['1x (96)', '1.25x (120)', '1.5x (144)', '2x (192)', '3x (288)'];
+const widths = ['390px', '540px', '720px', '自适应'];
+const dpiShort = dpiLabels.map(label => label.split(' ')[0]);
+
+function arrangeTitlebar(m) {
+  const width = m.windowWidth, narrow = width < 400, compact = width < 1024;
+  const box = (x, w, h) => ({x, y: Math.floor((titleHeight - h) / 2), w, h});
+  const g = {compact, windows: [], presets: [], visibleName: m.name};
+  const size = narrow ? 22 : 28, gap = narrow ? 2 : 4;
+  let right = width - (narrow ? 4 : 12);
+  for (let i = 2; i >= 0; --i) {
+    g.windows[i] = box(right - size, size, 28);
+    right -= size + gap;
+  }
+  right -= 9 - gap;
+  g.divider = box(right, 1, 16);
+  right -= 8;
+  if (!compact) {
+    const end = right;
+    right -= 3;
+    for (let i = widths.length - 1; i >= 0; --i) {
+      const border = i === m.widthIndex ? 2 : 0, w = 16 + m.presets[i] + border;
+      g.presets[i] = box(right - w, w, (i === 3 ? 18 : 20) + border);
+      right -= w + (i ? 4 : 0);
+    }
+    right -= 3;
+    g.group = box(right, end - right, 28);
+    right -= 8;
+    const w = 40 + m.dpi + m.longDpi;
+    g.dpi = box(right - w, w, 22);
+  } else {
+    const w = Math.max(...m.presets) + 18;
+    g.group = box(right - w, w, 24);
+    right -= w + 4;
+    const dw = narrow ? 44 : 70;
+    g.dpi = box(right - dw, dw, 24);
+  }
+  // At exceptionally small sizes prefer the real window actions; never stack live inputs.
+  if (g.dpi.x < 0) g.dpi = null;
+  const end = (g.dpi?.x ?? (g.group.x >= 0 ? g.group.x : Math.max(0, g.divider.x))) - 12;
+  let x = 12;
+  const textEnd = end - 64 - 25;
+  if (x + 20 <= textEnd) {
+    g.logo = box(x, 20, 20);
+    x += 28;
+    if (x + m.brand <= textEnd) {
+      g.brand = box(x, m.brand, 20);
+      x += m.brand + 8;
+      const nameWidth = m.nameWidths[m.nameWidths.length - 1] || 0;
+      if (nameWidth && x + m.dash + 20 <= textEnd) {
+        g.dash = box(x, m.dash, 16);
+        x += m.dash + 8;
+        g.name = box(x, Math.min(nameWidth, textEnd - x), 16);
+        if (g.name.w < nameWidth) {
+          let n = m.nameWidths.findIndex(w => w + m.suffix > g.name.w);
+          if (n < 0) n = m.nameWidths.length;
+          g.visibleName = m.suffix <= g.name.w ? [...m.name].slice(0, n).join('') + '…' : '';
+        }
+        x += g.name.w + 8;
+      }
+    }
+    g.fileDivider = box(x + 4, 1, 14);
+    x += 17;
+  }
+  if (x + 64 <= end) { g.open = box(x, 28, 28); x += 36; }
+  if (x + 28 <= end) { g.reload = box(x, 28, 28); x += 28; }
+  g.drag = {x, y: 0, w: Math.max(0, end + 12 - x), h: titleHeight};
+  if (g.dpi) {
+    const w = Math.min(width, Math.max(g.dpi.w, m.longDpi + 18));
+    g.menu = {x: Math.max(0, Math.min(g.dpi.x, width - w)), y: g.dpi.y + g.dpi.h + 2, w, h: 24*dpiLabels.length};
+  }
+  return g;
+}
+
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("titleSymbols",()=>titleSymbols);
+yield;
+// Material Symbols Outlined: 3rdparty/material-symbols/{LICENSE,NOTICE}.
+// E mark: Space Grotesk, 3rdparty/space-grotesk/OFL.txt. Coordinates use the native 960-unit outline format.
+const titleSymbols = {
+  folder_open: '160 800 139 797 120 790 104 776 90 760 83 741 80 720 80 240 83 219 90 200 104 184 120 170 139 163 160 160 400 160 480 240 800 240 821 243 840 250 856 264 870 280 877 299 880 320 447 320 367 240 160 240 160 720 256 400 940 400 837 743 830 759 820 773 808 784 793 793 777 798 760 800;244 720 760 720 832 480 316 480',
+  refresh: '480 800 436 797 395 790 356 777 320 759 285 735 253 707 225 675 201 640 183 604 170 565 163 524 160 480 163 436 170 395 183 356 201 320 225 285 253 253 285 225 320 201 356 183 395 170 436 163 480 160 525 163 569 173 612 188 652 210 688 237 720 270 720 160 800 160 800 440 520 440 520 360 688 360 664 325 635 296 600 272 562 254 522 244 480 240 441 243 405 251 371 265 339 285 310 310 285 339 265 371 251 405 243 441 240 480 243 519 251 555 265 589 285 621 310 650 339 675 371 695 405 709 441 717 480 720 518 717 553 709 587 695 619 676 648 652 672 625 691 594 706 560 790 560 776 601 758 639 736 673 708 705 676 733 641 757 603 776 564 789 523 797',
+  remove: '200 520 200 440 760 440 760 520',
+  crop_square: '200 840 179 837 160 830 144 816 130 800 123 781 120 760 120 200 123 179 130 160 144 144 160 130 179 123 200 120 760 120 781 123 800 130 816 144 830 160 837 179 840 200 840 760 837 781 830 800 816 816 800 830 781 837 760 840;200 760 760 760 760 200 200 200',
+  close: '256 760 200 704 424 480 200 256 256 200 480 424 704 200 760 256 536 480 760 704 704 760 480 536',
+  filter_none: '320 720 299 717 280 710 264 696 250 680 243 661 240 640 240 160 243 139 250 120 264 104 280 90 299 83 320 80 800 80 821 83 840 90 856 104 870 120 877 139 880 160 880 640 877 661 870 680 856 696 840 710 821 717 800 720;320 640 800 640 800 160 320 160;160 880 139 877 120 870 104 856 90 840 83 821 80 800 80 240 160 240 160 800 720 800 720 880',
+  select_arrow: '263 409 255 398 252 384 255 370 263 359 274 351 288 348 302 351 313 359 480 525 647 359 658 351 672 348 686 351 697 359 705 370 708 384 705 398 697 409 505 601 494 609 480 612 466 609 455 601',
+  brand_badge: '0 192 4 155 15 119 32 85 56 56 85 32 119 15 155 4 192 0 768 0 805 4 841 15 875 32 904 56 928 85 945 119 956 155 960 192 960 768 956 805 945 841 928 875 904 904 875 928 841 945 805 956 768 960 192 960 155 956 119 945 85 928 56 904 32 875 15 841 4 805 0 768',
+  brand_mark: '366 672 366 302 599 302 599 354 423 354 423 460 584 460 584 512 423 512 423 620 602 620 602 672',
+};
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Titlebar",()=>Titlebar);
+yield;
+;;
+(0,__elt_jsx_register)("titlebar.jsx","import {useLayoutEffect, useState} from 'react';\u000aimport {arrangeTitlebar, dpiLabels, dpiShort, titleHeight, widths} from './titlebar-layout.js';\u000aimport {titleSymbols} from './titlebar-symbols.js';\u000a\u000aconst c = {paper:'#ffffff', chrome:'#f3f2fe', raised:'#ededf9', line:'#c4c5d7', ink:'#1a1b23',\u000a  muted:'#434655', accent:'#0037b0', choice:'#c9e6ff', disabled:'#747686', close:'#ffdad6', closeText:'#93000a'};\u000aconst code = {fontFamily:'Space Mono', fontSize:11, textAlign:'left'};\u000aconst label = {fontFamily:'Ubuntu', fontSize:11, fontWeight:500};\u000aconst headline = {fontFamily:'Space Grotesk', fontSize:15, fontWeight:600, textAlign:'left'};\u000aconst sizeOf = ({w,h}) => ({width:w, height:h});\u000aconst inside = b => b && b.x >= 0 && b.w > 0 && b.h > 0;\u000aconst fill = (b, color, radius=0, borderWidth=0) => ({...sizeOf(b), backgroundColor:color,\u000a  borderRadius:radius, borderWidth, borderColor:c.line});\u000a\u000a// In a stack, unpainted positioning rows accept no pointer input. Only the actual\u000a// JSX buttons are hit targets. Labels cannot steal hits from the DPI select below.\u000afunction At({box, children}) {\u000a  if (!inside(box)) return null;\u000a  const {x,y,w,h} = box;\u000a  return <row style={{width:x+w, height:y+h}}>\u000a    {x > 0 && <view style={{width:x,height:1}}/>}\u000a    <column style={{width:w,height:y+h}}>\u000a      {y > 0 && <view style={{height:y}}/>}{children}\u000a    </column>\u000a  </row>;\u000a}\u000a\u000afunction Text({box, children, style=code, color=c.muted}) {\u000a  return inside(box) && <At box={box}><text style={{...sizeOf(box),...style,color}}>{children}</text></At>;\u000a}\u000a\u000afunction WindowButton({box, name, outline, size=16, active, disabled, danger, action}) {\u000a  if (!inside(box)) return null;\u000a  const over = active === name && !disabled;\u000a  const color = disabled ? c.disabled : over && danger ? c.closeText\u000a    : over && (name === 'open' || name === 'reload') ? c.ink : c.muted;\u000a  return <At box={box}><iconButton uiTag={name} disabled={disabled} outline={outline} onClick={()=>action(name)}\u000a    style={{...sizeOf(box),fontSize:size,color,borderRadius:2,backgroundColor:over?(danger?c.close:c.raised):c.paper}}/></At>;\u000a}\u000a\u000a// An embeddable, controlled title bar. It needs measured text and ordinary callbacks,\u000a// not a Window handle. Popup navigation and all visible tool controls live here.\u000aexport function Titlebar({model:m, action=()=>{}, listen}) {\u000a  const [menu,setMenu] = useState(null), [hot,setHot] = useState(''), [dpiFocus,setDpiFocus] = useState(false);\u000a  const g = arrangeTitlebar(m);\u000a  function show() {\u000a    if (!g.menu) return false;\u000a    setMenu(m.dpiIndex); setDpiFocus(true); action('menu','1'); return true;\u000a  }\u000a  function dismiss(clearFocus=false) {\u000a    if (menu !== null) { setMenu(null); action('menu','0'); }\u000a    if (clearFocus) setDpiFocus(false);\u000a  }\u000a  function pick(i) { dismiss(); setDpiFocus(true); action('dpi',String(i)); }\u000a  function navigate(key) {\u000a    if (menu === null) return false;\u000a    switch (key) {\u000a      case 'ArrowUp': setMenu(Math.max(0,menu-1)); break;\u000a      case 'ArrowDown': setMenu(Math.min(dpiLabels.length-1,menu+1)); break;\u000a      case 'Home': setMenu(0); break;\u000a      case 'End': setMenu(dpiLabels.length-1); break;\u000a      case 'Enter': case ' ': pick(menu); break;\u000a      case 'Escape': dismiss(); break;\u000a      case 'Tab': dismiss(true); return false;\u000a      default: return false;\u000a    }\u000a    return true;\u000a  }\u000a  useLayoutEffect(()=>listen?.((name,arg)=>{\u000a    if (name==='open-dpi') return show();\u000a    if (name==='menu-key') return navigate(arg);\u000a    if (name==='outside' || name==='blur') { dismiss(true); setHot(''); return true; }\u000a    if (name==='hover') { setHot(arg); return true; }\u000a    return false;\u000a  }),[listen,menu,m.dpiIndex,Boolean(g.dpi)]);\u000a  useLayoutEffect(()=>{if(!g.dpi && menu!==null)dismiss(true);},[Boolean(g.dpi),menu]);\u000a  const active = menu===null ? hot : '';\u000a  const command = name=>{dismiss(true);action(name);};\u000a  const preset = i=>{dismiss(true);action('width',String(i));};\u000a  const presetStyle = i => i===widths.length-1 ? label : code;\u000a  const plate = (b,col,r=0,line=0,tag) => inside(b) && <At box={b}><view uiTag={tag} style={fill(b,col,r,line)}/></At>;\u000a  const size = {width:m.windowWidth,height:titleHeight};\u000a  const control = g.dpi;\u000a  const dpiPrefix = control && control.w>=70;\u000a  const valueX = control && control.x + 9 + (dpiPrefix ? m.dpi+6 : 0);\u000a  return <stack style={{width:m.windowWidth,height:Math.max(titleHeight,menu!==null && g.menu?g.menu.y+g.menu.h:0)}}>\u000a    <column style={size}><view style={{height:titleHeight-1,backgroundColor:c.paper}}/><view style={{height:1,backgroundColor:c.line}}/></column>\u000a    {inside(g.logo) && <At box={g.logo}><stack style={sizeOf(g.logo)}>\u000a      <icon outline={titleSymbols.brand_badge} style={{...sizeOf(g.logo),color:c.accent}}/>\u000a      <icon outline={titleSymbols.brand_mark} style={{...sizeOf(g.logo),color:c.paper}}/>\u000a    </stack></At>}\u000a    <Text box={g.brand} color={c.ink} style={headline}>Elate Viewer</Text>\u000a    <Text box={g.dash}>—</Text><Text box={g.name}>{g.visibleName}</Text>\u000a    {plate(g.fileDivider,c.line)}\u000a    <WindowButton name=\"open\" box={g.open} outline={titleSymbols.folder_open} active={active} action={command}/>\u000a    <WindowButton name=\"reload\" box={g.reload} outline={titleSymbols.refresh} active={active} action={command}/>\u000a    {inside(g.drag) && <At box={g.drag}><view uiTag=\"title-drag\" style={sizeOf(g.drag)}/></At>}\u000a    {inside(control) && <At box={control}><button flat uiTag=\"title-dpi\" onClick={show}\u000a      onKeyDown={e=>{\u000a        if(menu!==null)return navigate(e.key);\u000a        if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End')return show();\u000a        return false;\u000a      }} style={{...fill(control,c.chrome,4,1),borderColor:dpiFocus?c.accent:c.line}}>{''}</button></At>}\u000a    {dpiPrefix && <Text box={{x:control.x+9,y:control.y,w:m.dpi,h:control.h}}>DPI</Text>}\u000a    {control && <Text color={c.ink} box={{x:valueX,y:control.y,w:Math.max(0,control.x+control.w-(g.compact?2:18)-valueX),h:control.h}}>\u000a      {g.compact?dpiShort[m.dpiIndex]:dpiLabels[m.dpiIndex]}</Text>}\u000a    {control && !g.compact && <At box={{x:control.x+control.w-33,y:14,w:16,h:16}}>\u000a      <icon outline={titleSymbols.select_arrow} style={{width:16,height:16,color:'#6b7280'}}/></At>}\u000a    {g.compact ? inside(g.group) && <At box={g.group}><button flat uiTag=\"preset-cycle\" style={{...fill(g.group,c.paper,4,1),\u000a      ...presetStyle(m.widthIndex),textAlign:'center',color:c.ink}} onClick={()=>preset((m.widthIndex+1)%widths.length)}>{widths[m.widthIndex]}</button></At>\u000a      : <>{plate(g.group,c.chrome,4,1)}{g.presets.map((b,i)=><At key={i} box={b}><button flat uiTag={'preset-'+i}\u000a        style={{...fill(b,i===m.widthIndex?c.paper:'transparent',2,i===m.widthIndex?1:0),...presetStyle(i),textAlign:'center',\u000a          color:i===m.widthIndex||active==='preset-'+i?c.ink:c.muted}} onClick={()=>preset(i)}>{widths[i]}</button></At>)}</>}\u000a    {plate(g.divider,c.line)}\u000a    <WindowButton name=\"minimize\" box={g.windows[0]} outline={titleSymbols.remove} active={active} disabled={!m.minimize} action={command}/>\u000a    <WindowButton name=\"maximize\" box={g.windows[1]} outline={m.maximized?titleSymbols.filter_none:titleSymbols.crop_square}\u000a      size={14} active={active} disabled={!m.maximize} action={command}/>\u000a    <WindowButton name=\"close\" box={g.windows[2]} outline={titleSymbols.close} active={active} danger action={command}/>\u000a    {menu!==null && g.menu && <At box={g.menu}><stack uiTag=\"title-menu\" style={sizeOf(g.menu)}>\u000a      <view style={fill(g.menu,c.paper,0,1)}/>\u000a      <row style={sizeOf(g.menu)}><view style={{width:1,height:1}}/><column style={{width:g.menu.w-2,height:g.menu.h}}>\u000a        {dpiLabels.map((name,i)=><button key={name} flat uiTag={'dpi-'+i} style={{height:24,...code,color:c.ink,\u000a          backgroundColor:menu===i?c.choice:'transparent'}} onClick={()=>pick(i)}>{' '+name}</button>)}\u000a      </column></row>\u000a    </stack></At>}\u000a  </stack>;\u000a}\u000a\u000a");
+;
+;
+;
+
+const c = {paper:'#ffffff', chrome:'#f3f2fe', raised:'#ededf9', line:'#c4c5d7', ink:'#1a1b23',
+  muted:'#434655', accent:'#0037b0', choice:'#c9e6ff', disabled:'#747686', close:'#ffdad6', closeText:'#93000a'};
+const code = {fontFamily:'Space Mono', fontSize:11, textAlign:'left'};
+const label = {fontFamily:'Ubuntu', fontSize:11, fontWeight:500};
+const headline = {fontFamily:'Space Grotesk', fontSize:15, fontWeight:600, textAlign:'left'};
+const sizeOf = ({w,h}) => ({width:w, height:h});
+const inside = b => b && b.x >= 0 && b.w > 0 && b.h > 0;
+const fill = (b, color, radius=0, borderWidth=0) => ({...sizeOf(b), backgroundColor:color,
+  borderRadius:radius, borderWidth, borderColor:c.line});
+
+// In a stack, unpainted positioning rows accept no pointer input. Only the actual
+// JSX buttons are hit targets. Labels cannot steal hits from the DPI select below.
+function At({box, children}) {
+  if (!inside(box)) return null;
+  const {x,y,w,h} = box;
+  return (0,__elt_jsx)("row",{["style"]:({width:x+w, height:y+h}),children:[(x > 0 && (0,__elt_jsx)("view",{["style"]:({width:x,height:1}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:21,columnNumber:15})),(0,__elt_jsx)("column",{["style"]:({width:w,height:y+h}),children:[(y > 0 && (0,__elt_jsx)("view",{["style"]:({height:y}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:23,columnNumber:17})),(children),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:22,columnNumber:5}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:20,columnNumber:10});
+}
+
+function Text({box, children, style=code, color=c.muted}) {
+  return inside(box) && (0,__elt_jsx)(At,{["box"]:(box),children:(0,__elt_jsx)("text",{["style"]:({...sizeOf(box),...style,color}),children:(children)},void 0,false,{fileName:"titlebar.jsx",lineNumber:29,columnNumber:39})},void 0,false,{fileName:"titlebar.jsx",lineNumber:29,columnNumber:25});
+}
+
+function WindowButton({box, name, outline, size=16, active, disabled, danger, action}) {
+  if (!inside(box)) return null;
+  const over = active === name && !disabled;
+  const color = disabled ? c.disabled : over && danger ? c.closeText
+    : over && (name === 'open' || name === 'reload') ? c.ink : c.muted;
+  return (0,__elt_jsx)(At,{["box"]:(box),children:(0,__elt_jsx)("iconButton",{["uiTag"]:(name),["disabled"]:(disabled),["outline"]:(outline),["onClick"]:(()=>action(name)),["style"]:({...sizeOf(box),fontSize:size,color,borderRadius:2,backgroundColor:over?(danger?c.close:c.raised):c.paper}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:37,columnNumber:24})},void 0,false,{fileName:"titlebar.jsx",lineNumber:37,columnNumber:10});
+}
+
+// An embeddable, controlled title bar. It needs measured text and ordinary callbacks,
+// not a Window handle. Popup navigation and all visible tool controls live here.
+function Titlebar({model:m, action=()=>{}, listen}) {
+  const [menu,setMenu] = (0,useState)(null), [hot,setHot] = (0,useState)(''), [dpiFocus,setDpiFocus] = (0,useState)(false);
+  const g = (0,arrangeTitlebar)(m);
+  function show() {
+    if (!g.menu) return false;
+    setMenu(m.dpiIndex); setDpiFocus(true); action('menu','1'); return true;
+  }
+  function dismiss(clearFocus=false) {
+    if (menu !== null) { setMenu(null); action('menu','0'); }
+    if (clearFocus) setDpiFocus(false);
+  }
+  function pick(i) { dismiss(); setDpiFocus(true); action('dpi',String(i)); }
+  function navigate(key) {
+    if (menu === null) return false;
+    switch (key) {
+      case 'ArrowUp': setMenu(Math.max(0,menu-1)); break;
+      case 'ArrowDown': setMenu(Math.min(dpiLabels.length-1,menu+1)); break;
+      case 'Home': setMenu(0); break;
+      case 'End': setMenu(dpiLabels.length-1); break;
+      case 'Enter': case ' ': pick(menu); break;
+      case 'Escape': dismiss(); break;
+      case 'Tab': dismiss(true); return false;
+      default: return false;
+    }
+    return true;
+  }
+  (0,useLayoutEffect)(()=>listen?.((name,arg)=>{
+    if (name==='open-dpi') return show();
+    if (name==='menu-key') return navigate(arg);
+    if (name==='outside' || name==='blur') { dismiss(true); setHot(''); return true; }
+    if (name==='hover') { setHot(arg); return true; }
+    return false;
+  }),[listen,menu,m.dpiIndex,Boolean(g.dpi)]);
+  (0,useLayoutEffect)(()=>{if(!g.dpi && menu!==null)dismiss(true);},[Boolean(g.dpi),menu]);
+  const active = menu===null ? hot : '';
+  const command = name=>{dismiss(true);action(name);};
+  const preset = i=>{dismiss(true);action('width',String(i));};
+  const presetStyle = i => i===widths.length-1 ? label : code;
+  const plate = (b,col,r=0,line=0,tag) => inside(b) && (0,__elt_jsx)(At,{["box"]:(b),children:(0,__elt_jsx)("view",{["uiTag"]:(tag),["style"]:(fill(b,col,r,line)),},void 0,false,{fileName:"titlebar.jsx",lineNumber:81,columnNumber:68})},void 0,false,{fileName:"titlebar.jsx",lineNumber:81,columnNumber:56});
+  const size = {width:m.windowWidth,height:titleHeight};
+  const control = g.dpi;
+  const dpiPrefix = control && control.w>=70;
+  const valueX = control && control.x + 9 + (dpiPrefix ? m.dpi+6 : 0);
+  return (0,__elt_jsx)("stack",{["style"]:({width:m.windowWidth,height:Math.max(titleHeight,menu!==null && g.menu?g.menu.y+g.menu.h:0)}),children:[(0,__elt_jsx)("column",{["style"]:(size),children:[(0,__elt_jsx)("view",{["style"]:({height:titleHeight-1,backgroundColor:c.paper}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:87,columnNumber:26}),(0,__elt_jsx)("view",{["style"]:({height:1,backgroundColor:c.line}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:87,columnNumber:88}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:87,columnNumber:5}),(inside(g.logo) && (0,__elt_jsx)(At,{["box"]:(g.logo),children:(0,__elt_jsx)("stack",{["style"]:(sizeOf(g.logo)),children:[(0,__elt_jsx)("icon",{["outline"]:(titleSymbols.brand_badge),["style"]:({...sizeOf(g.logo),color:c.accent}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:89,columnNumber:7}),(0,__elt_jsx)("icon",{["outline"]:(titleSymbols.brand_mark),["style"]:({...sizeOf(g.logo),color:c.paper}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:90,columnNumber:7}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:88,columnNumber:41})},void 0,false,{fileName:"titlebar.jsx",lineNumber:88,columnNumber:24})),(0,__elt_jsx)(Text,{["box"]:(g.brand),["color"]:(c.ink),["style"]:(headline),children:"Elate Viewer"},void 0,false,{fileName:"titlebar.jsx",lineNumber:92,columnNumber:5}),(0,__elt_jsx)(Text,{["box"]:(g.dash),children:"—"},void 0,false,{fileName:"titlebar.jsx",lineNumber:93,columnNumber:5}),(0,__elt_jsx)(Text,{["box"]:(g.name),children:(g.visibleName)},void 0,false,{fileName:"titlebar.jsx",lineNumber:93,columnNumber:32}),(plate(g.fileDivider,c.line)),(0,__elt_jsx)(WindowButton,{["name"]:"open",["box"]:(g.open),["outline"]:(titleSymbols.folder_open),["active"]:(active),["action"]:(command),},void 0,false,{fileName:"titlebar.jsx",lineNumber:95,columnNumber:5}),(0,__elt_jsx)(WindowButton,{["name"]:"reload",["box"]:(g.reload),["outline"]:(titleSymbols.refresh),["active"]:(active),["action"]:(command),},void 0,false,{fileName:"titlebar.jsx",lineNumber:96,columnNumber:5}),(inside(g.drag) && (0,__elt_jsx)(At,{["box"]:(g.drag),children:(0,__elt_jsx)("view",{["uiTag"]:"title-drag",["style"]:(sizeOf(g.drag)),},void 0,false,{fileName:"titlebar.jsx",lineNumber:97,columnNumber:41})},void 0,false,{fileName:"titlebar.jsx",lineNumber:97,columnNumber:24})),(inside(control) && (0,__elt_jsx)(At,{["box"]:(control),children:(0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:"title-dpi",["onClick"]:(show),["onKeyDown"]:(e=>{
+        if(menu!==null)return navigate(e.key);
+        if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End')return show();
+        return false;
+      }),["style"]:({...fill(control,c.chrome,4,1),borderColor:dpiFocus?c.accent:c.line}),children:('')},void 0,false,{fileName:"titlebar.jsx",lineNumber:98,columnNumber:43})},void 0,false,{fileName:"titlebar.jsx",lineNumber:98,columnNumber:25})),(dpiPrefix && (0,__elt_jsx)(Text,{["box"]:({x:control.x+9,y:control.y,w:m.dpi,h:control.h}),children:"DPI"},void 0,false,{fileName:"titlebar.jsx",lineNumber:104,columnNumber:19})),(control && (0,__elt_jsx)(Text,{["color"]:(c.ink),["box"]:({x:valueX,y:control.y,w:Math.max(0,control.x+control.w-(g.compact?2:18)-valueX),h:control.h}),children:(g.compact?dpiShort[m.dpiIndex]:dpiLabels[m.dpiIndex])},void 0,false,{fileName:"titlebar.jsx",lineNumber:105,columnNumber:17})),(control && !g.compact && (0,__elt_jsx)(At,{["box"]:({x:control.x+control.w-33,y:14,w:16,h:16}),children:(0,__elt_jsx)("icon",{["outline"]:(titleSymbols.select_arrow),["style"]:({width:16,height:16,color:'#6b7280'}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:108,columnNumber:7})},void 0,false,{fileName:"titlebar.jsx",lineNumber:107,columnNumber:31})),(g.compact ? inside(g.group) && (0,__elt_jsx)(At,{["box"]:(g.group),children:(0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:"preset-cycle",["style"]:({...fill(g.group,c.paper,4,1),
+      ...presetStyle(m.widthIndex),textAlign:'center',color:c.ink}),["onClick"]:(()=>preset((m.widthIndex+1)%widths.length)),children:(widths[m.widthIndex])},void 0,false,{fileName:"titlebar.jsx",lineNumber:109,columnNumber:55})},void 0,false,{fileName:"titlebar.jsx",lineNumber:109,columnNumber:37})
+      : (0,__elt_jsx)(__elt_jsx_fragment,{children:[(plate(g.group,c.chrome,4,1)),(g.presets.map((b,i)=>(0,__elt_jsx)(At,{["key"]:(i),["box"]:(b),children:(0,__elt_jsx)("button",{["flat"]:true,["uiTag"]:('preset-'+i),["style"]:({...fill(b,i===m.widthIndex?c.paper:'transparent',2,i===m.widthIndex?1:0),...presetStyle(i),textAlign:'center',
+          color:i===m.widthIndex||active==='preset-'+i?c.ink:c.muted}),["onClick"]:(()=>preset(i)),children:(widths[i])},void 0,false,{fileName:"titlebar.jsx",lineNumber:111,columnNumber:82})},void 0,false,{fileName:"titlebar.jsx",lineNumber:111,columnNumber:62}))),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:111,columnNumber:9})),(plate(g.divider,c.line)),(0,__elt_jsx)(WindowButton,{["name"]:"minimize",["box"]:(g.windows[0]),["outline"]:(titleSymbols.remove),["active"]:(active),["disabled"]:(!m.minimize),["action"]:(command),},void 0,false,{fileName:"titlebar.jsx",lineNumber:115,columnNumber:5}),(0,__elt_jsx)(WindowButton,{["name"]:"maximize",["box"]:(g.windows[1]),["outline"]:(m.maximized?titleSymbols.filter_none:titleSymbols.crop_square),["size"]:(14),["active"]:(active),["disabled"]:(!m.maximize),["action"]:(command),},void 0,false,{fileName:"titlebar.jsx",lineNumber:116,columnNumber:5}),(0,__elt_jsx)(WindowButton,{["name"]:"close",["box"]:(g.windows[2]),["outline"]:(titleSymbols.close),["active"]:(active),["danger"]:true,["action"]:(command),},void 0,false,{fileName:"titlebar.jsx",lineNumber:118,columnNumber:5}),(menu!==null && g.menu && (0,__elt_jsx)(At,{["box"]:(g.menu),children:(0,__elt_jsx)("stack",{["uiTag"]:"title-menu",["style"]:(sizeOf(g.menu)),children:[(0,__elt_jsx)("view",{["style"]:(fill(g.menu,c.paper,0,1)),},void 0,false,{fileName:"titlebar.jsx",lineNumber:120,columnNumber:7}),(0,__elt_jsx)("row",{["style"]:(sizeOf(g.menu)),children:[(0,__elt_jsx)("view",{["style"]:({width:1,height:1}),},void 0,false,{fileName:"titlebar.jsx",lineNumber:121,columnNumber:35}),(0,__elt_jsx)("column",{["style"]:({width:g.menu.w-2,height:g.menu.h}),children:(dpiLabels.map((name,i)=>(0,__elt_jsx)("button",{["key"]:(name),["flat"]:true,["uiTag"]:('dpi-'+i),["style"]:({height:24,...code,color:c.ink,
+          backgroundColor:menu===i?c.choice:'transparent'}),["onClick"]:(()=>pick(i)),children:(' '+name)},void 0,false,{fileName:"titlebar.jsx",lineNumber:122,columnNumber:34})))},void 0,false,{fileName:"titlebar.jsx",lineNumber:121,columnNumber:69}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:121,columnNumber:7}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:119,columnNumber:48})},void 0,false,{fileName:"titlebar.jsx",lineNumber:119,columnNumber:31})),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:86,columnNumber:10});
+}
+
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+yield;
+;;
+(0,__elt_jsx_register)("workbench.jsx","import {render} from 'elate/react';\u000aimport {Titlebar} from './titlebar.jsx';\u000aimport {Elements} from './elements.jsx';\u000aimport {Inspector} from './inspector.jsx';\u000a\u000a// Each root has its own input focus and retained scene. The inspected application has no channel.\u000aconst channel=globalThis.__eltMessages;\u000aconst components={titlebar:Titlebar,elements:Elements,styles:Inspector};\u000aconst action=(name,value='')=>{\u000a  if(typeof name==='string'&&/^[a-zA-Z][\\w-]{0,40}$/.test(name))channel.post(name+'\\n'+String(value));\u000a};\u000alet listener;\u000aconst listen=fn=>{listener=fn;return ()=>{if(listener===fn)listener=undefined;};};\u000achannel.listen(message=>{\u000a  if(message.startsWith('event:'))return typeof listener==='function' && listener(...JSON.parse(message.slice(6)))===true;\u000a  if(!message.startsWith('model:'))return false;\u000a  const [name,model]=JSON.parse(message.slice(6));\u000a  const Component=components[name];\u000a  if(!Component||!model||typeof model!=='object')return false;\u000a  render(<Component model={model} action={action} listen={listen}/>);\u000a  return true;\u000a});\u000a");
+;
+;
+;
+;
+
+// Each root has its own input focus and retained scene. The inspected application has no channel.
+const channel=globalThis.__eltMessages;
+const components={titlebar:Titlebar,elements:Elements,styles:Inspector};
+const action=(name,value='')=>{
+  if(typeof name==='string'&&/^[a-zA-Z][\w-]{0,40}$/.test(name))channel.post(name+'\n'+String(value));
+};
+let listener;
+const listen=fn=>{listener=fn;return ()=>{if(listener===fn)listener=undefined;};};
+channel.listen(message=>{
+  if(message.startsWith('event:'))return typeof listener==='function' && listener(...JSON.parse(message.slice(6)))===true;
+  if(!message.startsWith('model:'))return false;
+  const [name,model]=JSON.parse(message.slice(6));
+  const Component=components[name];
+  if(!Component||!model||typeof model!=='object')return false;
+  (0,render)((0,__elt_jsx)(Component,{["model"]:(model),["action"]:(action),["listen"]:(listen),},void 0,false,{fileName:"workbench.jsx",lineNumber:20,columnNumber:10}));
+  return true;
+});
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Fragment",()=>Fragment);
+__eltelem_bind("jsxDEV",()=>jsxDEV);
+yield;
+// The Elate compiler supplies this JSX factory. Production React and the
+// reconciler remain production builds; the compiler supplies a location for each JSX call.
+;
+;
+;
+function jsxDEV(type, props, key, multiple, location) {
+  return (0,linkSource)((multiple ? jsxs : jsx)(type, props, key), location);
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("linkSource",()=>linkSource);
+__eltelem_bind("registerSource",()=>registerSource);
+__eltelem_bind("sourceOf",()=>sourceOf);
+yield;
+// Construction-site provenance is out of band: JSX props/user components are never mutated.
+// React's pinned reconciler usually preserves the element props object on the committed Fiber.
+// If a transform/clone does not preserve it we deliberately report no location.
+const enabled = typeof globalThis.__elateInspector?.source === 'function';
+const locations = enabled ? new WeakMap() : null;
+const documents = enabled ? new Map() : null;
+function registerSource(path, text) {
+  if (documents && !documents.has(path)) documents.set(path, globalThis.__elateInspector.source(path, text));
+}
+function linkSource(element, location) {
+  if (locations && location && documents.get(location.fileName) > 0)
+    locations.set(element.props, [documents.get(location.fileName), location.lineNumber, location.columnNumber]);
+  return element;
+}
+function sourceOf(props) { return locations?.get(props); }
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("authoredStyles",()=>authoredStyles);
+__eltelem_bind("inspectorStyles",()=>inspectorStyles);
+yield;
+// Style source records and temporary masks are scoped to a mounted host node. No source is rewritten.
+// The same authored var() is re-resolved on theme changes; changed JSX values invalidate their old masks.
+;
+
+const masks = new WeakMap(), overrides=new WeakMap();
+function authoredStyles(kind, props, sheet, theme) {
+  const rows = [...sheet.declarations(props.className, theme)];
+  const inline = (property, value, attr) => {
+    if (value === undefined || value === null) return;
+    rows.push({key:(attr?'prop/':'inline/')+property, kind:attr?'attribute':'inline',
+      origin:attr?'JSX property':'JSX style',property,raw:String(value),value});
+  };
+  for(const [name,value] of Object.entries(props.style ?? {})) inline(name,value,false);
+  const container = kind === 'column' || kind === 'row' || kind === 'grid';
+  if(container) {
+    inline('padding',props.padding,true); inline('gap',props.gap,true);
+    if(kind === 'grid') inline('columns',props.columns,true);
+  }
+  return rows;
+}
+function inspectorStyles(handle, rows, publish, refresh) {
+  const state = masks.get(handle) ?? new Map();
+  const signature = row => JSON.stringify([row.property,row.origin,row.file,row.raw]);
+  const live = new Map(rows.map(row => [row.key,row]));
+  const authored = [...rows];
+  const groupSignature = name => JSON.stringify(authored.filter(row => (0,edgeProperty)(row.property)?.[0]===name)
+    .map(row => [row.key,signature(row)]));
+  const edited=overrides.get(handle)??new Map();
+  for(const [key,entry] of edited){
+    const base=entry.from===undefined?undefined:live.get(entry.from);
+    const current=entry.from===undefined?groupSignature(entry.property):base&&signature(base);
+    if(current!==entry.signature){edited.delete(key);continue;}
+    const row={...base,key,property:entry.property,kind:'spacingOverride',origin:'Inspector overrides',
+      raw:String(entry.value),value:entry.value};
+    live.set(key,row);rows.push(row);
+  }
+  for (const [key,mask] of state) {
+    const row=live.get(key);
+    if(!row || signature(row)!==mask.signature) state.delete(key);
+  }
+  const winner=new Map(), values=(0,resolveDeclarations)(rows,state,winner);
+  const trace=rows.map(row=>{
+    const edge=(0,edgeProperty)(row.property);
+    const keys=!edge?[row.property]:edge[1]===-1?[0,1,2,3].map(i=>edge[0]+i):[edge[0]+edge[1]];
+    const active=keys.filter(k=>winner.get(k)===row.key).length;
+    return {...row,...(edge?{group:edge[0],side:edge[1]}:{}),
+      state:state.get(row.key)?.mode??(active===keys.length?'active':active?'partial':'overridden')};
+  });
+  // Report only data. Native passes even malicious metadata as an escaped string to the tools UI.
+  publish(handle, JSON.stringify(trace), command => {
+    function override(key,entry){
+      // Both forms are Inspector declarations. An edit takes the latest position,
+      // but toggling it off must still reveal the previous declaration.
+      edited.delete(key);edited.set(key,entry);state.delete(key);
+    }
+    if(command==='reset'){
+      if(!state.size&&!edited.size)return false;state.clear();edited.clear();
+    } else if(command.startsWith('spacing:')){
+      const split=command.indexOf('\n',8);
+      if(split<0)return false;
+      const property=command.slice(8,split);
+      if(property!=='padding' && property!=='margin')return false;
+      let value;
+      try{value=(0,normalizeSpacing)(command.slice(split+1));}catch{return false;}
+      override('spacing/'+property,{property,signature:groupSignature(property),value});
+    } else if(command.startsWith('edge:')){
+      const split=command.indexOf('\n',5);
+      if(split<0)return false;
+      const key=command.slice(5,split), row=live.get(key), raw=command.slice(split+1).trim();
+      if(!row || !((0,edgeProperty)(row.property)?.[1]>=0) || !/^\d+(?:px|dp)?$/.test(raw))return false;
+      const value=Number.parseInt(raw,10);if(value>32767)return false;
+      const from=edited.get(key)?.from??key;
+      override('edge/'+row.property,{property:row.property,from,signature:signature(live.get(from)),value});
+    } else {
+      const separator=command.indexOf(':');
+      if(separator<0)return false;
+      const op=command.slice(0,separator), key=command.slice(separator+1), row=live.get(key);
+      if(!row || (op!=='toggle' && op!=='delete'))return false;
+      if(op==='delete'&&edited.has(key)) {edited.delete(key);state.delete(key);}
+      else if(op==='toggle' && state.has(key)) state.delete(key);
+      else state.set(key,{mode:op==='delete'?'deleted':'disabled',signature:signature(row)});
+    }
+    masks.set(handle,state);overrides.set(handle,edited);refresh();return true;
+  });
+  return values;
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Window",()=>Window);
+__eltelem_bind("registerStyleSource",()=>registerStyleSource);
+__eltelem_bind("render",()=>render);
+__eltelem_bind("setStyleSheet",()=>setStyleSheet);
+__eltelem_bind("setTheme",()=>setTheme);
+yield;
+;
+;
+;
+;
+;
+;
+
+const host = globalThis.__elateReactHost;
+const noop = () => {};
+const no = () => false;
+const context = {};
+let priority = NoEventPriority;
+let handlerUpdates = [];
+
+function label(kind, props) {
+  const value = props.children ?? props.text ?? '';
+  if (typeof value !== 'string' && typeof value !== 'number')
+    throw new TypeError(`Elate ${kind} accepts only a text label`);
+  return String(value);
+}
+
+let sheet = (0,parseStyleSheet)('');
+let activeTheme = '';
+let themeQueued = false;
+let removedStyledNodes = false;
+const styledNodes = new Map();
+
+const inspectStyles = globalThis.__elateInspector?.cascade;
+function applyStyle(handle, kind, props, themeRefresh = false) {
+  const inspected = inspectStyles && host.isAttached(handle);
+  const layoutNode = kind === 'column' || kind === 'row' || kind === 'grid';
+  // The Viewer shell itself mainly uses inline numeric styles. Avoid making
+  // Inspector source records for ordinary, uninspected native components.
+  let resolved;
+  if (!inspected && !props.className && !Object.keys(props.style??{}).some(k=>/^(?:margin|padding)(?:Left|Right|Top|Bottom)$/.test(k))) {
+    resolved={...props.style};
+    if(layoutNode) {
+      for(const name of kind==='grid'?['padding','gap','columns']:['padding','gap'])
+        if(props[name]!=null) resolved[name]=props[name];
+    }
+    for(const name of Object.keys(resolved)) if(resolved[name]==null) delete resolved[name];
+  } else {
+    const rows=(0,authoredStyles)(kind,props,sheet,activeTheme);
+    resolved=inspected ? (0,inspectorStyles)(handle, rows, inspectStyles, () => applyStyle(handle, kind, props, true)) : (0,resolveDeclarations)(rows);
+  }
+  const { gap, columns, ...style } = resolved;
+  if (layoutNode) {
+    const authored={padding:style.padding,gap};
+    const layout={padding:style.padding??0,gap:gap??0};
+    delete style.padding;
+    if (kind === 'grid') {
+      authored.columns = columns;
+      layout.columns = authored.columns ?? 2;
+    }
+    host.setProps(handle, layout, themeRefresh, authored);
+  }
+  host.style(handle, style, themeRefresh);
+}
+
+function scheduleThemeUpdate() {
+  if (themeQueued) return;
+  themeQueued = true;
+  Promise.resolve().then(() => {
+    themeQueued = false;
+    host.beginCommit();
+    try {
+      for (const [handle, [kind, props]] of styledNodes)
+        if (host.isAttached(handle)) applyStyle(handle, kind, props, true);
+        else styledNodes.delete(handle);
+    } finally {
+      host.endCommit();
+    }
+  }).catch(report);
+}
+
+const sources = new Map();
+function registerStyleSource(source, file) {
+  if (typeof source !== 'string' || typeof file !== 'string') throw new TypeError('Expected CSS text and filename');
+  sources.set(source, file);
+  return source;
+}
+function setStyleSheet(source, filename = sources.get(source) ?? '') {
+  sheet = (0,parseStyleSheet)(source, filename);
+  scheduleThemeUpdate();
+}
+
+function setTheme(name) {
+  if (typeof name !== 'string') throw new TypeError('theme name must be a string');
+  if (name === activeTheme) return;
+  activeTheme = name;
+  scheduleThemeUpdate();
+}
+
+function trackStyle(handle, kind, props) {
+  if (props.className) styledNodes.set(handle, [kind, props]);
+  else styledNodes.delete(handle);
+}
+
+function removeChild(parent, child) {
+  host.remove(parent, child);
+  removedStyledNodes = true;
+}
+
+function apply(handle, kind, props) {
+  globalThis.__eltMessages?.mark?.(handle, props.uiTag ?? '');
+  if (kind === 'text' || kind === 'button') host.text(handle, label(kind, props));
+  applyStyle(handle, kind, props);
+  if (kind === 'view' || kind === 'column')
+    host.setProps(handle, { focusable: props.focusable ?? false }, false, { focusable: props.focusable });
+  if (kind === 'button') host.setProps(handle, { flat: props.flat ?? false });
+  if (kind === 'slider') {
+    host.setProps(handle, { trackOnly: props.trackOnly ?? false });
+    host.sliderValue(handle, props.value);
+  }
+  if (kind === 'gradientField') host.setProps(handle, { stops: props.stops ?? '#000000', bottomColor: props.bottomColor ?? 'transparent', checkerSize: props.checkerSize ?? 0, axes: props.axes ?? 0, x: props.x ?? 0, y: props.y ?? 0 });
+  if (kind === 'icon' || kind === 'iconButton') host.setProps(handle, { strokes: props.strokes ?? '', outline: props.outline ?? '' });
+  host.enabled(handle, !props.disabled);
+}
+
+const keyBindings = new WeakSet();
+function bindHandler(handle, kind, props) {
+  if (typeof props.onKeyDown === 'function') {
+    host.onKeyDown(handle, event => renderer.discreteUpdates(() => props.onKeyDown(event)) === true);
+    keyBindings.add(handle);
+  } else if (keyBindings.delete(handle)) {
+    host.onKeyDown(handle, undefined);
+  }
+  if (kind === 'button' || kind === 'iconButton')
+    host.onClick(handle, typeof props.onClick === 'function'
+      ? () => renderer.discreteUpdates(props.onClick)
+      : undefined);
+  if (kind === 'slider' || kind === 'gradientField')
+    host.onChange(handle, typeof props.onChange === 'function'
+      ? value => renderer.discreteUpdates(() => props.onChange(value))
+      : undefined);
+}
+
+const report = error => {
+  const message = String(error);
+  host.reportError(error?.stack ? `${message}
+${error.stack}` : message);
+};
+
+const renderer = (0,Reconciler)({
+  rendererPackageName: 'elate',
+  rendererVersion: '0.1.0',
+  isPrimaryRenderer: true,
+  supportsMutation: true,
+  supportsPersistence: false,
+  supportsHydration: false,
+  getRootHostContext: () => context,
+  getChildHostContext: () => context,
+  getPublicInstance: handle => handle,
+  prepareForCommit: host.beginCommit,
+  resetAfterCommit() {
+    const updates = handlerUpdates;
+    handlerUpdates = [];
+    try {
+      for (const [handle, kind, props] of updates) bindHandler(handle, kind, props);
+      if (removedStyledNodes) {
+        removedStyledNodes = false;
+        for (const handle of styledNodes.keys())
+          if (!host.isAttached(handle)) styledNodes.delete(handle);
+      }
+    } finally {
+      host.endCommit();
+    }
+  },
+  shouldSetTextContent: kind => kind === 'text' || kind === 'button',
+  createInstance(kind, props) {
+    const handle = host.create(kind);
+    apply(handle, kind, props);
+    return handle;
+  },
+  createTextInstance(text) {
+    const handle = host.create('text');
+    host.text(handle, text);
+    return handle;
+  },
+  appendInitialChild: host.move,
+  appendChild: host.move,
+  appendChildToContainer: host.move,
+  insertBefore: host.move,
+  insertInContainerBefore: host.move,
+  removeChild,
+  removeChildFromContainer: removeChild,
+  // The host starts empty and persists across React mount/unmount.
+  clearContainer: no,
+  detachDeletedInstance: handle => styledNodes.delete(handle),
+  finalizeInitialChildren: (handle, kind, props) => Boolean(inspectStyles) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.className || props.onKeyDown),
+  commitMount(handle, kind, props) {
+    if (inspectStyles) applyStyle(handle, kind, props);
+    trackStyle(handle, kind, props);
+    bindHandler(handle, kind, props);
+  },
+  commitUpdate(handle, kind, previous, next) {
+    apply(handle, kind, next);
+    trackStyle(handle, kind, next);
+    if (kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || previous.onKeyDown || next.onKeyDown) handlerUpdates.push([handle, kind, next]);
+  },
+  commitTextUpdate(handle, previous, next) { host.text(handle, next); },
+  resetTextContent: handle => host.text(handle, ''),
+  scheduleTimeout: setTimeout,
+  cancelTimeout: clearTimeout,
+  noTimeout: -1,
+  supportsMicrotasks: true,
+  scheduleMicrotask: fn => { Promise.resolve().then(fn).catch(report); },
+  setCurrentUpdatePriority: next => { priority = next; },
+  getCurrentUpdatePriority: () => priority,
+  resolveUpdatePriority: () => priority || DefaultEventPriority,
+  shouldAttemptEagerTransition: no,
+  trackSchedulerEvent: noop,
+  resolveEventType: () => null,
+  resolveEventTimeStamp: () => performance.now(),
+  maySuspendCommit: no,
+  maySuspendCommitOnUpdate: no,
+  maySuspendCommitInSyncRender: no,
+  NotPendingTransition: null,
+  HostTransitionContext: { _currentValue: null, _currentValue2: null },
+});
+
+// The Viewer is the only host that installs this capability. Keep Fiber access
+// here, next to the pinned react-reconciler; the native inspector receives a flat snapshot.
+if (globalThis.__elateInspector && !globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__) {
+  const inspect = globalThis.__elateInspector;
+  const ids = new WeakMap();
+  let nextId = 0;
+  function identify(fiber) {
+    let id = ids.get(fiber) ?? ids.get(fiber.alternate);
+    if (id === undefined) id = ++nextId;
+    ids.set(fiber, id);
+    return id;
+  }
+  function nameOf(type) {
+    for (let n = 0; type && n < 4; ++n, type = type.type ?? type.render) {
+      if (typeof type === 'string') return type;
+      if (typeof type.displayName === 'string' && type.displayName) return type.displayName;
+      if (typeof type.name === 'string' && type.name) return type.name;
+    }
+  }
+  function previewProps(props) {
+    if (!props || typeof props !== 'object') return undefined;
+    const result = Object.create(null);
+    let count = 0;
+    for (const key of Object.keys(props)) {
+      if (key === 'children' || key === 'strokes' || key === 'outline' || key.length > 128) continue;
+      const value = Object.getOwnPropertyDescriptor(props, key)?.value;
+      if (value === undefined) continue;
+      if (value === null || typeof value === 'boolean' || typeof value === 'number')
+        result[key] = String(value);
+      else if (typeof value === 'string')
+        result[key] = JSON.stringify(value.slice(0, 128));
+      else
+        result[key] = typeof value === 'function' ? '[function]' : '[object]';
+      if (++count === 12) break;
+    }
+    return result;
+  }
+  globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__ = {
+    supportsFiber: true,
+    inject: () => 1,
+    onCommitFiberRoot(_renderer, root) {
+      inspect.begin();
+      const pending = root.current.child ? [[root.current.child, 0]] : [];
+      let count = 0;
+      while (pending.length && count < 4096) {
+        const [fiber, parent] = pending.pop();
+        // HostComponent and HostText in react-reconciler 0.33 (React 19.2).
+        const native = fiber.tag === 5 || fiber.tag === 6;
+        const name = nameOf(fiber.elementType) ?? nameOf(fiber.type)
+          ?? (fiber.tag === 6 ? '#text' : fiber.tag === 7 ? 'Fragment' : undefined);
+        let id = parent;
+        if (name) {
+          id = identify(fiber);
+          inspect.row(id, parent, name.slice(0, 256), native ? fiber.stateNode : undefined,
+                      previewProps(fiber.memoizedProps), ...((0,sourceOf)(fiber.memoizedProps) ?? []));
+          ++count;
+        }
+        if (fiber.sibling) pending.push([fiber.sibling, parent]);
+        if (fiber.child) pending.push([fiber.child, id]);
+      }
+      inspect.end();
+    },
+  };
+  renderer.injectIntoDevTools();
+}
+
+const container = renderer.createContainer(host.root, ConcurrentRoot, null, false, null, '',
+                                           report, report, report, noop);
+function render(element) { renderer.updateContainer(element, container, null, null); }
+
+// One top-level native window per host in V1. Apply options only after the render commits.
+function Window({ title = 'Elate', decorations = 'custom', width, height, children }) {
+  (0,useLayoutEffect)(() => {
+    elt.window.configure(title, decorations, width, height);
+  }, [title, decorations, width, height]);
+  return children;
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("edgeProperty",()=>edgeProperty);
+__eltelem_bind("normalizeSpacing",()=>normalizeSpacing);
+__eltelem_bind("parseStyleSheet",()=>parseStyleSheet);
+__eltelem_bind("resolveDeclarations",()=>resolveDeclarations);
+yield;
+// Production CSS subset for the native renderer. No browser DOM is involved.
+const properties = {
+  width: ['width', 'dp'], height: ['height', 'dp'], 'flex-grow': ['grow', 'integer'],
+  padding: ['padding', 'spacing'], margin: ['margin', 'spacing'], gap: ['gap', 'dp'], 'grid-template-columns': ['columns', 'tracks'],
+  'background-color': ['backgroundColor', 'color'], color: ['color', 'color'],
+  'border-color': ['borderColor', 'color'], 'border-width': ['borderWidth', 'dp'],
+  'box-sizing': ['boxSizing', 'box'],
+  'border-radius': ['borderRadius', 'dp'], 'font-size': ['fontSize', 'dp'],
+  'font-family': ['fontFamily', 'family'], 'font-weight': ['fontWeight', 'weight'], 'text-align': ['textAlign', 'align'],
+  '-elate-hover-border-color': ['hoverBorderColor', 'color'],
+};
+const edgeNames=['Top','Right','Bottom','Left'];
+for (const group of ['padding','margin'])
+  for (const side of edgeNames) properties[group+'-'+side.toLowerCase()] = [group+side,'dp'];
+
+function spacingSides(value) {
+  if (typeof value!=='string' && typeof value!=='number') throw new TypeError('Expected 1–4 nonnegative integer edge lengths');
+  const tokens=String(value).trim().split(/\s+/);
+  if(tokens.length>4) throw new TypeError('Expected at most four edge lengths');
+  const nums=tokens.map(token=>{
+    const m=/^(\d+)(?:px|dp)?$/.exec(token);
+    if(!m || Number(m[1])>32767) throw new TypeError('Invalid edge length: '+token);
+    return Number(m[1]);
+  });
+  const [t,r=t,b=t,l=r]=nums;
+  return [t,r,b,l];
+}
+function compact(v){return v.every(x=>x===v[0]) ? v[0] : v.join(' ');}
+function normalizeSpacing(value){return compact(spacingSides(value));}
+function edgeProperty(name){
+  const match=/^(padding|margin)(Top|Right|Bottom|Left)?$/.exec(name);
+  return match && [match[1],edgeNames.indexOf(match[2])];
+}
+
+// Expand each authored declaration at its position in the cascade. Shorthands
+// remain a single inspectable/toggleable source even when one side is shadowed.
+function resolveDeclarations(rows, masked, winners) {
+  const values={}, spaces={};
+  for(const row of rows) {
+    if(masked?.has(row.key)) continue;
+    const {property,value}=row, edge=edgeProperty(property);
+    if(!edge){values[property]=value; winners?.set(property,row.key); continue;}
+    const [group,index]=edge, sides=spacingSides(value);
+    const target=spaces[group]??=[0,0,0,0];
+    for(let i=0;i<4;i++) if(index===-1 || index===i){
+      target[i]=index===-1?sides[i]:sides[0];
+      winners?.set(group+i,row.key);
+    }
+    if(index>=0 && String(value).trim().split(/\s+/).length!==1) throw new TypeError('Longhand needs one length');
+  }
+  for(const [name,v] of Object.entries(spaces)) values[name]=compact(v);
+  return values;
+}
+const variable = /^--[a-zA-Z_][\w-]*$/;
+const classSelector = /^\.[a-zA-Z_][\w-]*$/;
+const themeSelector = /^\[data-theme\s*=\s*["']([\w-]+)["']\]$/;
+const varRef = /^var\(\s*(--[\w-]+)(?:\s*,\s*([^()]*))?\s*\)$/;
+
+function valueOf(name, value) {
+  const [alias, type] = properties[name];
+  if (type === 'spacing') {
+    return [alias,normalizeSpacing(value)];
+  } else if (type === 'color') {
+    if (value === 'transparent' || /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return [alias, value];
+  } else if (type === 'box') {
+    if (value === 'border-box' || value === '-elate-overlay') return [alias, value];
+  } else if (type === 'weight') {
+    if (value === 'bold') return [alias, 700];
+    if (value === 'normal') return [alias, 400];
+    if (/^[4567]00$/.test(value)) return [alias, Number(value)];
+  } else if (type === 'family') {
+    const match = /^(["'])(.*)\1$/.exec(value);
+    const family = match ? match[2] : value;
+    if (['system-ui', 'Space Mono', 'Space Grotesk', 'Ubuntu'].includes(family)) return [alias, family];
+  } else if (type === 'align') {
+    if (['left', 'center', 'right'].includes(value)) return [alias, value];
+  } else if (type === 'tracks') {
+    const match = /^repeat\(\s*(\d+)\s*,\s*1fr\s*\)$/.exec(value);
+    if (match && Number(match[1]) >= 1 && Number(match[1]) <= 256) return [alias, Number(match[1])];
+  } else {
+    const match = (type === 'dp' ? /^(\d+)(?:px|dp)?$/ : /^(\d+)$/).exec(value);
+    if (match) {
+      const n = Number(match[1]);
+      if (n <= (['grow','borderWidth','borderRadius','fontSize'].includes(alias) ? 256 : 32767))
+        return [alias, n];
+    }
+  }
+  throw new TypeError(`Invalid Elate CSS declaration: ${name}: ${value}`);
+}
+
+function declarations(text, isVariables) {
+  const result = [];
+  for (const item of text.split(';')) {
+    if (!item.trim()) continue;
+    const separator = item.indexOf(':');
+    if (separator < 0) throw new SyntaxError(`Invalid Elate CSS declaration: ${item.trim()}`);
+    const name = item.slice(0, separator).trim(), value = item.slice(separator + 1).trim();
+    if (isVariables ? !variable.test(name) : !Object.hasOwn(properties, name))
+      throw new SyntaxError(`Unsupported Elate CSS property: ${name}`);
+    if (!value) throw new SyntaxError(`Empty Elate CSS property: ${name}`);
+    result.push([name, value]);
+  }
+  return result;
+}
+
+function resolveVariable(value, variables, visiting = new Set()) {
+  const match = varRef.exec(value);
+  if (!match) {
+    if (value.startsWith('var(')) throw new SyntaxError(`Unsupported Elate CSS variable: ${value}`);
+    return value;
+  }
+  const name = match[1];
+  if (visiting.has(name)) throw new SyntaxError(`Cyclic Elate CSS variable: ${name}`);
+  const raw = variables.get(name) ?? match[2];
+  if (!raw?.trim()) throw new SyntaxError(`Undefined Elate CSS variable: ${name}`);
+  visiting.add(name);
+  return resolveVariable(raw.trim(), variables, visiting);
+}
+
+// Allow theme variables as a whole shorthand or as individual lengths. Do not
+// flatten parentheses indiscriminately: "var(--p)3" is not two CSS lengths.
+function spacingVariables(value, variables) {
+  if (!value.includes('var(')) return value;
+  const result=[], visiting=new Set();
+  function append(text){
+    let rest=text.trim();
+    while (rest) {
+      const match=/^(var\([^()]*\)|[^()\s]+)(?=\s|$)/.exec(rest);
+      if (!match) throw new SyntaxError('Invalid spacing variable: '+rest);
+      const token=match[1], ref=varRef.exec(token);
+      if (ref) {
+        const name=ref[1], raw=variables.get(name)??ref[2];
+        if (!raw?.trim() || visiting.has(name) || visiting.size>=64) throw new SyntaxError('Undefined, cyclic or excessively nested spacing variable: '+name);
+        visiting.add(name);
+        append(raw);
+        visiting.delete(name);
+      } else {
+        if(result.length>=4) throw new TypeError('Expected at most four edge lengths');
+        result.push(token);
+      }
+      rest=rest.slice(token.length).trimStart();
+    }
+  }
+  append(value);
+  return result.join(' ');
+}
+
+function parseStyleSheet(source, filename = '') {
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  // Keep offsets intact so a rule location still names the original source line.
+  const clean = source.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, ' '));
+  const root = new Map(), themes = new Map(), rules = [];
+  const blocks = /([^{}]+)\{([^{}]*)\}/g;
+  let consumed = 0, previousOffset = 0, sourceLine = 1;
+  for (const match of clean.matchAll(blocks)) {
+    if (clean.slice(consumed, match.index).trim()) throw new SyntaxError('Malformed Elate CSS');
+    consumed = match.index + match[0].length;
+    const selectors = match[1].split(',').map(x => x.trim());
+    if (selectors.every(x => x === ':root' || themeSelector.test(x))) {
+      const decl = declarations(match[2], true);
+      for (const item of selectors) {
+        const name = themeSelector.exec(item)?.[1];
+        const destination = name ? (themes.get(name) ?? new Map()) : root;
+        for (const [key, value] of decl) destination.set(key, value);
+        if (name) themes.set(name, destination);
+      }
+    } else if (selectors.every(x => classSelector.test(x))) {
+      const start = match.index + match[1].search(/\S/);
+      for (; previousOffset < start; ++previousOffset) if (clean.charCodeAt(previousOffset) === 10) ++sourceLine;
+      const line = sourceLine;
+      rules.push([selectors.map(x => x.slice(1)), declarations(match[2], false), line]);
+    } else throw new SyntaxError(`Unsupported Elate CSS selector: ${match[1].trim()}`);
+  }
+  if (clean.slice(consumed).trim()) throw new SyntaxError('Malformed Elate CSS');
+  const compiled = new Map();
+  for (const name of new Set(['', ...themes.keys()])) {
+    const values = new Map([...root, ...(themes.get(name) ?? [])]);
+    compiled.set(name, rules.map(([classes, raw, line], rule) => [
+      classes, raw.map(([key, rawValue], declaration) => {
+        const [property, value] = valueOf(key, properties[key][1]==='spacing'?spacingVariables(rawValue,values):resolveVariable(rawValue, values));
+        return {key: 'css/' + rule + '/' + declaration, property, value, raw: rawValue, css: key,
+          kind: 'rule', origin: classes.map(x => '.' + x).join(', '), file: filename, line};
+      })]));
+  }
+  function matched(className, theme) {
+    if (className == null || className === '') return [];
+    if (typeof className !== 'string') throw new TypeError('className must be a string');
+    const words = new Set(className.trim().split(/\s+/));
+    return (compiled.get(theme) ?? compiled.get('')).filter(([classes]) => classes.some(x => words.has(x)));
+  }
+  return {
+    declarations(className, theme) { return matched(className, theme).flatMap(([, group]) => group); },
+    resolve(className, theme) {
+      return resolveDeclarations(matched(className,theme).flatMap(([, group]) => group));
+    },
+  };
+}
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Fragment",()=>Fragment);
+__eltelem_bind("default",()=>__eltelem_default);
+__eltelem_bind("jsx",()=>jsx);
+__eltelem_bind("jsxs",()=>jsxs);
+yield;
+/*
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+;
+const __module={exports:{}};
+(function(module,exports,require){
+/**
  * @license React
  * react-jsx-runtime.production.js
  *
@@ -49,12 +1338,12773 @@ No matching component was found for:
  *
  * This source code is licensed under the MIT license found in the
  * LICENSE file in the root directory of this source tree.
- */var zs=Symbol.for("react.transitional.element"),Ts=Symbol.for("react.fragment");function k1(u,i,o){var m=null;if(o!==void 0&&(m=""+o),i.key!==void 0&&(m=""+i.key),"key"in i){o={};for(var s in i)s!=="key"&&(o[s]=i[s])}else o=i;return i=o.ref,{$$typeof:zs,type:u,key:m,ref:i!==void 0?i:null,props:o}}An.Fragment=Ts;An.jsx=k1;An.jsxs=k1});var hl=_l((md,P1)=>{"use strict";P1.exports=I1()});var ps=Vt(lu(),1),r1=Vt(N1(),1);var ms=typeof globalThis.__elateInspector?.source=="function",os=ms?new WeakMap:null;function _1(u){return os?.get(u)}var _n={width:["width","dp"],height:["height","dp"],"flex-grow":["grow","integer"],padding:["padding","spacing"],margin:["margin","spacing"],gap:["gap","dp"],"grid-template-columns":["columns","tracks"],"background-color":["backgroundColor","color"],color:["color","color"],"border-color":["borderColor","color"],"border-width":["borderWidth","dp"],"box-sizing":["boxSizing","box"],"border-radius":["borderRadius","dp"],"font-size":["fontSize","dp"],"font-family":["fontFamily","family"],"font-weight":["fontWeight","weight"],"text-align":["textAlign","align"],"-elate-hover-border-color":["hoverBorderColor","color"]},A1=["Top","Right","Bottom","Left"];for(let u of["padding","margin"])for(let i of A1)_n[u+"-"+i.toLowerCase()]=[u+i,"dp"];function H1(u){if(typeof u!="string"&&typeof u!="number")throw new TypeError("Expected 1\u20134 nonnegative integer edge lengths");let i=String(u).trim().split(/\s+/);if(i.length>4)throw new TypeError("Expected at most four edge lengths");let o=i.map(O=>{let _=/^(\d+)(?:px|dp)?$/.exec(O);if(!_||Number(_[1])>32767)throw new TypeError("Invalid edge length: "+O);return Number(_[1])}),[m,s=m,d=m,g=s]=o;return[m,s,d,g]}function M1(u){return u.every(i=>i===u[0])?u[0]:u.join(" ")}function Ri(u){return M1(H1(u))}function cu(u){let i=/^(padding|margin)(Top|Right|Bottom|Left)?$/.exec(u);return i&&[i[1],A1.indexOf(i[2])]}function iu(u,i,o){let m={},s={};for(let d of u){if(i?.has(d.key))continue;let{property:g,value:O}=d,_=cu(g);if(!_){m[g]=O,o?.set(g,d.key);continue}let[z,N]=_,B=H1(O),C=s[z]??(s[z]=[0,0,0,0]);for(let T=0;T<4;T++)(N===-1||N===T)&&(C[T]=N===-1?B[T]:B[0],o?.set(z+T,d.key));if(N>=0&&String(O).trim().split(/\s+/).length!==1)throw new TypeError("Longhand needs one length")}for(let[d,g]of Object.entries(s))m[d]=M1(g);return m}var ys=/^--[a-zA-Z_][\w-]*$/,ss=/^\.[a-zA-Z_][\w-]*$/,b1=/^\[data-theme\s*=\s*["']([\w-]+)["']\]$/,U1=/^var\(\s*(--[\w-]+)(?:\s*,\s*([^()]*))?\s*\)$/;function ds(u,i){let[o,m]=_n[u];if(m==="spacing")return[o,Ri(i)];if(m==="color"){if(i==="transparent"||/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(i))return[o,i]}else if(m==="box"){if(i==="border-box"||i==="-elate-overlay")return[o,i]}else if(m==="weight"){if(i==="bold")return[o,700];if(i==="normal")return[o,400];if(/^[4567]00$/.test(i))return[o,Number(i)]}else if(m==="family"){let s=/^(["'])(.*)\1$/.exec(i),d=s?s[2]:i;if(["system-ui","Space Mono","Space Grotesk","Ubuntu"].includes(d))return[o,d]}else if(m==="align"){if(["left","center","right"].includes(i))return[o,i]}else if(m==="tracks"){let s=/^repeat\(\s*(\d+)\s*,\s*1fr\s*\)$/.exec(i);if(s&&Number(s[1])>=1&&Number(s[1])<=256)return[o,Number(s[1])]}else{let s=(m==="dp"?/^(\d+)(?:px|dp)?$/:/^(\d+)$/).exec(i);if(s){let d=Number(s[1]);if(d<=(["grow","borderWidth","borderRadius","fontSize"].includes(o)?256:32767))return[o,d]}}throw new TypeError(`Invalid Elate CSS declaration: ${u}: ${i}`)}function C1(u,i){let o=[];for(let m of u.split(";")){if(!m.trim())continue;let s=m.indexOf(":");if(s<0)throw new SyntaxError(`Invalid Elate CSS declaration: ${m.trim()}`);let d=m.slice(0,s).trim(),g=m.slice(s+1).trim();if(i?!ys.test(d):!Object.hasOwn(_n,d))throw new SyntaxError(`Unsupported Elate CSS property: ${d}`);if(!g)throw new SyntaxError(`Empty Elate CSS property: ${d}`);o.push([d,g])}return o}function D1(u,i,o=new Set){let m=U1.exec(u);if(!m){if(u.startsWith("var("))throw new SyntaxError(`Unsupported Elate CSS variable: ${u}`);return u}let s=m[1];if(o.has(s))throw new SyntaxError(`Cyclic Elate CSS variable: ${s}`);let d=i.get(s)??m[2];if(!d?.trim())throw new SyntaxError(`Undefined Elate CSS variable: ${s}`);return o.add(s),D1(d.trim(),i,o)}function vs(u,i){if(!u.includes("var("))return u;let o=[],m=new Set;function s(d){let g=d.trim();for(;g;){let O=/^(var\([^()]*\)|[^()\s]+)(?=\s|$)/.exec(g);if(!O)throw new SyntaxError("Invalid spacing variable: "+g);let _=O[1],z=U1.exec(_);if(z){let N=z[1],B=i.get(N)??z[2];if(!B?.trim()||m.has(N)||m.size>=64)throw new SyntaxError("Undefined, cyclic or excessively nested spacing variable: "+N);m.add(N),s(B),m.delete(N)}else{if(o.length>=4)throw new TypeError("Expected at most four edge lengths");o.push(_)}g=g.slice(_.length).trimStart()}}return s(u),o.join(" ")}function O1(u,i=""){if(typeof u!="string")throw new TypeError("Elate CSS expects a style sheet string");let o=u.replace(/\/\*[\s\S]*?\*\//g,C=>C.replace(/[^\n]/g," ")),m=new Map,s=new Map,d=[],g=/([^{}]+)\{([^{}]*)\}/g,O=0,_=0,z=1;for(let C of o.matchAll(g)){if(o.slice(O,C.index).trim())throw new SyntaxError("Malformed Elate CSS");O=C.index+C[0].length;let T=C[1].split(",").map(U=>U.trim());if(T.every(U=>U===":root"||b1.test(U))){let U=C1(C[2],!0);for(let S of T){let x=b1.exec(S)?.[1],V=x?s.get(x)??new Map:m;for(let[r,dt]of U)V.set(r,dt);x&&s.set(x,V)}}else if(T.every(U=>ss.test(U))){let U=C.index+C[1].search(/\S/);for(;_<U;++_)o.charCodeAt(_)===10&&++z;let S=z;d.push([T.map(x=>x.slice(1)),C1(C[2],!1),S])}else throw new SyntaxError(`Unsupported Elate CSS selector: ${C[1].trim()}`)}if(o.slice(O).trim())throw new SyntaxError("Malformed Elate CSS");let N=new Map;for(let C of new Set(["",...s.keys()])){let T=new Map([...m,...s.get(C)??[]]);N.set(C,d.map(([U,S,x],V)=>[U,S.map(([r,dt],et)=>{let[Wt,al]=ds(r,_n[r][1]==="spacing"?vs(dt,T):D1(dt,T));return{key:"css/"+V+"/"+et,property:Wt,value:al,raw:dt,css:r,kind:"rule",origin:U.map(L=>"."+L).join(", "),file:i,line:x}})]))}function B(C,T){if(C==null||C==="")return[];if(typeof C!="string")throw new TypeError("className must be a string");let U=new Set(C.trim().split(/\s+/));return(N.get(T)??N.get("")).filter(([S])=>S.some(x=>U.has(x)))}return{declarations(C,T){return B(C,T).flatMap(([,U])=>U)},resolve(C,T){return iu(B(C,T).flatMap(([,U])=>U))}}}var x1=new WeakMap,B1=new WeakMap;function R1(u,i,o,m){let s=[...o.declarations(i.className,m)],d=(O,_,z)=>{_!=null&&s.push({key:(z?"prop/":"inline/")+O,kind:z?"attribute":"inline",origin:z?"JSX property":"JSX style",property:O,raw:String(_),value:_})};for(let[O,_]of Object.entries(i.style??{}))d(O,_,!1);return(u==="column"||u==="row"||u==="grid")&&(d("padding",i.padding,!0),d("gap",i.gap,!0),u==="grid"&&d("columns",i.columns,!0)),s}function q1(u,i,o,m){let s=x1.get(u)??new Map,d=T=>JSON.stringify([T.property,T.origin,T.file,T.raw]),g=new Map(i.map(T=>[T.key,T])),O=[...i],_=T=>JSON.stringify(O.filter(U=>cu(U.property)?.[0]===T).map(U=>[U.key,d(U)])),z=B1.get(u)??new Map;for(let[T,U]of z){let S=U.from===void 0?void 0:g.get(U.from);if((U.from===void 0?_(U.property):S&&d(S))!==U.signature){z.delete(T);continue}let V={...S,key:T,property:U.property,kind:"spacingOverride",origin:"Inspector overrides",raw:String(U.value),value:U.value};g.set(T,V),i.push(V)}for(let[T,U]of s){let S=g.get(T);(!S||d(S)!==U.signature)&&s.delete(T)}let N=new Map,B=iu(i,s,N),C=i.map(T=>{let U=cu(T.property),S=U?U[1]===-1?[0,1,2,3].map(V=>U[0]+V):[U[0]+U[1]]:[T.property],x=S.filter(V=>N.get(V)===T.key).length;return{...T,...U?{group:U[0],side:U[1]}:{},state:s.get(T.key)?.mode??(x===S.length?"active":x?"partial":"overridden")}});return o(u,JSON.stringify(C),T=>{function U(S,x){z.delete(S),z.set(S,x),s.delete(S)}if(T==="reset"){if(!s.size&&!z.size)return!1;s.clear(),z.clear()}else if(T.startsWith("spacing:")){let S=T.indexOf(`
-`,8);if(S<0)return!1;let x=T.slice(8,S);if(x!=="padding"&&x!=="margin")return!1;let V;try{V=Ri(T.slice(S+1))}catch{return!1}U("spacing/"+x,{property:x,signature:_(x),value:V})}else if(T.startsWith("edge:")){let S=T.indexOf(`
-`,5);if(S<0)return!1;let x=T.slice(5,S),V=g.get(x),r=T.slice(S+1).trim();if(!V||!(cu(V.property)?.[1]>=0)||!/^\d+(?:px|dp)?$/.test(r))return!1;let dt=Number.parseInt(r,10);if(dt>32767)return!1;let et=z.get(x)?.from??x;U("edge/"+V.property,{property:V.property,from:et,signature:d(g.get(et)),value:dt})}else{let S=T.indexOf(":");if(S<0)return!1;let x=T.slice(0,S),V=T.slice(S+1),r=g.get(V);if(!r||x!=="toggle"&&x!=="delete")return!1;x==="delete"&&z.has(V)?(z.delete(V),s.delete(V)):x==="toggle"&&s.has(V)?s.delete(V):s.set(V,{mode:x==="delete"?"deleted":"disabled",signature:d(r)})}return x1.set(u,s),B1.set(u,z),m(),!0}),B}var Ea=Vt(Q1(),1),lt=globalThis.__elateReactHost,L1=()=>{},fu=()=>!1,G1={},qi=Ea.NoEventPriority,ji=[];function hs(u,i){let o=i.children??i.text??"";if(typeof o!="string"&&typeof o!="number")throw new TypeError(`Elate ${u} accepts only a text label`);return String(o)}var Ss=O1(""),Es="";var Yi=!1,mu=new Map,Cn=globalThis.__elateInspector?.cascade;function Qi(u,i,o,m=!1){let s=Cn&&lt.isAttached(u),d=i==="column"||i==="row"||i==="grid",g;if(!s&&!o.className&&!Object.keys(o.style??{}).some(N=>/^(?:margin|padding)(?:Left|Right|Top|Bottom)$/.test(N))){if(g={...o.style},d)for(let N of i==="grid"?["padding","gap","columns"]:["padding","gap"])o[N]!=null&&(g[N]=o[N]);for(let N of Object.keys(g))g[N]==null&&delete g[N]}else{let N=R1(i,o,Ss,Es);g=s?q1(u,N,Cn,()=>Qi(u,i,o,!0)):iu(N)}let{gap:O,columns:_,...z}=g;if(d){let N={padding:z.padding,gap:O},B={padding:z.padding??0,gap:O??0};delete z.padding,i==="grid"&&(N.columns=_,B.columns=N.columns??2),lt.setProps(u,B,m,N)}lt.style(u,z,m)}function K1(u,i,o){o.className?mu.set(u,[i,o]):mu.delete(u)}function V1(u,i){lt.remove(u,i),Yi=!0}function X1(u,i,o){globalThis.__eltMessages?.mark?.(u,o.uiTag??""),(i==="text"||i==="button")&&lt.text(u,hs(i,o)),Qi(u,i,o),(i==="view"||i==="column")&&lt.setProps(u,{focusable:o.focusable??!1},!1,{focusable:o.focusable}),i==="button"&&lt.setProps(u,{flat:o.flat??!1}),i==="slider"&&(lt.setProps(u,{trackOnly:o.trackOnly??!1}),lt.sliderValue(u,o.value)),i==="gradientField"&&lt.setProps(u,{stops:o.stops??"#000000",bottomColor:o.bottomColor??"transparent",checkerSize:o.checkerSize??0,axes:o.axes??0,x:o.x??0,y:o.y??0}),(i==="icon"||i==="iconButton")&&lt.setProps(u,{strokes:o.strokes??"",outline:o.outline??""}),lt.enabled(u,!o.disabled)}var Z1=new WeakSet;function J1(u,i,o){typeof o.onKeyDown=="function"?(lt.onKeyDown(u,m=>Sa.discreteUpdates(()=>o.onKeyDown(m))===!0),Z1.add(u)):Z1.delete(u)&&lt.onKeyDown(u,void 0),(i==="button"||i==="iconButton")&&lt.onClick(u,typeof o.onClick=="function"?()=>Sa.discreteUpdates(o.onClick):void 0),(i==="slider"||i==="gradientField")&&lt.onChange(u,typeof o.onChange=="function"?m=>Sa.discreteUpdates(()=>o.onChange(m)):void 0)}var bn=u=>{let i=String(u);lt.reportError(u?.stack?`${i}
-${u.stack}`:i)},Sa=(0,r1.default)({rendererPackageName:"elate",rendererVersion:"0.1.0",isPrimaryRenderer:!0,supportsMutation:!0,supportsPersistence:!1,supportsHydration:!1,getRootHostContext:()=>G1,getChildHostContext:()=>G1,getPublicInstance:u=>u,prepareForCommit:lt.beginCommit,resetAfterCommit(){let u=ji;ji=[];try{for(let[i,o,m]of u)J1(i,o,m);if(Yi){Yi=!1;for(let i of mu.keys())lt.isAttached(i)||mu.delete(i)}}finally{lt.endCommit()}},shouldSetTextContent:u=>u==="text"||u==="button",createInstance(u,i){let o=lt.create(u);return X1(o,u,i),o},createTextInstance(u){let i=lt.create("text");return lt.text(i,u),i},appendInitialChild:lt.move,appendChild:lt.move,appendChildToContainer:lt.move,insertBefore:lt.move,insertInContainerBefore:lt.move,removeChild:V1,removeChildFromContainer:V1,clearContainer:fu,detachDeletedInstance:u=>mu.delete(u),finalizeInitialChildren:(u,i,o)=>!!Cn||i==="button"||i==="slider"||i==="iconButton"||i==="gradientField"||!!(o.className||o.onKeyDown),commitMount(u,i,o){Cn&&Qi(u,i,o),K1(u,i,o),J1(u,i,o)},commitUpdate(u,i,o,m){X1(u,i,m),K1(u,i,m),(i==="button"||i==="slider"||i==="iconButton"||i==="gradientField"||o.onKeyDown||m.onKeyDown)&&ji.push([u,i,m])},commitTextUpdate(u,i,o){lt.text(u,o)},resetTextContent:u=>lt.text(u,""),scheduleTimeout:setTimeout,cancelTimeout:clearTimeout,noTimeout:-1,supportsMicrotasks:!0,scheduleMicrotask:u=>{Promise.resolve().then(u).catch(bn)},setCurrentUpdatePriority:u=>{qi=u},getCurrentUpdatePriority:()=>qi,resolveUpdatePriority:()=>qi||Ea.DefaultEventPriority,shouldAttemptEagerTransition:fu,trackSchedulerEvent:L1,resolveEventType:()=>null,resolveEventTimeStamp:()=>performance.now(),maySuspendCommit:fu,maySuspendCommitOnUpdate:fu,maySuspendCommitInSyncRender:fu,NotPendingTransition:null,HostTransitionContext:{_currentValue:null,_currentValue2:null}});if(globalThis.__elateInspector&&!globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__){let m=function(g){let O=i.get(g)??i.get(g.alternate);return O===void 0&&(O=++o),i.set(g,O),O},s=function(g){for(let O=0;g&&O<4;++O,g=g.type??g.render){if(typeof g=="string")return g;if(typeof g.displayName=="string"&&g.displayName)return g.displayName;if(typeof g.name=="string"&&g.name)return g.name}},d=function(g){if(!g||typeof g!="object")return;let O=Object.create(null),_=0;for(let z of Object.keys(g)){if(z==="children"||z==="strokes"||z==="outline"||z.length>128)continue;let N=Object.getOwnPropertyDescriptor(g,z)?.value;if(N!==void 0&&(N===null||typeof N=="boolean"||typeof N=="number"?O[z]=String(N):typeof N=="string"?O[z]=JSON.stringify(N.slice(0,128)):O[z]=typeof N=="function"?"[function]":"[object]",++_===12))break}return O},u=globalThis.__elateInspector,i=new WeakMap,o=0;globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__={supportsFiber:!0,inject:()=>1,onCommitFiberRoot(g,O){u.begin();let _=O.current.child?[[O.current.child,0]]:[],z=0;for(;_.length&&z<4096;){let[N,B]=_.pop(),C=N.tag===5||N.tag===6,T=s(N.elementType)??s(N.type)??(N.tag===6?"#text":N.tag===7?"Fragment":void 0),U=B;T&&(U=m(N),u.row(U,B,T.slice(0,256),C?N.stateNode:void 0,d(N.memoizedProps),..._1(N.memoizedProps)??[]),++z),N.sibling&&_.push([N.sibling,B]),N.child&&_.push([N.child,U])}u.end()}},Sa.injectIntoDevTools()}var gs=Sa.createContainer(lt.root,Ea.ConcurrentRoot,null,!1,null,"",bn,bn,bn,L1);function W1(u){Sa.updateContainer(u,gs,null,null)}var je=Vt(lu());var qe=["1x (96)","1.25x (120)","1.5x (144)","2x (192)","3x (288)"],ga=["390px","540px","720px","\u81EA\u9002\u5E94"],F1=qe.map(u=>u.split(" ")[0]);function w1(u){let i=u.windowWidth,o=i<400,m=i<1024,s=(C,T,U)=>({x:C,y:Math.floor((44-U)/2),w:T,h:U}),d={compact:m,windows:[],presets:[],visibleName:u.name},g=o?22:28,O=o?2:4,_=i-(o?4:12);for(let C=2;C>=0;--C)d.windows[C]=s(_-g,g,28),_-=g+O;if(_-=9-O,d.divider=s(_,1,16),_-=8,m){let C=Math.max(...u.presets)+18;d.group=s(_-C,C,24),_-=C+4;let T=o?44:70;d.dpi=s(_-T,T,24)}else{let C=_;_-=3;for(let U=ga.length-1;U>=0;--U){let S=U===u.widthIndex?2:0,x=16+u.presets[U]+S;d.presets[U]=s(_-x,x,(U===3?18:20)+S),_-=x+(U?4:0)}_-=3,d.group=s(_,C-_,28),_-=8;let T=40+u.dpi+u.longDpi;d.dpi=s(_-T,T,22)}d.dpi.x<0&&(d.dpi=null);let z=(d.dpi?.x??(d.group.x>=0?d.group.x:Math.max(0,d.divider.x)))-12,N=12,B=z-64-25;if(N+20<=B){if(d.logo=s(N,20,20),N+=28,N+u.brand<=B){d.brand=s(N,u.brand,20),N+=u.brand+8;let C=u.nameWidths[u.nameWidths.length-1]||0;if(C&&N+u.dash+20<=B){if(d.dash=s(N,u.dash,16),N+=u.dash+8,d.name=s(N,Math.min(C,B-N),16),d.name.w<C){let T=u.nameWidths.findIndex(U=>U+u.suffix>d.name.w);T<0&&(T=u.nameWidths.length),d.visibleName=u.suffix<=d.name.w?[...u.name].slice(0,T).join("")+"\u2026":""}N+=d.name.w+8}}d.fileDivider=s(N+4,1,14),N+=17}if(N+64<=z&&(d.open=s(N,28,28),N+=36),N+28<=z&&(d.reload=s(N,28,28),N+=28),d.drag={x:N,y:0,w:Math.max(0,z+12-N),h:44},d.dpi){let C=Math.min(i,Math.max(d.dpi.w,u.longDpi+18));d.menu={x:Math.max(0,Math.min(d.dpi.x,i-C)),y:d.dpi.y+d.dpi.h+2,w:C,h:24*qe.length}}return d}var Cl={folder_open:"160 800 139 797 120 790 104 776 90 760 83 741 80 720 80 240 83 219 90 200 104 184 120 170 139 163 160 160 400 160 480 240 800 240 821 243 840 250 856 264 870 280 877 299 880 320 447 320 367 240 160 240 160 720 256 400 940 400 837 743 830 759 820 773 808 784 793 793 777 798 760 800;244 720 760 720 832 480 316 480",refresh:"480 800 436 797 395 790 356 777 320 759 285 735 253 707 225 675 201 640 183 604 170 565 163 524 160 480 163 436 170 395 183 356 201 320 225 285 253 253 285 225 320 201 356 183 395 170 436 163 480 160 525 163 569 173 612 188 652 210 688 237 720 270 720 160 800 160 800 440 520 440 520 360 688 360 664 325 635 296 600 272 562 254 522 244 480 240 441 243 405 251 371 265 339 285 310 310 285 339 265 371 251 405 243 441 240 480 243 519 251 555 265 589 285 621 310 650 339 675 371 695 405 709 441 717 480 720 518 717 553 709 587 695 619 676 648 652 672 625 691 594 706 560 790 560 776 601 758 639 736 673 708 705 676 733 641 757 603 776 564 789 523 797",remove:"200 520 200 440 760 440 760 520",crop_square:"200 840 179 837 160 830 144 816 130 800 123 781 120 760 120 200 123 179 130 160 144 144 160 130 179 123 200 120 760 120 781 123 800 130 816 144 830 160 837 179 840 200 840 760 837 781 830 800 816 816 800 830 781 837 760 840;200 760 760 760 760 200 200 200",close:"256 760 200 704 424 480 200 256 256 200 480 424 704 200 760 256 536 480 760 704 704 760 480 536",filter_none:"320 720 299 717 280 710 264 696 250 680 243 661 240 640 240 160 243 139 250 120 264 104 280 90 299 83 320 80 800 80 821 83 840 90 856 104 870 120 877 139 880 160 880 640 877 661 870 680 856 696 840 710 821 717 800 720;320 640 800 640 800 160 320 160;160 880 139 877 120 870 104 856 90 840 83 821 80 800 80 240 160 240 160 800 720 800 720 880",select_arrow:"263 409 255 398 252 384 255 370 263 359 274 351 288 348 302 351 313 359 480 525 647 359 658 351 672 348 686 351 697 359 705 370 708 384 705 398 697 409 505 601 494 609 480 612 466 609 455 601",brand_badge:"0 192 4 155 15 119 32 85 56 56 85 32 119 15 155 4 192 0 768 0 805 4 841 15 875 32 904 56 928 85 945 119 956 155 960 192 960 768 956 805 945 841 928 875 904 904 875 928 841 945 805 956 768 960 192 960 155 956 119 945 85 928 56 904 32 875 15 841 4 805 0 768",brand_mark:"366 672 366 302 599 302 599 354 423 354 423 460 584 460 584 512 423 512 423 620 602 620 602 672"};var Q=Vt(hl()),ut={paper:"#ffffff",chrome:"#f3f2fe",raised:"#ededf9",line:"#c4c5d7",ink:"#1a1b23",muted:"#434655",accent:"#0037b0",choice:"#c9e6ff",disabled:"#747686",close:"#ffdad6",closeText:"#93000a"},Ki={fontFamily:"Space Mono",fontSize:11,textAlign:"left"},Ns={fontFamily:"Ubuntu",fontSize:11,fontWeight:500},_s={fontFamily:"Space Grotesk",fontSize:15,fontWeight:600,textAlign:"left"},Zl=({w:u,h:i})=>({width:u,height:i}),ye=u=>u&&u.x>=0&&u.w>0&&u.h>0,ou=(u,i,o=0,m=0)=>({...Zl(u),backgroundColor:i,borderRadius:o,borderWidth:m,borderColor:ut.line});function Al({box:u,children:i}){if(!ye(u))return null;let{x:o,y:m,w:s,h:d}=u;return(0,Q.jsxs)("row",{style:{width:o+s,height:m+d},children:[o>0&&(0,Q.jsx)("view",{style:{width:o,height:1}}),(0,Q.jsxs)("column",{style:{width:s,height:m+d},children:[m>0&&(0,Q.jsx)("view",{style:{height:m}}),i]})]})}function yu({box:u,children:i,style:o=Ki,color:m=ut.muted}){return ye(u)&&(0,Q.jsx)(Al,{box:u,children:(0,Q.jsx)("text",{style:{...Zl(u),...o,color:m},children:i})})}function su({box:u,name:i,outline:o,size:m=16,active:s,disabled:d,danger:g,action:O}){if(!ye(u))return null;let _=s===i&&!d,z=d?ut.disabled:_&&g?ut.closeText:_&&(i==="open"||i==="reload")?ut.ink:ut.muted;return(0,Q.jsx)(Al,{box:u,children:(0,Q.jsx)("iconButton",{uiTag:i,disabled:d,outline:o,onClick:()=>O(i),style:{...Zl(u),fontSize:m,color:z,borderRadius:2,backgroundColor:_?g?ut.close:ut.raised:ut.paper}})})}function $1({model:u,action:i=()=>{},listen:o}){let[m,s]=(0,je.useState)(null),[d,g]=(0,je.useState)(""),[O,_]=(0,je.useState)(!1),z=w1(u);function N(){return z.menu?(s(u.dpiIndex),_(!0),i("menu","1"),!0):!1}function B(L=!1){m!==null&&(s(null),i("menu","0")),L&&_(!1)}function C(L){B(),_(!0),i("dpi",String(L))}function T(L){if(m===null)return!1;switch(L){case"ArrowUp":s(Math.max(0,m-1));break;case"ArrowDown":s(Math.min(qe.length-1,m+1));break;case"Home":s(0);break;case"End":s(qe.length-1);break;case"Enter":case" ":C(m);break;case"Escape":B();break;case"Tab":return B(!0),!1;default:return!1}return!0}(0,je.useLayoutEffect)(()=>o?.((L,ht)=>L==="open-dpi"?N():L==="menu-key"?T(ht):L==="outside"||L==="blur"?(B(!0),g(""),!0):L==="hover"?(g(ht),!0):!1),[o,m,u.dpiIndex,!!z.dpi]),(0,je.useLayoutEffect)(()=>{!z.dpi&&m!==null&&B(!0)},[!!z.dpi,m]);let U=m===null?d:"",S=L=>{B(!0),i(L)},x=L=>{B(!0),i("width",String(L))},V=L=>L===ga.length-1?Ns:Ki,r=(L,ht,hu=0,_a=0,ba)=>ye(L)&&(0,Q.jsx)(Al,{box:L,children:(0,Q.jsx)("view",{uiTag:ba,style:ou(L,ht,hu,_a)})}),dt={width:u.windowWidth,height:44},et=z.dpi,Wt=et&&et.w>=70,al=et&&et.x+9+(Wt?u.dpi+6:0);return(0,Q.jsxs)("stack",{style:{width:u.windowWidth,height:Math.max(44,m!==null&&z.menu?z.menu.y+z.menu.h:0)},children:[(0,Q.jsxs)("column",{style:dt,children:[(0,Q.jsx)("view",{style:{height:43,backgroundColor:ut.paper}}),(0,Q.jsx)("view",{style:{height:1,backgroundColor:ut.line}})]}),ye(z.logo)&&(0,Q.jsx)(Al,{box:z.logo,children:(0,Q.jsxs)("stack",{style:Zl(z.logo),children:[(0,Q.jsx)("icon",{outline:Cl.brand_badge,style:{...Zl(z.logo),color:ut.accent}}),(0,Q.jsx)("icon",{outline:Cl.brand_mark,style:{...Zl(z.logo),color:ut.paper}})]})}),(0,Q.jsx)(yu,{box:z.brand,color:ut.ink,style:_s,children:"Elate Viewer"}),(0,Q.jsx)(yu,{box:z.dash,children:"\u2014"}),(0,Q.jsx)(yu,{box:z.name,children:z.visibleName}),r(z.fileDivider,ut.line),(0,Q.jsx)(su,{name:"open",box:z.open,outline:Cl.folder_open,active:U,action:S}),(0,Q.jsx)(su,{name:"reload",box:z.reload,outline:Cl.refresh,active:U,action:S}),ye(z.drag)&&(0,Q.jsx)(Al,{box:z.drag,children:(0,Q.jsx)("view",{uiTag:"title-drag",style:Zl(z.drag)})}),ye(et)&&(0,Q.jsx)(Al,{box:et,children:(0,Q.jsx)("button",{flat:!0,uiTag:"title-dpi",onClick:N,onKeyDown:L=>m!==null?T(L.key):L.key==="ArrowDown"||L.key==="ArrowUp"||L.key==="Home"||L.key==="End"?N():!1,style:{...ou(et,ut.chrome,4,1),borderColor:O?ut.accent:ut.line},children:""})}),Wt&&(0,Q.jsx)(yu,{box:{x:et.x+9,y:et.y,w:u.dpi,h:et.h},children:"DPI"}),et&&(0,Q.jsx)(yu,{color:ut.ink,box:{x:al,y:et.y,w:Math.max(0,et.x+et.w-(z.compact?2:18)-al),h:et.h},children:z.compact?F1[u.dpiIndex]:qe[u.dpiIndex]}),et&&!z.compact&&(0,Q.jsx)(Al,{box:{x:et.x+et.w-33,y:14,w:16,h:16},children:(0,Q.jsx)("icon",{outline:Cl.select_arrow,style:{width:16,height:16,color:"#6b7280"}})}),z.compact?ye(z.group)&&(0,Q.jsx)(Al,{box:z.group,children:(0,Q.jsx)("button",{flat:!0,uiTag:"preset-cycle",style:{...ou(z.group,ut.paper,4,1),...V(u.widthIndex),textAlign:"center",color:ut.ink},onClick:()=>x((u.widthIndex+1)%ga.length),children:ga[u.widthIndex]})}):(0,Q.jsxs)(Q.Fragment,{children:[r(z.group,ut.chrome,4,1),z.presets.map((L,ht)=>(0,Q.jsx)(Al,{box:L,children:(0,Q.jsx)("button",{flat:!0,uiTag:"preset-"+ht,style:{...ou(L,ht===u.widthIndex?ut.paper:"transparent",2,ht===u.widthIndex?1:0),...V(ht),textAlign:"center",color:ht===u.widthIndex||U==="preset-"+ht?ut.ink:ut.muted},onClick:()=>x(ht),children:ga[ht]})},ht))]}),r(z.divider,ut.line),(0,Q.jsx)(su,{name:"minimize",box:z.windows[0],outline:Cl.remove,active:U,disabled:!u.minimize,action:S}),(0,Q.jsx)(su,{name:"maximize",box:z.windows[1],outline:u.maximized?Cl.filter_none:Cl.crop_square,size:14,active:U,disabled:!u.maximize,action:S}),(0,Q.jsx)(su,{name:"close",box:z.windows[2],outline:Cl.close,active:U,danger:!0,action:S}),m!==null&&z.menu&&(0,Q.jsx)(Al,{box:z.menu,children:(0,Q.jsxs)("stack",{uiTag:"title-menu",style:Zl(z.menu),children:[(0,Q.jsx)("view",{style:ou(z.menu,ut.paper,0,1)}),(0,Q.jsxs)("row",{style:Zl(z.menu),children:[(0,Q.jsx)("view",{style:{width:1,height:1}}),(0,Q.jsx)("column",{style:{width:z.menu.w-2,height:z.menu.h},children:qe.map((L,ht)=>(0,Q.jsx)("button",{flat:!0,uiTag:"dpi-"+ht,style:{height:24,...Ki,color:ut.ink,backgroundColor:m===ht?ut.choice:"transparent"},onClick:()=>C(ht),children:" "+L},L))})]})]})})]})}var to="600 840 600 720 440 720 440 320 360 320 360 440 80 440 80 120 360 120 360 240 600 240 600 120 880 120 880 440 600 440 600 320 520 320 520 640 600 640 600 520 880 520 880 840;680 360 800 360 800 200 680 200;680 760 800 760 800 600 680 600;160 360 280 360 280 200 160 200",lo="784 840 532 588 500 610 463 626 423 636 380 640 338 637 298 628 261 613 227 592 196 564 168 533 147 499 132 462 123 422 120 380 123 338 132 298 147 261 168 227 196 196 227 168 261 147 298 132 338 123 380 120 422 123 462 132 499 147 533 168 564 196 592 227 613 261 628 298 637 338 640 380 636 423 626 463 610 500 588 532 840 784;380 560 416 557 449 547 480 530 508 508 530 480 547 449 557 416 560 380 557 344 547 311 530 280 508 252 480 230 449 213 416 203 380 200 344 203 311 213 280 230 252 252 230 280 213 311 203 344 200 380 203 416 213 449 230 480 252 508 280 530 311 547 344 557";var K=Vt(hl()),q={paper:"#ffffff",chrome:"#f3f2fe",border:"#c4c5d7",ink:"#1a1b23",muted:"#434655",cyan:"#006591",accent:"#0037b0",selection:"#c9e6ff",hover:"#ededf9",onSelection:"#004666",string:"#5c1900",green:"#15803d"},Mn={fontFamily:"Space Mono",fontSize:11,textAlign:"left"},Vi={fontFamily:"Ubuntu",fontSize:11,textAlign:"left"},eo={down:"330 410 640 410 490 720",right:"336 405 646 558 336 715"},Mt=(u,i=1)=>(0,K.jsx)("view",{style:{width:Math.max(0,u),height:i}}),Hn=u=>(0,K.jsx)("view",{style:{height:Math.max(0,u)}}),za=(u,i)=>(0,K.jsx)("text",{style:{...Mn,height:24,color:q.ink,...i},children:u});function bs(u,i,o){let m=[],s=o,d=B=>Object.hasOwn(u.widths,B)?u.widths[B]:0,g=(B,C,T=s)=>{let U=Math.max(0,Math.min(s,T,d(B)));U&&B&&m.push((0,K.jsx)("text",{style:{...Mn,width:U,height:24,color:C},children:B},m.length)),s-=U};if(i.end)return g("</"+i.name+">",q.muted),m;if(i.name==="#text")return g(i.text,q.green),m;g("<",q.muted),g(i.name,i.sel?q.onSelection:i.native?i.enabled?q.cyan:q.muted:q.ink);let O=i.branch||i.text?">":" />",_=i.text&&!i.branch?"</"+i.name+">":"",z=d(O)+d(_)+Math.min(d(i.text),Math.max(0,s-d(O)-d(_))),N=!1;for(let[B,C]of i.props){let T=C.startsWith('"'),U=T?C:C==="[function]"||C==="[object]"?"{\u2026}":"{"+C+"}";if(d(" "+B)+d("=")+d(U)>s-z){d(" \u2026")<=s-z&&g(" \u2026",q.muted),N=!0;break}g(" "+B,q.cyan),g("=",q.muted),g(U,T?q.string:q.accent)}return i.branch&&!i.open&&!N&&d(" \u2026")<=s-z&&g(" \u2026",q.muted),g(O,q.muted),_&&(d(i.text)<=s-d(_)?g(i.text,q.ink):s>=d(_)+d("\u2026")&&(g(i.text,q.ink,s-d(_)-d("\u2026")),g("\u2026",q.muted)),g(_,q.muted)),m}function Cs({m:u,row:i,act:o}){let s=Math.max(0,u.width-20),d=i.indent,g=i.sel?q.selection:i.hot?q.hover:q.paper,O=i.sel?(u.widths["== $0"]??36)+5:0,_=Math.max(0,s-22-d-O-4),z=Array.from({length:Math.floor(d/13)},(N,B)=>(0,K.jsxs)("row",{style:{width:13,height:24},children:[Mt(9),(0,K.jsx)("view",{style:{width:1,height:24,backgroundColor:q.border}}),Mt(3)]},B));return(0,K.jsxs)("row",{style:{height:24},children:[Mt(10),(0,K.jsxs)("stack",{style:{grow:1,height:24,backgroundColor:g},children:[(0,K.jsx)("button",{uiTag:"elements-row-"+i.id,flat:!0,style:{height:24},onClick:()=>o("select",i.id),children:""}),(0,K.jsxs)("row",{style:{height:24},children:[z,Mt(7),i.branch&&!i.end?(0,K.jsx)("iconButton",{uiTag:"elements-branch-"+i.id,outline:i.open?eo.down:eo.right,style:{width:14,height:24,color:i.sel?q.onSelection:q.muted},onClick:()=>o("branch",i.id)}):Mt(14),Mt(1),(0,K.jsxs)("row",{style:{grow:1,height:24},children:[bs(u,i,_),(0,K.jsx)("view",{style:{grow:1,height:1}})]}),i.sel&&za("== $0",{width:O,color:q.accent,textAlign:"right"}),Mt(4)]})]}),Mt(10)]})}function As({m:u,act:i}){let o=Math.max(0,Math.min(160,u.width-123));return(0,K.jsxs)("column",{style:{height:31,backgroundColor:q.chrome},children:[(0,K.jsxs)("row",{style:{height:30},children:[Mt(6),(0,K.jsxs)("column",{style:{width:27,height:30},children:[Hn(3),(0,K.jsxs)("stack",{style:{height:24,backgroundColor:u.pick?q.selection:q.chrome},children:[(0,K.jsx)("button",{uiTag:"elements-pick",flat:!0,onClick:()=>i("pick"),children:""}),(0,K.jsxs)("row",{style:{height:24},children:[Mt(5),(0,K.jsx)("icon",{outline:to,style:{width:17,height:24,color:q.accent}}),Mt(5)]})]})]}),za(u.react?"Elements":"Native tree",{...Vi,fontSize:12,fontWeight:700,grow:1,height:30}),(0,K.jsxs)("column",{style:{width:o,height:30},children:[Hn(4),(0,K.jsxs)("stack",{style:{height:22,backgroundColor:q.paper,borderWidth:1,borderColor:u.searchFocus?q.accent:q.border},children:[(0,K.jsx)("button",{uiTag:"elements-search",flat:!0,style:{height:22},onClick:()=>i("search"),children:""}),(0,K.jsxs)("row",{style:{height:22},children:[Mt(5),(0,K.jsx)("icon",{outline:lo,style:{width:14,height:22,color:q.muted}}),Mt(4),za(u.search||"\u7B5B\u9009 (Ctrl+F)",{...Vi,height:22,grow:1,color:u.search?q.ink:q.muted}),Mt(4)]})]})]}),Mt(12)]}),(0,K.jsx)("view",{style:{height:1,backgroundColor:q.border}})]})}function Hs({m:u,act:i}){return(0,K.jsxs)("column",{style:{height:24,backgroundColor:q.chrome},children:[(0,K.jsx)("view",{style:{height:1,backgroundColor:q.border}}),(0,K.jsx)("button",{uiTag:"elements-source",flat:!0,disabled:!u.file,style:{...Mn,height:23,color:u.file?q.accent:q.muted},onClick:()=>i("source",u.selected),children:u.file?"  \u2197 "+u.file:"  \u65E0 JSX \u6E90\u7801\u4F4D\u7F6E"})]})}function Ms({m:u,act:i}){return(0,K.jsxs)("column",{uiTag:"elements-source-view",style:{backgroundColor:q.paper},children:[(0,K.jsxs)("row",{style:{height:31,backgroundColor:q.chrome},children:[(0,K.jsx)("button",{flat:!0,uiTag:"elements-source-back",style:{...Vi,width:56,height:31,color:q.accent,textAlign:"center"},onClick:()=>i("back"),children:"\u2039 \u8FD4\u56DE"}),za(u.file,{height:31,grow:1,fontWeight:700}),Mt(5)]}),(0,K.jsx)("view",{style:{height:1,backgroundColor:q.border}}),u.lines.map(([o,m])=>(0,K.jsxs)("row",{style:{height:20,backgroundColor:o===u.line?q.selection:q.paper},children:[za(String(o),{height:20,width:42,textAlign:"right",color:o===u.line?q.accent:q.muted}),Mt(7),(0,K.jsx)("text",{uiTag:o===u.line?"elements-source-line":void 0,style:{...Mn,grow:1,height:20,color:o===u.line?q.onSelection:q.ink},children:m})]},o))]})}function ao({model:u,action:i}){if(!u||u.width<=0||u.height<=0)return null;let o=(s,d="")=>i(s,u.epoch+":"+d);if(u.source)return(0,K.jsx)(Ms,{m:u,act:o});let m=Math.max(0,u.height-39-(u.selected?24:0));return(0,K.jsxs)("column",{uiTag:"elements-tree",style:{height:u.height,backgroundColor:q.paper},children:[(0,K.jsx)(As,{m:u,act:o}),Hn(8),(0,K.jsxs)("stack",{style:{height:m},children:[(0,K.jsx)("column",{children:u.rows.length?u.rows.map(s=>(0,K.jsx)(Cs,{m:u,row:s,act:o},s.id+":"+s.end)):za(u.search?"    No matches":"    No inspectable tree",{color:q.muted,height:38})}),u.thumb>0&&(0,K.jsxs)("row",{style:{height:m},children:[(0,K.jsx)("view",{style:{grow:1,height:1}}),(0,K.jsxs)("column",{style:{width:4,height:u.track,backgroundColor:q.chrome},children:[Hn(u.thumbTop),(0,K.jsx)("view",{style:{height:u.thumb,backgroundColor:q.muted}})]}),Mt(2)]})]}),u.selected&&(0,K.jsx)(Hs,{m:u,act:o})]})}var Xt=Vt(hl()),Us="732 288 741 298 747 310 750 323 750 337 747 350 741 362 732 372 432 672 422 681 410 687 397 690 383 690 370 687 358 681 348 672 228 552 219 542 213 530 210 517 210 503 213 490 219 478 228 468 238 459 250 453 263 450 277 450 290 453 302 459 312 468 390 545 648 288 658 279 670 273 683 270 697 270 710 273 722 279 732 288";var Un={width:14,height:14},uo=u=>(0,Xt.jsx)("view",{style:{height:u}}),no=u=>(0,Xt.jsx)("view",{style:{width:u,height:1}});function co({checked:u,disabled:i=!1,backdrop:o="#FFFFFF",tag:m,onChange:s}){return(0,Xt.jsxs)("stack",{style:Un,children:[(0,Xt.jsx)("button",{flat:!0,disabled:i,uiTag:m,style:Un,onKeyDown:d=>d.key==="Enter",onClick:i?void 0:s,children:""}),(0,Xt.jsx)("view",{style:{...Un,backgroundColor:o}}),(0,Xt.jsx)("icon",{uiTag:"art-"+m,outline:u?Us:"",style:{...Un,borderRadius:2,backgroundColor:u?i?"#809BD8":"#0037B0":"#FFFFFF",color:"#FFFFFF",borderWidth:u?0:1,borderColor:"#E1E2EB"}})]})}function io({box:[u,i],checked:o}){return u<4||i<4?null:(0,Xt.jsxs)("row",{children:[no(u-4),(0,Xt.jsxs)("column",{style:{width:22},children:[uo(i-4),(0,Xt.jsxs)("stack",{style:{width:22,height:22},children:[(0,Xt.jsx)("view",{style:{width:22,height:22,borderRadius:6,borderWidth:2,borderColor:o?"#2563EB":"#92B1F5"}}),(0,Xt.jsxs)("row",{children:[no(2),(0,Xt.jsxs)("column",{style:{width:18},children:[uo(2),(0,Xt.jsx)("view",{style:{width:18,height:18,borderRadius:4,borderWidth:2,borderColor:"#FFFFFF"}})]})]})]})]})]})}var ve=Vt(lu()),M=Vt(hl()),Li="#1A1B23",pe="#434655",vu="#747686",Ye="#0037B0",oo="#5C1900",Dn="#C4C5D7",Ds="#EDEDF9",se="#F3F2FE",Ta="#FFFFFF",Os="#FFF1D4",xs="#984A04",ri="#C9E6FF",Bs={fontFamily:"Space Mono",fontSize:11,color:Li,textAlign:"left"},Wi={fontFamily:"Space Grotesk",fontWeight:600,fontSize:12,color:pe},yo=(u={})=>({...Bs,height:24,...u});function Qt({children:u,style:i}){return(0,M.jsx)("text",{style:yo(i),children:String(u??"")})}function de({children:u,onClick:i,style:o,tag:m}){return(0,M.jsx)("button",{flat:!0,uiTag:m,style:yo({textAlign:"center",backgroundColor:Ta,...o}),onClick:i,children:String(u??"")})}var Sl=u=>(0,M.jsx)("view",{style:{width:u,height:1}}),Na=u=>(0,M.jsx)("view",{style:{height:u}}),so=(0,M.jsx)("view",{style:{height:1,backgroundColor:Dn}});function Rs({tab:u,onTab:i}){return(0,M.jsxs)("column",{style:{height:35,backgroundColor:se},children:[(0,M.jsxs)("row",{style:{height:34,backgroundColor:se},children:[["Styles","Computed"].map((o,m)=>(0,M.jsxs)("column",{style:{width:m?90:66,height:34,backgroundColor:se},children:[(0,M.jsx)(de,{tag:"tab-"+o,onClick:()=>i(o),style:{...Wi,color:u===o?Ye:pe,height:32,backgroundColor:se},children:o}),(0,M.jsx)("view",{style:{height:2,backgroundColor:u===o?Ye:se}})]},o)),(0,M.jsx)("view",{style:{grow:1,height:1}})]}),so]})}var Xi=(u,i)=>[i[1]-u[1],u[2]-i[2],u[3]-i[3],i[0]-u[0]],Zi=u=>u.every(i=>i===u[0])?String(u[0]):u.join(" / "),qs=u=>u[2]-u[0]+" \xD7 "+(u[3]-u[1]);function Ji({label:u,number:i,color:o,children:m}){return(0,M.jsxs)("column",{padding:5,style:{backgroundColor:o},children:[(0,M.jsxs)("row",{style:{height:19},children:[(0,M.jsx)(Qt,{style:{grow:1,height:18,fontSize:10},children:u}),(0,M.jsx)(Qt,{style:{grow:1,height:18,textAlign:"right",fontSize:10},children:i})]}),m]})}function vo({box:u}){return(0,M.jsxs)("column",{uiTag:"box-model",children:[(0,M.jsx)(Qt,{style:{...Wi,height:25},children:"Box Model"}),u?(0,M.jsx)(Ji,{label:"margin",number:u.marginBox?Zi(Xi(u.marginBox,u.outer)):"n/a",color:"#F9CC9D",children:(0,M.jsx)(Ji,{label:"border",number:Zi(Xi(u.outer,u.paddingBox)),color:"#F7E5AA",children:(0,M.jsx)(Ji,{label:"padding",number:Zi(Xi(u.paddingBox,u.content)),color:"#C3D08B",children:(0,M.jsx)(Qt,{style:{height:24,textAlign:"center",backgroundColor:"#8CB6C0"},children:qs(u.content)})})})}):(0,M.jsx)(Qt,{style:{color:vu},children:"No single native layout box."})]})}function js({model:u}){return(0,M.jsxs)("column",{children:[Na(7),u.computed.map(([i,o])=>(0,M.jsxs)("column",{children:[(0,M.jsxs)("row",{style:{height:23},children:[(0,M.jsx)(Qt,{style:{grow:1,height:23,color:pe},children:i}),(0,M.jsx)(Qt,{style:{grow:1,height:23,textAlign:"right",color:i==="Layout Pass"?"#15803D":i==="C++ Render Node"?Ye:Li},children:o})]}),(0,M.jsx)("view",{style:{height:1,backgroundColor:Ds}})]},i)),Na(10),(0,M.jsx)(vo,{box:u.box})]})}function po(u){try{let i=JSON.parse(u.sources||"[]");return Array.isArray(i)?i.filter(o=>o&&typeof o.property=="string"&&typeof o.key=="string"&&typeof o.origin=="string"&&typeof o.raw=="string"):[]}catch{return[]}}function Ys(u,i,o,m){let s=N=>{let B=0;for(let C of N)if(B+=C.codePointAt(0)<128?7:11,B>=u)break;return B},d=49+(m?20:0)+6+14+4,g=Math.max(0,u-d),O=s(i),_=Math.min(O,56,Math.floor(g/2)),z=Math.min(s(o),g-_);return{nameWidth:Math.min(O,g-z),valueWidth:z}}function du({width:u,inset:i,children:o}){return u>0&&(0,M.jsxs)("column",{style:{width:u,height:20},children:[Na(i),o]})}function fo({width:u,tag:i,style:o,label:m,strike:s,onClick:d}){return u<=0?null:(0,M.jsx)(du,{width:u,inset:2,children:(0,M.jsxs)("stack",{style:{width:u,height:16},children:[(0,M.jsx)(de,{tag:i,style:{...o,width:u,height:16},onClick:d,children:m}),s&&(0,M.jsxs)("column",{style:{width:u,height:16},children:[Na(8),(0,M.jsx)("view",{style:{height:1,backgroundColor:o.color}})]})]})})}function Qs({row:u,width:i,hovered:o,editing:m,onEdit:s,onPick:d,onToggle:g,onDelete:O}){let[_,z]=(0,ve.useState)(!1),N=u.prop,B=u.state==="disabled",C=B||u.state==="overridden",T=B?"#8D8D91":u.changed?xs:C?pe:Li,U=B?"#BF9280":C?vu:"#7F2500",S=String(m??(u.changed||u.effective?N.label:u.raw)),x=N.kind==="color"?u.effective?N.value:typeof u.resolved=="string"?u.resolved:null:null,{nameWidth:V,valueWidth:r}=Ys(i,u.name,S,!!x),dt=o?B?"#F9F8FF":se:Ta;return(0,M.jsxs)("column",{children:[(0,M.jsxs)("row",{style:{height:20},children:[Sl(8),(0,M.jsxs)("row",{uiTag:"declaration-"+u.key,style:{grow:1,height:20,backgroundColor:dt,borderRadius:2},children:[Sl(4),u.toggle?(0,M.jsx)(du,{width:14,inset:3,children:(0,M.jsx)(co,{backdrop:dt,checked:!B,tag:"toggle-"+u.key,onChange:g})}):Sl(14),Sl(6),(0,M.jsx)(fo,{width:V,tag:"name-"+u.key,label:u.name,strike:B,onClick:()=>z(!_),style:{textAlign:"left",backgroundColor:dt,color:U}}),Sl(6),(0,M.jsx)(du,{width:7,inset:2,children:(0,M.jsx)(Qt,{style:{width:7,height:16,color:B?"#A1A2AA":pe},children:":"})}),Sl(4),(0,M.jsx)("view",{style:{grow:1,height:1}}),x&&(0,M.jsxs)(M.Fragment,{children:[(0,M.jsx)(du,{width:14,inset:3,children:(0,M.jsx)("button",{flat:!0,uiTag:"swatch-"+u.key,style:{height:14,width:14,borderWidth:1,borderColor:Dn,borderRadius:2,backgroundColor:x},onClick:d,children:""})}),Sl(6)]}),(0,M.jsx)(fo,{width:r,tag:"value-"+u.key,label:S,strike:B&&m===void 0,onClick:s,style:{textAlign:"right",color:T,backgroundColor:m!==void 0?ri:u.changed?Os:dt}}),Sl(6),u.remove?(0,M.jsx)(du,{width:14,inset:3,children:(0,M.jsx)(de,{tag:"delete-"+u.key,style:{width:14,height:14,color:vu,backgroundColor:dt},onClick:O,children:"\xD7"})}):Sl(14),Sl(4)]})]}),_&&(0,M.jsxs)("column",{style:{backgroundColor:se},children:[(0,M.jsx)(Qt,{style:{height:20,color:Ye},children:u.state+" \xB7 "+(u.file?u.file+":"+u.line:u.key)}),(0,M.jsx)(Qt,{style:{height:20,color:oo},children:String(u.raw??u.prop.value)+" \u2192 "+(u.effective?u.prop.value:String(u.resolved??u.raw))})]})]})}function mo(u,i,o){if(!(u.ctrlKey||u.altKey||u.metaKey)){if(u.key==="Backspace")return o?"":i.slice(0,-1);if(u.key==="Delete")return"";if(u.key.length===1&&i.length<160)return(o?"":i)+u.key}}function Gs({model:u,send:i}){let[o,m]=(0,ve.useState)(null),[s,d]=(0,ve.useState)(null),g=(0,ve.useRef)(u.ack);(0,ve.useEffect)(()=>{u.ack!==g.current&&(m(null),d(null),g.current=u.ack)},[u.ack]);let O=new Map(u.props.map(S=>[S.name,S])),_=po(u),z=new Set(_.map(S=>S.group??S.property)),N=new Map;function B(S,x,V){N.has(x)||N.set(x,{origin:S,rows:[]}),N.get(x).rows.push(V)}for(let S of u.props)if(S.modified||S.disabled!==void 0||u.colorName===S.name){let x=S.disabled!==void 0&&!S.modified;B(S.modified||x?"Inspector overrides":"Color preview","override",{key:"override/"+S.name,name:S.name,prop:S,changed:S.modified,raw:x?S.disabled:S.value,state:x?"disabled":"active",toggle:S.modified||x,remove:S.modified||x,effective:!x,override:!0})}for(let S of[..._].reverse()){if(S.state==="deleted")continue;let x=O.get(S.group??S.property);if(!x)continue;let V=S.side>=0,r=S.group!==void 0,dt=V?{...x,label:String(S.value),value:String(S.value)}:r?{...x,label:String(S.raw)}:x,et=typeof S.file=="string"&&S.file?S.file.split("/").pop():"stylesheet",Wt=S.kind==="rule"?S.origin+" \xB7 "+et+":"+S.line:S.origin,al=dt.modified&&(S.state==="active"||S.state==="partial")?"overridden":S.state;B(Wt,Wt,{key:S.key,name:S.css??S.property,prop:dt,side:S.side,changed:S.kind==="spacingOverride"&&(al==="active"||al==="partial"),state:al,raw:S.raw,resolved:S.value,file:S.file,line:S.line,effective:al==="active"||al==="partial",toggle:!0,remove:!0})}for(let S of u.props)S.visible&&!z.has(S.name)&&!S.modified&&S.disabled===void 0&&B("Native properties","native",{key:"native/"+S.name,name:S.name,prop:S,state:"active",effective:!0});let C=u.props.filter(S=>!S.modified&&!S.visible&&!z.has(S.name)&&S.name.toLowerCase().includes((s?.query??"").toLowerCase())),T=S=>{S&&d({...s,selected:S.name,value:S.value,replace:!0})};function U(S){if(!o&&!s)return!1;if(S.key==="Escape")return m(null),d(null),!0;if(S.ctrlKey&&S.key.toLowerCase()==="a")return o?m({...o,replace:!0}):d({...s,replace:!0}),!0;if(o){if(S.key==="Enter")return i(o.side>=0?"setEdge":"set",(o.side>=0?o.key:o.prop)+`
-`+o.value),!0;let x=mo(S,o.value,o.replace);if(x!==void 0)return m({...o,value:x,replace:!1}),!0}else{if(S.key==="Enter")return s.selected?i("set",s.selected+`
-`+s.value):T(C[s.index]??C[0]),!0;if(!s.selected&&(S.key==="ArrowDown"||S.key==="ArrowUp"))return d({...s,index:Math.max(0,Math.min(C.length-1,s.index+(S.key==="ArrowDown"?1:-1)))}),!0;let x=s.selected?"value":"query",V=mo(S,s[x],s.replace);if(V!==void 0)return d({...s,[x]:V,replace:!1,index:0}),!0}return!1}return(0,M.jsxs)("column",{onKeyDown:U,children:[Na(6),(0,M.jsxs)("row",{style:{height:26},children:[(0,M.jsx)(Qt,{style:{grow:1,...Wi,color:oo,height:26},children:"element.style {"}),u.editable&&(0,M.jsx)(de,{tag:"add",style:{width:48,height:22,color:Ye,backgroundColor:Ta,borderWidth:1,borderColor:Dn,borderRadius:3,fontFamily:"Ubuntu"},onClick:()=>{m(null),d(s?null:{query:"",index:0,replace:!0})},children:"+ \u6DFB\u52A0"}),Sl(4),u.editable&&(0,M.jsx)(de,{tag:"reset",style:{width:39,height:22,color:pe,backgroundColor:Ta,borderWidth:1,borderColor:Dn,borderRadius:3,fontFamily:"Ubuntu"},onClick:()=>{m(null),d(null),i("reset")},children:"\u91CD\u7F6E"})]}),s&&(0,M.jsxs)("column",{style:{backgroundColor:se},children:[(0,M.jsx)(de,{onClick:()=>d({...s,replace:!0}),style:{textAlign:"left",color:Ye,backgroundColor:ri},children:s.selected?s.selected+": "+s.value:s.query||"Filter available properties\u2026"}),!s.selected&&C.slice(Math.max(0,s.index-2),Math.max(0,s.index-2)+4).map(S=>(0,M.jsx)(de,{tag:"add-"+S.name,onClick:()=>T(S),style:{height:22,textAlign:"left",backgroundColor:C[s.index]===S?ri:Ta},children:S.name},S.name)),s.selected&&(0,M.jsx)(de,{style:{textAlign:"right",color:Ye},onClick:()=>i("set",s.selected+`
-`+s.value),children:"Apply"})]}),u.error&&(0,M.jsx)(Qt,{style:{color:"#BA1A1A"},children:u.error}),[...N.entries()].map(([S,{origin:x,rows:V}])=>(0,M.jsxs)("column",{children:[(0,M.jsx)(Qt,{style:{height:19,fontSize:10,color:vu},children:x}),(0,M.jsx)("column",{gap:4,children:V.map(r=>(0,M.jsx)(Qs,{row:r,width:u.declarationWidth,hovered:u.hoverRow==="declaration-"+r.key,editing:o?.key===r.key?o.value:void 0,onToggle:()=>i(r.override?"overrideToggle":"toggle",r.override?r.prop.name:r.key),onDelete:()=>i(r.override?"overrideDelete":"delete",r.override?r.prop.name:r.key),onPick:()=>i("color",r.prop.name),onEdit:()=>{d(null),m({key:r.key,prop:r.prop.name,side:r.side,value:r.prop.value,replace:!0})}},r.key))})]},S)),!u.editable&&(0,M.jsx)(Qt,{style:{color:vu},children:"Select a single native child to edit styles."}),(0,M.jsx)(Qt,{style:{height:20,color:pe},children:"}"}),u.color&&(0,M.jsx)("view",{uiTag:"picker-anchor",style:{height:303}}),Na(6),so,(0,M.jsx)(vo,{box:u.box})]})}function ho({model:u,action:i}){let o=(d,g="")=>i(d,u.token+`
-`+g),m=u.focusBox?.[2],s=m?.startsWith("override/")?u.props.some(d=>d.name===m.slice(9)&&d.modified):!m||!po(u).some(d=>d.key===m&&d.state==="disabled");return(0,M.jsxs)("stack",{children:[(0,M.jsxs)("column",{style:{backgroundColor:Ta},children:[(0,M.jsx)(Rs,{tab:u.tab,onTab:d=>o("tab",d)}),(0,M.jsxs)("row",{children:[(0,M.jsx)("view",{style:{width:12,height:1}}),(0,M.jsx)("column",{style:{grow:1},children:u.selected?u.tab==="Computed"?(0,M.jsx)(js,{model:u}):(0,M.jsx)(Gs,{model:u,send:o},u.token):(0,M.jsx)(Qt,{style:{color:pe},children:"No element selected"})}),(0,M.jsx)("view",{style:{width:12,height:1}})]}),(0,M.jsx)("view",{uiTag:"scroll-end",style:{height:3}})]}),u.focusBox&&(0,M.jsx)(io,{box:u.focusBox,checked:s})]})}var Eo=Vt(hl()),So=globalThis.__eltMessages,Ks={titlebar:$1,elements:ao,styles:ho},Vs=(u,i="")=>{typeof u=="string"&&/^[a-zA-Z][\w-]{0,40}$/.test(u)&&So.post(u+`
-`+String(i))},pu,Xs=u=>(pu=u,()=>{pu===u&&(pu=void 0)});So.listen(u=>{if(u.startsWith("event:"))return typeof pu=="function"&&pu(...JSON.parse(u.slice(6)))===!0;if(!u.startsWith("model:"))return!1;let[i,o]=JSON.parse(u.slice(6)),m=Ks[i];return!m||!o||typeof o!="object"?!1:(W1((0,Eo.jsx)(m,{model:o,action:Vs,listen:Xs})),!0)});})();
+ */
+
+"use strict";
+var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"),
+  REACT_FRAGMENT_TYPE = Symbol.for("react.fragment");
+function jsxProd(type, config, maybeKey) {
+  var key = null;
+  void 0 !== maybeKey && (key = "" + maybeKey);
+  void 0 !== config.key && (key = "" + config.key);
+  if ("key" in config) {
+    maybeKey = {};
+    for (var propName in config)
+      "key" !== propName && (maybeKey[propName] = config[propName]);
+  } else maybeKey = config;
+  config = maybeKey.ref;
+  return {
+    $$typeof: REACT_ELEMENT_TYPE,
+    type: type,
+    key: key,
+    ref: void 0 !== config ? config : null,
+    props: maybeKey
+  };
+}
+exports.Fragment = REACT_FRAGMENT_TYPE;
+exports.jsx = jsxProd;
+exports.jsxs = jsxProd;
+
+})(__module,__module.exports,function(name){if(name==='react')return __react;throw Error('Unsupported require in pinned React runtime: '+name);});
+const __eltelem_default=({default:(__module.exports)}).default;
+const {Fragment,jsx,jsxs,}=__module.exports;
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("Activity",()=>Activity);
+__eltelem_bind("Children",()=>Children);
+__eltelem_bind("Component",()=>Component);
+__eltelem_bind("Fragment",()=>Fragment);
+__eltelem_bind("Profiler",()=>Profiler);
+__eltelem_bind("PureComponent",()=>PureComponent);
+__eltelem_bind("StrictMode",()=>StrictMode);
+__eltelem_bind("Suspense",()=>Suspense);
+__eltelem_bind("__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE",()=>__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE);
+__eltelem_bind("__COMPILER_RUNTIME",()=>__COMPILER_RUNTIME);
+__eltelem_bind("cache",()=>cache);
+__eltelem_bind("cacheSignal",()=>cacheSignal);
+__eltelem_bind("cloneElement",()=>cloneElement);
+__eltelem_bind("createContext",()=>createContext);
+__eltelem_bind("createElement",()=>createElement);
+__eltelem_bind("createRef",()=>createRef);
+__eltelem_bind("default",()=>__eltelem_default);
+__eltelem_bind("forwardRef",()=>forwardRef);
+__eltelem_bind("isValidElement",()=>isValidElement);
+__eltelem_bind("lazy",()=>lazy);
+__eltelem_bind("memo",()=>memo);
+__eltelem_bind("startTransition",()=>startTransition);
+__eltelem_bind("unstable_useCacheRefresh",()=>unstable_useCacheRefresh);
+__eltelem_bind("use",()=>use);
+__eltelem_bind("useActionState",()=>useActionState);
+__eltelem_bind("useCallback",()=>useCallback);
+__eltelem_bind("useContext",()=>useContext);
+__eltelem_bind("useDebugValue",()=>useDebugValue);
+__eltelem_bind("useDeferredValue",()=>useDeferredValue);
+__eltelem_bind("useEffect",()=>useEffect);
+__eltelem_bind("useEffectEvent",()=>useEffectEvent);
+__eltelem_bind("useId",()=>useId);
+__eltelem_bind("useImperativeHandle",()=>useImperativeHandle);
+__eltelem_bind("useInsertionEffect",()=>useInsertionEffect);
+__eltelem_bind("useLayoutEffect",()=>useLayoutEffect);
+__eltelem_bind("useMemo",()=>useMemo);
+__eltelem_bind("useOptimistic",()=>useOptimistic);
+__eltelem_bind("useReducer",()=>useReducer);
+__eltelem_bind("useRef",()=>useRef);
+__eltelem_bind("useState",()=>useState);
+__eltelem_bind("useSyncExternalStore",()=>useSyncExternalStore);
+__eltelem_bind("useTransition",()=>useTransition);
+__eltelem_bind("version",()=>version);
+yield;
+/*
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const __module={exports:{}};
+(function(module,exports,require){
+/**
+ * @license React
+ * react.production.js
+ *
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+"use strict";
+var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"),
+  REACT_PORTAL_TYPE = Symbol.for("react.portal"),
+  REACT_FRAGMENT_TYPE = Symbol.for("react.fragment"),
+  REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"),
+  REACT_PROFILER_TYPE = Symbol.for("react.profiler"),
+  REACT_CONSUMER_TYPE = Symbol.for("react.consumer"),
+  REACT_CONTEXT_TYPE = Symbol.for("react.context"),
+  REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"),
+  REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"),
+  REACT_MEMO_TYPE = Symbol.for("react.memo"),
+  REACT_LAZY_TYPE = Symbol.for("react.lazy"),
+  REACT_ACTIVITY_TYPE = Symbol.for("react.activity"),
+  MAYBE_ITERATOR_SYMBOL = Symbol.iterator;
+function getIteratorFn(maybeIterable) {
+  if (null === maybeIterable || "object" !== typeof maybeIterable) return null;
+  maybeIterable =
+    (MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL]) ||
+    maybeIterable["@@iterator"];
+  return "function" === typeof maybeIterable ? maybeIterable : null;
+}
+var ReactNoopUpdateQueue = {
+    isMounted: function () {
+      return !1;
+    },
+    enqueueForceUpdate: function () {},
+    enqueueReplaceState: function () {},
+    enqueueSetState: function () {}
+  },
+  assign = Object.assign,
+  emptyObject = {};
+function Component(props, context, updater) {
+  this.props = props;
+  this.context = context;
+  this.refs = emptyObject;
+  this.updater = updater || ReactNoopUpdateQueue;
+}
+Component.prototype.isReactComponent = {};
+Component.prototype.setState = function (partialState, callback) {
+  if (
+    "object" !== typeof partialState &&
+    "function" !== typeof partialState &&
+    null != partialState
+  )
+    throw Error(
+      "takes an object of state variables to update or a function which returns an object of state variables."
+    );
+  this.updater.enqueueSetState(this, partialState, callback, "setState");
+};
+Component.prototype.forceUpdate = function (callback) {
+  this.updater.enqueueForceUpdate(this, callback, "forceUpdate");
+};
+function ComponentDummy() {}
+ComponentDummy.prototype = Component.prototype;
+function PureComponent(props, context, updater) {
+  this.props = props;
+  this.context = context;
+  this.refs = emptyObject;
+  this.updater = updater || ReactNoopUpdateQueue;
+}
+var pureComponentPrototype = (PureComponent.prototype = new ComponentDummy());
+pureComponentPrototype.constructor = PureComponent;
+assign(pureComponentPrototype, Component.prototype);
+pureComponentPrototype.isPureReactComponent = !0;
+var isArrayImpl = Array.isArray;
+function noop() {}
+var ReactSharedInternals = { H: null, A: null, T: null, S: null },
+  hasOwnProperty = Object.prototype.hasOwnProperty;
+function ReactElement(type, key, props) {
+  var refProp = props.ref;
+  return {
+    $$typeof: REACT_ELEMENT_TYPE,
+    type: type,
+    key: key,
+    ref: void 0 !== refProp ? refProp : null,
+    props: props
+  };
+}
+function cloneAndReplaceKey(oldElement, newKey) {
+  return ReactElement(oldElement.type, newKey, oldElement.props);
+}
+function isValidElement(object) {
+  return (
+    "object" === typeof object &&
+    null !== object &&
+    object.$$typeof === REACT_ELEMENT_TYPE
+  );
+}
+function escape(key) {
+  var escaperLookup = { "=": "=0", ":": "=2" };
+  return (
+    "$" +
+    key.replace(/[=:]/g, function (match) {
+      return escaperLookup[match];
+    })
+  );
+}
+var userProvidedKeyEscapeRegex = /\/+/g;
+function getElementKey(element, index) {
+  return "object" === typeof element && null !== element && null != element.key
+    ? escape("" + element.key)
+    : index.toString(36);
+}
+function resolveThenable(thenable) {
+  switch (thenable.status) {
+    case "fulfilled":
+      return thenable.value;
+    case "rejected":
+      throw thenable.reason;
+    default:
+      switch (
+        ("string" === typeof thenable.status
+          ? thenable.then(noop, noop)
+          : ((thenable.status = "pending"),
+            thenable.then(
+              function (fulfilledValue) {
+                "pending" === thenable.status &&
+                  ((thenable.status = "fulfilled"),
+                  (thenable.value = fulfilledValue));
+              },
+              function (error) {
+                "pending" === thenable.status &&
+                  ((thenable.status = "rejected"), (thenable.reason = error));
+              }
+            )),
+        thenable.status)
+      ) {
+        case "fulfilled":
+          return thenable.value;
+        case "rejected":
+          throw thenable.reason;
+      }
+  }
+  throw thenable;
+}
+function mapIntoArray(children, array, escapedPrefix, nameSoFar, callback) {
+  var type = typeof children;
+  if ("undefined" === type || "boolean" === type) children = null;
+  var invokeCallback = !1;
+  if (null === children) invokeCallback = !0;
+  else
+    switch (type) {
+      case "bigint":
+      case "string":
+      case "number":
+        invokeCallback = !0;
+        break;
+      case "object":
+        switch (children.$$typeof) {
+          case REACT_ELEMENT_TYPE:
+          case REACT_PORTAL_TYPE:
+            invokeCallback = !0;
+            break;
+          case REACT_LAZY_TYPE:
+            return (
+              (invokeCallback = children._init),
+              mapIntoArray(
+                invokeCallback(children._payload),
+                array,
+                escapedPrefix,
+                nameSoFar,
+                callback
+              )
+            );
+        }
+    }
+  if (invokeCallback)
+    return (
+      (callback = callback(children)),
+      (invokeCallback =
+        "" === nameSoFar ? "." + getElementKey(children, 0) : nameSoFar),
+      isArrayImpl(callback)
+        ? ((escapedPrefix = ""),
+          null != invokeCallback &&
+            (escapedPrefix =
+              invokeCallback.replace(userProvidedKeyEscapeRegex, "$&/") + "/"),
+          mapIntoArray(callback, array, escapedPrefix, "", function (c) {
+            return c;
+          }))
+        : null != callback &&
+          (isValidElement(callback) &&
+            (callback = cloneAndReplaceKey(
+              callback,
+              escapedPrefix +
+                (null == callback.key ||
+                (children && children.key === callback.key)
+                  ? ""
+                  : ("" + callback.key).replace(
+                      userProvidedKeyEscapeRegex,
+                      "$&/"
+                    ) + "/") +
+                invokeCallback
+            )),
+          array.push(callback)),
+      1
+    );
+  invokeCallback = 0;
+  var nextNamePrefix = "" === nameSoFar ? "." : nameSoFar + ":";
+  if (isArrayImpl(children))
+    for (var i = 0; i < children.length; i++)
+      (nameSoFar = children[i]),
+        (type = nextNamePrefix + getElementKey(nameSoFar, i)),
+        (invokeCallback += mapIntoArray(
+          nameSoFar,
+          array,
+          escapedPrefix,
+          type,
+          callback
+        ));
+  else if (((i = getIteratorFn(children)), "function" === typeof i))
+    for (
+      children = i.call(children), i = 0;
+      !(nameSoFar = children.next()).done;
+
+    )
+      (nameSoFar = nameSoFar.value),
+        (type = nextNamePrefix + getElementKey(nameSoFar, i++)),
+        (invokeCallback += mapIntoArray(
+          nameSoFar,
+          array,
+          escapedPrefix,
+          type,
+          callback
+        ));
+  else if ("object" === type) {
+    if ("function" === typeof children.then)
+      return mapIntoArray(
+        resolveThenable(children),
+        array,
+        escapedPrefix,
+        nameSoFar,
+        callback
+      );
+    array = String(children);
+    throw Error(
+      "Objects are not valid as a React child (found: " +
+        ("[object Object]" === array
+          ? "object with keys {" + Object.keys(children).join(", ") + "}"
+          : array) +
+        "). If you meant to render a collection of children, use an array instead."
+    );
+  }
+  return invokeCallback;
+}
+function mapChildren(children, func, context) {
+  if (null == children) return children;
+  var result = [],
+    count = 0;
+  mapIntoArray(children, result, "", "", function (child) {
+    return func.call(context, child, count++);
+  });
+  return result;
+}
+function lazyInitializer(payload) {
+  if (-1 === payload._status) {
+    var ctor = payload._result;
+    ctor = ctor();
+    ctor.then(
+      function (moduleObject) {
+        if (0 === payload._status || -1 === payload._status)
+          (payload._status = 1), (payload._result = moduleObject);
+      },
+      function (error) {
+        if (0 === payload._status || -1 === payload._status)
+          (payload._status = 2), (payload._result = error);
+      }
+    );
+    -1 === payload._status && ((payload._status = 0), (payload._result = ctor));
+  }
+  if (1 === payload._status) return payload._result.default;
+  throw payload._result;
+}
+var reportGlobalError =
+    "function" === typeof reportError
+      ? reportError
+      : function (error) {
+          if (
+            "object" === typeof window &&
+            "function" === typeof window.ErrorEvent
+          ) {
+            var event = new window.ErrorEvent("error", {
+              bubbles: !0,
+              cancelable: !0,
+              message:
+                "object" === typeof error &&
+                null !== error &&
+                "string" === typeof error.message
+                  ? String(error.message)
+                  : String(error),
+              error: error
+            });
+            if (!window.dispatchEvent(event)) return;
+          } else if (
+            "object" === typeof process &&
+            "function" === typeof process.emit
+          ) {
+            process.emit("uncaughtException", error);
+            return;
+          }
+          console.error(error);
+        },
+  Children = {
+    map: mapChildren,
+    forEach: function (children, forEachFunc, forEachContext) {
+      mapChildren(
+        children,
+        function () {
+          forEachFunc.apply(this, arguments);
+        },
+        forEachContext
+      );
+    },
+    count: function (children) {
+      var n = 0;
+      mapChildren(children, function () {
+        n++;
+      });
+      return n;
+    },
+    toArray: function (children) {
+      return (
+        mapChildren(children, function (child) {
+          return child;
+        }) || []
+      );
+    },
+    only: function (children) {
+      if (!isValidElement(children))
+        throw Error(
+          "React.Children.only expected to receive a single React element child."
+        );
+      return children;
+    }
+  };
+exports.Activity = REACT_ACTIVITY_TYPE;
+exports.Children = Children;
+exports.Component = Component;
+exports.Fragment = REACT_FRAGMENT_TYPE;
+exports.Profiler = REACT_PROFILER_TYPE;
+exports.PureComponent = PureComponent;
+exports.StrictMode = REACT_STRICT_MODE_TYPE;
+exports.Suspense = REACT_SUSPENSE_TYPE;
+exports.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE =
+  ReactSharedInternals;
+exports.__COMPILER_RUNTIME = {
+  __proto__: null,
+  c: function (size) {
+    return ReactSharedInternals.H.useMemoCache(size);
+  }
+};
+exports.cache = function (fn) {
+  return function () {
+    return fn.apply(null, arguments);
+  };
+};
+exports.cacheSignal = function () {
+  return null;
+};
+exports.cloneElement = function (element, config, children) {
+  if (null === element || void 0 === element)
+    throw Error(
+      "The argument must be a React element, but you passed " + element + "."
+    );
+  var props = assign({}, element.props),
+    key = element.key;
+  if (null != config)
+    for (propName in (void 0 !== config.key && (key = "" + config.key), config))
+      !hasOwnProperty.call(config, propName) ||
+        "key" === propName ||
+        "__self" === propName ||
+        "__source" === propName ||
+        ("ref" === propName && void 0 === config.ref) ||
+        (props[propName] = config[propName]);
+  var propName = arguments.length - 2;
+  if (1 === propName) props.children = children;
+  else if (1 < propName) {
+    for (var childArray = Array(propName), i = 0; i < propName; i++)
+      childArray[i] = arguments[i + 2];
+    props.children = childArray;
+  }
+  return ReactElement(element.type, key, props);
+};
+exports.createContext = function (defaultValue) {
+  defaultValue = {
+    $$typeof: REACT_CONTEXT_TYPE,
+    _currentValue: defaultValue,
+    _currentValue2: defaultValue,
+    _threadCount: 0,
+    Provider: null,
+    Consumer: null
+  };
+  defaultValue.Provider = defaultValue;
+  defaultValue.Consumer = {
+    $$typeof: REACT_CONSUMER_TYPE,
+    _context: defaultValue
+  };
+  return defaultValue;
+};
+exports.createElement = function (type, config, children) {
+  var propName,
+    props = {},
+    key = null;
+  if (null != config)
+    for (propName in (void 0 !== config.key && (key = "" + config.key), config))
+      hasOwnProperty.call(config, propName) &&
+        "key" !== propName &&
+        "__self" !== propName &&
+        "__source" !== propName &&
+        (props[propName] = config[propName]);
+  var childrenLength = arguments.length - 2;
+  if (1 === childrenLength) props.children = children;
+  else if (1 < childrenLength) {
+    for (var childArray = Array(childrenLength), i = 0; i < childrenLength; i++)
+      childArray[i] = arguments[i + 2];
+    props.children = childArray;
+  }
+  if (type && type.defaultProps)
+    for (propName in ((childrenLength = type.defaultProps), childrenLength))
+      void 0 === props[propName] &&
+        (props[propName] = childrenLength[propName]);
+  return ReactElement(type, key, props);
+};
+exports.createRef = function () {
+  return { current: null };
+};
+exports.forwardRef = function (render) {
+  return { $$typeof: REACT_FORWARD_REF_TYPE, render: render };
+};
+exports.isValidElement = isValidElement;
+exports.lazy = function (ctor) {
+  return {
+    $$typeof: REACT_LAZY_TYPE,
+    _payload: { _status: -1, _result: ctor },
+    _init: lazyInitializer
+  };
+};
+exports.memo = function (type, compare) {
+  return {
+    $$typeof: REACT_MEMO_TYPE,
+    type: type,
+    compare: void 0 === compare ? null : compare
+  };
+};
+exports.startTransition = function (scope) {
+  var prevTransition = ReactSharedInternals.T,
+    currentTransition = {};
+  ReactSharedInternals.T = currentTransition;
+  try {
+    var returnValue = scope(),
+      onStartTransitionFinish = ReactSharedInternals.S;
+    null !== onStartTransitionFinish &&
+      onStartTransitionFinish(currentTransition, returnValue);
+    "object" === typeof returnValue &&
+      null !== returnValue &&
+      "function" === typeof returnValue.then &&
+      returnValue.then(noop, reportGlobalError);
+  } catch (error) {
+    reportGlobalError(error);
+  } finally {
+    null !== prevTransition &&
+      null !== currentTransition.types &&
+      (prevTransition.types = currentTransition.types),
+      (ReactSharedInternals.T = prevTransition);
+  }
+};
+exports.unstable_useCacheRefresh = function () {
+  return ReactSharedInternals.H.useCacheRefresh();
+};
+exports.use = function (usable) {
+  return ReactSharedInternals.H.use(usable);
+};
+exports.useActionState = function (action, initialState, permalink) {
+  return ReactSharedInternals.H.useActionState(action, initialState, permalink);
+};
+exports.useCallback = function (callback, deps) {
+  return ReactSharedInternals.H.useCallback(callback, deps);
+};
+exports.useContext = function (Context) {
+  return ReactSharedInternals.H.useContext(Context);
+};
+exports.useDebugValue = function () {};
+exports.useDeferredValue = function (value, initialValue) {
+  return ReactSharedInternals.H.useDeferredValue(value, initialValue);
+};
+exports.useEffect = function (create, deps) {
+  return ReactSharedInternals.H.useEffect(create, deps);
+};
+exports.useEffectEvent = function (callback) {
+  return ReactSharedInternals.H.useEffectEvent(callback);
+};
+exports.useId = function () {
+  return ReactSharedInternals.H.useId();
+};
+exports.useImperativeHandle = function (ref, create, deps) {
+  return ReactSharedInternals.H.useImperativeHandle(ref, create, deps);
+};
+exports.useInsertionEffect = function (create, deps) {
+  return ReactSharedInternals.H.useInsertionEffect(create, deps);
+};
+exports.useLayoutEffect = function (create, deps) {
+  return ReactSharedInternals.H.useLayoutEffect(create, deps);
+};
+exports.useMemo = function (create, deps) {
+  return ReactSharedInternals.H.useMemo(create, deps);
+};
+exports.useOptimistic = function (passthrough, reducer) {
+  return ReactSharedInternals.H.useOptimistic(passthrough, reducer);
+};
+exports.useReducer = function (reducer, initialArg, init) {
+  return ReactSharedInternals.H.useReducer(reducer, initialArg, init);
+};
+exports.useRef = function (initialValue) {
+  return ReactSharedInternals.H.useRef(initialValue);
+};
+exports.useState = function (initialState) {
+  return ReactSharedInternals.H.useState(initialState);
+};
+exports.useSyncExternalStore = function (
+  subscribe,
+  getSnapshot,
+  getServerSnapshot
+) {
+  return ReactSharedInternals.H.useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
+};
+exports.useTransition = function () {
+  return ReactSharedInternals.H.useTransition();
+};
+exports.version = "19.2.3";
+
+})(__module,__module.exports,function(name){throw Error('Unsupported require in pinned React runtime: '+name);});
+const __eltelem_default=({default:(__module.exports)}).default;
+const {Activity,Children,Component,Fragment,Profiler,PureComponent,StrictMode,Suspense,__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,__COMPILER_RUNTIME,cache,cacheSignal,cloneElement,createContext,createElement,createRef,forwardRef,isValidElement,lazy,memo,startTransition,unstable_useCacheRefresh,use,useActionState,useCallback,useContext,useDebugValue,useDeferredValue,useEffect,useEffectEvent,useId,useImperativeHandle,useInsertionEffect,useLayoutEffect,useMemo,useOptimistic,useReducer,useRef,useState,useSyncExternalStore,useTransition,version,}=__module.exports;
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("attemptContinuousHydration",()=>attemptContinuousHydration);
+__eltelem_bind("attemptHydrationAtCurrentPriority",()=>attemptHydrationAtCurrentPriority);
+__eltelem_bind("attemptSynchronousHydration",()=>attemptSynchronousHydration);
+__eltelem_bind("batchedUpdates",()=>batchedUpdates);
+__eltelem_bind("createComponentSelector",()=>createComponentSelector);
+__eltelem_bind("createContainer",()=>createContainer);
+__eltelem_bind("createHasPseudoClassSelector",()=>createHasPseudoClassSelector);
+__eltelem_bind("createHydrationContainer",()=>createHydrationContainer);
+__eltelem_bind("createPortal",()=>createPortal);
+__eltelem_bind("createRoleSelector",()=>createRoleSelector);
+__eltelem_bind("createTestNameSelector",()=>createTestNameSelector);
+__eltelem_bind("createTextSelector",()=>createTextSelector);
+__eltelem_bind("default",()=>__eltelem_default);
+__eltelem_bind("defaultOnCaughtError",()=>defaultOnCaughtError);
+__eltelem_bind("defaultOnRecoverableError",()=>defaultOnRecoverableError);
+__eltelem_bind("defaultOnUncaughtError",()=>defaultOnUncaughtError);
+__eltelem_bind("deferredUpdates",()=>deferredUpdates);
+__eltelem_bind("discreteUpdates",()=>discreteUpdates);
+__eltelem_bind("findAllNodes",()=>findAllNodes);
+__eltelem_bind("findBoundingRects",()=>findBoundingRects);
+__eltelem_bind("findHostInstance",()=>findHostInstance);
+__eltelem_bind("findHostInstanceWithNoPortals",()=>findHostInstanceWithNoPortals);
+__eltelem_bind("findHostInstanceWithWarning",()=>findHostInstanceWithWarning);
+__eltelem_bind("flushPassiveEffects",()=>flushPassiveEffects);
+__eltelem_bind("flushSyncFromReconciler",()=>flushSyncFromReconciler);
+__eltelem_bind("flushSyncWork",()=>flushSyncWork);
+__eltelem_bind("focusWithin",()=>focusWithin);
+__eltelem_bind("getFindAllNodesFailureDescription",()=>getFindAllNodesFailureDescription);
+__eltelem_bind("getPublicRootInstance",()=>getPublicRootInstance);
+__eltelem_bind("injectIntoDevTools",()=>injectIntoDevTools);
+__eltelem_bind("isAlreadyRendering",()=>isAlreadyRendering);
+__eltelem_bind("observeVisibleRects",()=>observeVisibleRects);
+__eltelem_bind("shouldError",()=>shouldError);
+__eltelem_bind("shouldSuspend",()=>shouldSuspend);
+__eltelem_bind("startHostTransition",()=>startHostTransition);
+__eltelem_bind("updateContainer",()=>updateContainer);
+__eltelem_bind("updateContainerSync",()=>updateContainerSync);
+yield;
+/*
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+;
+;
+const __module={exports:{}};
+(function(module,exports,require){
+/**
+ * @license React
+ * react-reconciler.production.js
+ *
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+"use strict";
+module.exports = function ($$$config) {
+  function createFiber(tag, pendingProps, key, mode) {
+    return new FiberNode(tag, pendingProps, key, mode);
+  }
+  function noop() {}
+  function formatProdErrorMessage(code) {
+    var url = "https://react.dev/errors/" + code;
+    if (1 < arguments.length) {
+      url += "?args[]=" + encodeURIComponent(arguments[1]);
+      for (var i = 2; i < arguments.length; i++)
+        url += "&args[]=" + encodeURIComponent(arguments[i]);
+    }
+    return (
+      "Minified React error #" +
+      code +
+      "; visit " +
+      url +
+      " for the full message or use the non-minified dev environment for full errors and additional helpful warnings."
+    );
+  }
+  function getNearestMountedFiber(fiber) {
+    var node = fiber,
+      nearestMounted = fiber;
+    if (fiber.alternate) for (; node.return; ) node = node.return;
+    else {
+      fiber = node;
+      do
+        (node = fiber),
+          0 !== (node.flags & 4098) && (nearestMounted = node.return),
+          (fiber = node.return);
+      while (fiber);
+    }
+    return 3 === node.tag ? nearestMounted : null;
+  }
+  function assertIsMounted(fiber) {
+    if (getNearestMountedFiber(fiber) !== fiber)
+      throw Error(formatProdErrorMessage(188));
+  }
+  function findCurrentFiberUsingSlowPath(fiber) {
+    var alternate = fiber.alternate;
+    if (!alternate) {
+      alternate = getNearestMountedFiber(fiber);
+      if (null === alternate) throw Error(formatProdErrorMessage(188));
+      return alternate !== fiber ? null : fiber;
+    }
+    for (var a = fiber, b = alternate; ; ) {
+      var parentA = a.return;
+      if (null === parentA) break;
+      var parentB = parentA.alternate;
+      if (null === parentB) {
+        b = parentA.return;
+        if (null !== b) {
+          a = b;
+          continue;
+        }
+        break;
+      }
+      if (parentA.child === parentB.child) {
+        for (parentB = parentA.child; parentB; ) {
+          if (parentB === a) return assertIsMounted(parentA), fiber;
+          if (parentB === b) return assertIsMounted(parentA), alternate;
+          parentB = parentB.sibling;
+        }
+        throw Error(formatProdErrorMessage(188));
+      }
+      if (a.return !== b.return) (a = parentA), (b = parentB);
+      else {
+        for (var didFindChild = !1, child$0 = parentA.child; child$0; ) {
+          if (child$0 === a) {
+            didFindChild = !0;
+            a = parentA;
+            b = parentB;
+            break;
+          }
+          if (child$0 === b) {
+            didFindChild = !0;
+            b = parentA;
+            a = parentB;
+            break;
+          }
+          child$0 = child$0.sibling;
+        }
+        if (!didFindChild) {
+          for (child$0 = parentB.child; child$0; ) {
+            if (child$0 === a) {
+              didFindChild = !0;
+              a = parentB;
+              b = parentA;
+              break;
+            }
+            if (child$0 === b) {
+              didFindChild = !0;
+              b = parentB;
+              a = parentA;
+              break;
+            }
+            child$0 = child$0.sibling;
+          }
+          if (!didFindChild) throw Error(formatProdErrorMessage(189));
+        }
+      }
+      if (a.alternate !== b) throw Error(formatProdErrorMessage(190));
+    }
+    if (3 !== a.tag) throw Error(formatProdErrorMessage(188));
+    return a.stateNode.current === a ? fiber : alternate;
+  }
+  function findCurrentHostFiberImpl(node) {
+    var tag = node.tag;
+    if (5 === tag || 26 === tag || 27 === tag || 6 === tag) return node;
+    for (node = node.child; null !== node; ) {
+      tag = findCurrentHostFiberImpl(node);
+      if (null !== tag) return tag;
+      node = node.sibling;
+    }
+    return null;
+  }
+  function findCurrentHostFiberWithNoPortalsImpl(node) {
+    var tag = node.tag;
+    if (5 === tag || 26 === tag || 27 === tag || 6 === tag) return node;
+    for (node = node.child; null !== node; ) {
+      if (
+        4 !== node.tag &&
+        ((tag = findCurrentHostFiberWithNoPortalsImpl(node)), null !== tag)
+      )
+        return tag;
+      node = node.sibling;
+    }
+    return null;
+  }
+  function getIteratorFn(maybeIterable) {
+    if (null === maybeIterable || "object" !== typeof maybeIterable)
+      return null;
+    maybeIterable =
+      (MAYBE_ITERATOR_SYMBOL && maybeIterable[MAYBE_ITERATOR_SYMBOL]) ||
+      maybeIterable["@@iterator"];
+    return "function" === typeof maybeIterable ? maybeIterable : null;
+  }
+  function getComponentNameFromType(type) {
+    if (null == type) return null;
+    if ("function" === typeof type)
+      return type.$$typeof === REACT_CLIENT_REFERENCE
+        ? null
+        : type.displayName || type.name || null;
+    if ("string" === typeof type) return type;
+    switch (type) {
+      case REACT_FRAGMENT_TYPE:
+        return "Fragment";
+      case REACT_PROFILER_TYPE:
+        return "Profiler";
+      case REACT_STRICT_MODE_TYPE:
+        return "StrictMode";
+      case REACT_SUSPENSE_TYPE:
+        return "Suspense";
+      case REACT_SUSPENSE_LIST_TYPE:
+        return "SuspenseList";
+      case REACT_ACTIVITY_TYPE:
+        return "Activity";
+    }
+    if ("object" === typeof type)
+      switch (type.$$typeof) {
+        case REACT_PORTAL_TYPE:
+          return "Portal";
+        case REACT_CONTEXT_TYPE:
+          return type.displayName || "Context";
+        case REACT_CONSUMER_TYPE:
+          return (type._context.displayName || "Context") + ".Consumer";
+        case REACT_FORWARD_REF_TYPE:
+          var innerType = type.render;
+          type = type.displayName;
+          type ||
+            ((type = innerType.displayName || innerType.name || ""),
+            (type = "" !== type ? "ForwardRef(" + type + ")" : "ForwardRef"));
+          return type;
+        case REACT_MEMO_TYPE:
+          return (
+            (innerType = type.displayName || null),
+            null !== innerType
+              ? innerType
+              : getComponentNameFromType(type.type) || "Memo"
+          );
+        case REACT_LAZY_TYPE:
+          innerType = type._payload;
+          type = type._init;
+          try {
+            return getComponentNameFromType(type(innerType));
+          } catch (x) {}
+      }
+    return null;
+  }
+  function createCursor(defaultValue) {
+    return { current: defaultValue };
+  }
+  function pop(cursor) {
+    0 > index$jscomp$0 ||
+      ((cursor.current = valueStack[index$jscomp$0]),
+      (valueStack[index$jscomp$0] = null),
+      index$jscomp$0--);
+  }
+  function push(cursor, value) {
+    index$jscomp$0++;
+    valueStack[index$jscomp$0] = cursor.current;
+    cursor.current = value;
+  }
+  function clz32Fallback(x) {
+    x >>>= 0;
+    return 0 === x ? 32 : (31 - ((log$1(x) / LN2) | 0)) | 0;
+  }
+  function getHighestPriorityLanes(lanes) {
+    var pendingSyncLanes = lanes & 42;
+    if (0 !== pendingSyncLanes) return pendingSyncLanes;
+    switch (lanes & -lanes) {
+      case 1:
+        return 1;
+      case 2:
+        return 2;
+      case 4:
+        return 4;
+      case 8:
+        return 8;
+      case 16:
+        return 16;
+      case 32:
+        return 32;
+      case 64:
+        return 64;
+      case 128:
+        return 128;
+      case 256:
+      case 512:
+      case 1024:
+      case 2048:
+      case 4096:
+      case 8192:
+      case 16384:
+      case 32768:
+      case 65536:
+      case 131072:
+        return lanes & 261888;
+      case 262144:
+      case 524288:
+      case 1048576:
+      case 2097152:
+        return lanes & 3932160;
+      case 4194304:
+      case 8388608:
+      case 16777216:
+      case 33554432:
+        return lanes & 62914560;
+      case 67108864:
+        return 67108864;
+      case 134217728:
+        return 134217728;
+      case 268435456:
+        return 268435456;
+      case 536870912:
+        return 536870912;
+      case 1073741824:
+        return 0;
+      default:
+        return lanes;
+    }
+  }
+  function getNextLanes(root, wipLanes, rootHasPendingCommit) {
+    var pendingLanes = root.pendingLanes;
+    if (0 === pendingLanes) return 0;
+    var nextLanes = 0,
+      suspendedLanes = root.suspendedLanes,
+      pingedLanes = root.pingedLanes;
+    root = root.warmLanes;
+    var nonIdlePendingLanes = pendingLanes & 134217727;
+    0 !== nonIdlePendingLanes
+      ? ((pendingLanes = nonIdlePendingLanes & ~suspendedLanes),
+        0 !== pendingLanes
+          ? (nextLanes = getHighestPriorityLanes(pendingLanes))
+          : ((pingedLanes &= nonIdlePendingLanes),
+            0 !== pingedLanes
+              ? (nextLanes = getHighestPriorityLanes(pingedLanes))
+              : rootHasPendingCommit ||
+                ((rootHasPendingCommit = nonIdlePendingLanes & ~root),
+                0 !== rootHasPendingCommit &&
+                  (nextLanes = getHighestPriorityLanes(rootHasPendingCommit)))))
+      : ((nonIdlePendingLanes = pendingLanes & ~suspendedLanes),
+        0 !== nonIdlePendingLanes
+          ? (nextLanes = getHighestPriorityLanes(nonIdlePendingLanes))
+          : 0 !== pingedLanes
+            ? (nextLanes = getHighestPriorityLanes(pingedLanes))
+            : rootHasPendingCommit ||
+              ((rootHasPendingCommit = pendingLanes & ~root),
+              0 !== rootHasPendingCommit &&
+                (nextLanes = getHighestPriorityLanes(rootHasPendingCommit))));
+    return 0 === nextLanes
+      ? 0
+      : 0 !== wipLanes &&
+          wipLanes !== nextLanes &&
+          0 === (wipLanes & suspendedLanes) &&
+          ((suspendedLanes = nextLanes & -nextLanes),
+          (rootHasPendingCommit = wipLanes & -wipLanes),
+          suspendedLanes >= rootHasPendingCommit ||
+            (32 === suspendedLanes && 0 !== (rootHasPendingCommit & 4194048)))
+        ? wipLanes
+        : nextLanes;
+  }
+  function checkIfRootIsPrerendering(root, renderLanes) {
+    return (
+      0 ===
+      (root.pendingLanes &
+        ~(root.suspendedLanes & ~root.pingedLanes) &
+        renderLanes)
+    );
+  }
+  function computeExpirationTime(lane, currentTime) {
+    switch (lane) {
+      case 1:
+      case 2:
+      case 4:
+      case 8:
+      case 64:
+        return currentTime + 250;
+      case 16:
+      case 32:
+      case 128:
+      case 256:
+      case 512:
+      case 1024:
+      case 2048:
+      case 4096:
+      case 8192:
+      case 16384:
+      case 32768:
+      case 65536:
+      case 131072:
+      case 262144:
+      case 524288:
+      case 1048576:
+      case 2097152:
+        return currentTime + 5e3;
+      case 4194304:
+      case 8388608:
+      case 16777216:
+      case 33554432:
+        return -1;
+      case 67108864:
+      case 134217728:
+      case 268435456:
+      case 536870912:
+      case 1073741824:
+        return -1;
+      default:
+        return -1;
+    }
+  }
+  function claimNextRetryLane() {
+    var lane = nextRetryLane;
+    nextRetryLane <<= 1;
+    0 === (nextRetryLane & 62914560) && (nextRetryLane = 4194304);
+    return lane;
+  }
+  function createLaneMap(initial) {
+    for (var laneMap = [], i = 0; 31 > i; i++) laneMap.push(initial);
+    return laneMap;
+  }
+  function markRootUpdated$1(root, updateLane) {
+    root.pendingLanes |= updateLane;
+    268435456 !== updateLane &&
+      ((root.suspendedLanes = 0), (root.pingedLanes = 0), (root.warmLanes = 0));
+  }
+  function markRootFinished(
+    root,
+    finishedLanes,
+    remainingLanes,
+    spawnedLane,
+    updatedLanes,
+    suspendedRetryLanes
+  ) {
+    var previouslyPendingLanes = root.pendingLanes;
+    root.pendingLanes = remainingLanes;
+    root.suspendedLanes = 0;
+    root.pingedLanes = 0;
+    root.warmLanes = 0;
+    root.expiredLanes &= remainingLanes;
+    root.entangledLanes &= remainingLanes;
+    root.errorRecoveryDisabledLanes &= remainingLanes;
+    root.shellSuspendCounter = 0;
+    var entanglements = root.entanglements,
+      expirationTimes = root.expirationTimes,
+      hiddenUpdates = root.hiddenUpdates;
+    for (
+      remainingLanes = previouslyPendingLanes & ~remainingLanes;
+      0 < remainingLanes;
+
+    ) {
+      var index$5 = 31 - clz32(remainingLanes),
+        lane = 1 << index$5;
+      entanglements[index$5] = 0;
+      expirationTimes[index$5] = -1;
+      var hiddenUpdatesForLane = hiddenUpdates[index$5];
+      if (null !== hiddenUpdatesForLane)
+        for (
+          hiddenUpdates[index$5] = null, index$5 = 0;
+          index$5 < hiddenUpdatesForLane.length;
+          index$5++
+        ) {
+          var update = hiddenUpdatesForLane[index$5];
+          null !== update && (update.lane &= -536870913);
+        }
+      remainingLanes &= ~lane;
+    }
+    0 !== spawnedLane && markSpawnedDeferredLane(root, spawnedLane, 0);
+    0 !== suspendedRetryLanes &&
+      0 === updatedLanes &&
+      0 !== root.tag &&
+      (root.suspendedLanes |=
+        suspendedRetryLanes & ~(previouslyPendingLanes & ~finishedLanes));
+  }
+  function markSpawnedDeferredLane(root, spawnedLane, entangledLanes) {
+    root.pendingLanes |= spawnedLane;
+    root.suspendedLanes &= ~spawnedLane;
+    var spawnedLaneIndex = 31 - clz32(spawnedLane);
+    root.entangledLanes |= spawnedLane;
+    root.entanglements[spawnedLaneIndex] =
+      root.entanglements[spawnedLaneIndex] |
+      1073741824 |
+      (entangledLanes & 261930);
+  }
+  function markRootEntangled(root, entangledLanes) {
+    var rootEntangledLanes = (root.entangledLanes |= entangledLanes);
+    for (root = root.entanglements; rootEntangledLanes; ) {
+      var index$6 = 31 - clz32(rootEntangledLanes),
+        lane = 1 << index$6;
+      (lane & entangledLanes) | (root[index$6] & entangledLanes) &&
+        (root[index$6] |= entangledLanes);
+      rootEntangledLanes &= ~lane;
+    }
+  }
+  function getBumpedLaneForHydration(root, renderLanes) {
+    var renderLane = renderLanes & -renderLanes;
+    renderLane =
+      0 !== (renderLane & 42) ? 1 : getBumpedLaneForHydrationByLane(renderLane);
+    return 0 !== (renderLane & (root.suspendedLanes | renderLanes))
+      ? 0
+      : renderLane;
+  }
+  function getBumpedLaneForHydrationByLane(lane) {
+    switch (lane) {
+      case 2:
+        lane = 1;
+        break;
+      case 8:
+        lane = 4;
+        break;
+      case 32:
+        lane = 16;
+        break;
+      case 256:
+      case 512:
+      case 1024:
+      case 2048:
+      case 4096:
+      case 8192:
+      case 16384:
+      case 32768:
+      case 65536:
+      case 131072:
+      case 262144:
+      case 524288:
+      case 1048576:
+      case 2097152:
+      case 4194304:
+      case 8388608:
+      case 16777216:
+      case 33554432:
+        lane = 128;
+        break;
+      case 268435456:
+        lane = 134217728;
+        break;
+      default:
+        lane = 0;
+    }
+    return lane;
+  }
+  function lanesToEventPriority(lanes) {
+    lanes &= -lanes;
+    return 2 < lanes
+      ? 8 < lanes
+        ? 0 !== (lanes & 134217727)
+          ? 32
+          : 268435456
+        : 8
+      : 2;
+  }
+  function setIsStrictModeForDevtools(newIsStrictMode) {
+    "function" === typeof log && unstable_setDisableYieldValue(newIsStrictMode);
+    if (injectedHook && "function" === typeof injectedHook.setStrictMode)
+      try {
+        injectedHook.setStrictMode(rendererID, newIsStrictMode);
+      } catch (err) {}
+  }
+  function is(x, y) {
+    return (x === y && (0 !== x || 1 / x === 1 / y)) || (x !== x && y !== y);
+  }
+  function describeBuiltInComponentFrame(name) {
+    if (void 0 === prefix)
+      try {
+        throw Error();
+      } catch (x) {
+        var match = x.stack.trim().match(/\n( *(at )?)/);
+        prefix = (match && match[1]) || "";
+        suffix =
+          -1 < x.stack.indexOf("\n    at")
+            ? " (<anonymous>)"
+            : -1 < x.stack.indexOf("@")
+              ? "@unknown:0:0"
+              : "";
+      }
+    return "\n" + prefix + name + suffix;
+  }
+  function describeNativeComponentFrame(fn, construct) {
+    if (!fn || reentry) return "";
+    reentry = !0;
+    var previousPrepareStackTrace = Error.prepareStackTrace;
+    Error.prepareStackTrace = void 0;
+    try {
+      var RunInRootFrame = {
+        DetermineComponentFrameRoot: function () {
+          try {
+            if (construct) {
+              var Fake = function () {
+                throw Error();
+              };
+              Object.defineProperty(Fake.prototype, "props", {
+                set: function () {
+                  throw Error();
+                }
+              });
+              if ("object" === typeof Reflect && Reflect.construct) {
+                try {
+                  Reflect.construct(Fake, []);
+                } catch (x) {
+                  var control = x;
+                }
+                Reflect.construct(fn, [], Fake);
+              } else {
+                try {
+                  Fake.call();
+                } catch (x$8) {
+                  control = x$8;
+                }
+                fn.call(Fake.prototype);
+              }
+            } else {
+              try {
+                throw Error();
+              } catch (x$9) {
+                control = x$9;
+              }
+              (Fake = fn()) &&
+                "function" === typeof Fake.catch &&
+                Fake.catch(function () {});
+            }
+          } catch (sample) {
+            if (sample && control && "string" === typeof sample.stack)
+              return [sample.stack, control.stack];
+          }
+          return [null, null];
+        }
+      };
+      RunInRootFrame.DetermineComponentFrameRoot.displayName =
+        "DetermineComponentFrameRoot";
+      var namePropDescriptor = Object.getOwnPropertyDescriptor(
+        RunInRootFrame.DetermineComponentFrameRoot,
+        "name"
+      );
+      namePropDescriptor &&
+        namePropDescriptor.configurable &&
+        Object.defineProperty(
+          RunInRootFrame.DetermineComponentFrameRoot,
+          "name",
+          { value: "DetermineComponentFrameRoot" }
+        );
+      var _RunInRootFrame$Deter = RunInRootFrame.DetermineComponentFrameRoot(),
+        sampleStack = _RunInRootFrame$Deter[0],
+        controlStack = _RunInRootFrame$Deter[1];
+      if (sampleStack && controlStack) {
+        var sampleLines = sampleStack.split("\n"),
+          controlLines = controlStack.split("\n");
+        for (
+          namePropDescriptor = RunInRootFrame = 0;
+          RunInRootFrame < sampleLines.length &&
+          !sampleLines[RunInRootFrame].includes("DetermineComponentFrameRoot");
+
+        )
+          RunInRootFrame++;
+        for (
+          ;
+          namePropDescriptor < controlLines.length &&
+          !controlLines[namePropDescriptor].includes(
+            "DetermineComponentFrameRoot"
+          );
+
+        )
+          namePropDescriptor++;
+        if (
+          RunInRootFrame === sampleLines.length ||
+          namePropDescriptor === controlLines.length
+        )
+          for (
+            RunInRootFrame = sampleLines.length - 1,
+              namePropDescriptor = controlLines.length - 1;
+            1 <= RunInRootFrame &&
+            0 <= namePropDescriptor &&
+            sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor];
+
+          )
+            namePropDescriptor--;
+        for (
+          ;
+          1 <= RunInRootFrame && 0 <= namePropDescriptor;
+          RunInRootFrame--, namePropDescriptor--
+        )
+          if (
+            sampleLines[RunInRootFrame] !== controlLines[namePropDescriptor]
+          ) {
+            if (1 !== RunInRootFrame || 1 !== namePropDescriptor) {
+              do
+                if (
+                  (RunInRootFrame--,
+                  namePropDescriptor--,
+                  0 > namePropDescriptor ||
+                    sampleLines[RunInRootFrame] !==
+                      controlLines[namePropDescriptor])
+                ) {
+                  var frame =
+                    "\n" +
+                    sampleLines[RunInRootFrame].replace(" at new ", " at ");
+                  fn.displayName &&
+                    frame.includes("<anonymous>") &&
+                    (frame = frame.replace("<anonymous>", fn.displayName));
+                  return frame;
+                }
+              while (1 <= RunInRootFrame && 0 <= namePropDescriptor);
+            }
+            break;
+          }
+      }
+    } finally {
+      (reentry = !1), (Error.prepareStackTrace = previousPrepareStackTrace);
+    }
+    return (previousPrepareStackTrace = fn ? fn.displayName || fn.name : "")
+      ? describeBuiltInComponentFrame(previousPrepareStackTrace)
+      : "";
+  }
+  function describeFiber(fiber, childFiber) {
+    switch (fiber.tag) {
+      case 26:
+      case 27:
+      case 5:
+        return describeBuiltInComponentFrame(fiber.type);
+      case 16:
+        return describeBuiltInComponentFrame("Lazy");
+      case 13:
+        return fiber.child !== childFiber && null !== childFiber
+          ? describeBuiltInComponentFrame("Suspense Fallback")
+          : describeBuiltInComponentFrame("Suspense");
+      case 19:
+        return describeBuiltInComponentFrame("SuspenseList");
+      case 0:
+      case 15:
+        return describeNativeComponentFrame(fiber.type, !1);
+      case 11:
+        return describeNativeComponentFrame(fiber.type.render, !1);
+      case 1:
+        return describeNativeComponentFrame(fiber.type, !0);
+      case 31:
+        return describeBuiltInComponentFrame("Activity");
+      default:
+        return "";
+    }
+  }
+  function getStackByFiberInDevAndProd(workInProgress) {
+    try {
+      var info = "",
+        previous = null;
+      do
+        (info += describeFiber(workInProgress, previous)),
+          (previous = workInProgress),
+          (workInProgress = workInProgress.return);
+      while (workInProgress);
+      return info;
+    } catch (x) {
+      return "\nError generating stack: " + x.message + "\n" + x.stack;
+    }
+  }
+  function createCapturedValueAtFiber(value, source) {
+    if ("object" === typeof value && null !== value) {
+      var existing = CapturedStacks.get(value);
+      if (void 0 !== existing) return existing;
+      source = {
+        value: value,
+        source: source,
+        stack: getStackByFiberInDevAndProd(source)
+      };
+      CapturedStacks.set(value, source);
+      return source;
+    }
+    return {
+      value: value,
+      source: source,
+      stack: getStackByFiberInDevAndProd(source)
+    };
+  }
+  function pushTreeFork(workInProgress, totalChildren) {
+    forkStack[forkStackIndex++] = treeForkCount;
+    forkStack[forkStackIndex++] = treeForkProvider;
+    treeForkProvider = workInProgress;
+    treeForkCount = totalChildren;
+  }
+  function pushTreeId(workInProgress, totalChildren, index) {
+    idStack[idStackIndex++] = treeContextId;
+    idStack[idStackIndex++] = treeContextOverflow;
+    idStack[idStackIndex++] = treeContextProvider;
+    treeContextProvider = workInProgress;
+    var baseIdWithLeadingBit = treeContextId;
+    workInProgress = treeContextOverflow;
+    var baseLength = 32 - clz32(baseIdWithLeadingBit) - 1;
+    baseIdWithLeadingBit &= ~(1 << baseLength);
+    index += 1;
+    var length = 32 - clz32(totalChildren) + baseLength;
+    if (30 < length) {
+      var numberOfOverflowBits = baseLength - (baseLength % 5);
+      length = (
+        baseIdWithLeadingBit &
+        ((1 << numberOfOverflowBits) - 1)
+      ).toString(32);
+      baseIdWithLeadingBit >>= numberOfOverflowBits;
+      baseLength -= numberOfOverflowBits;
+      treeContextId =
+        (1 << (32 - clz32(totalChildren) + baseLength)) |
+        (index << baseLength) |
+        baseIdWithLeadingBit;
+      treeContextOverflow = length + workInProgress;
+    } else
+      (treeContextId =
+        (1 << length) | (index << baseLength) | baseIdWithLeadingBit),
+        (treeContextOverflow = workInProgress);
+  }
+  function pushMaterializedTreeId(workInProgress) {
+    null !== workInProgress.return &&
+      (pushTreeFork(workInProgress, 1), pushTreeId(workInProgress, 1, 0));
+  }
+  function popTreeContext(workInProgress) {
+    for (; workInProgress === treeForkProvider; )
+      (treeForkProvider = forkStack[--forkStackIndex]),
+        (forkStack[forkStackIndex] = null),
+        (treeForkCount = forkStack[--forkStackIndex]),
+        (forkStack[forkStackIndex] = null);
+    for (; workInProgress === treeContextProvider; )
+      (treeContextProvider = idStack[--idStackIndex]),
+        (idStack[idStackIndex] = null),
+        (treeContextOverflow = idStack[--idStackIndex]),
+        (idStack[idStackIndex] = null),
+        (treeContextId = idStack[--idStackIndex]),
+        (idStack[idStackIndex] = null);
+  }
+  function restoreSuspendedTreeContext(workInProgress, suspendedContext) {
+    idStack[idStackIndex++] = treeContextId;
+    idStack[idStackIndex++] = treeContextOverflow;
+    idStack[idStackIndex++] = treeContextProvider;
+    treeContextId = suspendedContext.id;
+    treeContextOverflow = suspendedContext.overflow;
+    treeContextProvider = workInProgress;
+  }
+  function pushHostContainer(fiber, nextRootInstance) {
+    push(rootInstanceStackCursor, nextRootInstance);
+    push(contextFiberStackCursor, fiber);
+    push(contextStackCursor, null);
+    fiber = getRootHostContext(nextRootInstance);
+    pop(contextStackCursor);
+    push(contextStackCursor, fiber);
+  }
+  function popHostContainer() {
+    pop(contextStackCursor);
+    pop(contextFiberStackCursor);
+    pop(rootInstanceStackCursor);
+  }
+  function pushHostContext(fiber) {
+    null !== fiber.memoizedState && push(hostTransitionProviderCursor, fiber);
+    var context = contextStackCursor.current,
+      nextContext = getChildHostContext(context, fiber.type);
+    context !== nextContext &&
+      (push(contextFiberStackCursor, fiber),
+      push(contextStackCursor, nextContext));
+  }
+  function popHostContext(fiber) {
+    contextFiberStackCursor.current === fiber &&
+      (pop(contextStackCursor), pop(contextFiberStackCursor));
+    hostTransitionProviderCursor.current === fiber &&
+      (pop(hostTransitionProviderCursor),
+      isPrimaryRenderer
+        ? (HostTransitionContext._currentValue = NotPendingTransition)
+        : (HostTransitionContext._currentValue2 = NotPendingTransition));
+  }
+  function throwOnHydrationMismatch(fiber) {
+    var error = Error(
+      formatProdErrorMessage(
+        418,
+        1 < arguments.length && void 0 !== arguments[1] && arguments[1]
+          ? "text"
+          : "HTML",
+        ""
+      )
+    );
+    queueHydrationError(createCapturedValueAtFiber(error, fiber));
+    throw HydrationMismatchException;
+  }
+  function prepareToHydrateHostInstance(fiber, hostContext) {
+    if (!supportsHydration) throw Error(formatProdErrorMessage(175));
+    hydrateInstance(
+      fiber.stateNode,
+      fiber.type,
+      fiber.memoizedProps,
+      hostContext,
+      fiber
+    ) || throwOnHydrationMismatch(fiber, !0);
+  }
+  function popToNextHostParent(fiber) {
+    for (hydrationParentFiber = fiber.return; hydrationParentFiber; )
+      switch (hydrationParentFiber.tag) {
+        case 5:
+        case 31:
+        case 13:
+          rootOrSingletonContext = !1;
+          return;
+        case 27:
+        case 3:
+          rootOrSingletonContext = !0;
+          return;
+        default:
+          hydrationParentFiber = hydrationParentFiber.return;
+      }
+  }
+  function popHydrationState(fiber) {
+    if (!supportsHydration || fiber !== hydrationParentFiber) return !1;
+    if (!isHydrating) return popToNextHostParent(fiber), (isHydrating = !0), !1;
+    var tag = fiber.tag;
+    supportsSingletons
+      ? 3 !== tag &&
+        27 !== tag &&
+        (5 !== tag ||
+          (shouldDeleteUnhydratedTailInstances(fiber.type) &&
+            !shouldSetTextContent(fiber.type, fiber.memoizedProps))) &&
+        nextHydratableInstance &&
+        throwOnHydrationMismatch(fiber)
+      : 3 !== tag &&
+        (5 !== tag ||
+          (shouldDeleteUnhydratedTailInstances(fiber.type) &&
+            !shouldSetTextContent(fiber.type, fiber.memoizedProps))) &&
+        nextHydratableInstance &&
+        throwOnHydrationMismatch(fiber);
+    popToNextHostParent(fiber);
+    if (13 === tag) {
+      if (!supportsHydration) throw Error(formatProdErrorMessage(316));
+      fiber = fiber.memoizedState;
+      fiber = null !== fiber ? fiber.dehydrated : null;
+      if (!fiber) throw Error(formatProdErrorMessage(317));
+      nextHydratableInstance =
+        getNextHydratableInstanceAfterSuspenseInstance(fiber);
+    } else if (31 === tag) {
+      fiber = fiber.memoizedState;
+      fiber = null !== fiber ? fiber.dehydrated : null;
+      if (!fiber) throw Error(formatProdErrorMessage(317));
+      nextHydratableInstance =
+        getNextHydratableInstanceAfterActivityInstance(fiber);
+    } else
+      nextHydratableInstance =
+        supportsSingletons && 27 === tag
+          ? getNextHydratableSiblingAfterSingleton(
+              fiber.type,
+              nextHydratableInstance
+            )
+          : hydrationParentFiber
+            ? getNextHydratableSibling(fiber.stateNode)
+            : null;
+    return !0;
+  }
+  function resetHydrationState() {
+    supportsHydration &&
+      ((nextHydratableInstance = hydrationParentFiber = null),
+      (isHydrating = !1));
+  }
+  function upgradeHydrationErrorsToRecoverable() {
+    var queuedErrors = hydrationErrors;
+    null !== queuedErrors &&
+      (null === workInProgressRootRecoverableErrors
+        ? (workInProgressRootRecoverableErrors = queuedErrors)
+        : workInProgressRootRecoverableErrors.push.apply(
+            workInProgressRootRecoverableErrors,
+            queuedErrors
+          ),
+      (hydrationErrors = null));
+    return queuedErrors;
+  }
+  function queueHydrationError(error) {
+    null === hydrationErrors
+      ? (hydrationErrors = [error])
+      : hydrationErrors.push(error);
+  }
+  function pushProvider(providerFiber, context, nextValue) {
+    isPrimaryRenderer
+      ? (push(valueCursor, context._currentValue),
+        (context._currentValue = nextValue))
+      : (push(valueCursor, context._currentValue2),
+        (context._currentValue2 = nextValue));
+  }
+  function popProvider(context) {
+    var currentValue = valueCursor.current;
+    isPrimaryRenderer
+      ? (context._currentValue = currentValue)
+      : (context._currentValue2 = currentValue);
+    pop(valueCursor);
+  }
+  function scheduleContextWorkOnParentPath(
+    parent,
+    renderLanes,
+    propagationRoot
+  ) {
+    for (; null !== parent; ) {
+      var alternate = parent.alternate;
+      (parent.childLanes & renderLanes) !== renderLanes
+        ? ((parent.childLanes |= renderLanes),
+          null !== alternate && (alternate.childLanes |= renderLanes))
+        : null !== alternate &&
+          (alternate.childLanes & renderLanes) !== renderLanes &&
+          (alternate.childLanes |= renderLanes);
+      if (parent === propagationRoot) break;
+      parent = parent.return;
+    }
+  }
+  function propagateContextChanges(
+    workInProgress,
+    contexts,
+    renderLanes,
+    forcePropagateEntireTree
+  ) {
+    var fiber = workInProgress.child;
+    null !== fiber && (fiber.return = workInProgress);
+    for (; null !== fiber; ) {
+      var list = fiber.dependencies;
+      if (null !== list) {
+        var nextFiber = fiber.child;
+        list = list.firstContext;
+        a: for (; null !== list; ) {
+          var dependency = list;
+          list = fiber;
+          for (var i = 0; i < contexts.length; i++)
+            if (dependency.context === contexts[i]) {
+              list.lanes |= renderLanes;
+              dependency = list.alternate;
+              null !== dependency && (dependency.lanes |= renderLanes);
+              scheduleContextWorkOnParentPath(
+                list.return,
+                renderLanes,
+                workInProgress
+              );
+              forcePropagateEntireTree || (nextFiber = null);
+              break a;
+            }
+          list = dependency.next;
+        }
+      } else if (18 === fiber.tag) {
+        nextFiber = fiber.return;
+        if (null === nextFiber) throw Error(formatProdErrorMessage(341));
+        nextFiber.lanes |= renderLanes;
+        list = nextFiber.alternate;
+        null !== list && (list.lanes |= renderLanes);
+        scheduleContextWorkOnParentPath(nextFiber, renderLanes, workInProgress);
+        nextFiber = null;
+      } else nextFiber = fiber.child;
+      if (null !== nextFiber) nextFiber.return = fiber;
+      else
+        for (nextFiber = fiber; null !== nextFiber; ) {
+          if (nextFiber === workInProgress) {
+            nextFiber = null;
+            break;
+          }
+          fiber = nextFiber.sibling;
+          if (null !== fiber) {
+            fiber.return = nextFiber.return;
+            nextFiber = fiber;
+            break;
+          }
+          nextFiber = nextFiber.return;
+        }
+      fiber = nextFiber;
+    }
+  }
+  function propagateParentContextChanges(
+    current,
+    workInProgress,
+    renderLanes,
+    forcePropagateEntireTree
+  ) {
+    current = null;
+    for (
+      var parent = workInProgress, isInsidePropagationBailout = !1;
+      null !== parent;
+
+    ) {
+      if (!isInsidePropagationBailout)
+        if (0 !== (parent.flags & 524288)) isInsidePropagationBailout = !0;
+        else if (0 !== (parent.flags & 262144)) break;
+      if (10 === parent.tag) {
+        var currentParent = parent.alternate;
+        if (null === currentParent) throw Error(formatProdErrorMessage(387));
+        currentParent = currentParent.memoizedProps;
+        if (null !== currentParent) {
+          var context = parent.type;
+          objectIs(parent.pendingProps.value, currentParent.value) ||
+            (null !== current ? current.push(context) : (current = [context]));
+        }
+      } else if (parent === hostTransitionProviderCursor.current) {
+        currentParent = parent.alternate;
+        if (null === currentParent) throw Error(formatProdErrorMessage(387));
+        currentParent.memoizedState.memoizedState !==
+          parent.memoizedState.memoizedState &&
+          (null !== current
+            ? current.push(HostTransitionContext)
+            : (current = [HostTransitionContext]));
+      }
+      parent = parent.return;
+    }
+    null !== current &&
+      propagateContextChanges(
+        workInProgress,
+        current,
+        renderLanes,
+        forcePropagateEntireTree
+      );
+    workInProgress.flags |= 262144;
+  }
+  function checkIfContextChanged(currentDependencies) {
+    for (
+      currentDependencies = currentDependencies.firstContext;
+      null !== currentDependencies;
+
+    ) {
+      var context = currentDependencies.context;
+      if (
+        !objectIs(
+          isPrimaryRenderer ? context._currentValue : context._currentValue2,
+          currentDependencies.memoizedValue
+        )
+      )
+        return !0;
+      currentDependencies = currentDependencies.next;
+    }
+    return !1;
+  }
+  function prepareToReadContext(workInProgress) {
+    currentlyRenderingFiber$1 = workInProgress;
+    lastContextDependency = null;
+    workInProgress = workInProgress.dependencies;
+    null !== workInProgress && (workInProgress.firstContext = null);
+  }
+  function readContext(context) {
+    return readContextForConsumer(currentlyRenderingFiber$1, context);
+  }
+  function readContextDuringReconciliation(consumer, context) {
+    null === currentlyRenderingFiber$1 && prepareToReadContext(consumer);
+    return readContextForConsumer(consumer, context);
+  }
+  function readContextForConsumer(consumer, context) {
+    var value = isPrimaryRenderer
+      ? context._currentValue
+      : context._currentValue2;
+    context = { context: context, memoizedValue: value, next: null };
+    if (null === lastContextDependency) {
+      if (null === consumer) throw Error(formatProdErrorMessage(308));
+      lastContextDependency = context;
+      consumer.dependencies = { lanes: 0, firstContext: context };
+      consumer.flags |= 524288;
+    } else lastContextDependency = lastContextDependency.next = context;
+    return value;
+  }
+  function createCache() {
+    return {
+      controller: new AbortControllerLocal(),
+      data: new Map(),
+      refCount: 0
+    };
+  }
+  function releaseCache(cache) {
+    cache.refCount--;
+    0 === cache.refCount &&
+      scheduleCallback$2(NormalPriority, function () {
+        cache.controller.abort();
+      });
+  }
+  function noop$1() {}
+  function ensureRootIsScheduled(root) {
+    root !== lastScheduledRoot &&
+      null === root.next &&
+      (null === lastScheduledRoot
+        ? (firstScheduledRoot = lastScheduledRoot = root)
+        : (lastScheduledRoot = lastScheduledRoot.next = root));
+    mightHavePendingSyncWork = !0;
+    didScheduleMicrotask ||
+      ((didScheduleMicrotask = !0), scheduleImmediateRootScheduleTask());
+  }
+  function flushSyncWorkAcrossRoots_impl(syncTransitionLanes, onlyLegacy) {
+    if (!isFlushingWork && mightHavePendingSyncWork) {
+      isFlushingWork = !0;
+      do {
+        var didPerformSomeWork = !1;
+        for (var root = firstScheduledRoot; null !== root; ) {
+          if (!onlyLegacy)
+            if (0 !== syncTransitionLanes) {
+              var pendingLanes = root.pendingLanes;
+              if (0 === pendingLanes) var JSCompiler_inline_result = 0;
+              else {
+                var suspendedLanes = root.suspendedLanes,
+                  pingedLanes = root.pingedLanes;
+                JSCompiler_inline_result =
+                  (1 << (31 - clz32(42 | syncTransitionLanes) + 1)) - 1;
+                JSCompiler_inline_result &=
+                  pendingLanes & ~(suspendedLanes & ~pingedLanes);
+                JSCompiler_inline_result =
+                  JSCompiler_inline_result & 201326741
+                    ? (JSCompiler_inline_result & 201326741) | 1
+                    : JSCompiler_inline_result
+                      ? JSCompiler_inline_result | 2
+                      : 0;
+              }
+              0 !== JSCompiler_inline_result &&
+                ((didPerformSomeWork = !0),
+                performSyncWorkOnRoot(root, JSCompiler_inline_result));
+            } else
+              (JSCompiler_inline_result = workInProgressRootRenderLanes),
+                (JSCompiler_inline_result = getNextLanes(
+                  root,
+                  root === workInProgressRoot ? JSCompiler_inline_result : 0,
+                  null !== root.cancelPendingCommit ||
+                    root.timeoutHandle !== noTimeout
+                )),
+                0 === (JSCompiler_inline_result & 3) ||
+                  checkIfRootIsPrerendering(root, JSCompiler_inline_result) ||
+                  ((didPerformSomeWork = !0),
+                  performSyncWorkOnRoot(root, JSCompiler_inline_result));
+          root = root.next;
+        }
+      } while (didPerformSomeWork);
+      isFlushingWork = !1;
+    }
+  }
+  function processRootScheduleInImmediateTask() {
+    processRootScheduleInMicrotask();
+  }
+  function processRootScheduleInMicrotask() {
+    mightHavePendingSyncWork = didScheduleMicrotask = !1;
+    var syncTransitionLanes = 0;
+    0 !== currentEventTransitionLane &&
+      shouldAttemptEagerTransition() &&
+      (syncTransitionLanes = currentEventTransitionLane);
+    for (
+      var currentTime = now(), prev = null, root = firstScheduledRoot;
+      null !== root;
+
+    ) {
+      var next = root.next,
+        nextLanes = scheduleTaskForRootDuringMicrotask(root, currentTime);
+      if (0 === nextLanes)
+        (root.next = null),
+          null === prev ? (firstScheduledRoot = next) : (prev.next = next),
+          null === next && (lastScheduledRoot = prev);
+      else if (
+        ((prev = root), 0 !== syncTransitionLanes || 0 !== (nextLanes & 3))
+      )
+        mightHavePendingSyncWork = !0;
+      root = next;
+    }
+    (0 !== pendingEffectsStatus && 5 !== pendingEffectsStatus) ||
+      flushSyncWorkAcrossRoots_impl(syncTransitionLanes, !1);
+    0 !== currentEventTransitionLane && (currentEventTransitionLane = 0);
+  }
+  function scheduleTaskForRootDuringMicrotask(root, currentTime) {
+    for (
+      var suspendedLanes = root.suspendedLanes,
+        pingedLanes = root.pingedLanes,
+        expirationTimes = root.expirationTimes,
+        lanes = root.pendingLanes & -62914561;
+      0 < lanes;
+
+    ) {
+      var index$3 = 31 - clz32(lanes),
+        lane = 1 << index$3,
+        expirationTime = expirationTimes[index$3];
+      if (-1 === expirationTime) {
+        if (0 === (lane & suspendedLanes) || 0 !== (lane & pingedLanes))
+          expirationTimes[index$3] = computeExpirationTime(lane, currentTime);
+      } else expirationTime <= currentTime && (root.expiredLanes |= lane);
+      lanes &= ~lane;
+    }
+    currentTime = workInProgressRoot;
+    suspendedLanes = workInProgressRootRenderLanes;
+    suspendedLanes = getNextLanes(
+      root,
+      root === currentTime ? suspendedLanes : 0,
+      null !== root.cancelPendingCommit || root.timeoutHandle !== noTimeout
+    );
+    pingedLanes = root.callbackNode;
+    if (
+      0 === suspendedLanes ||
+      (root === currentTime &&
+        (2 === workInProgressSuspendedReason ||
+          9 === workInProgressSuspendedReason)) ||
+      null !== root.cancelPendingCommit
+    )
+      return (
+        null !== pingedLanes &&
+          null !== pingedLanes &&
+          cancelCallback$1(pingedLanes),
+        (root.callbackNode = null),
+        (root.callbackPriority = 0)
+      );
+    if (
+      0 === (suspendedLanes & 3) ||
+      checkIfRootIsPrerendering(root, suspendedLanes)
+    ) {
+      currentTime = suspendedLanes & -suspendedLanes;
+      if (currentTime === root.callbackPriority) return currentTime;
+      null !== pingedLanes && cancelCallback$1(pingedLanes);
+      switch (lanesToEventPriority(suspendedLanes)) {
+        case 2:
+        case 8:
+          suspendedLanes = UserBlockingPriority;
+          break;
+        case 32:
+          suspendedLanes = NormalPriority$1;
+          break;
+        case 268435456:
+          suspendedLanes = IdlePriority;
+          break;
+        default:
+          suspendedLanes = NormalPriority$1;
+      }
+      pingedLanes = performWorkOnRootViaSchedulerTask.bind(null, root);
+      suspendedLanes = scheduleCallback$3(suspendedLanes, pingedLanes);
+      root.callbackPriority = currentTime;
+      root.callbackNode = suspendedLanes;
+      return currentTime;
+    }
+    null !== pingedLanes &&
+      null !== pingedLanes &&
+      cancelCallback$1(pingedLanes);
+    root.callbackPriority = 2;
+    root.callbackNode = null;
+    return 2;
+  }
+  function performWorkOnRootViaSchedulerTask(root, didTimeout) {
+    if (0 !== pendingEffectsStatus && 5 !== pendingEffectsStatus)
+      return (root.callbackNode = null), (root.callbackPriority = 0), null;
+    var originalCallbackNode = root.callbackNode;
+    if (flushPendingEffects() && root.callbackNode !== originalCallbackNode)
+      return null;
+    var workInProgressRootRenderLanes$jscomp$0 = workInProgressRootRenderLanes;
+    workInProgressRootRenderLanes$jscomp$0 = getNextLanes(
+      root,
+      root === workInProgressRoot ? workInProgressRootRenderLanes$jscomp$0 : 0,
+      null !== root.cancelPendingCommit || root.timeoutHandle !== noTimeout
+    );
+    if (0 === workInProgressRootRenderLanes$jscomp$0) return null;
+    performWorkOnRoot(root, workInProgressRootRenderLanes$jscomp$0, didTimeout);
+    scheduleTaskForRootDuringMicrotask(root, now());
+    return null != root.callbackNode &&
+      root.callbackNode === originalCallbackNode
+      ? performWorkOnRootViaSchedulerTask.bind(null, root)
+      : null;
+  }
+  function performSyncWorkOnRoot(root, lanes) {
+    if (flushPendingEffects()) return null;
+    performWorkOnRoot(root, lanes, !0);
+  }
+  function scheduleImmediateRootScheduleTask() {
+    supportsMicrotasks
+      ? scheduleMicrotask(function () {
+          0 !== (executionContext & 6)
+            ? scheduleCallback$3(
+                ImmediatePriority,
+                processRootScheduleInImmediateTask
+              )
+            : processRootScheduleInMicrotask();
+        })
+      : scheduleCallback$3(
+          ImmediatePriority,
+          processRootScheduleInImmediateTask
+        );
+  }
+  function requestTransitionLane() {
+    if (0 === currentEventTransitionLane) {
+      var actionScopeLane = currentEntangledLane;
+      0 === actionScopeLane &&
+        ((actionScopeLane = nextTransitionUpdateLane),
+        (nextTransitionUpdateLane <<= 1),
+        0 === (nextTransitionUpdateLane & 261888) &&
+          (nextTransitionUpdateLane = 256));
+      currentEventTransitionLane = actionScopeLane;
+    }
+    return currentEventTransitionLane;
+  }
+  function entangleAsyncAction(transition, thenable) {
+    if (null === currentEntangledListeners) {
+      var entangledListeners = (currentEntangledListeners = []);
+      currentEntangledPendingCount = 0;
+      currentEntangledLane = requestTransitionLane();
+      currentEntangledActionThenable = {
+        status: "pending",
+        value: void 0,
+        then: function (resolve) {
+          entangledListeners.push(resolve);
+        }
+      };
+    }
+    currentEntangledPendingCount++;
+    thenable.then(pingEngtangledActionScope, pingEngtangledActionScope);
+    return thenable;
+  }
+  function pingEngtangledActionScope() {
+    if (
+      0 === --currentEntangledPendingCount &&
+      null !== currentEntangledListeners
+    ) {
+      null !== currentEntangledActionThenable &&
+        (currentEntangledActionThenable.status = "fulfilled");
+      var listeners = currentEntangledListeners;
+      currentEntangledListeners = null;
+      currentEntangledLane = 0;
+      currentEntangledActionThenable = null;
+      for (var i = 0; i < listeners.length; i++) (0, listeners[i])();
+    }
+  }
+  function chainThenableValue(thenable, result) {
+    var listeners = [],
+      thenableWithOverride = {
+        status: "pending",
+        value: null,
+        reason: null,
+        then: function (resolve) {
+          listeners.push(resolve);
+        }
+      };
+    thenable.then(
+      function () {
+        thenableWithOverride.status = "fulfilled";
+        thenableWithOverride.value = result;
+        for (var i = 0; i < listeners.length; i++) (0, listeners[i])(result);
+      },
+      function (error) {
+        thenableWithOverride.status = "rejected";
+        thenableWithOverride.reason = error;
+        for (error = 0; error < listeners.length; error++)
+          (0, listeners[error])(void 0);
+      }
+    );
+    return thenableWithOverride;
+  }
+  function peekCacheFromPool() {
+    var cacheResumedFromPreviousRender = resumedCache.current;
+    return null !== cacheResumedFromPreviousRender
+      ? cacheResumedFromPreviousRender
+      : workInProgressRoot.pooledCache;
+  }
+  function pushTransition(offscreenWorkInProgress, prevCachePool) {
+    null === prevCachePool
+      ? push(resumedCache, resumedCache.current)
+      : push(resumedCache, prevCachePool.pool);
+  }
+  function getSuspendedCache() {
+    var cacheFromPool = peekCacheFromPool();
+    return null === cacheFromPool
+      ? null
+      : {
+          parent: isPrimaryRenderer
+            ? CacheContext._currentValue
+            : CacheContext._currentValue2,
+          pool: cacheFromPool
+        };
+  }
+  function shallowEqual(objA, objB) {
+    if (objectIs(objA, objB)) return !0;
+    if (
+      "object" !== typeof objA ||
+      null === objA ||
+      "object" !== typeof objB ||
+      null === objB
+    )
+      return !1;
+    var keysA = Object.keys(objA),
+      keysB = Object.keys(objB);
+    if (keysA.length !== keysB.length) return !1;
+    for (keysB = 0; keysB < keysA.length; keysB++) {
+      var currentKey = keysA[keysB];
+      if (
+        !hasOwnProperty.call(objB, currentKey) ||
+        !objectIs(objA[currentKey], objB[currentKey])
+      )
+        return !1;
+    }
+    return !0;
+  }
+  function isThenableResolved(thenable) {
+    thenable = thenable.status;
+    return "fulfilled" === thenable || "rejected" === thenable;
+  }
+  function trackUsedThenable(thenableState, thenable, index) {
+    index = thenableState[index];
+    void 0 === index
+      ? thenableState.push(thenable)
+      : index !== thenable &&
+        (thenable.then(noop$1, noop$1), (thenable = index));
+    switch (thenable.status) {
+      case "fulfilled":
+        return thenable.value;
+      case "rejected":
+        throw (
+          ((thenableState = thenable.reason),
+          checkIfUseWrappedInAsyncCatch(thenableState),
+          thenableState)
+        );
+      default:
+        if ("string" === typeof thenable.status) thenable.then(noop$1, noop$1);
+        else {
+          thenableState = workInProgressRoot;
+          if (null !== thenableState && 100 < thenableState.shellSuspendCounter)
+            throw Error(formatProdErrorMessage(482));
+          thenableState = thenable;
+          thenableState.status = "pending";
+          thenableState.then(
+            function (fulfilledValue) {
+              if ("pending" === thenable.status) {
+                var fulfilledThenable = thenable;
+                fulfilledThenable.status = "fulfilled";
+                fulfilledThenable.value = fulfilledValue;
+              }
+            },
+            function (error) {
+              if ("pending" === thenable.status) {
+                var rejectedThenable = thenable;
+                rejectedThenable.status = "rejected";
+                rejectedThenable.reason = error;
+              }
+            }
+          );
+        }
+        switch (thenable.status) {
+          case "fulfilled":
+            return thenable.value;
+          case "rejected":
+            throw (
+              ((thenableState = thenable.reason),
+              checkIfUseWrappedInAsyncCatch(thenableState),
+              thenableState)
+            );
+        }
+        suspendedThenable = thenable;
+        throw SuspenseException;
+    }
+  }
+  function resolveLazy(lazyType) {
+    try {
+      var init = lazyType._init;
+      return init(lazyType._payload);
+    } catch (x) {
+      if (null !== x && "object" === typeof x && "function" === typeof x.then)
+        throw ((suspendedThenable = x), SuspenseException);
+      throw x;
+    }
+  }
+  function getSuspendedThenable() {
+    if (null === suspendedThenable) throw Error(formatProdErrorMessage(459));
+    var thenable = suspendedThenable;
+    suspendedThenable = null;
+    return thenable;
+  }
+  function checkIfUseWrappedInAsyncCatch(rejectedReason) {
+    if (
+      rejectedReason === SuspenseException ||
+      rejectedReason === SuspenseActionException
+    )
+      throw Error(formatProdErrorMessage(483));
+  }
+  function unwrapThenable(thenable) {
+    var index = thenableIndexCounter$1;
+    thenableIndexCounter$1 += 1;
+    null === thenableState$1 && (thenableState$1 = []);
+    return trackUsedThenable(thenableState$1, thenable, index);
+  }
+  function coerceRef(workInProgress, element) {
+    element = element.props.ref;
+    workInProgress.ref = void 0 !== element ? element : null;
+  }
+  function throwOnInvalidObjectTypeImpl(returnFiber, newChild) {
+    if (newChild.$$typeof === REACT_LEGACY_ELEMENT_TYPE)
+      throw Error(formatProdErrorMessage(525));
+    returnFiber = Object.prototype.toString.call(newChild);
+    throw Error(
+      formatProdErrorMessage(
+        31,
+        "[object Object]" === returnFiber
+          ? "object with keys {" + Object.keys(newChild).join(", ") + "}"
+          : returnFiber
+      )
+    );
+  }
+  function createChildReconciler(shouldTrackSideEffects) {
+    function deleteChild(returnFiber, childToDelete) {
+      if (shouldTrackSideEffects) {
+        var deletions = returnFiber.deletions;
+        null === deletions
+          ? ((returnFiber.deletions = [childToDelete]),
+            (returnFiber.flags |= 16))
+          : deletions.push(childToDelete);
+      }
+    }
+    function deleteRemainingChildren(returnFiber, currentFirstChild) {
+      if (!shouldTrackSideEffects) return null;
+      for (; null !== currentFirstChild; )
+        deleteChild(returnFiber, currentFirstChild),
+          (currentFirstChild = currentFirstChild.sibling);
+      return null;
+    }
+    function mapRemainingChildren(currentFirstChild) {
+      for (var existingChildren = new Map(); null !== currentFirstChild; )
+        null !== currentFirstChild.key
+          ? existingChildren.set(currentFirstChild.key, currentFirstChild)
+          : existingChildren.set(currentFirstChild.index, currentFirstChild),
+          (currentFirstChild = currentFirstChild.sibling);
+      return existingChildren;
+    }
+    function useFiber(fiber, pendingProps) {
+      fiber = createWorkInProgress(fiber, pendingProps);
+      fiber.index = 0;
+      fiber.sibling = null;
+      return fiber;
+    }
+    function placeChild(newFiber, lastPlacedIndex, newIndex) {
+      newFiber.index = newIndex;
+      if (!shouldTrackSideEffects)
+        return (newFiber.flags |= 1048576), lastPlacedIndex;
+      newIndex = newFiber.alternate;
+      if (null !== newIndex)
+        return (
+          (newIndex = newIndex.index),
+          newIndex < lastPlacedIndex
+            ? ((newFiber.flags |= 67108866), lastPlacedIndex)
+            : newIndex
+        );
+      newFiber.flags |= 67108866;
+      return lastPlacedIndex;
+    }
+    function placeSingleChild(newFiber) {
+      shouldTrackSideEffects &&
+        null === newFiber.alternate &&
+        (newFiber.flags |= 67108866);
+      return newFiber;
+    }
+    function updateTextNode(returnFiber, current, textContent, lanes) {
+      if (null === current || 6 !== current.tag)
+        return (
+          (current = createFiberFromText(textContent, returnFiber.mode, lanes)),
+          (current.return = returnFiber),
+          current
+        );
+      current = useFiber(current, textContent);
+      current.return = returnFiber;
+      return current;
+    }
+    function updateElement(returnFiber, current, element, lanes) {
+      var elementType = element.type;
+      if (elementType === REACT_FRAGMENT_TYPE)
+        return updateFragment(
+          returnFiber,
+          current,
+          element.props.children,
+          lanes,
+          element.key
+        );
+      if (
+        null !== current &&
+        (current.elementType === elementType ||
+          ("object" === typeof elementType &&
+            null !== elementType &&
+            elementType.$$typeof === REACT_LAZY_TYPE &&
+            resolveLazy(elementType) === current.type))
+      )
+        return (
+          (current = useFiber(current, element.props)),
+          coerceRef(current, element),
+          (current.return = returnFiber),
+          current
+        );
+      current = createFiberFromTypeAndProps(
+        element.type,
+        element.key,
+        element.props,
+        null,
+        returnFiber.mode,
+        lanes
+      );
+      coerceRef(current, element);
+      current.return = returnFiber;
+      return current;
+    }
+    function updatePortal(returnFiber, current, portal, lanes) {
+      if (
+        null === current ||
+        4 !== current.tag ||
+        current.stateNode.containerInfo !== portal.containerInfo ||
+        current.stateNode.implementation !== portal.implementation
+      )
+        return (
+          (current = createFiberFromPortal(portal, returnFiber.mode, lanes)),
+          (current.return = returnFiber),
+          current
+        );
+      current = useFiber(current, portal.children || []);
+      current.return = returnFiber;
+      return current;
+    }
+    function updateFragment(returnFiber, current, fragment, lanes, key) {
+      if (null === current || 7 !== current.tag)
+        return (
+          (current = createFiberFromFragment(
+            fragment,
+            returnFiber.mode,
+            lanes,
+            key
+          )),
+          (current.return = returnFiber),
+          current
+        );
+      current = useFiber(current, fragment);
+      current.return = returnFiber;
+      return current;
+    }
+    function createChild(returnFiber, newChild, lanes) {
+      if (
+        ("string" === typeof newChild && "" !== newChild) ||
+        "number" === typeof newChild ||
+        "bigint" === typeof newChild
+      )
+        return (
+          (newChild = createFiberFromText(
+            "" + newChild,
+            returnFiber.mode,
+            lanes
+          )),
+          (newChild.return = returnFiber),
+          newChild
+        );
+      if ("object" === typeof newChild && null !== newChild) {
+        switch (newChild.$$typeof) {
+          case REACT_ELEMENT_TYPE:
+            return (
+              (lanes = createFiberFromTypeAndProps(
+                newChild.type,
+                newChild.key,
+                newChild.props,
+                null,
+                returnFiber.mode,
+                lanes
+              )),
+              coerceRef(lanes, newChild),
+              (lanes.return = returnFiber),
+              lanes
+            );
+          case REACT_PORTAL_TYPE:
+            return (
+              (newChild = createFiberFromPortal(
+                newChild,
+                returnFiber.mode,
+                lanes
+              )),
+              (newChild.return = returnFiber),
+              newChild
+            );
+          case REACT_LAZY_TYPE:
+            return (
+              (newChild = resolveLazy(newChild)),
+              createChild(returnFiber, newChild, lanes)
+            );
+        }
+        if (isArrayImpl(newChild) || getIteratorFn(newChild))
+          return (
+            (newChild = createFiberFromFragment(
+              newChild,
+              returnFiber.mode,
+              lanes,
+              null
+            )),
+            (newChild.return = returnFiber),
+            newChild
+          );
+        if ("function" === typeof newChild.then)
+          return createChild(returnFiber, unwrapThenable(newChild), lanes);
+        if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+          return createChild(
+            returnFiber,
+            readContextDuringReconciliation(returnFiber, newChild),
+            lanes
+          );
+        throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+      }
+      return null;
+    }
+    function updateSlot(returnFiber, oldFiber, newChild, lanes) {
+      var key = null !== oldFiber ? oldFiber.key : null;
+      if (
+        ("string" === typeof newChild && "" !== newChild) ||
+        "number" === typeof newChild ||
+        "bigint" === typeof newChild
+      )
+        return null !== key
+          ? null
+          : updateTextNode(returnFiber, oldFiber, "" + newChild, lanes);
+      if ("object" === typeof newChild && null !== newChild) {
+        switch (newChild.$$typeof) {
+          case REACT_ELEMENT_TYPE:
+            return newChild.key === key
+              ? updateElement(returnFiber, oldFiber, newChild, lanes)
+              : null;
+          case REACT_PORTAL_TYPE:
+            return newChild.key === key
+              ? updatePortal(returnFiber, oldFiber, newChild, lanes)
+              : null;
+          case REACT_LAZY_TYPE:
+            return (
+              (newChild = resolveLazy(newChild)),
+              updateSlot(returnFiber, oldFiber, newChild, lanes)
+            );
+        }
+        if (isArrayImpl(newChild) || getIteratorFn(newChild))
+          return null !== key
+            ? null
+            : updateFragment(returnFiber, oldFiber, newChild, lanes, null);
+        if ("function" === typeof newChild.then)
+          return updateSlot(
+            returnFiber,
+            oldFiber,
+            unwrapThenable(newChild),
+            lanes
+          );
+        if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+          return updateSlot(
+            returnFiber,
+            oldFiber,
+            readContextDuringReconciliation(returnFiber, newChild),
+            lanes
+          );
+        throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+      }
+      return null;
+    }
+    function updateFromMap(
+      existingChildren,
+      returnFiber,
+      newIdx,
+      newChild,
+      lanes
+    ) {
+      if (
+        ("string" === typeof newChild && "" !== newChild) ||
+        "number" === typeof newChild ||
+        "bigint" === typeof newChild
+      )
+        return (
+          (existingChildren = existingChildren.get(newIdx) || null),
+          updateTextNode(returnFiber, existingChildren, "" + newChild, lanes)
+        );
+      if ("object" === typeof newChild && null !== newChild) {
+        switch (newChild.$$typeof) {
+          case REACT_ELEMENT_TYPE:
+            return (
+              (existingChildren =
+                existingChildren.get(
+                  null === newChild.key ? newIdx : newChild.key
+                ) || null),
+              updateElement(returnFiber, existingChildren, newChild, lanes)
+            );
+          case REACT_PORTAL_TYPE:
+            return (
+              (existingChildren =
+                existingChildren.get(
+                  null === newChild.key ? newIdx : newChild.key
+                ) || null),
+              updatePortal(returnFiber, existingChildren, newChild, lanes)
+            );
+          case REACT_LAZY_TYPE:
+            return (
+              (newChild = resolveLazy(newChild)),
+              updateFromMap(
+                existingChildren,
+                returnFiber,
+                newIdx,
+                newChild,
+                lanes
+              )
+            );
+        }
+        if (isArrayImpl(newChild) || getIteratorFn(newChild))
+          return (
+            (existingChildren = existingChildren.get(newIdx) || null),
+            updateFragment(returnFiber, existingChildren, newChild, lanes, null)
+          );
+        if ("function" === typeof newChild.then)
+          return updateFromMap(
+            existingChildren,
+            returnFiber,
+            newIdx,
+            unwrapThenable(newChild),
+            lanes
+          );
+        if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+          return updateFromMap(
+            existingChildren,
+            returnFiber,
+            newIdx,
+            readContextDuringReconciliation(returnFiber, newChild),
+            lanes
+          );
+        throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+      }
+      return null;
+    }
+    function reconcileChildrenArray(
+      returnFiber,
+      currentFirstChild,
+      newChildren,
+      lanes
+    ) {
+      for (
+        var resultingFirstChild = null,
+          previousNewFiber = null,
+          oldFiber = currentFirstChild,
+          newIdx = (currentFirstChild = 0),
+          nextOldFiber = null;
+        null !== oldFiber && newIdx < newChildren.length;
+        newIdx++
+      ) {
+        oldFiber.index > newIdx
+          ? ((nextOldFiber = oldFiber), (oldFiber = null))
+          : (nextOldFiber = oldFiber.sibling);
+        var newFiber = updateSlot(
+          returnFiber,
+          oldFiber,
+          newChildren[newIdx],
+          lanes
+        );
+        if (null === newFiber) {
+          null === oldFiber && (oldFiber = nextOldFiber);
+          break;
+        }
+        shouldTrackSideEffects &&
+          oldFiber &&
+          null === newFiber.alternate &&
+          deleteChild(returnFiber, oldFiber);
+        currentFirstChild = placeChild(newFiber, currentFirstChild, newIdx);
+        null === previousNewFiber
+          ? (resultingFirstChild = newFiber)
+          : (previousNewFiber.sibling = newFiber);
+        previousNewFiber = newFiber;
+        oldFiber = nextOldFiber;
+      }
+      if (newIdx === newChildren.length)
+        return (
+          deleteRemainingChildren(returnFiber, oldFiber),
+          isHydrating && pushTreeFork(returnFiber, newIdx),
+          resultingFirstChild
+        );
+      if (null === oldFiber) {
+        for (; newIdx < newChildren.length; newIdx++)
+          (oldFiber = createChild(returnFiber, newChildren[newIdx], lanes)),
+            null !== oldFiber &&
+              ((currentFirstChild = placeChild(
+                oldFiber,
+                currentFirstChild,
+                newIdx
+              )),
+              null === previousNewFiber
+                ? (resultingFirstChild = oldFiber)
+                : (previousNewFiber.sibling = oldFiber),
+              (previousNewFiber = oldFiber));
+        isHydrating && pushTreeFork(returnFiber, newIdx);
+        return resultingFirstChild;
+      }
+      for (
+        oldFiber = mapRemainingChildren(oldFiber);
+        newIdx < newChildren.length;
+        newIdx++
+      )
+        (nextOldFiber = updateFromMap(
+          oldFiber,
+          returnFiber,
+          newIdx,
+          newChildren[newIdx],
+          lanes
+        )),
+          null !== nextOldFiber &&
+            (shouldTrackSideEffects &&
+              null !== nextOldFiber.alternate &&
+              oldFiber.delete(
+                null === nextOldFiber.key ? newIdx : nextOldFiber.key
+              ),
+            (currentFirstChild = placeChild(
+              nextOldFiber,
+              currentFirstChild,
+              newIdx
+            )),
+            null === previousNewFiber
+              ? (resultingFirstChild = nextOldFiber)
+              : (previousNewFiber.sibling = nextOldFiber),
+            (previousNewFiber = nextOldFiber));
+      shouldTrackSideEffects &&
+        oldFiber.forEach(function (child) {
+          return deleteChild(returnFiber, child);
+        });
+      isHydrating && pushTreeFork(returnFiber, newIdx);
+      return resultingFirstChild;
+    }
+    function reconcileChildrenIterator(
+      returnFiber,
+      currentFirstChild,
+      newChildren,
+      lanes
+    ) {
+      if (null == newChildren) throw Error(formatProdErrorMessage(151));
+      for (
+        var resultingFirstChild = null,
+          previousNewFiber = null,
+          oldFiber = currentFirstChild,
+          newIdx = (currentFirstChild = 0),
+          nextOldFiber = null,
+          step = newChildren.next();
+        null !== oldFiber && !step.done;
+        newIdx++, step = newChildren.next()
+      ) {
+        oldFiber.index > newIdx
+          ? ((nextOldFiber = oldFiber), (oldFiber = null))
+          : (nextOldFiber = oldFiber.sibling);
+        var newFiber = updateSlot(returnFiber, oldFiber, step.value, lanes);
+        if (null === newFiber) {
+          null === oldFiber && (oldFiber = nextOldFiber);
+          break;
+        }
+        shouldTrackSideEffects &&
+          oldFiber &&
+          null === newFiber.alternate &&
+          deleteChild(returnFiber, oldFiber);
+        currentFirstChild = placeChild(newFiber, currentFirstChild, newIdx);
+        null === previousNewFiber
+          ? (resultingFirstChild = newFiber)
+          : (previousNewFiber.sibling = newFiber);
+        previousNewFiber = newFiber;
+        oldFiber = nextOldFiber;
+      }
+      if (step.done)
+        return (
+          deleteRemainingChildren(returnFiber, oldFiber),
+          isHydrating && pushTreeFork(returnFiber, newIdx),
+          resultingFirstChild
+        );
+      if (null === oldFiber) {
+        for (; !step.done; newIdx++, step = newChildren.next())
+          (step = createChild(returnFiber, step.value, lanes)),
+            null !== step &&
+              ((currentFirstChild = placeChild(
+                step,
+                currentFirstChild,
+                newIdx
+              )),
+              null === previousNewFiber
+                ? (resultingFirstChild = step)
+                : (previousNewFiber.sibling = step),
+              (previousNewFiber = step));
+        isHydrating && pushTreeFork(returnFiber, newIdx);
+        return resultingFirstChild;
+      }
+      for (
+        oldFiber = mapRemainingChildren(oldFiber);
+        !step.done;
+        newIdx++, step = newChildren.next()
+      )
+        (step = updateFromMap(
+          oldFiber,
+          returnFiber,
+          newIdx,
+          step.value,
+          lanes
+        )),
+          null !== step &&
+            (shouldTrackSideEffects &&
+              null !== step.alternate &&
+              oldFiber.delete(null === step.key ? newIdx : step.key),
+            (currentFirstChild = placeChild(step, currentFirstChild, newIdx)),
+            null === previousNewFiber
+              ? (resultingFirstChild = step)
+              : (previousNewFiber.sibling = step),
+            (previousNewFiber = step));
+      shouldTrackSideEffects &&
+        oldFiber.forEach(function (child) {
+          return deleteChild(returnFiber, child);
+        });
+      isHydrating && pushTreeFork(returnFiber, newIdx);
+      return resultingFirstChild;
+    }
+    function reconcileChildFibersImpl(
+      returnFiber,
+      currentFirstChild,
+      newChild,
+      lanes
+    ) {
+      "object" === typeof newChild &&
+        null !== newChild &&
+        newChild.type === REACT_FRAGMENT_TYPE &&
+        null === newChild.key &&
+        (newChild = newChild.props.children);
+      if ("object" === typeof newChild && null !== newChild) {
+        switch (newChild.$$typeof) {
+          case REACT_ELEMENT_TYPE:
+            a: {
+              for (var key = newChild.key; null !== currentFirstChild; ) {
+                if (currentFirstChild.key === key) {
+                  key = newChild.type;
+                  if (key === REACT_FRAGMENT_TYPE) {
+                    if (7 === currentFirstChild.tag) {
+                      deleteRemainingChildren(
+                        returnFiber,
+                        currentFirstChild.sibling
+                      );
+                      lanes = useFiber(
+                        currentFirstChild,
+                        newChild.props.children
+                      );
+                      lanes.return = returnFiber;
+                      returnFiber = lanes;
+                      break a;
+                    }
+                  } else if (
+                    currentFirstChild.elementType === key ||
+                    ("object" === typeof key &&
+                      null !== key &&
+                      key.$$typeof === REACT_LAZY_TYPE &&
+                      resolveLazy(key) === currentFirstChild.type)
+                  ) {
+                    deleteRemainingChildren(
+                      returnFiber,
+                      currentFirstChild.sibling
+                    );
+                    lanes = useFiber(currentFirstChild, newChild.props);
+                    coerceRef(lanes, newChild);
+                    lanes.return = returnFiber;
+                    returnFiber = lanes;
+                    break a;
+                  }
+                  deleteRemainingChildren(returnFiber, currentFirstChild);
+                  break;
+                } else deleteChild(returnFiber, currentFirstChild);
+                currentFirstChild = currentFirstChild.sibling;
+              }
+              newChild.type === REACT_FRAGMENT_TYPE
+                ? ((lanes = createFiberFromFragment(
+                    newChild.props.children,
+                    returnFiber.mode,
+                    lanes,
+                    newChild.key
+                  )),
+                  (lanes.return = returnFiber),
+                  (returnFiber = lanes))
+                : ((lanes = createFiberFromTypeAndProps(
+                    newChild.type,
+                    newChild.key,
+                    newChild.props,
+                    null,
+                    returnFiber.mode,
+                    lanes
+                  )),
+                  coerceRef(lanes, newChild),
+                  (lanes.return = returnFiber),
+                  (returnFiber = lanes));
+            }
+            return placeSingleChild(returnFiber);
+          case REACT_PORTAL_TYPE:
+            a: {
+              for (key = newChild.key; null !== currentFirstChild; ) {
+                if (currentFirstChild.key === key)
+                  if (
+                    4 === currentFirstChild.tag &&
+                    currentFirstChild.stateNode.containerInfo ===
+                      newChild.containerInfo &&
+                    currentFirstChild.stateNode.implementation ===
+                      newChild.implementation
+                  ) {
+                    deleteRemainingChildren(
+                      returnFiber,
+                      currentFirstChild.sibling
+                    );
+                    lanes = useFiber(
+                      currentFirstChild,
+                      newChild.children || []
+                    );
+                    lanes.return = returnFiber;
+                    returnFiber = lanes;
+                    break a;
+                  } else {
+                    deleteRemainingChildren(returnFiber, currentFirstChild);
+                    break;
+                  }
+                else deleteChild(returnFiber, currentFirstChild);
+                currentFirstChild = currentFirstChild.sibling;
+              }
+              lanes = createFiberFromPortal(newChild, returnFiber.mode, lanes);
+              lanes.return = returnFiber;
+              returnFiber = lanes;
+            }
+            return placeSingleChild(returnFiber);
+          case REACT_LAZY_TYPE:
+            return (
+              (newChild = resolveLazy(newChild)),
+              reconcileChildFibersImpl(
+                returnFiber,
+                currentFirstChild,
+                newChild,
+                lanes
+              )
+            );
+        }
+        if (isArrayImpl(newChild))
+          return reconcileChildrenArray(
+            returnFiber,
+            currentFirstChild,
+            newChild,
+            lanes
+          );
+        if (getIteratorFn(newChild)) {
+          key = getIteratorFn(newChild);
+          if ("function" !== typeof key)
+            throw Error(formatProdErrorMessage(150));
+          newChild = key.call(newChild);
+          return reconcileChildrenIterator(
+            returnFiber,
+            currentFirstChild,
+            newChild,
+            lanes
+          );
+        }
+        if ("function" === typeof newChild.then)
+          return reconcileChildFibersImpl(
+            returnFiber,
+            currentFirstChild,
+            unwrapThenable(newChild),
+            lanes
+          );
+        if (newChild.$$typeof === REACT_CONTEXT_TYPE)
+          return reconcileChildFibersImpl(
+            returnFiber,
+            currentFirstChild,
+            readContextDuringReconciliation(returnFiber, newChild),
+            lanes
+          );
+        throwOnInvalidObjectTypeImpl(returnFiber, newChild);
+      }
+      return ("string" === typeof newChild && "" !== newChild) ||
+        "number" === typeof newChild ||
+        "bigint" === typeof newChild
+        ? ((newChild = "" + newChild),
+          null !== currentFirstChild && 6 === currentFirstChild.tag
+            ? (deleteRemainingChildren(returnFiber, currentFirstChild.sibling),
+              (lanes = useFiber(currentFirstChild, newChild)),
+              (lanes.return = returnFiber),
+              (returnFiber = lanes))
+            : (deleteRemainingChildren(returnFiber, currentFirstChild),
+              (lanes = createFiberFromText(newChild, returnFiber.mode, lanes)),
+              (lanes.return = returnFiber),
+              (returnFiber = lanes)),
+          placeSingleChild(returnFiber))
+        : deleteRemainingChildren(returnFiber, currentFirstChild);
+    }
+    return function (returnFiber, currentFirstChild, newChild, lanes) {
+      try {
+        thenableIndexCounter$1 = 0;
+        var firstChildFiber = reconcileChildFibersImpl(
+          returnFiber,
+          currentFirstChild,
+          newChild,
+          lanes
+        );
+        thenableState$1 = null;
+        return firstChildFiber;
+      } catch (x) {
+        if (x === SuspenseException || x === SuspenseActionException) throw x;
+        var fiber = createFiber(29, x, null, returnFiber.mode);
+        fiber.lanes = lanes;
+        fiber.return = returnFiber;
+        return fiber;
+      } finally {
+      }
+    };
+  }
+  function finishQueueingConcurrentUpdates() {
+    for (
+      var endIndex = concurrentQueuesIndex,
+        i = (concurrentlyUpdatedLanes = concurrentQueuesIndex = 0);
+      i < endIndex;
+
+    ) {
+      var fiber = concurrentQueues[i];
+      concurrentQueues[i++] = null;
+      var queue = concurrentQueues[i];
+      concurrentQueues[i++] = null;
+      var update = concurrentQueues[i];
+      concurrentQueues[i++] = null;
+      var lane = concurrentQueues[i];
+      concurrentQueues[i++] = null;
+      if (null !== queue && null !== update) {
+        var pending = queue.pending;
+        null === pending
+          ? (update.next = update)
+          : ((update.next = pending.next), (pending.next = update));
+        queue.pending = update;
+      }
+      0 !== lane && markUpdateLaneFromFiberToRoot(fiber, update, lane);
+    }
+  }
+  function enqueueUpdate$1(fiber, queue, update, lane) {
+    concurrentQueues[concurrentQueuesIndex++] = fiber;
+    concurrentQueues[concurrentQueuesIndex++] = queue;
+    concurrentQueues[concurrentQueuesIndex++] = update;
+    concurrentQueues[concurrentQueuesIndex++] = lane;
+    concurrentlyUpdatedLanes |= lane;
+    fiber.lanes |= lane;
+    fiber = fiber.alternate;
+    null !== fiber && (fiber.lanes |= lane);
+  }
+  function enqueueConcurrentHookUpdate(fiber, queue, update, lane) {
+    enqueueUpdate$1(fiber, queue, update, lane);
+    return getRootForUpdatedFiber(fiber);
+  }
+  function enqueueConcurrentRenderForLane(fiber, lane) {
+    enqueueUpdate$1(fiber, null, null, lane);
+    return getRootForUpdatedFiber(fiber);
+  }
+  function markUpdateLaneFromFiberToRoot(sourceFiber, update, lane) {
+    sourceFiber.lanes |= lane;
+    var alternate = sourceFiber.alternate;
+    null !== alternate && (alternate.lanes |= lane);
+    for (var isHidden = !1, parent = sourceFiber.return; null !== parent; )
+      (parent.childLanes |= lane),
+        (alternate = parent.alternate),
+        null !== alternate && (alternate.childLanes |= lane),
+        22 === parent.tag &&
+          ((sourceFiber = parent.stateNode),
+          null === sourceFiber ||
+            sourceFiber._visibility & 1 ||
+            (isHidden = !0)),
+        (sourceFiber = parent),
+        (parent = parent.return);
+    return 3 === sourceFiber.tag
+      ? ((parent = sourceFiber.stateNode),
+        isHidden &&
+          null !== update &&
+          ((isHidden = 31 - clz32(lane)),
+          (sourceFiber = parent.hiddenUpdates),
+          (alternate = sourceFiber[isHidden]),
+          null === alternate
+            ? (sourceFiber[isHidden] = [update])
+            : alternate.push(update),
+          (update.lane = lane | 536870912)),
+        parent)
+      : null;
+  }
+  function getRootForUpdatedFiber(sourceFiber) {
+    if (50 < nestedUpdateCount)
+      throw (
+        ((nestedUpdateCount = 0),
+        (rootWithNestedUpdates = null),
+        Error(formatProdErrorMessage(185)))
+      );
+    for (var parent = sourceFiber.return; null !== parent; )
+      (sourceFiber = parent), (parent = sourceFiber.return);
+    return 3 === sourceFiber.tag ? sourceFiber.stateNode : null;
+  }
+  function initializeUpdateQueue(fiber) {
+    fiber.updateQueue = {
+      baseState: fiber.memoizedState,
+      firstBaseUpdate: null,
+      lastBaseUpdate: null,
+      shared: { pending: null, lanes: 0, hiddenCallbacks: null },
+      callbacks: null
+    };
+  }
+  function cloneUpdateQueue(current, workInProgress) {
+    current = current.updateQueue;
+    workInProgress.updateQueue === current &&
+      (workInProgress.updateQueue = {
+        baseState: current.baseState,
+        firstBaseUpdate: current.firstBaseUpdate,
+        lastBaseUpdate: current.lastBaseUpdate,
+        shared: current.shared,
+        callbacks: null
+      });
+  }
+  function createUpdate(lane) {
+    return { lane: lane, tag: 0, payload: null, callback: null, next: null };
+  }
+  function enqueueUpdate(fiber, update, lane) {
+    var updateQueue = fiber.updateQueue;
+    if (null === updateQueue) return null;
+    updateQueue = updateQueue.shared;
+    if (0 !== (executionContext & 2)) {
+      var pending = updateQueue.pending;
+      null === pending
+        ? (update.next = update)
+        : ((update.next = pending.next), (pending.next = update));
+      updateQueue.pending = update;
+      update = getRootForUpdatedFiber(fiber);
+      markUpdateLaneFromFiberToRoot(fiber, null, lane);
+      return update;
+    }
+    enqueueUpdate$1(fiber, updateQueue, update, lane);
+    return getRootForUpdatedFiber(fiber);
+  }
+  function entangleTransitions(root, fiber, lane) {
+    fiber = fiber.updateQueue;
+    if (null !== fiber && ((fiber = fiber.shared), 0 !== (lane & 4194048))) {
+      var queueLanes = fiber.lanes;
+      queueLanes &= root.pendingLanes;
+      lane |= queueLanes;
+      fiber.lanes = lane;
+      markRootEntangled(root, lane);
+    }
+  }
+  function enqueueCapturedUpdate(workInProgress, capturedUpdate) {
+    var queue = workInProgress.updateQueue,
+      current = workInProgress.alternate;
+    if (
+      null !== current &&
+      ((current = current.updateQueue), queue === current)
+    ) {
+      var newFirst = null,
+        newLast = null;
+      queue = queue.firstBaseUpdate;
+      if (null !== queue) {
+        do {
+          var clone = {
+            lane: queue.lane,
+            tag: queue.tag,
+            payload: queue.payload,
+            callback: null,
+            next: null
+          };
+          null === newLast
+            ? (newFirst = newLast = clone)
+            : (newLast = newLast.next = clone);
+          queue = queue.next;
+        } while (null !== queue);
+        null === newLast
+          ? (newFirst = newLast = capturedUpdate)
+          : (newLast = newLast.next = capturedUpdate);
+      } else newFirst = newLast = capturedUpdate;
+      queue = {
+        baseState: current.baseState,
+        firstBaseUpdate: newFirst,
+        lastBaseUpdate: newLast,
+        shared: current.shared,
+        callbacks: current.callbacks
+      };
+      workInProgress.updateQueue = queue;
+      return;
+    }
+    workInProgress = queue.lastBaseUpdate;
+    null === workInProgress
+      ? (queue.firstBaseUpdate = capturedUpdate)
+      : (workInProgress.next = capturedUpdate);
+    queue.lastBaseUpdate = capturedUpdate;
+  }
+  function suspendIfUpdateReadFromEntangledAsyncAction() {
+    if (didReadFromEntangledAsyncAction) {
+      var entangledActionThenable = currentEntangledActionThenable;
+      if (null !== entangledActionThenable) throw entangledActionThenable;
+    }
+  }
+  function processUpdateQueue(
+    workInProgress$jscomp$0,
+    props,
+    instance$jscomp$0,
+    renderLanes
+  ) {
+    didReadFromEntangledAsyncAction = !1;
+    var queue = workInProgress$jscomp$0.updateQueue;
+    hasForceUpdate = !1;
+    var firstBaseUpdate = queue.firstBaseUpdate,
+      lastBaseUpdate = queue.lastBaseUpdate,
+      pendingQueue = queue.shared.pending;
+    if (null !== pendingQueue) {
+      queue.shared.pending = null;
+      var lastPendingUpdate = pendingQueue,
+        firstPendingUpdate = lastPendingUpdate.next;
+      lastPendingUpdate.next = null;
+      null === lastBaseUpdate
+        ? (firstBaseUpdate = firstPendingUpdate)
+        : (lastBaseUpdate.next = firstPendingUpdate);
+      lastBaseUpdate = lastPendingUpdate;
+      var current = workInProgress$jscomp$0.alternate;
+      null !== current &&
+        ((current = current.updateQueue),
+        (pendingQueue = current.lastBaseUpdate),
+        pendingQueue !== lastBaseUpdate &&
+          (null === pendingQueue
+            ? (current.firstBaseUpdate = firstPendingUpdate)
+            : (pendingQueue.next = firstPendingUpdate),
+          (current.lastBaseUpdate = lastPendingUpdate)));
+    }
+    if (null !== firstBaseUpdate) {
+      var newState = queue.baseState;
+      lastBaseUpdate = 0;
+      current = firstPendingUpdate = lastPendingUpdate = null;
+      pendingQueue = firstBaseUpdate;
+      do {
+        var updateLane = pendingQueue.lane & -536870913,
+          isHiddenUpdate = updateLane !== pendingQueue.lane;
+        if (
+          isHiddenUpdate
+            ? (workInProgressRootRenderLanes & updateLane) === updateLane
+            : (renderLanes & updateLane) === updateLane
+        ) {
+          0 !== updateLane &&
+            updateLane === currentEntangledLane &&
+            (didReadFromEntangledAsyncAction = !0);
+          null !== current &&
+            (current = current.next =
+              {
+                lane: 0,
+                tag: pendingQueue.tag,
+                payload: pendingQueue.payload,
+                callback: null,
+                next: null
+              });
+          a: {
+            var workInProgress = workInProgress$jscomp$0,
+              update = pendingQueue;
+            updateLane = props;
+            var instance = instance$jscomp$0;
+            switch (update.tag) {
+              case 1:
+                workInProgress = update.payload;
+                if ("function" === typeof workInProgress) {
+                  newState = workInProgress.call(
+                    instance,
+                    newState,
+                    updateLane
+                  );
+                  break a;
+                }
+                newState = workInProgress;
+                break a;
+              case 3:
+                workInProgress.flags = (workInProgress.flags & -65537) | 128;
+              case 0:
+                workInProgress = update.payload;
+                updateLane =
+                  "function" === typeof workInProgress
+                    ? workInProgress.call(instance, newState, updateLane)
+                    : workInProgress;
+                if (null === updateLane || void 0 === updateLane) break a;
+                newState = assign({}, newState, updateLane);
+                break a;
+              case 2:
+                hasForceUpdate = !0;
+            }
+          }
+          updateLane = pendingQueue.callback;
+          null !== updateLane &&
+            ((workInProgress$jscomp$0.flags |= 64),
+            isHiddenUpdate && (workInProgress$jscomp$0.flags |= 8192),
+            (isHiddenUpdate = queue.callbacks),
+            null === isHiddenUpdate
+              ? (queue.callbacks = [updateLane])
+              : isHiddenUpdate.push(updateLane));
+        } else
+          (isHiddenUpdate = {
+            lane: updateLane,
+            tag: pendingQueue.tag,
+            payload: pendingQueue.payload,
+            callback: pendingQueue.callback,
+            next: null
+          }),
+            null === current
+              ? ((firstPendingUpdate = current = isHiddenUpdate),
+                (lastPendingUpdate = newState))
+              : (current = current.next = isHiddenUpdate),
+            (lastBaseUpdate |= updateLane);
+        pendingQueue = pendingQueue.next;
+        if (null === pendingQueue)
+          if (((pendingQueue = queue.shared.pending), null === pendingQueue))
+            break;
+          else
+            (isHiddenUpdate = pendingQueue),
+              (pendingQueue = isHiddenUpdate.next),
+              (isHiddenUpdate.next = null),
+              (queue.lastBaseUpdate = isHiddenUpdate),
+              (queue.shared.pending = null);
+      } while (1);
+      null === current && (lastPendingUpdate = newState);
+      queue.baseState = lastPendingUpdate;
+      queue.firstBaseUpdate = firstPendingUpdate;
+      queue.lastBaseUpdate = current;
+      null === firstBaseUpdate && (queue.shared.lanes = 0);
+      workInProgressRootSkippedLanes |= lastBaseUpdate;
+      workInProgress$jscomp$0.lanes = lastBaseUpdate;
+      workInProgress$jscomp$0.memoizedState = newState;
+    }
+  }
+  function callCallback(callback, context) {
+    if ("function" !== typeof callback)
+      throw Error(formatProdErrorMessage(191, callback));
+    callback.call(context);
+  }
+  function commitCallbacks(updateQueue, context) {
+    var callbacks = updateQueue.callbacks;
+    if (null !== callbacks)
+      for (
+        updateQueue.callbacks = null, updateQueue = 0;
+        updateQueue < callbacks.length;
+        updateQueue++
+      )
+        callCallback(callbacks[updateQueue], context);
+  }
+  function pushHiddenContext(fiber, context) {
+    fiber = entangledRenderLanes;
+    push(prevEntangledRenderLanesCursor, fiber);
+    push(currentTreeHiddenStackCursor, context);
+    entangledRenderLanes = fiber | context.baseLanes;
+  }
+  function reuseHiddenContextOnStack() {
+    push(prevEntangledRenderLanesCursor, entangledRenderLanes);
+    push(currentTreeHiddenStackCursor, currentTreeHiddenStackCursor.current);
+  }
+  function popHiddenContext() {
+    entangledRenderLanes = prevEntangledRenderLanesCursor.current;
+    pop(currentTreeHiddenStackCursor);
+    pop(prevEntangledRenderLanesCursor);
+  }
+  function pushPrimaryTreeSuspenseHandler(handler) {
+    var current = handler.alternate;
+    push(suspenseStackCursor, suspenseStackCursor.current & 1);
+    push(suspenseHandlerStackCursor, handler);
+    null === shellBoundary &&
+      (null === current || null !== currentTreeHiddenStackCursor.current
+        ? (shellBoundary = handler)
+        : null !== current.memoizedState && (shellBoundary = handler));
+  }
+  function pushDehydratedActivitySuspenseHandler(fiber) {
+    push(suspenseStackCursor, suspenseStackCursor.current);
+    push(suspenseHandlerStackCursor, fiber);
+    null === shellBoundary && (shellBoundary = fiber);
+  }
+  function pushOffscreenSuspenseHandler(fiber) {
+    22 === fiber.tag
+      ? (push(suspenseStackCursor, suspenseStackCursor.current),
+        push(suspenseHandlerStackCursor, fiber),
+        null === shellBoundary && (shellBoundary = fiber))
+      : reuseSuspenseHandlerOnStack(fiber);
+  }
+  function reuseSuspenseHandlerOnStack() {
+    push(suspenseStackCursor, suspenseStackCursor.current);
+    push(suspenseHandlerStackCursor, suspenseHandlerStackCursor.current);
+  }
+  function popSuspenseHandler(fiber) {
+    pop(suspenseHandlerStackCursor);
+    shellBoundary === fiber && (shellBoundary = null);
+    pop(suspenseStackCursor);
+  }
+  function findFirstSuspended(row) {
+    for (var node = row; null !== node; ) {
+      if (13 === node.tag) {
+        var state = node.memoizedState;
+        if (
+          null !== state &&
+          ((state = state.dehydrated),
+          null === state ||
+            isSuspenseInstancePending(state) ||
+            isSuspenseInstanceFallback(state))
+        )
+          return node;
+      } else if (
+        19 === node.tag &&
+        ("forwards" === node.memoizedProps.revealOrder ||
+          "backwards" === node.memoizedProps.revealOrder ||
+          "unstable_legacy-backwards" === node.memoizedProps.revealOrder ||
+          "together" === node.memoizedProps.revealOrder)
+      ) {
+        if (0 !== (node.flags & 128)) return node;
+      } else if (null !== node.child) {
+        node.child.return = node;
+        node = node.child;
+        continue;
+      }
+      if (node === row) break;
+      for (; null === node.sibling; ) {
+        if (null === node.return || node.return === row) return null;
+        node = node.return;
+      }
+      node.sibling.return = node.return;
+      node = node.sibling;
+    }
+    return null;
+  }
+  function throwInvalidHookError() {
+    throw Error(formatProdErrorMessage(321));
+  }
+  function areHookInputsEqual(nextDeps, prevDeps) {
+    if (null === prevDeps) return !1;
+    for (var i = 0; i < prevDeps.length && i < nextDeps.length; i++)
+      if (!objectIs(nextDeps[i], prevDeps[i])) return !1;
+    return !0;
+  }
+  function renderWithHooks(
+    current,
+    workInProgress,
+    Component,
+    props,
+    secondArg,
+    nextRenderLanes
+  ) {
+    renderLanes = nextRenderLanes;
+    currentlyRenderingFiber = workInProgress;
+    workInProgress.memoizedState = null;
+    workInProgress.updateQueue = null;
+    workInProgress.lanes = 0;
+    ReactSharedInternals.H =
+      null === current || null === current.memoizedState
+        ? HooksDispatcherOnMount
+        : HooksDispatcherOnUpdate;
+    shouldDoubleInvokeUserFnsInHooksDEV = !1;
+    nextRenderLanes = Component(props, secondArg);
+    shouldDoubleInvokeUserFnsInHooksDEV = !1;
+    didScheduleRenderPhaseUpdateDuringThisPass &&
+      (nextRenderLanes = renderWithHooksAgain(
+        workInProgress,
+        Component,
+        props,
+        secondArg
+      ));
+    finishRenderingHooks(current);
+    return nextRenderLanes;
+  }
+  function finishRenderingHooks(current) {
+    ReactSharedInternals.H = ContextOnlyDispatcher;
+    var didRenderTooFewHooks =
+      null !== currentHook && null !== currentHook.next;
+    renderLanes = 0;
+    workInProgressHook = currentHook = currentlyRenderingFiber = null;
+    didScheduleRenderPhaseUpdate = !1;
+    thenableIndexCounter = 0;
+    thenableState = null;
+    if (didRenderTooFewHooks) throw Error(formatProdErrorMessage(300));
+    null === current ||
+      didReceiveUpdate ||
+      ((current = current.dependencies),
+      null !== current &&
+        checkIfContextChanged(current) &&
+        (didReceiveUpdate = !0));
+  }
+  function renderWithHooksAgain(workInProgress, Component, props, secondArg) {
+    currentlyRenderingFiber = workInProgress;
+    var numberOfReRenders = 0;
+    do {
+      didScheduleRenderPhaseUpdateDuringThisPass && (thenableState = null);
+      thenableIndexCounter = 0;
+      didScheduleRenderPhaseUpdateDuringThisPass = !1;
+      if (25 <= numberOfReRenders) throw Error(formatProdErrorMessage(301));
+      numberOfReRenders += 1;
+      workInProgressHook = currentHook = null;
+      if (null != workInProgress.updateQueue) {
+        var children = workInProgress.updateQueue;
+        children.lastEffect = null;
+        children.events = null;
+        children.stores = null;
+        null != children.memoCache && (children.memoCache.index = 0);
+      }
+      ReactSharedInternals.H = HooksDispatcherOnRerender;
+      children = Component(props, secondArg);
+    } while (didScheduleRenderPhaseUpdateDuringThisPass);
+    return children;
+  }
+  function TransitionAwareHostComponent() {
+    var dispatcher = ReactSharedInternals.H,
+      maybeThenable = dispatcher.useState()[0];
+    maybeThenable =
+      "function" === typeof maybeThenable.then
+        ? useThenable(maybeThenable)
+        : maybeThenable;
+    dispatcher = dispatcher.useState()[0];
+    (null !== currentHook ? currentHook.memoizedState : null) !== dispatcher &&
+      (currentlyRenderingFiber.flags |= 1024);
+    return maybeThenable;
+  }
+  function checkDidRenderIdHook() {
+    var didRenderIdHook = 0 !== localIdCounter;
+    localIdCounter = 0;
+    return didRenderIdHook;
+  }
+  function bailoutHooks(current, workInProgress, lanes) {
+    workInProgress.updateQueue = current.updateQueue;
+    workInProgress.flags &= -2053;
+    current.lanes &= ~lanes;
+  }
+  function resetHooksOnUnwind(workInProgress) {
+    if (didScheduleRenderPhaseUpdate) {
+      for (
+        workInProgress = workInProgress.memoizedState;
+        null !== workInProgress;
+
+      ) {
+        var queue = workInProgress.queue;
+        null !== queue && (queue.pending = null);
+        workInProgress = workInProgress.next;
+      }
+      didScheduleRenderPhaseUpdate = !1;
+    }
+    renderLanes = 0;
+    workInProgressHook = currentHook = currentlyRenderingFiber = null;
+    didScheduleRenderPhaseUpdateDuringThisPass = !1;
+    thenableIndexCounter = localIdCounter = 0;
+    thenableState = null;
+  }
+  function mountWorkInProgressHook() {
+    var hook = {
+      memoizedState: null,
+      baseState: null,
+      baseQueue: null,
+      queue: null,
+      next: null
+    };
+    null === workInProgressHook
+      ? (currentlyRenderingFiber.memoizedState = workInProgressHook = hook)
+      : (workInProgressHook = workInProgressHook.next = hook);
+    return workInProgressHook;
+  }
+  function updateWorkInProgressHook() {
+    if (null === currentHook) {
+      var nextCurrentHook = currentlyRenderingFiber.alternate;
+      nextCurrentHook =
+        null !== nextCurrentHook ? nextCurrentHook.memoizedState : null;
+    } else nextCurrentHook = currentHook.next;
+    var nextWorkInProgressHook =
+      null === workInProgressHook
+        ? currentlyRenderingFiber.memoizedState
+        : workInProgressHook.next;
+    if (null !== nextWorkInProgressHook)
+      (workInProgressHook = nextWorkInProgressHook),
+        (currentHook = nextCurrentHook);
+    else {
+      if (null === nextCurrentHook) {
+        if (null === currentlyRenderingFiber.alternate)
+          throw Error(formatProdErrorMessage(467));
+        throw Error(formatProdErrorMessage(310));
+      }
+      currentHook = nextCurrentHook;
+      nextCurrentHook = {
+        memoizedState: currentHook.memoizedState,
+        baseState: currentHook.baseState,
+        baseQueue: currentHook.baseQueue,
+        queue: currentHook.queue,
+        next: null
+      };
+      null === workInProgressHook
+        ? (currentlyRenderingFiber.memoizedState = workInProgressHook =
+            nextCurrentHook)
+        : (workInProgressHook = workInProgressHook.next = nextCurrentHook);
+    }
+    return workInProgressHook;
+  }
+  function createFunctionComponentUpdateQueue() {
+    return { lastEffect: null, events: null, stores: null, memoCache: null };
+  }
+  function useThenable(thenable) {
+    var index = thenableIndexCounter;
+    thenableIndexCounter += 1;
+    null === thenableState && (thenableState = []);
+    thenable = trackUsedThenable(thenableState, thenable, index);
+    index = currentlyRenderingFiber;
+    null ===
+      (null === workInProgressHook
+        ? index.memoizedState
+        : workInProgressHook.next) &&
+      ((index = index.alternate),
+      (ReactSharedInternals.H =
+        null === index || null === index.memoizedState
+          ? HooksDispatcherOnMount
+          : HooksDispatcherOnUpdate));
+    return thenable;
+  }
+  function use(usable) {
+    if (null !== usable && "object" === typeof usable) {
+      if ("function" === typeof usable.then) return useThenable(usable);
+      if (usable.$$typeof === REACT_CONTEXT_TYPE) return readContext(usable);
+    }
+    throw Error(formatProdErrorMessage(438, String(usable)));
+  }
+  function useMemoCache(size) {
+    var memoCache = null,
+      updateQueue = currentlyRenderingFiber.updateQueue;
+    null !== updateQueue && (memoCache = updateQueue.memoCache);
+    if (null == memoCache) {
+      var current = currentlyRenderingFiber.alternate;
+      null !== current &&
+        ((current = current.updateQueue),
+        null !== current &&
+          ((current = current.memoCache),
+          null != current &&
+            (memoCache = {
+              data: current.data.map(function (array) {
+                return array.slice();
+              }),
+              index: 0
+            })));
+    }
+    null == memoCache && (memoCache = { data: [], index: 0 });
+    null === updateQueue &&
+      ((updateQueue = createFunctionComponentUpdateQueue()),
+      (currentlyRenderingFiber.updateQueue = updateQueue));
+    updateQueue.memoCache = memoCache;
+    updateQueue = memoCache.data[memoCache.index];
+    if (void 0 === updateQueue)
+      for (
+        updateQueue = memoCache.data[memoCache.index] = Array(size),
+          current = 0;
+        current < size;
+        current++
+      )
+        updateQueue[current] = REACT_MEMO_CACHE_SENTINEL;
+    memoCache.index++;
+    return updateQueue;
+  }
+  function basicStateReducer(state, action) {
+    return "function" === typeof action ? action(state) : action;
+  }
+  function updateReducer(reducer) {
+    var hook = updateWorkInProgressHook();
+    return updateReducerImpl(hook, currentHook, reducer);
+  }
+  function updateReducerImpl(hook, current, reducer) {
+    var queue = hook.queue;
+    if (null === queue) throw Error(formatProdErrorMessage(311));
+    queue.lastRenderedReducer = reducer;
+    var baseQueue = hook.baseQueue,
+      pendingQueue = queue.pending;
+    if (null !== pendingQueue) {
+      if (null !== baseQueue) {
+        var baseFirst = baseQueue.next;
+        baseQueue.next = pendingQueue.next;
+        pendingQueue.next = baseFirst;
+      }
+      current.baseQueue = baseQueue = pendingQueue;
+      queue.pending = null;
+    }
+    pendingQueue = hook.baseState;
+    if (null === baseQueue) hook.memoizedState = pendingQueue;
+    else {
+      current = baseQueue.next;
+      var newBaseQueueFirst = (baseFirst = null),
+        newBaseQueueLast = null,
+        update = current,
+        didReadFromEntangledAsyncAction$51 = !1;
+      do {
+        var updateLane = update.lane & -536870913;
+        if (
+          updateLane !== update.lane
+            ? (workInProgressRootRenderLanes & updateLane) === updateLane
+            : (renderLanes & updateLane) === updateLane
+        ) {
+          var revertLane = update.revertLane;
+          if (0 === revertLane)
+            null !== newBaseQueueLast &&
+              (newBaseQueueLast = newBaseQueueLast.next =
+                {
+                  lane: 0,
+                  revertLane: 0,
+                  gesture: null,
+                  action: update.action,
+                  hasEagerState: update.hasEagerState,
+                  eagerState: update.eagerState,
+                  next: null
+                }),
+              updateLane === currentEntangledLane &&
+                (didReadFromEntangledAsyncAction$51 = !0);
+          else if ((renderLanes & revertLane) === revertLane) {
+            update = update.next;
+            revertLane === currentEntangledLane &&
+              (didReadFromEntangledAsyncAction$51 = !0);
+            continue;
+          } else
+            (updateLane = {
+              lane: 0,
+              revertLane: update.revertLane,
+              gesture: null,
+              action: update.action,
+              hasEagerState: update.hasEagerState,
+              eagerState: update.eagerState,
+              next: null
+            }),
+              null === newBaseQueueLast
+                ? ((newBaseQueueFirst = newBaseQueueLast = updateLane),
+                  (baseFirst = pendingQueue))
+                : (newBaseQueueLast = newBaseQueueLast.next = updateLane),
+              (currentlyRenderingFiber.lanes |= revertLane),
+              (workInProgressRootSkippedLanes |= revertLane);
+          updateLane = update.action;
+          shouldDoubleInvokeUserFnsInHooksDEV &&
+            reducer(pendingQueue, updateLane);
+          pendingQueue = update.hasEagerState
+            ? update.eagerState
+            : reducer(pendingQueue, updateLane);
+        } else
+          (revertLane = {
+            lane: updateLane,
+            revertLane: update.revertLane,
+            gesture: update.gesture,
+            action: update.action,
+            hasEagerState: update.hasEagerState,
+            eagerState: update.eagerState,
+            next: null
+          }),
+            null === newBaseQueueLast
+              ? ((newBaseQueueFirst = newBaseQueueLast = revertLane),
+                (baseFirst = pendingQueue))
+              : (newBaseQueueLast = newBaseQueueLast.next = revertLane),
+            (currentlyRenderingFiber.lanes |= updateLane),
+            (workInProgressRootSkippedLanes |= updateLane);
+        update = update.next;
+      } while (null !== update && update !== current);
+      null === newBaseQueueLast
+        ? (baseFirst = pendingQueue)
+        : (newBaseQueueLast.next = newBaseQueueFirst);
+      if (
+        !objectIs(pendingQueue, hook.memoizedState) &&
+        ((didReceiveUpdate = !0),
+        didReadFromEntangledAsyncAction$51 &&
+          ((reducer = currentEntangledActionThenable), null !== reducer))
+      )
+        throw reducer;
+      hook.memoizedState = pendingQueue;
+      hook.baseState = baseFirst;
+      hook.baseQueue = newBaseQueueLast;
+      queue.lastRenderedState = pendingQueue;
+    }
+    null === baseQueue && (queue.lanes = 0);
+    return [hook.memoizedState, queue.dispatch];
+  }
+  function rerenderReducer(reducer) {
+    var hook = updateWorkInProgressHook(),
+      queue = hook.queue;
+    if (null === queue) throw Error(formatProdErrorMessage(311));
+    queue.lastRenderedReducer = reducer;
+    var dispatch = queue.dispatch,
+      lastRenderPhaseUpdate = queue.pending,
+      newState = hook.memoizedState;
+    if (null !== lastRenderPhaseUpdate) {
+      queue.pending = null;
+      var update = (lastRenderPhaseUpdate = lastRenderPhaseUpdate.next);
+      do (newState = reducer(newState, update.action)), (update = update.next);
+      while (update !== lastRenderPhaseUpdate);
+      objectIs(newState, hook.memoizedState) || (didReceiveUpdate = !0);
+      hook.memoizedState = newState;
+      null === hook.baseQueue && (hook.baseState = newState);
+      queue.lastRenderedState = newState;
+    }
+    return [newState, dispatch];
+  }
+  function updateSyncExternalStore(subscribe, getSnapshot, getServerSnapshot) {
+    var fiber = currentlyRenderingFiber,
+      hook = updateWorkInProgressHook(),
+      isHydrating$jscomp$0 = isHydrating;
+    if (isHydrating$jscomp$0) {
+      if (void 0 === getServerSnapshot)
+        throw Error(formatProdErrorMessage(407));
+      getServerSnapshot = getServerSnapshot();
+    } else getServerSnapshot = getSnapshot();
+    var snapshotChanged = !objectIs(
+      (currentHook || hook).memoizedState,
+      getServerSnapshot
+    );
+    snapshotChanged &&
+      ((hook.memoizedState = getServerSnapshot), (didReceiveUpdate = !0));
+    hook = hook.queue;
+    updateEffect(subscribeToStore.bind(null, fiber, hook, subscribe), [
+      subscribe
+    ]);
+    if (
+      hook.getSnapshot !== getSnapshot ||
+      snapshotChanged ||
+      (null !== workInProgressHook && workInProgressHook.memoizedState.tag & 1)
+    ) {
+      fiber.flags |= 2048;
+      pushSimpleEffect(
+        9,
+        { destroy: void 0 },
+        updateStoreInstance.bind(
+          null,
+          fiber,
+          hook,
+          getServerSnapshot,
+          getSnapshot
+        ),
+        null
+      );
+      if (null === workInProgressRoot) throw Error(formatProdErrorMessage(349));
+      isHydrating$jscomp$0 ||
+        0 !== (renderLanes & 127) ||
+        pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
+    }
+    return getServerSnapshot;
+  }
+  function pushStoreConsistencyCheck(fiber, getSnapshot, renderedSnapshot) {
+    fiber.flags |= 16384;
+    fiber = { getSnapshot: getSnapshot, value: renderedSnapshot };
+    getSnapshot = currentlyRenderingFiber.updateQueue;
+    null === getSnapshot
+      ? ((getSnapshot = createFunctionComponentUpdateQueue()),
+        (currentlyRenderingFiber.updateQueue = getSnapshot),
+        (getSnapshot.stores = [fiber]))
+      : ((renderedSnapshot = getSnapshot.stores),
+        null === renderedSnapshot
+          ? (getSnapshot.stores = [fiber])
+          : renderedSnapshot.push(fiber));
+  }
+  function updateStoreInstance(fiber, inst, nextSnapshot, getSnapshot) {
+    inst.value = nextSnapshot;
+    inst.getSnapshot = getSnapshot;
+    checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
+  }
+  function subscribeToStore(fiber, inst, subscribe) {
+    return subscribe(function () {
+      checkIfSnapshotChanged(inst) && forceStoreRerender(fiber);
+    });
+  }
+  function checkIfSnapshotChanged(inst) {
+    var latestGetSnapshot = inst.getSnapshot;
+    inst = inst.value;
+    try {
+      var nextValue = latestGetSnapshot();
+      return !objectIs(inst, nextValue);
+    } catch (error) {
+      return !0;
+    }
+  }
+  function forceStoreRerender(fiber) {
+    var root = enqueueConcurrentRenderForLane(fiber, 2);
+    null !== root && scheduleUpdateOnFiber(root, fiber, 2);
+  }
+  function mountStateImpl(initialState) {
+    var hook = mountWorkInProgressHook();
+    if ("function" === typeof initialState) {
+      var initialStateInitializer = initialState;
+      initialState = initialStateInitializer();
+      if (shouldDoubleInvokeUserFnsInHooksDEV) {
+        setIsStrictModeForDevtools(!0);
+        try {
+          initialStateInitializer();
+        } finally {
+          setIsStrictModeForDevtools(!1);
+        }
+      }
+    }
+    hook.memoizedState = hook.baseState = initialState;
+    hook.queue = {
+      pending: null,
+      lanes: 0,
+      dispatch: null,
+      lastRenderedReducer: basicStateReducer,
+      lastRenderedState: initialState
+    };
+    return hook;
+  }
+  function updateOptimisticImpl(hook, current, passthrough, reducer) {
+    hook.baseState = passthrough;
+    return updateReducerImpl(
+      hook,
+      currentHook,
+      "function" === typeof reducer ? reducer : basicStateReducer
+    );
+  }
+  function dispatchActionState(
+    fiber,
+    actionQueue,
+    setPendingState,
+    setState,
+    payload
+  ) {
+    if (isRenderPhaseUpdate(fiber)) throw Error(formatProdErrorMessage(485));
+    fiber = actionQueue.action;
+    if (null !== fiber) {
+      var actionNode = {
+        payload: payload,
+        action: fiber,
+        next: null,
+        isTransition: !0,
+        status: "pending",
+        value: null,
+        reason: null,
+        listeners: [],
+        then: function (listener) {
+          actionNode.listeners.push(listener);
+        }
+      };
+      null !== ReactSharedInternals.T
+        ? setPendingState(!0)
+        : (actionNode.isTransition = !1);
+      setState(actionNode);
+      setPendingState = actionQueue.pending;
+      null === setPendingState
+        ? ((actionNode.next = actionQueue.pending = actionNode),
+          runActionStateAction(actionQueue, actionNode))
+        : ((actionNode.next = setPendingState.next),
+          (actionQueue.pending = setPendingState.next = actionNode));
+    }
+  }
+  function runActionStateAction(actionQueue, node) {
+    var action = node.action,
+      payload = node.payload,
+      prevState = actionQueue.state;
+    if (node.isTransition) {
+      var prevTransition = ReactSharedInternals.T,
+        currentTransition = {};
+      ReactSharedInternals.T = currentTransition;
+      try {
+        var returnValue = action(prevState, payload),
+          onStartTransitionFinish = ReactSharedInternals.S;
+        null !== onStartTransitionFinish &&
+          onStartTransitionFinish(currentTransition, returnValue);
+        handleActionReturnValue(actionQueue, node, returnValue);
+      } catch (error) {
+        onActionError(actionQueue, node, error);
+      } finally {
+        null !== prevTransition &&
+          null !== currentTransition.types &&
+          (prevTransition.types = currentTransition.types),
+          (ReactSharedInternals.T = prevTransition);
+      }
+    } else
+      try {
+        (prevTransition = action(prevState, payload)),
+          handleActionReturnValue(actionQueue, node, prevTransition);
+      } catch (error$55) {
+        onActionError(actionQueue, node, error$55);
+      }
+  }
+  function handleActionReturnValue(actionQueue, node, returnValue) {
+    null !== returnValue &&
+    "object" === typeof returnValue &&
+    "function" === typeof returnValue.then
+      ? returnValue.then(
+          function (nextState) {
+            onActionSuccess(actionQueue, node, nextState);
+          },
+          function (error) {
+            return onActionError(actionQueue, node, error);
+          }
+        )
+      : onActionSuccess(actionQueue, node, returnValue);
+  }
+  function onActionSuccess(actionQueue, actionNode, nextState) {
+    actionNode.status = "fulfilled";
+    actionNode.value = nextState;
+    notifyActionListeners(actionNode);
+    actionQueue.state = nextState;
+    actionNode = actionQueue.pending;
+    null !== actionNode &&
+      ((nextState = actionNode.next),
+      nextState === actionNode
+        ? (actionQueue.pending = null)
+        : ((nextState = nextState.next),
+          (actionNode.next = nextState),
+          runActionStateAction(actionQueue, nextState)));
+  }
+  function onActionError(actionQueue, actionNode, error) {
+    var last = actionQueue.pending;
+    actionQueue.pending = null;
+    if (null !== last) {
+      last = last.next;
+      do
+        (actionNode.status = "rejected"),
+          (actionNode.reason = error),
+          notifyActionListeners(actionNode),
+          (actionNode = actionNode.next);
+      while (actionNode !== last);
+    }
+    actionQueue.action = null;
+  }
+  function notifyActionListeners(actionNode) {
+    actionNode = actionNode.listeners;
+    for (var i = 0; i < actionNode.length; i++) (0, actionNode[i])();
+  }
+  function actionStateReducer(oldState, newState) {
+    return newState;
+  }
+  function mountActionState(action, initialStateProp) {
+    if (isHydrating) {
+      var ssrFormState = workInProgressRoot.formState;
+      if (null !== ssrFormState) {
+        a: {
+          var JSCompiler_inline_result = currentlyRenderingFiber;
+          if (isHydrating) {
+            if (nextHydratableInstance) {
+              var markerInstance = canHydrateFormStateMarker(
+                nextHydratableInstance,
+                rootOrSingletonContext
+              );
+              if (markerInstance) {
+                nextHydratableInstance =
+                  getNextHydratableSibling(markerInstance);
+                JSCompiler_inline_result =
+                  isFormStateMarkerMatching(markerInstance);
+                break a;
+              }
+            }
+            throwOnHydrationMismatch(JSCompiler_inline_result);
+          }
+          JSCompiler_inline_result = !1;
+        }
+        JSCompiler_inline_result && (initialStateProp = ssrFormState[0]);
+      }
+    }
+    ssrFormState = mountWorkInProgressHook();
+    ssrFormState.memoizedState = ssrFormState.baseState = initialStateProp;
+    JSCompiler_inline_result = {
+      pending: null,
+      lanes: 0,
+      dispatch: null,
+      lastRenderedReducer: actionStateReducer,
+      lastRenderedState: initialStateProp
+    };
+    ssrFormState.queue = JSCompiler_inline_result;
+    ssrFormState = dispatchSetState.bind(
+      null,
+      currentlyRenderingFiber,
+      JSCompiler_inline_result
+    );
+    JSCompiler_inline_result.dispatch = ssrFormState;
+    JSCompiler_inline_result = mountStateImpl(!1);
+    var setPendingState = dispatchOptimisticSetState.bind(
+      null,
+      currentlyRenderingFiber,
+      !1,
+      JSCompiler_inline_result.queue
+    );
+    JSCompiler_inline_result = mountWorkInProgressHook();
+    markerInstance = {
+      state: initialStateProp,
+      dispatch: null,
+      action: action,
+      pending: null
+    };
+    JSCompiler_inline_result.queue = markerInstance;
+    ssrFormState = dispatchActionState.bind(
+      null,
+      currentlyRenderingFiber,
+      markerInstance,
+      setPendingState,
+      ssrFormState
+    );
+    markerInstance.dispatch = ssrFormState;
+    JSCompiler_inline_result.memoizedState = action;
+    return [initialStateProp, ssrFormState, !1];
+  }
+  function updateActionState(action) {
+    var stateHook = updateWorkInProgressHook();
+    return updateActionStateImpl(stateHook, currentHook, action);
+  }
+  function updateActionStateImpl(stateHook, currentStateHook, action) {
+    currentStateHook = updateReducerImpl(
+      stateHook,
+      currentStateHook,
+      actionStateReducer
+    )[0];
+    stateHook = updateReducer(basicStateReducer)[0];
+    if (
+      "object" === typeof currentStateHook &&
+      null !== currentStateHook &&
+      "function" === typeof currentStateHook.then
+    )
+      try {
+        var state = useThenable(currentStateHook);
+      } catch (x) {
+        if (x === SuspenseException) throw SuspenseActionException;
+        throw x;
+      }
+    else state = currentStateHook;
+    currentStateHook = updateWorkInProgressHook();
+    var actionQueue = currentStateHook.queue,
+      dispatch = actionQueue.dispatch;
+    action !== currentStateHook.memoizedState &&
+      ((currentlyRenderingFiber.flags |= 2048),
+      pushSimpleEffect(
+        9,
+        { destroy: void 0 },
+        actionStateActionEffect.bind(null, actionQueue, action),
+        null
+      ));
+    return [state, dispatch, stateHook];
+  }
+  function actionStateActionEffect(actionQueue, action) {
+    actionQueue.action = action;
+  }
+  function rerenderActionState(action) {
+    var stateHook = updateWorkInProgressHook(),
+      currentStateHook = currentHook;
+    if (null !== currentStateHook)
+      return updateActionStateImpl(stateHook, currentStateHook, action);
+    updateWorkInProgressHook();
+    stateHook = stateHook.memoizedState;
+    currentStateHook = updateWorkInProgressHook();
+    var dispatch = currentStateHook.queue.dispatch;
+    currentStateHook.memoizedState = action;
+    return [stateHook, dispatch, !1];
+  }
+  function pushSimpleEffect(tag, inst, create, deps) {
+    tag = { tag: tag, create: create, deps: deps, inst: inst, next: null };
+    inst = currentlyRenderingFiber.updateQueue;
+    null === inst &&
+      ((inst = createFunctionComponentUpdateQueue()),
+      (currentlyRenderingFiber.updateQueue = inst));
+    create = inst.lastEffect;
+    null === create
+      ? (inst.lastEffect = tag.next = tag)
+      : ((deps = create.next),
+        (create.next = tag),
+        (tag.next = deps),
+        (inst.lastEffect = tag));
+    return tag;
+  }
+  function updateRef() {
+    return updateWorkInProgressHook().memoizedState;
+  }
+  function mountEffectImpl(fiberFlags, hookFlags, create, deps) {
+    var hook = mountWorkInProgressHook();
+    currentlyRenderingFiber.flags |= fiberFlags;
+    hook.memoizedState = pushSimpleEffect(
+      1 | hookFlags,
+      { destroy: void 0 },
+      create,
+      void 0 === deps ? null : deps
+    );
+  }
+  function updateEffectImpl(fiberFlags, hookFlags, create, deps) {
+    var hook = updateWorkInProgressHook();
+    deps = void 0 === deps ? null : deps;
+    var inst = hook.memoizedState.inst;
+    null !== currentHook &&
+    null !== deps &&
+    areHookInputsEqual(deps, currentHook.memoizedState.deps)
+      ? (hook.memoizedState = pushSimpleEffect(hookFlags, inst, create, deps))
+      : ((currentlyRenderingFiber.flags |= fiberFlags),
+        (hook.memoizedState = pushSimpleEffect(
+          1 | hookFlags,
+          inst,
+          create,
+          deps
+        )));
+  }
+  function mountEffect(create, deps) {
+    mountEffectImpl(8390656, 8, create, deps);
+  }
+  function updateEffect(create, deps) {
+    updateEffectImpl(2048, 8, create, deps);
+  }
+  function useEffectEventImpl(payload) {
+    currentlyRenderingFiber.flags |= 4;
+    var componentUpdateQueue = currentlyRenderingFiber.updateQueue;
+    if (null === componentUpdateQueue)
+      (componentUpdateQueue = createFunctionComponentUpdateQueue()),
+        (currentlyRenderingFiber.updateQueue = componentUpdateQueue),
+        (componentUpdateQueue.events = [payload]);
+    else {
+      var events = componentUpdateQueue.events;
+      null === events
+        ? (componentUpdateQueue.events = [payload])
+        : events.push(payload);
+    }
+  }
+  function updateEvent(callback) {
+    var ref = updateWorkInProgressHook().memoizedState;
+    useEffectEventImpl({ ref: ref, nextImpl: callback });
+    return function () {
+      if (0 !== (executionContext & 2))
+        throw Error(formatProdErrorMessage(440));
+      return ref.impl.apply(void 0, arguments);
+    };
+  }
+  function updateInsertionEffect(create, deps) {
+    return updateEffectImpl(4, 2, create, deps);
+  }
+  function updateLayoutEffect(create, deps) {
+    return updateEffectImpl(4, 4, create, deps);
+  }
+  function imperativeHandleEffect(create, ref) {
+    if ("function" === typeof ref) {
+      create = create();
+      var refCleanup = ref(create);
+      return function () {
+        "function" === typeof refCleanup ? refCleanup() : ref(null);
+      };
+    }
+    if (null !== ref && void 0 !== ref)
+      return (
+        (create = create()),
+        (ref.current = create),
+        function () {
+          ref.current = null;
+        }
+      );
+  }
+  function updateImperativeHandle(ref, create, deps) {
+    deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
+    updateEffectImpl(
+      4,
+      4,
+      imperativeHandleEffect.bind(null, create, ref),
+      deps
+    );
+  }
+  function mountDebugValue() {}
+  function updateCallback(callback, deps) {
+    var hook = updateWorkInProgressHook();
+    deps = void 0 === deps ? null : deps;
+    var prevState = hook.memoizedState;
+    if (null !== deps && areHookInputsEqual(deps, prevState[1]))
+      return prevState[0];
+    hook.memoizedState = [callback, deps];
+    return callback;
+  }
+  function updateMemo(nextCreate, deps) {
+    var hook = updateWorkInProgressHook();
+    deps = void 0 === deps ? null : deps;
+    var prevState = hook.memoizedState;
+    if (null !== deps && areHookInputsEqual(deps, prevState[1]))
+      return prevState[0];
+    prevState = nextCreate();
+    if (shouldDoubleInvokeUserFnsInHooksDEV) {
+      setIsStrictModeForDevtools(!0);
+      try {
+        nextCreate();
+      } finally {
+        setIsStrictModeForDevtools(!1);
+      }
+    }
+    hook.memoizedState = [prevState, deps];
+    return prevState;
+  }
+  function mountDeferredValueImpl(hook, value, initialValue) {
+    if (
+      void 0 === initialValue ||
+      (0 !== (renderLanes & 1073741824) &&
+        0 === (workInProgressRootRenderLanes & 261930))
+    )
+      return (hook.memoizedState = value);
+    hook.memoizedState = initialValue;
+    hook = requestDeferredLane();
+    currentlyRenderingFiber.lanes |= hook;
+    workInProgressRootSkippedLanes |= hook;
+    return initialValue;
+  }
+  function updateDeferredValueImpl(hook, prevValue, value, initialValue) {
+    if (objectIs(value, prevValue)) return value;
+    if (null !== currentTreeHiddenStackCursor.current)
+      return (
+        (hook = mountDeferredValueImpl(hook, value, initialValue)),
+        objectIs(hook, prevValue) || (didReceiveUpdate = !0),
+        hook
+      );
+    if (
+      0 === (renderLanes & 42) ||
+      (0 !== (renderLanes & 1073741824) &&
+        0 === (workInProgressRootRenderLanes & 261930))
+    )
+      return (didReceiveUpdate = !0), (hook.memoizedState = value);
+    hook = requestDeferredLane();
+    currentlyRenderingFiber.lanes |= hook;
+    workInProgressRootSkippedLanes |= hook;
+    return prevValue;
+  }
+  function startTransition(
+    fiber,
+    queue,
+    pendingState,
+    finishedState,
+    callback
+  ) {
+    var previousPriority = getCurrentUpdatePriority();
+    setCurrentUpdatePriority(
+      0 !== previousPriority && 8 > previousPriority ? previousPriority : 8
+    );
+    var prevTransition = ReactSharedInternals.T,
+      currentTransition = {};
+    ReactSharedInternals.T = currentTransition;
+    dispatchOptimisticSetState(fiber, !1, queue, pendingState);
+    try {
+      var returnValue = callback(),
+        onStartTransitionFinish = ReactSharedInternals.S;
+      null !== onStartTransitionFinish &&
+        onStartTransitionFinish(currentTransition, returnValue);
+      if (
+        null !== returnValue &&
+        "object" === typeof returnValue &&
+        "function" === typeof returnValue.then
+      ) {
+        var thenableForFinishedState = chainThenableValue(
+          returnValue,
+          finishedState
+        );
+        dispatchSetStateInternal(
+          fiber,
+          queue,
+          thenableForFinishedState,
+          requestUpdateLane(fiber)
+        );
+      } else
+        dispatchSetStateInternal(
+          fiber,
+          queue,
+          finishedState,
+          requestUpdateLane(fiber)
+        );
+    } catch (error) {
+      dispatchSetStateInternal(
+        fiber,
+        queue,
+        { then: function () {}, status: "rejected", reason: error },
+        requestUpdateLane()
+      );
+    } finally {
+      setCurrentUpdatePriority(previousPriority),
+        null !== prevTransition &&
+          null !== currentTransition.types &&
+          (prevTransition.types = currentTransition.types),
+        (ReactSharedInternals.T = prevTransition);
+    }
+  }
+  function ensureFormComponentIsStateful(formFiber) {
+    var existingStateHook = formFiber.memoizedState;
+    if (null !== existingStateHook) return existingStateHook;
+    existingStateHook = {
+      memoizedState: NotPendingTransition,
+      baseState: NotPendingTransition,
+      baseQueue: null,
+      queue: {
+        pending: null,
+        lanes: 0,
+        dispatch: null,
+        lastRenderedReducer: basicStateReducer,
+        lastRenderedState: NotPendingTransition
+      },
+      next: null
+    };
+    var initialResetState = {};
+    existingStateHook.next = {
+      memoizedState: initialResetState,
+      baseState: initialResetState,
+      baseQueue: null,
+      queue: {
+        pending: null,
+        lanes: 0,
+        dispatch: null,
+        lastRenderedReducer: basicStateReducer,
+        lastRenderedState: initialResetState
+      },
+      next: null
+    };
+    formFiber.memoizedState = existingStateHook;
+    formFiber = formFiber.alternate;
+    null !== formFiber && (formFiber.memoizedState = existingStateHook);
+    return existingStateHook;
+  }
+  function useHostTransitionStatus() {
+    return readContext(HostTransitionContext);
+  }
+  function updateId() {
+    return updateWorkInProgressHook().memoizedState;
+  }
+  function updateRefresh() {
+    return updateWorkInProgressHook().memoizedState;
+  }
+  function refreshCache(fiber) {
+    for (var provider = fiber.return; null !== provider; ) {
+      switch (provider.tag) {
+        case 24:
+        case 3:
+          var lane = requestUpdateLane();
+          fiber = createUpdate(lane);
+          var root = enqueueUpdate(provider, fiber, lane);
+          null !== root &&
+            (scheduleUpdateOnFiber(root, provider, lane),
+            entangleTransitions(root, provider, lane));
+          provider = { cache: createCache() };
+          fiber.payload = provider;
+          return;
+      }
+      provider = provider.return;
+    }
+  }
+  function dispatchReducerAction(fiber, queue, action) {
+    var lane = requestUpdateLane();
+    action = {
+      lane: lane,
+      revertLane: 0,
+      gesture: null,
+      action: action,
+      hasEagerState: !1,
+      eagerState: null,
+      next: null
+    };
+    isRenderPhaseUpdate(fiber)
+      ? enqueueRenderPhaseUpdate(queue, action)
+      : ((action = enqueueConcurrentHookUpdate(fiber, queue, action, lane)),
+        null !== action &&
+          (scheduleUpdateOnFiber(action, fiber, lane),
+          entangleTransitionUpdate(action, queue, lane)));
+  }
+  function dispatchSetState(fiber, queue, action) {
+    var lane = requestUpdateLane();
+    dispatchSetStateInternal(fiber, queue, action, lane);
+  }
+  function dispatchSetStateInternal(fiber, queue, action, lane) {
+    var update = {
+      lane: lane,
+      revertLane: 0,
+      gesture: null,
+      action: action,
+      hasEagerState: !1,
+      eagerState: null,
+      next: null
+    };
+    if (isRenderPhaseUpdate(fiber)) enqueueRenderPhaseUpdate(queue, update);
+    else {
+      var alternate = fiber.alternate;
+      if (
+        0 === fiber.lanes &&
+        (null === alternate || 0 === alternate.lanes) &&
+        ((alternate = queue.lastRenderedReducer), null !== alternate)
+      )
+        try {
+          var currentState = queue.lastRenderedState,
+            eagerState = alternate(currentState, action);
+          update.hasEagerState = !0;
+          update.eagerState = eagerState;
+          if (objectIs(eagerState, currentState))
+            return (
+              enqueueUpdate$1(fiber, queue, update, 0),
+              null === workInProgressRoot && finishQueueingConcurrentUpdates(),
+              !1
+            );
+        } catch (error) {
+        } finally {
+        }
+      action = enqueueConcurrentHookUpdate(fiber, queue, update, lane);
+      if (null !== action)
+        return (
+          scheduleUpdateOnFiber(action, fiber, lane),
+          entangleTransitionUpdate(action, queue, lane),
+          !0
+        );
+    }
+    return !1;
+  }
+  function dispatchOptimisticSetState(
+    fiber,
+    throwIfDuringRender,
+    queue,
+    action
+  ) {
+    action = {
+      lane: 2,
+      revertLane: requestTransitionLane(),
+      gesture: null,
+      action: action,
+      hasEagerState: !1,
+      eagerState: null,
+      next: null
+    };
+    if (isRenderPhaseUpdate(fiber)) {
+      if (throwIfDuringRender) throw Error(formatProdErrorMessage(479));
+    } else
+      (throwIfDuringRender = enqueueConcurrentHookUpdate(
+        fiber,
+        queue,
+        action,
+        2
+      )),
+        null !== throwIfDuringRender &&
+          scheduleUpdateOnFiber(throwIfDuringRender, fiber, 2);
+  }
+  function isRenderPhaseUpdate(fiber) {
+    var alternate = fiber.alternate;
+    return (
+      fiber === currentlyRenderingFiber ||
+      (null !== alternate && alternate === currentlyRenderingFiber)
+    );
+  }
+  function enqueueRenderPhaseUpdate(queue, update) {
+    didScheduleRenderPhaseUpdateDuringThisPass = didScheduleRenderPhaseUpdate =
+      !0;
+    var pending = queue.pending;
+    null === pending
+      ? (update.next = update)
+      : ((update.next = pending.next), (pending.next = update));
+    queue.pending = update;
+  }
+  function entangleTransitionUpdate(root, queue, lane) {
+    if (0 !== (lane & 4194048)) {
+      var queueLanes = queue.lanes;
+      queueLanes &= root.pendingLanes;
+      lane |= queueLanes;
+      queue.lanes = lane;
+      markRootEntangled(root, lane);
+    }
+  }
+  function applyDerivedStateFromProps(
+    workInProgress,
+    ctor,
+    getDerivedStateFromProps,
+    nextProps
+  ) {
+    ctor = workInProgress.memoizedState;
+    getDerivedStateFromProps = getDerivedStateFromProps(nextProps, ctor);
+    getDerivedStateFromProps =
+      null === getDerivedStateFromProps || void 0 === getDerivedStateFromProps
+        ? ctor
+        : assign({}, ctor, getDerivedStateFromProps);
+    workInProgress.memoizedState = getDerivedStateFromProps;
+    0 === workInProgress.lanes &&
+      (workInProgress.updateQueue.baseState = getDerivedStateFromProps);
+  }
+  function checkShouldComponentUpdate(
+    workInProgress,
+    ctor,
+    oldProps,
+    newProps,
+    oldState,
+    newState,
+    nextContext
+  ) {
+    workInProgress = workInProgress.stateNode;
+    return "function" === typeof workInProgress.shouldComponentUpdate
+      ? workInProgress.shouldComponentUpdate(newProps, newState, nextContext)
+      : ctor.prototype && ctor.prototype.isPureReactComponent
+        ? !shallowEqual(oldProps, newProps) || !shallowEqual(oldState, newState)
+        : !0;
+  }
+  function callComponentWillReceiveProps(
+    workInProgress,
+    instance,
+    newProps,
+    nextContext
+  ) {
+    workInProgress = instance.state;
+    "function" === typeof instance.componentWillReceiveProps &&
+      instance.componentWillReceiveProps(newProps, nextContext);
+    "function" === typeof instance.UNSAFE_componentWillReceiveProps &&
+      instance.UNSAFE_componentWillReceiveProps(newProps, nextContext);
+    instance.state !== workInProgress &&
+      classComponentUpdater.enqueueReplaceState(instance, instance.state, null);
+  }
+  function resolveClassComponentProps(Component, baseProps) {
+    var newProps = baseProps;
+    if ("ref" in baseProps) {
+      newProps = {};
+      for (var propName in baseProps)
+        "ref" !== propName && (newProps[propName] = baseProps[propName]);
+    }
+    if ((Component = Component.defaultProps)) {
+      newProps === baseProps && (newProps = assign({}, newProps));
+      for (var propName$57 in Component)
+        void 0 === newProps[propName$57] &&
+          (newProps[propName$57] = Component[propName$57]);
+    }
+    return newProps;
+  }
+  function logUncaughtError(root, errorInfo) {
+    try {
+      var onUncaughtError = root.onUncaughtError;
+      onUncaughtError(errorInfo.value, { componentStack: errorInfo.stack });
+    } catch (e) {
+      setTimeout(function () {
+        throw e;
+      });
+    }
+  }
+  function logCaughtError(root, boundary, errorInfo) {
+    try {
+      var onCaughtError = root.onCaughtError;
+      onCaughtError(errorInfo.value, {
+        componentStack: errorInfo.stack,
+        errorBoundary: 1 === boundary.tag ? boundary.stateNode : null
+      });
+    } catch (e) {
+      setTimeout(function () {
+        throw e;
+      });
+    }
+  }
+  function createRootErrorUpdate(root, errorInfo, lane) {
+    lane = createUpdate(lane);
+    lane.tag = 3;
+    lane.payload = { element: null };
+    lane.callback = function () {
+      logUncaughtError(root, errorInfo);
+    };
+    return lane;
+  }
+  function createClassErrorUpdate(lane) {
+    lane = createUpdate(lane);
+    lane.tag = 3;
+    return lane;
+  }
+  function initializeClassErrorUpdate(update, root, fiber, errorInfo) {
+    var getDerivedStateFromError = fiber.type.getDerivedStateFromError;
+    if ("function" === typeof getDerivedStateFromError) {
+      var error = errorInfo.value;
+      update.payload = function () {
+        return getDerivedStateFromError(error);
+      };
+      update.callback = function () {
+        logCaughtError(root, fiber, errorInfo);
+      };
+    }
+    var inst = fiber.stateNode;
+    null !== inst &&
+      "function" === typeof inst.componentDidCatch &&
+      (update.callback = function () {
+        logCaughtError(root, fiber, errorInfo);
+        "function" !== typeof getDerivedStateFromError &&
+          (null === legacyErrorBoundariesThatAlreadyFailed
+            ? (legacyErrorBoundariesThatAlreadyFailed = new Set([this]))
+            : legacyErrorBoundariesThatAlreadyFailed.add(this));
+        var stack = errorInfo.stack;
+        this.componentDidCatch(errorInfo.value, {
+          componentStack: null !== stack ? stack : ""
+        });
+      });
+  }
+  function throwException(
+    root,
+    returnFiber,
+    sourceFiber,
+    value,
+    rootRenderLanes
+  ) {
+    sourceFiber.flags |= 32768;
+    if (
+      null !== value &&
+      "object" === typeof value &&
+      "function" === typeof value.then
+    ) {
+      returnFiber = sourceFiber.alternate;
+      null !== returnFiber &&
+        propagateParentContextChanges(
+          returnFiber,
+          sourceFiber,
+          rootRenderLanes,
+          !0
+        );
+      sourceFiber = suspenseHandlerStackCursor.current;
+      if (null !== sourceFiber) {
+        switch (sourceFiber.tag) {
+          case 31:
+          case 13:
+            return (
+              null === shellBoundary
+                ? renderDidSuspendDelayIfPossible()
+                : null === sourceFiber.alternate &&
+                  0 === workInProgressRootExitStatus &&
+                  (workInProgressRootExitStatus = 3),
+              (sourceFiber.flags &= -257),
+              (sourceFiber.flags |= 65536),
+              (sourceFiber.lanes = rootRenderLanes),
+              value === noopSuspenseyCommitThenable
+                ? (sourceFiber.flags |= 16384)
+                : ((returnFiber = sourceFiber.updateQueue),
+                  null === returnFiber
+                    ? (sourceFiber.updateQueue = new Set([value]))
+                    : returnFiber.add(value),
+                  attachPingListener(root, value, rootRenderLanes)),
+              !1
+            );
+          case 22:
+            return (
+              (sourceFiber.flags |= 65536),
+              value === noopSuspenseyCommitThenable
+                ? (sourceFiber.flags |= 16384)
+                : ((returnFiber = sourceFiber.updateQueue),
+                  null === returnFiber
+                    ? ((returnFiber = {
+                        transitions: null,
+                        markerInstances: null,
+                        retryQueue: new Set([value])
+                      }),
+                      (sourceFiber.updateQueue = returnFiber))
+                    : ((sourceFiber = returnFiber.retryQueue),
+                      null === sourceFiber
+                        ? (returnFiber.retryQueue = new Set([value]))
+                        : sourceFiber.add(value)),
+                  attachPingListener(root, value, rootRenderLanes)),
+              !1
+            );
+        }
+        throw Error(formatProdErrorMessage(435, sourceFiber.tag));
+      }
+      attachPingListener(root, value, rootRenderLanes);
+      renderDidSuspendDelayIfPossible();
+      return !1;
+    }
+    if (isHydrating)
+      return (
+        (returnFiber = suspenseHandlerStackCursor.current),
+        null !== returnFiber
+          ? (0 === (returnFiber.flags & 65536) && (returnFiber.flags |= 256),
+            (returnFiber.flags |= 65536),
+            (returnFiber.lanes = rootRenderLanes),
+            value !== HydrationMismatchException &&
+              ((root = Error(formatProdErrorMessage(422), { cause: value })),
+              queueHydrationError(
+                createCapturedValueAtFiber(root, sourceFiber)
+              )))
+          : (value !== HydrationMismatchException &&
+              ((returnFiber = Error(formatProdErrorMessage(423), {
+                cause: value
+              })),
+              queueHydrationError(
+                createCapturedValueAtFiber(returnFiber, sourceFiber)
+              )),
+            (root = root.current.alternate),
+            (root.flags |= 65536),
+            (rootRenderLanes &= -rootRenderLanes),
+            (root.lanes |= rootRenderLanes),
+            (value = createCapturedValueAtFiber(value, sourceFiber)),
+            (rootRenderLanes = createRootErrorUpdate(
+              root.stateNode,
+              value,
+              rootRenderLanes
+            )),
+            enqueueCapturedUpdate(root, rootRenderLanes),
+            4 !== workInProgressRootExitStatus &&
+              (workInProgressRootExitStatus = 2)),
+        !1
+      );
+    var wrapperError = Error(formatProdErrorMessage(520), { cause: value });
+    wrapperError = createCapturedValueAtFiber(wrapperError, sourceFiber);
+    null === workInProgressRootConcurrentErrors
+      ? (workInProgressRootConcurrentErrors = [wrapperError])
+      : workInProgressRootConcurrentErrors.push(wrapperError);
+    4 !== workInProgressRootExitStatus && (workInProgressRootExitStatus = 2);
+    if (null === returnFiber) return !0;
+    value = createCapturedValueAtFiber(value, sourceFiber);
+    sourceFiber = returnFiber;
+    do {
+      switch (sourceFiber.tag) {
+        case 3:
+          return (
+            (sourceFiber.flags |= 65536),
+            (root = rootRenderLanes & -rootRenderLanes),
+            (sourceFiber.lanes |= root),
+            (root = createRootErrorUpdate(sourceFiber.stateNode, value, root)),
+            enqueueCapturedUpdate(sourceFiber, root),
+            !1
+          );
+        case 1:
+          if (
+            ((returnFiber = sourceFiber.type),
+            (wrapperError = sourceFiber.stateNode),
+            0 === (sourceFiber.flags & 128) &&
+              ("function" === typeof returnFiber.getDerivedStateFromError ||
+                (null !== wrapperError &&
+                  "function" === typeof wrapperError.componentDidCatch &&
+                  (null === legacyErrorBoundariesThatAlreadyFailed ||
+                    !legacyErrorBoundariesThatAlreadyFailed.has(
+                      wrapperError
+                    )))))
+          )
+            return (
+              (sourceFiber.flags |= 65536),
+              (rootRenderLanes &= -rootRenderLanes),
+              (sourceFiber.lanes |= rootRenderLanes),
+              (rootRenderLanes = createClassErrorUpdate(rootRenderLanes)),
+              initializeClassErrorUpdate(
+                rootRenderLanes,
+                root,
+                sourceFiber,
+                value
+              ),
+              enqueueCapturedUpdate(sourceFiber, rootRenderLanes),
+              !1
+            );
+      }
+      sourceFiber = sourceFiber.return;
+    } while (null !== sourceFiber);
+    return !1;
+  }
+  function reconcileChildren(
+    current,
+    workInProgress,
+    nextChildren,
+    renderLanes
+  ) {
+    workInProgress.child =
+      null === current
+        ? mountChildFibers(workInProgress, null, nextChildren, renderLanes)
+        : reconcileChildFibers(
+            workInProgress,
+            current.child,
+            nextChildren,
+            renderLanes
+          );
+  }
+  function updateForwardRef(
+    current,
+    workInProgress,
+    Component,
+    nextProps,
+    renderLanes
+  ) {
+    Component = Component.render;
+    var ref = workInProgress.ref;
+    if ("ref" in nextProps) {
+      var propsWithoutRef = {};
+      for (var key in nextProps)
+        "ref" !== key && (propsWithoutRef[key] = nextProps[key]);
+    } else propsWithoutRef = nextProps;
+    prepareToReadContext(workInProgress);
+    nextProps = renderWithHooks(
+      current,
+      workInProgress,
+      Component,
+      propsWithoutRef,
+      ref,
+      renderLanes
+    );
+    key = checkDidRenderIdHook();
+    if (null !== current && !didReceiveUpdate)
+      return (
+        bailoutHooks(current, workInProgress, renderLanes),
+        bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes)
+      );
+    isHydrating && key && pushMaterializedTreeId(workInProgress);
+    workInProgress.flags |= 1;
+    reconcileChildren(current, workInProgress, nextProps, renderLanes);
+    return workInProgress.child;
+  }
+  function updateMemoComponent(
+    current,
+    workInProgress,
+    Component,
+    nextProps,
+    renderLanes
+  ) {
+    if (null === current) {
+      var type = Component.type;
+      if (
+        "function" === typeof type &&
+        !shouldConstruct(type) &&
+        void 0 === type.defaultProps &&
+        null === Component.compare
+      )
+        return (
+          (workInProgress.tag = 15),
+          (workInProgress.type = type),
+          updateSimpleMemoComponent(
+            current,
+            workInProgress,
+            type,
+            nextProps,
+            renderLanes
+          )
+        );
+      current = createFiberFromTypeAndProps(
+        Component.type,
+        null,
+        nextProps,
+        workInProgress,
+        workInProgress.mode,
+        renderLanes
+      );
+      current.ref = workInProgress.ref;
+      current.return = workInProgress;
+      return (workInProgress.child = current);
+    }
+    type = current.child;
+    if (!checkScheduledUpdateOrContext(current, renderLanes)) {
+      var prevProps = type.memoizedProps;
+      Component = Component.compare;
+      Component = null !== Component ? Component : shallowEqual;
+      if (Component(prevProps, nextProps) && current.ref === workInProgress.ref)
+        return bailoutOnAlreadyFinishedWork(
+          current,
+          workInProgress,
+          renderLanes
+        );
+    }
+    workInProgress.flags |= 1;
+    current = createWorkInProgress(type, nextProps);
+    current.ref = workInProgress.ref;
+    current.return = workInProgress;
+    return (workInProgress.child = current);
+  }
+  function updateSimpleMemoComponent(
+    current,
+    workInProgress,
+    Component,
+    nextProps,
+    renderLanes
+  ) {
+    if (null !== current) {
+      var prevProps = current.memoizedProps;
+      if (
+        shallowEqual(prevProps, nextProps) &&
+        current.ref === workInProgress.ref
+      )
+        if (
+          ((didReceiveUpdate = !1),
+          (workInProgress.pendingProps = nextProps = prevProps),
+          checkScheduledUpdateOrContext(current, renderLanes))
+        )
+          0 !== (current.flags & 131072) && (didReceiveUpdate = !0);
+        else
+          return (
+            (workInProgress.lanes = current.lanes),
+            bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes)
+          );
+    }
+    return updateFunctionComponent(
+      current,
+      workInProgress,
+      Component,
+      nextProps,
+      renderLanes
+    );
+  }
+  function updateOffscreenComponent(
+    current,
+    workInProgress,
+    renderLanes,
+    nextProps
+  ) {
+    var nextChildren = nextProps.children,
+      prevState = null !== current ? current.memoizedState : null;
+    null === current &&
+      null === workInProgress.stateNode &&
+      (workInProgress.stateNode = {
+        _visibility: 1,
+        _pendingMarkers: null,
+        _retryCache: null,
+        _transitions: null
+      });
+    if ("hidden" === nextProps.mode) {
+      if (0 !== (workInProgress.flags & 128)) {
+        prevState =
+          null !== prevState ? prevState.baseLanes | renderLanes : renderLanes;
+        if (null !== current) {
+          nextProps = workInProgress.child = current.child;
+          for (nextChildren = 0; null !== nextProps; )
+            (nextChildren =
+              nextChildren | nextProps.lanes | nextProps.childLanes),
+              (nextProps = nextProps.sibling);
+          nextProps = nextChildren & ~prevState;
+        } else (nextProps = 0), (workInProgress.child = null);
+        return deferHiddenOffscreenComponent(
+          current,
+          workInProgress,
+          prevState,
+          renderLanes,
+          nextProps
+        );
+      }
+      if (0 !== (renderLanes & 536870912))
+        (workInProgress.memoizedState = { baseLanes: 0, cachePool: null }),
+          null !== current &&
+            pushTransition(
+              workInProgress,
+              null !== prevState ? prevState.cachePool : null
+            ),
+          null !== prevState
+            ? pushHiddenContext(workInProgress, prevState)
+            : reuseHiddenContextOnStack(),
+          pushOffscreenSuspenseHandler(workInProgress);
+      else
+        return (
+          (nextProps = workInProgress.lanes = 536870912),
+          deferHiddenOffscreenComponent(
+            current,
+            workInProgress,
+            null !== prevState
+              ? prevState.baseLanes | renderLanes
+              : renderLanes,
+            renderLanes,
+            nextProps
+          )
+        );
+    } else
+      null !== prevState
+        ? (pushTransition(workInProgress, prevState.cachePool),
+          pushHiddenContext(workInProgress, prevState),
+          reuseSuspenseHandlerOnStack(workInProgress),
+          (workInProgress.memoizedState = null))
+        : (null !== current && pushTransition(workInProgress, null),
+          reuseHiddenContextOnStack(),
+          reuseSuspenseHandlerOnStack(workInProgress));
+    reconcileChildren(current, workInProgress, nextChildren, renderLanes);
+    return workInProgress.child;
+  }
+  function bailoutOffscreenComponent(current, workInProgress) {
+    (null !== current && 22 === current.tag) ||
+      null !== workInProgress.stateNode ||
+      (workInProgress.stateNode = {
+        _visibility: 1,
+        _pendingMarkers: null,
+        _retryCache: null,
+        _transitions: null
+      });
+    return workInProgress.sibling;
+  }
+  function deferHiddenOffscreenComponent(
+    current,
+    workInProgress,
+    nextBaseLanes,
+    renderLanes,
+    remainingChildLanes
+  ) {
+    var JSCompiler_inline_result = peekCacheFromPool();
+    JSCompiler_inline_result =
+      null === JSCompiler_inline_result
+        ? null
+        : {
+            parent: isPrimaryRenderer
+              ? CacheContext._currentValue
+              : CacheContext._currentValue2,
+            pool: JSCompiler_inline_result
+          };
+    workInProgress.memoizedState = {
+      baseLanes: nextBaseLanes,
+      cachePool: JSCompiler_inline_result
+    };
+    null !== current && pushTransition(workInProgress, null);
+    reuseHiddenContextOnStack();
+    pushOffscreenSuspenseHandler(workInProgress);
+    null !== current &&
+      propagateParentContextChanges(current, workInProgress, renderLanes, !0);
+    workInProgress.childLanes = remainingChildLanes;
+    return null;
+  }
+  function mountActivityChildren(workInProgress, nextProps) {
+    nextProps = mountWorkInProgressOffscreenFiber(
+      { mode: nextProps.mode, children: nextProps.children },
+      workInProgress.mode
+    );
+    nextProps.ref = workInProgress.ref;
+    workInProgress.child = nextProps;
+    nextProps.return = workInProgress;
+    return nextProps;
+  }
+  function retryActivityComponentWithoutHydrating(
+    current,
+    workInProgress,
+    renderLanes
+  ) {
+    reconcileChildFibers(workInProgress, current.child, null, renderLanes);
+    current = mountActivityChildren(
+      workInProgress,
+      workInProgress.pendingProps
+    );
+    current.flags |= 2;
+    popSuspenseHandler(workInProgress);
+    workInProgress.memoizedState = null;
+    return current;
+  }
+  function updateActivityComponent(current, workInProgress, renderLanes) {
+    var nextProps = workInProgress.pendingProps,
+      didSuspend = 0 !== (workInProgress.flags & 128);
+    workInProgress.flags &= -129;
+    if (null === current) {
+      if (isHydrating) {
+        if ("hidden" === nextProps.mode)
+          return (
+            (current = mountActivityChildren(workInProgress, nextProps)),
+            (workInProgress.lanes = 536870912),
+            bailoutOffscreenComponent(null, current)
+          );
+        pushDehydratedActivitySuspenseHandler(workInProgress);
+        (current = nextHydratableInstance)
+          ? ((current = canHydrateActivityInstance(
+              current,
+              rootOrSingletonContext
+            )),
+            null !== current &&
+              ((workInProgress.memoizedState = {
+                dehydrated: current,
+                treeContext:
+                  null !== treeContextProvider
+                    ? { id: treeContextId, overflow: treeContextOverflow }
+                    : null,
+                retryLane: 536870912,
+                hydrationErrors: null
+              }),
+              (renderLanes = createFiberFromDehydratedFragment(current)),
+              (renderLanes.return = workInProgress),
+              (workInProgress.child = renderLanes),
+              (hydrationParentFiber = workInProgress),
+              (nextHydratableInstance = null)))
+          : (current = null);
+        if (null === current) throw throwOnHydrationMismatch(workInProgress);
+        workInProgress.lanes = 536870912;
+        return null;
+      }
+      return mountActivityChildren(workInProgress, nextProps);
+    }
+    var prevState = current.memoizedState;
+    if (null !== prevState) {
+      var dehydrated = prevState.dehydrated;
+      pushDehydratedActivitySuspenseHandler(workInProgress);
+      if (didSuspend)
+        if (workInProgress.flags & 256)
+          (workInProgress.flags &= -257),
+            (workInProgress = retryActivityComponentWithoutHydrating(
+              current,
+              workInProgress,
+              renderLanes
+            ));
+        else if (null !== workInProgress.memoizedState)
+          (workInProgress.child = current.child),
+            (workInProgress.flags |= 128),
+            (workInProgress = null);
+        else throw Error(formatProdErrorMessage(558));
+      else if (
+        (didReceiveUpdate ||
+          propagateParentContextChanges(
+            current,
+            workInProgress,
+            renderLanes,
+            !1
+          ),
+        (didSuspend = 0 !== (renderLanes & current.childLanes)),
+        didReceiveUpdate || didSuspend)
+      ) {
+        nextProps = workInProgressRoot;
+        if (
+          null !== nextProps &&
+          ((dehydrated = getBumpedLaneForHydration(nextProps, renderLanes)),
+          0 !== dehydrated && dehydrated !== prevState.retryLane)
+        )
+          throw (
+            ((prevState.retryLane = dehydrated),
+            enqueueConcurrentRenderForLane(current, dehydrated),
+            scheduleUpdateOnFiber(nextProps, current, dehydrated),
+            SelectiveHydrationException)
+          );
+        renderDidSuspendDelayIfPossible();
+        workInProgress = retryActivityComponentWithoutHydrating(
+          current,
+          workInProgress,
+          renderLanes
+        );
+      } else
+        (current = prevState.treeContext),
+          supportsHydration &&
+            ((nextHydratableInstance =
+              getFirstHydratableChildWithinActivityInstance(dehydrated)),
+            (hydrationParentFiber = workInProgress),
+            (isHydrating = !0),
+            (hydrationErrors = null),
+            (rootOrSingletonContext = !1),
+            null !== current &&
+              restoreSuspendedTreeContext(workInProgress, current)),
+          (workInProgress = mountActivityChildren(workInProgress, nextProps)),
+          (workInProgress.flags |= 4096);
+      return workInProgress;
+    }
+    current = createWorkInProgress(current.child, {
+      mode: nextProps.mode,
+      children: nextProps.children
+    });
+    current.ref = workInProgress.ref;
+    workInProgress.child = current;
+    current.return = workInProgress;
+    return current;
+  }
+  function markRef(current, workInProgress) {
+    var ref = workInProgress.ref;
+    if (null === ref)
+      null !== current &&
+        null !== current.ref &&
+        (workInProgress.flags |= 4194816);
+    else {
+      if ("function" !== typeof ref && "object" !== typeof ref)
+        throw Error(formatProdErrorMessage(284));
+      if (null === current || current.ref !== ref)
+        workInProgress.flags |= 4194816;
+    }
+  }
+  function updateFunctionComponent(
+    current,
+    workInProgress,
+    Component,
+    nextProps,
+    renderLanes
+  ) {
+    prepareToReadContext(workInProgress);
+    Component = renderWithHooks(
+      current,
+      workInProgress,
+      Component,
+      nextProps,
+      void 0,
+      renderLanes
+    );
+    nextProps = checkDidRenderIdHook();
+    if (null !== current && !didReceiveUpdate)
+      return (
+        bailoutHooks(current, workInProgress, renderLanes),
+        bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes)
+      );
+    isHydrating && nextProps && pushMaterializedTreeId(workInProgress);
+    workInProgress.flags |= 1;
+    reconcileChildren(current, workInProgress, Component, renderLanes);
+    return workInProgress.child;
+  }
+  function replayFunctionComponent(
+    current,
+    workInProgress,
+    nextProps,
+    Component,
+    secondArg,
+    renderLanes
+  ) {
+    prepareToReadContext(workInProgress);
+    workInProgress.updateQueue = null;
+    nextProps = renderWithHooksAgain(
+      workInProgress,
+      Component,
+      nextProps,
+      secondArg
+    );
+    finishRenderingHooks(current);
+    Component = checkDidRenderIdHook();
+    if (null !== current && !didReceiveUpdate)
+      return (
+        bailoutHooks(current, workInProgress, renderLanes),
+        bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes)
+      );
+    isHydrating && Component && pushMaterializedTreeId(workInProgress);
+    workInProgress.flags |= 1;
+    reconcileChildren(current, workInProgress, nextProps, renderLanes);
+    return workInProgress.child;
+  }
+  function updateClassComponent(
+    current,
+    workInProgress,
+    Component,
+    nextProps,
+    renderLanes
+  ) {
+    prepareToReadContext(workInProgress);
+    if (null === workInProgress.stateNode) {
+      var context = emptyContextObject,
+        contextType = Component.contextType;
+      "object" === typeof contextType &&
+        null !== contextType &&
+        (context = readContext(contextType));
+      context = new Component(nextProps, context);
+      workInProgress.memoizedState =
+        null !== context.state && void 0 !== context.state
+          ? context.state
+          : null;
+      context.updater = classComponentUpdater;
+      workInProgress.stateNode = context;
+      context._reactInternals = workInProgress;
+      context = workInProgress.stateNode;
+      context.props = nextProps;
+      context.state = workInProgress.memoizedState;
+      context.refs = {};
+      initializeUpdateQueue(workInProgress);
+      contextType = Component.contextType;
+      context.context =
+        "object" === typeof contextType && null !== contextType
+          ? readContext(contextType)
+          : emptyContextObject;
+      context.state = workInProgress.memoizedState;
+      contextType = Component.getDerivedStateFromProps;
+      "function" === typeof contextType &&
+        (applyDerivedStateFromProps(
+          workInProgress,
+          Component,
+          contextType,
+          nextProps
+        ),
+        (context.state = workInProgress.memoizedState));
+      "function" === typeof Component.getDerivedStateFromProps ||
+        "function" === typeof context.getSnapshotBeforeUpdate ||
+        ("function" !== typeof context.UNSAFE_componentWillMount &&
+          "function" !== typeof context.componentWillMount) ||
+        ((contextType = context.state),
+        "function" === typeof context.componentWillMount &&
+          context.componentWillMount(),
+        "function" === typeof context.UNSAFE_componentWillMount &&
+          context.UNSAFE_componentWillMount(),
+        contextType !== context.state &&
+          classComponentUpdater.enqueueReplaceState(
+            context,
+            context.state,
+            null
+          ),
+        processUpdateQueue(workInProgress, nextProps, context, renderLanes),
+        suspendIfUpdateReadFromEntangledAsyncAction(),
+        (context.state = workInProgress.memoizedState));
+      "function" === typeof context.componentDidMount &&
+        (workInProgress.flags |= 4194308);
+      nextProps = !0;
+    } else if (null === current) {
+      context = workInProgress.stateNode;
+      var unresolvedOldProps = workInProgress.memoizedProps,
+        oldProps = resolveClassComponentProps(Component, unresolvedOldProps);
+      context.props = oldProps;
+      var oldContext = context.context,
+        contextType$jscomp$0 = Component.contextType;
+      contextType = emptyContextObject;
+      "object" === typeof contextType$jscomp$0 &&
+        null !== contextType$jscomp$0 &&
+        (contextType = readContext(contextType$jscomp$0));
+      var getDerivedStateFromProps = Component.getDerivedStateFromProps;
+      contextType$jscomp$0 =
+        "function" === typeof getDerivedStateFromProps ||
+        "function" === typeof context.getSnapshotBeforeUpdate;
+      unresolvedOldProps = workInProgress.pendingProps !== unresolvedOldProps;
+      contextType$jscomp$0 ||
+        ("function" !== typeof context.UNSAFE_componentWillReceiveProps &&
+          "function" !== typeof context.componentWillReceiveProps) ||
+        ((unresolvedOldProps || oldContext !== contextType) &&
+          callComponentWillReceiveProps(
+            workInProgress,
+            context,
+            nextProps,
+            contextType
+          ));
+      hasForceUpdate = !1;
+      var oldState = workInProgress.memoizedState;
+      context.state = oldState;
+      processUpdateQueue(workInProgress, nextProps, context, renderLanes);
+      suspendIfUpdateReadFromEntangledAsyncAction();
+      oldContext = workInProgress.memoizedState;
+      unresolvedOldProps || oldState !== oldContext || hasForceUpdate
+        ? ("function" === typeof getDerivedStateFromProps &&
+            (applyDerivedStateFromProps(
+              workInProgress,
+              Component,
+              getDerivedStateFromProps,
+              nextProps
+            ),
+            (oldContext = workInProgress.memoizedState)),
+          (oldProps =
+            hasForceUpdate ||
+            checkShouldComponentUpdate(
+              workInProgress,
+              Component,
+              oldProps,
+              nextProps,
+              oldState,
+              oldContext,
+              contextType
+            ))
+            ? (contextType$jscomp$0 ||
+                ("function" !== typeof context.UNSAFE_componentWillMount &&
+                  "function" !== typeof context.componentWillMount) ||
+                ("function" === typeof context.componentWillMount &&
+                  context.componentWillMount(),
+                "function" === typeof context.UNSAFE_componentWillMount &&
+                  context.UNSAFE_componentWillMount()),
+              "function" === typeof context.componentDidMount &&
+                (workInProgress.flags |= 4194308))
+            : ("function" === typeof context.componentDidMount &&
+                (workInProgress.flags |= 4194308),
+              (workInProgress.memoizedProps = nextProps),
+              (workInProgress.memoizedState = oldContext)),
+          (context.props = nextProps),
+          (context.state = oldContext),
+          (context.context = contextType),
+          (nextProps = oldProps))
+        : ("function" === typeof context.componentDidMount &&
+            (workInProgress.flags |= 4194308),
+          (nextProps = !1));
+    } else {
+      context = workInProgress.stateNode;
+      cloneUpdateQueue(current, workInProgress);
+      contextType = workInProgress.memoizedProps;
+      contextType$jscomp$0 = resolveClassComponentProps(Component, contextType);
+      context.props = contextType$jscomp$0;
+      getDerivedStateFromProps = workInProgress.pendingProps;
+      oldState = context.context;
+      oldContext = Component.contextType;
+      oldProps = emptyContextObject;
+      "object" === typeof oldContext &&
+        null !== oldContext &&
+        (oldProps = readContext(oldContext));
+      unresolvedOldProps = Component.getDerivedStateFromProps;
+      (oldContext =
+        "function" === typeof unresolvedOldProps ||
+        "function" === typeof context.getSnapshotBeforeUpdate) ||
+        ("function" !== typeof context.UNSAFE_componentWillReceiveProps &&
+          "function" !== typeof context.componentWillReceiveProps) ||
+        ((contextType !== getDerivedStateFromProps || oldState !== oldProps) &&
+          callComponentWillReceiveProps(
+            workInProgress,
+            context,
+            nextProps,
+            oldProps
+          ));
+      hasForceUpdate = !1;
+      oldState = workInProgress.memoizedState;
+      context.state = oldState;
+      processUpdateQueue(workInProgress, nextProps, context, renderLanes);
+      suspendIfUpdateReadFromEntangledAsyncAction();
+      var newState = workInProgress.memoizedState;
+      contextType !== getDerivedStateFromProps ||
+      oldState !== newState ||
+      hasForceUpdate ||
+      (null !== current &&
+        null !== current.dependencies &&
+        checkIfContextChanged(current.dependencies))
+        ? ("function" === typeof unresolvedOldProps &&
+            (applyDerivedStateFromProps(
+              workInProgress,
+              Component,
+              unresolvedOldProps,
+              nextProps
+            ),
+            (newState = workInProgress.memoizedState)),
+          (contextType$jscomp$0 =
+            hasForceUpdate ||
+            checkShouldComponentUpdate(
+              workInProgress,
+              Component,
+              contextType$jscomp$0,
+              nextProps,
+              oldState,
+              newState,
+              oldProps
+            ) ||
+            (null !== current &&
+              null !== current.dependencies &&
+              checkIfContextChanged(current.dependencies)))
+            ? (oldContext ||
+                ("function" !== typeof context.UNSAFE_componentWillUpdate &&
+                  "function" !== typeof context.componentWillUpdate) ||
+                ("function" === typeof context.componentWillUpdate &&
+                  context.componentWillUpdate(nextProps, newState, oldProps),
+                "function" === typeof context.UNSAFE_componentWillUpdate &&
+                  context.UNSAFE_componentWillUpdate(
+                    nextProps,
+                    newState,
+                    oldProps
+                  )),
+              "function" === typeof context.componentDidUpdate &&
+                (workInProgress.flags |= 4),
+              "function" === typeof context.getSnapshotBeforeUpdate &&
+                (workInProgress.flags |= 1024))
+            : ("function" !== typeof context.componentDidUpdate ||
+                (contextType === current.memoizedProps &&
+                  oldState === current.memoizedState) ||
+                (workInProgress.flags |= 4),
+              "function" !== typeof context.getSnapshotBeforeUpdate ||
+                (contextType === current.memoizedProps &&
+                  oldState === current.memoizedState) ||
+                (workInProgress.flags |= 1024),
+              (workInProgress.memoizedProps = nextProps),
+              (workInProgress.memoizedState = newState)),
+          (context.props = nextProps),
+          (context.state = newState),
+          (context.context = oldProps),
+          (nextProps = contextType$jscomp$0))
+        : ("function" !== typeof context.componentDidUpdate ||
+            (contextType === current.memoizedProps &&
+              oldState === current.memoizedState) ||
+            (workInProgress.flags |= 4),
+          "function" !== typeof context.getSnapshotBeforeUpdate ||
+            (contextType === current.memoizedProps &&
+              oldState === current.memoizedState) ||
+            (workInProgress.flags |= 1024),
+          (nextProps = !1));
+    }
+    context = nextProps;
+    markRef(current, workInProgress);
+    nextProps = 0 !== (workInProgress.flags & 128);
+    context || nextProps
+      ? ((context = workInProgress.stateNode),
+        (Component =
+          nextProps && "function" !== typeof Component.getDerivedStateFromError
+            ? null
+            : context.render()),
+        (workInProgress.flags |= 1),
+        null !== current && nextProps
+          ? ((workInProgress.child = reconcileChildFibers(
+              workInProgress,
+              current.child,
+              null,
+              renderLanes
+            )),
+            (workInProgress.child = reconcileChildFibers(
+              workInProgress,
+              null,
+              Component,
+              renderLanes
+            )))
+          : reconcileChildren(current, workInProgress, Component, renderLanes),
+        (workInProgress.memoizedState = context.state),
+        (current = workInProgress.child))
+      : (current = bailoutOnAlreadyFinishedWork(
+          current,
+          workInProgress,
+          renderLanes
+        ));
+    return current;
+  }
+  function mountHostRootWithoutHydrating(
+    current,
+    workInProgress,
+    nextChildren,
+    renderLanes
+  ) {
+    resetHydrationState();
+    workInProgress.flags |= 256;
+    reconcileChildren(current, workInProgress, nextChildren, renderLanes);
+    return workInProgress.child;
+  }
+  function mountSuspenseOffscreenState(renderLanes) {
+    return { baseLanes: renderLanes, cachePool: getSuspendedCache() };
+  }
+  function getRemainingWorkInPrimaryTree(
+    current,
+    primaryTreeDidDefer,
+    renderLanes
+  ) {
+    current = null !== current ? current.childLanes & ~renderLanes : 0;
+    primaryTreeDidDefer && (current |= workInProgressDeferredLane);
+    return current;
+  }
+  function updateSuspenseComponent(current, workInProgress, renderLanes) {
+    var nextProps = workInProgress.pendingProps,
+      showFallback = !1,
+      didSuspend = 0 !== (workInProgress.flags & 128),
+      JSCompiler_temp;
+    (JSCompiler_temp = didSuspend) ||
+      (JSCompiler_temp =
+        null !== current && null === current.memoizedState
+          ? !1
+          : 0 !== (suspenseStackCursor.current & 2));
+    JSCompiler_temp && ((showFallback = !0), (workInProgress.flags &= -129));
+    JSCompiler_temp = 0 !== (workInProgress.flags & 32);
+    workInProgress.flags &= -33;
+    if (null === current) {
+      if (isHydrating) {
+        showFallback
+          ? pushPrimaryTreeSuspenseHandler(workInProgress)
+          : reuseSuspenseHandlerOnStack(workInProgress);
+        (current = nextHydratableInstance)
+          ? ((current = canHydrateSuspenseInstance(
+              current,
+              rootOrSingletonContext
+            )),
+            null !== current &&
+              ((workInProgress.memoizedState = {
+                dehydrated: current,
+                treeContext:
+                  null !== treeContextProvider
+                    ? { id: treeContextId, overflow: treeContextOverflow }
+                    : null,
+                retryLane: 536870912,
+                hydrationErrors: null
+              }),
+              (renderLanes = createFiberFromDehydratedFragment(current)),
+              (renderLanes.return = workInProgress),
+              (workInProgress.child = renderLanes),
+              (hydrationParentFiber = workInProgress),
+              (nextHydratableInstance = null)))
+          : (current = null);
+        if (null === current) throw throwOnHydrationMismatch(workInProgress);
+        isSuspenseInstanceFallback(current)
+          ? (workInProgress.lanes = 32)
+          : (workInProgress.lanes = 536870912);
+        return null;
+      }
+      var nextPrimaryChildren = nextProps.children;
+      nextProps = nextProps.fallback;
+      if (showFallback)
+        return (
+          reuseSuspenseHandlerOnStack(workInProgress),
+          (showFallback = workInProgress.mode),
+          (nextPrimaryChildren = mountWorkInProgressOffscreenFiber(
+            { mode: "hidden", children: nextPrimaryChildren },
+            showFallback
+          )),
+          (nextProps = createFiberFromFragment(
+            nextProps,
+            showFallback,
+            renderLanes,
+            null
+          )),
+          (nextPrimaryChildren.return = workInProgress),
+          (nextProps.return = workInProgress),
+          (nextPrimaryChildren.sibling = nextProps),
+          (workInProgress.child = nextPrimaryChildren),
+          (nextProps = workInProgress.child),
+          (nextProps.memoizedState = mountSuspenseOffscreenState(renderLanes)),
+          (nextProps.childLanes = getRemainingWorkInPrimaryTree(
+            current,
+            JSCompiler_temp,
+            renderLanes
+          )),
+          (workInProgress.memoizedState = SUSPENDED_MARKER),
+          bailoutOffscreenComponent(null, nextProps)
+        );
+      pushPrimaryTreeSuspenseHandler(workInProgress);
+      return mountSuspensePrimaryChildren(workInProgress, nextPrimaryChildren);
+    }
+    var prevState = current.memoizedState;
+    if (
+      null !== prevState &&
+      ((nextPrimaryChildren = prevState.dehydrated),
+      null !== nextPrimaryChildren)
+    ) {
+      if (didSuspend)
+        workInProgress.flags & 256
+          ? (pushPrimaryTreeSuspenseHandler(workInProgress),
+            (workInProgress.flags &= -257),
+            (workInProgress = retrySuspenseComponentWithoutHydrating(
+              current,
+              workInProgress,
+              renderLanes
+            )))
+          : null !== workInProgress.memoizedState
+            ? (reuseSuspenseHandlerOnStack(workInProgress),
+              (workInProgress.child = current.child),
+              (workInProgress.flags |= 128),
+              (workInProgress = null))
+            : (reuseSuspenseHandlerOnStack(workInProgress),
+              (nextPrimaryChildren = nextProps.fallback),
+              (showFallback = workInProgress.mode),
+              (nextProps = mountWorkInProgressOffscreenFiber(
+                { mode: "visible", children: nextProps.children },
+                showFallback
+              )),
+              (nextPrimaryChildren = createFiberFromFragment(
+                nextPrimaryChildren,
+                showFallback,
+                renderLanes,
+                null
+              )),
+              (nextPrimaryChildren.flags |= 2),
+              (nextProps.return = workInProgress),
+              (nextPrimaryChildren.return = workInProgress),
+              (nextProps.sibling = nextPrimaryChildren),
+              (workInProgress.child = nextProps),
+              reconcileChildFibers(
+                workInProgress,
+                current.child,
+                null,
+                renderLanes
+              ),
+              (nextProps = workInProgress.child),
+              (nextProps.memoizedState =
+                mountSuspenseOffscreenState(renderLanes)),
+              (nextProps.childLanes = getRemainingWorkInPrimaryTree(
+                current,
+                JSCompiler_temp,
+                renderLanes
+              )),
+              (workInProgress.memoizedState = SUSPENDED_MARKER),
+              (workInProgress = bailoutOffscreenComponent(null, nextProps)));
+      else if (
+        (pushPrimaryTreeSuspenseHandler(workInProgress),
+        isSuspenseInstanceFallback(nextPrimaryChildren))
+      )
+        (JSCompiler_temp =
+          getSuspenseInstanceFallbackErrorDetails(nextPrimaryChildren).digest),
+          (nextProps = Error(formatProdErrorMessage(419))),
+          (nextProps.stack = ""),
+          (nextProps.digest = JSCompiler_temp),
+          queueHydrationError({ value: nextProps, source: null, stack: null }),
+          (workInProgress = retrySuspenseComponentWithoutHydrating(
+            current,
+            workInProgress,
+            renderLanes
+          ));
+      else if (
+        (didReceiveUpdate ||
+          propagateParentContextChanges(
+            current,
+            workInProgress,
+            renderLanes,
+            !1
+          ),
+        (JSCompiler_temp = 0 !== (renderLanes & current.childLanes)),
+        didReceiveUpdate || JSCompiler_temp)
+      ) {
+        JSCompiler_temp = workInProgressRoot;
+        if (
+          null !== JSCompiler_temp &&
+          ((nextProps = getBumpedLaneForHydration(
+            JSCompiler_temp,
+            renderLanes
+          )),
+          0 !== nextProps && nextProps !== prevState.retryLane)
+        )
+          throw (
+            ((prevState.retryLane = nextProps),
+            enqueueConcurrentRenderForLane(current, nextProps),
+            scheduleUpdateOnFiber(JSCompiler_temp, current, nextProps),
+            SelectiveHydrationException)
+          );
+        isSuspenseInstancePending(nextPrimaryChildren) ||
+          renderDidSuspendDelayIfPossible();
+        workInProgress = retrySuspenseComponentWithoutHydrating(
+          current,
+          workInProgress,
+          renderLanes
+        );
+      } else
+        isSuspenseInstancePending(nextPrimaryChildren)
+          ? ((workInProgress.flags |= 192),
+            (workInProgress.child = current.child),
+            (workInProgress = null))
+          : ((current = prevState.treeContext),
+            supportsHydration &&
+              ((nextHydratableInstance =
+                getFirstHydratableChildWithinSuspenseInstance(
+                  nextPrimaryChildren
+                )),
+              (hydrationParentFiber = workInProgress),
+              (isHydrating = !0),
+              (hydrationErrors = null),
+              (rootOrSingletonContext = !1),
+              null !== current &&
+                restoreSuspendedTreeContext(workInProgress, current)),
+            (workInProgress = mountSuspensePrimaryChildren(
+              workInProgress,
+              nextProps.children
+            )),
+            (workInProgress.flags |= 4096));
+      return workInProgress;
+    }
+    if (showFallback)
+      return (
+        reuseSuspenseHandlerOnStack(workInProgress),
+        (nextPrimaryChildren = nextProps.fallback),
+        (showFallback = workInProgress.mode),
+        (prevState = current.child),
+        (didSuspend = prevState.sibling),
+        (nextProps = createWorkInProgress(prevState, {
+          mode: "hidden",
+          children: nextProps.children
+        })),
+        (nextProps.subtreeFlags = prevState.subtreeFlags & 65011712),
+        null !== didSuspend
+          ? (nextPrimaryChildren = createWorkInProgress(
+              didSuspend,
+              nextPrimaryChildren
+            ))
+          : ((nextPrimaryChildren = createFiberFromFragment(
+              nextPrimaryChildren,
+              showFallback,
+              renderLanes,
+              null
+            )),
+            (nextPrimaryChildren.flags |= 2)),
+        (nextPrimaryChildren.return = workInProgress),
+        (nextProps.return = workInProgress),
+        (nextProps.sibling = nextPrimaryChildren),
+        (workInProgress.child = nextProps),
+        bailoutOffscreenComponent(null, nextProps),
+        (nextProps = workInProgress.child),
+        (nextPrimaryChildren = current.child.memoizedState),
+        null === nextPrimaryChildren
+          ? (nextPrimaryChildren = mountSuspenseOffscreenState(renderLanes))
+          : ((showFallback = nextPrimaryChildren.cachePool),
+            null !== showFallback
+              ? ((prevState = isPrimaryRenderer
+                  ? CacheContext._currentValue
+                  : CacheContext._currentValue2),
+                (showFallback =
+                  showFallback.parent !== prevState
+                    ? { parent: prevState, pool: prevState }
+                    : showFallback))
+              : (showFallback = getSuspendedCache()),
+            (nextPrimaryChildren = {
+              baseLanes: nextPrimaryChildren.baseLanes | renderLanes,
+              cachePool: showFallback
+            })),
+        (nextProps.memoizedState = nextPrimaryChildren),
+        (nextProps.childLanes = getRemainingWorkInPrimaryTree(
+          current,
+          JSCompiler_temp,
+          renderLanes
+        )),
+        (workInProgress.memoizedState = SUSPENDED_MARKER),
+        bailoutOffscreenComponent(current.child, nextProps)
+      );
+    pushPrimaryTreeSuspenseHandler(workInProgress);
+    renderLanes = current.child;
+    current = renderLanes.sibling;
+    renderLanes = createWorkInProgress(renderLanes, {
+      mode: "visible",
+      children: nextProps.children
+    });
+    renderLanes.return = workInProgress;
+    renderLanes.sibling = null;
+    null !== current &&
+      ((JSCompiler_temp = workInProgress.deletions),
+      null === JSCompiler_temp
+        ? ((workInProgress.deletions = [current]), (workInProgress.flags |= 16))
+        : JSCompiler_temp.push(current));
+    workInProgress.child = renderLanes;
+    workInProgress.memoizedState = null;
+    return renderLanes;
+  }
+  function mountSuspensePrimaryChildren(workInProgress, primaryChildren) {
+    primaryChildren = mountWorkInProgressOffscreenFiber(
+      { mode: "visible", children: primaryChildren },
+      workInProgress.mode
+    );
+    primaryChildren.return = workInProgress;
+    return (workInProgress.child = primaryChildren);
+  }
+  function mountWorkInProgressOffscreenFiber(offscreenProps, mode) {
+    offscreenProps = createFiber(22, offscreenProps, null, mode);
+    offscreenProps.lanes = 0;
+    return offscreenProps;
+  }
+  function retrySuspenseComponentWithoutHydrating(
+    current,
+    workInProgress,
+    renderLanes
+  ) {
+    reconcileChildFibers(workInProgress, current.child, null, renderLanes);
+    current = mountSuspensePrimaryChildren(
+      workInProgress,
+      workInProgress.pendingProps.children
+    );
+    current.flags |= 2;
+    workInProgress.memoizedState = null;
+    return current;
+  }
+  function scheduleSuspenseWorkOnFiber(fiber, renderLanes, propagationRoot) {
+    fiber.lanes |= renderLanes;
+    var alternate = fiber.alternate;
+    null !== alternate && (alternate.lanes |= renderLanes);
+    scheduleContextWorkOnParentPath(fiber.return, renderLanes, propagationRoot);
+  }
+  function initSuspenseListRenderState(
+    workInProgress,
+    isBackwards,
+    tail,
+    lastContentRow,
+    tailMode,
+    treeForkCount
+  ) {
+    var renderState = workInProgress.memoizedState;
+    null === renderState
+      ? (workInProgress.memoizedState = {
+          isBackwards: isBackwards,
+          rendering: null,
+          renderingStartTime: 0,
+          last: lastContentRow,
+          tail: tail,
+          tailMode: tailMode,
+          treeForkCount: treeForkCount
+        })
+      : ((renderState.isBackwards = isBackwards),
+        (renderState.rendering = null),
+        (renderState.renderingStartTime = 0),
+        (renderState.last = lastContentRow),
+        (renderState.tail = tail),
+        (renderState.tailMode = tailMode),
+        (renderState.treeForkCount = treeForkCount));
+  }
+  function updateSuspenseListComponent(current, workInProgress, renderLanes) {
+    var nextProps = workInProgress.pendingProps,
+      revealOrder = nextProps.revealOrder,
+      tailMode = nextProps.tail;
+    nextProps = nextProps.children;
+    var suspenseContext = suspenseStackCursor.current,
+      shouldForceFallback = 0 !== (suspenseContext & 2);
+    shouldForceFallback
+      ? ((suspenseContext = (suspenseContext & 1) | 2),
+        (workInProgress.flags |= 128))
+      : (suspenseContext &= 1);
+    push(suspenseStackCursor, suspenseContext);
+    reconcileChildren(current, workInProgress, nextProps, renderLanes);
+    nextProps = isHydrating ? treeForkCount : 0;
+    if (!shouldForceFallback && null !== current && 0 !== (current.flags & 128))
+      a: for (current = workInProgress.child; null !== current; ) {
+        if (13 === current.tag)
+          null !== current.memoizedState &&
+            scheduleSuspenseWorkOnFiber(current, renderLanes, workInProgress);
+        else if (19 === current.tag)
+          scheduleSuspenseWorkOnFiber(current, renderLanes, workInProgress);
+        else if (null !== current.child) {
+          current.child.return = current;
+          current = current.child;
+          continue;
+        }
+        if (current === workInProgress) break a;
+        for (; null === current.sibling; ) {
+          if (null === current.return || current.return === workInProgress)
+            break a;
+          current = current.return;
+        }
+        current.sibling.return = current.return;
+        current = current.sibling;
+      }
+    switch (revealOrder) {
+      case "forwards":
+        renderLanes = workInProgress.child;
+        for (revealOrder = null; null !== renderLanes; )
+          (current = renderLanes.alternate),
+            null !== current &&
+              null === findFirstSuspended(current) &&
+              (revealOrder = renderLanes),
+            (renderLanes = renderLanes.sibling);
+        renderLanes = revealOrder;
+        null === renderLanes
+          ? ((revealOrder = workInProgress.child),
+            (workInProgress.child = null))
+          : ((revealOrder = renderLanes.sibling), (renderLanes.sibling = null));
+        initSuspenseListRenderState(
+          workInProgress,
+          !1,
+          revealOrder,
+          renderLanes,
+          tailMode,
+          nextProps
+        );
+        break;
+      case "backwards":
+      case "unstable_legacy-backwards":
+        renderLanes = null;
+        revealOrder = workInProgress.child;
+        for (workInProgress.child = null; null !== revealOrder; ) {
+          current = revealOrder.alternate;
+          if (null !== current && null === findFirstSuspended(current)) {
+            workInProgress.child = revealOrder;
+            break;
+          }
+          current = revealOrder.sibling;
+          revealOrder.sibling = renderLanes;
+          renderLanes = revealOrder;
+          revealOrder = current;
+        }
+        initSuspenseListRenderState(
+          workInProgress,
+          !0,
+          renderLanes,
+          null,
+          tailMode,
+          nextProps
+        );
+        break;
+      case "together":
+        initSuspenseListRenderState(
+          workInProgress,
+          !1,
+          null,
+          null,
+          void 0,
+          nextProps
+        );
+        break;
+      default:
+        workInProgress.memoizedState = null;
+    }
+    return workInProgress.child;
+  }
+  function bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes) {
+    null !== current && (workInProgress.dependencies = current.dependencies);
+    workInProgressRootSkippedLanes |= workInProgress.lanes;
+    if (0 === (renderLanes & workInProgress.childLanes))
+      if (null !== current) {
+        if (
+          (propagateParentContextChanges(
+            current,
+            workInProgress,
+            renderLanes,
+            !1
+          ),
+          0 === (renderLanes & workInProgress.childLanes))
+        )
+          return null;
+      } else return null;
+    if (null !== current && workInProgress.child !== current.child)
+      throw Error(formatProdErrorMessage(153));
+    if (null !== workInProgress.child) {
+      current = workInProgress.child;
+      renderLanes = createWorkInProgress(current, current.pendingProps);
+      workInProgress.child = renderLanes;
+      for (renderLanes.return = workInProgress; null !== current.sibling; )
+        (current = current.sibling),
+          (renderLanes = renderLanes.sibling =
+            createWorkInProgress(current, current.pendingProps)),
+          (renderLanes.return = workInProgress);
+      renderLanes.sibling = null;
+    }
+    return workInProgress.child;
+  }
+  function checkScheduledUpdateOrContext(current, renderLanes) {
+    if (0 !== (current.lanes & renderLanes)) return !0;
+    current = current.dependencies;
+    return null !== current && checkIfContextChanged(current) ? !0 : !1;
+  }
+  function attemptEarlyBailoutIfNoScheduledUpdate(
+    current,
+    workInProgress,
+    renderLanes
+  ) {
+    switch (workInProgress.tag) {
+      case 3:
+        pushHostContainer(
+          workInProgress,
+          workInProgress.stateNode.containerInfo
+        );
+        pushProvider(workInProgress, CacheContext, current.memoizedState.cache);
+        resetHydrationState();
+        break;
+      case 27:
+      case 5:
+        pushHostContext(workInProgress);
+        break;
+      case 4:
+        pushHostContainer(
+          workInProgress,
+          workInProgress.stateNode.containerInfo
+        );
+        break;
+      case 10:
+        pushProvider(
+          workInProgress,
+          workInProgress.type,
+          workInProgress.memoizedProps.value
+        );
+        break;
+      case 31:
+        if (null !== workInProgress.memoizedState)
+          return (
+            (workInProgress.flags |= 128),
+            pushDehydratedActivitySuspenseHandler(workInProgress),
+            null
+          );
+        break;
+      case 13:
+        var state$82 = workInProgress.memoizedState;
+        if (null !== state$82) {
+          if (null !== state$82.dehydrated)
+            return (
+              pushPrimaryTreeSuspenseHandler(workInProgress),
+              (workInProgress.flags |= 128),
+              null
+            );
+          if (0 !== (renderLanes & workInProgress.child.childLanes))
+            return updateSuspenseComponent(
+              current,
+              workInProgress,
+              renderLanes
+            );
+          pushPrimaryTreeSuspenseHandler(workInProgress);
+          current = bailoutOnAlreadyFinishedWork(
+            current,
+            workInProgress,
+            renderLanes
+          );
+          return null !== current ? current.sibling : null;
+        }
+        pushPrimaryTreeSuspenseHandler(workInProgress);
+        break;
+      case 19:
+        var didSuspendBefore = 0 !== (current.flags & 128);
+        state$82 = 0 !== (renderLanes & workInProgress.childLanes);
+        state$82 ||
+          (propagateParentContextChanges(
+            current,
+            workInProgress,
+            renderLanes,
+            !1
+          ),
+          (state$82 = 0 !== (renderLanes & workInProgress.childLanes)));
+        if (didSuspendBefore) {
+          if (state$82)
+            return updateSuspenseListComponent(
+              current,
+              workInProgress,
+              renderLanes
+            );
+          workInProgress.flags |= 128;
+        }
+        didSuspendBefore = workInProgress.memoizedState;
+        null !== didSuspendBefore &&
+          ((didSuspendBefore.rendering = null),
+          (didSuspendBefore.tail = null),
+          (didSuspendBefore.lastEffect = null));
+        push(suspenseStackCursor, suspenseStackCursor.current);
+        if (state$82) break;
+        else return null;
+      case 22:
+        return (
+          (workInProgress.lanes = 0),
+          updateOffscreenComponent(
+            current,
+            workInProgress,
+            renderLanes,
+            workInProgress.pendingProps
+          )
+        );
+      case 24:
+        pushProvider(workInProgress, CacheContext, current.memoizedState.cache);
+    }
+    return bailoutOnAlreadyFinishedWork(current, workInProgress, renderLanes);
+  }
+  function beginWork(current, workInProgress, renderLanes) {
+    if (null !== current)
+      if (current.memoizedProps !== workInProgress.pendingProps)
+        didReceiveUpdate = !0;
+      else {
+        if (
+          !checkScheduledUpdateOrContext(current, renderLanes) &&
+          0 === (workInProgress.flags & 128)
+        )
+          return (
+            (didReceiveUpdate = !1),
+            attemptEarlyBailoutIfNoScheduledUpdate(
+              current,
+              workInProgress,
+              renderLanes
+            )
+          );
+        didReceiveUpdate = 0 !== (current.flags & 131072) ? !0 : !1;
+      }
+    else
+      (didReceiveUpdate = !1),
+        isHydrating &&
+          0 !== (workInProgress.flags & 1048576) &&
+          pushTreeId(workInProgress, treeForkCount, workInProgress.index);
+    workInProgress.lanes = 0;
+    switch (workInProgress.tag) {
+      case 16:
+        a: {
+          var props = workInProgress.pendingProps;
+          current = resolveLazy(workInProgress.elementType);
+          workInProgress.type = current;
+          if ("function" === typeof current)
+            shouldConstruct(current)
+              ? ((props = resolveClassComponentProps(current, props)),
+                (workInProgress.tag = 1),
+                (workInProgress = updateClassComponent(
+                  null,
+                  workInProgress,
+                  current,
+                  props,
+                  renderLanes
+                )))
+              : ((workInProgress.tag = 0),
+                (workInProgress = updateFunctionComponent(
+                  null,
+                  workInProgress,
+                  current,
+                  props,
+                  renderLanes
+                )));
+          else {
+            if (void 0 !== current && null !== current) {
+              var $$typeof = current.$$typeof;
+              if ($$typeof === REACT_FORWARD_REF_TYPE) {
+                workInProgress.tag = 11;
+                workInProgress = updateForwardRef(
+                  null,
+                  workInProgress,
+                  current,
+                  props,
+                  renderLanes
+                );
+                break a;
+              } else if ($$typeof === REACT_MEMO_TYPE) {
+                workInProgress.tag = 14;
+                workInProgress = updateMemoComponent(
+                  null,
+                  workInProgress,
+                  current,
+                  props,
+                  renderLanes
+                );
+                break a;
+              }
+            }
+            workInProgress = getComponentNameFromType(current) || current;
+            throw Error(formatProdErrorMessage(306, workInProgress, ""));
+          }
+        }
+        return workInProgress;
+      case 0:
+        return updateFunctionComponent(
+          current,
+          workInProgress,
+          workInProgress.type,
+          workInProgress.pendingProps,
+          renderLanes
+        );
+      case 1:
+        return (
+          (props = workInProgress.type),
+          ($$typeof = resolveClassComponentProps(
+            props,
+            workInProgress.pendingProps
+          )),
+          updateClassComponent(
+            current,
+            workInProgress,
+            props,
+            $$typeof,
+            renderLanes
+          )
+        );
+      case 3:
+        a: {
+          pushHostContainer(
+            workInProgress,
+            workInProgress.stateNode.containerInfo
+          );
+          if (null === current) throw Error(formatProdErrorMessage(387));
+          var nextProps = workInProgress.pendingProps;
+          $$typeof = workInProgress.memoizedState;
+          props = $$typeof.element;
+          cloneUpdateQueue(current, workInProgress);
+          processUpdateQueue(workInProgress, nextProps, null, renderLanes);
+          var nextState = workInProgress.memoizedState;
+          nextProps = nextState.cache;
+          pushProvider(workInProgress, CacheContext, nextProps);
+          nextProps !== $$typeof.cache &&
+            propagateContextChanges(
+              workInProgress,
+              [CacheContext],
+              renderLanes,
+              !0
+            );
+          suspendIfUpdateReadFromEntangledAsyncAction();
+          nextProps = nextState.element;
+          if (supportsHydration && $$typeof.isDehydrated)
+            if (
+              (($$typeof = {
+                element: nextProps,
+                isDehydrated: !1,
+                cache: nextState.cache
+              }),
+              (workInProgress.updateQueue.baseState = $$typeof),
+              (workInProgress.memoizedState = $$typeof),
+              workInProgress.flags & 256)
+            ) {
+              workInProgress = mountHostRootWithoutHydrating(
+                current,
+                workInProgress,
+                nextProps,
+                renderLanes
+              );
+              break a;
+            } else if (nextProps !== props) {
+              props = createCapturedValueAtFiber(
+                Error(formatProdErrorMessage(424)),
+                workInProgress
+              );
+              queueHydrationError(props);
+              workInProgress = mountHostRootWithoutHydrating(
+                current,
+                workInProgress,
+                nextProps,
+                renderLanes
+              );
+              break a;
+            } else
+              for (
+                supportsHydration &&
+                  ((nextHydratableInstance =
+                    getFirstHydratableChildWithinContainer(
+                      workInProgress.stateNode.containerInfo
+                    )),
+                  (hydrationParentFiber = workInProgress),
+                  (isHydrating = !0),
+                  (hydrationErrors = null),
+                  (rootOrSingletonContext = !0)),
+                  renderLanes = mountChildFibers(
+                    workInProgress,
+                    null,
+                    nextProps,
+                    renderLanes
+                  ),
+                  workInProgress.child = renderLanes;
+                renderLanes;
+
+              )
+                (renderLanes.flags = (renderLanes.flags & -3) | 4096),
+                  (renderLanes = renderLanes.sibling);
+          else {
+            resetHydrationState();
+            if (nextProps === props) {
+              workInProgress = bailoutOnAlreadyFinishedWork(
+                current,
+                workInProgress,
+                renderLanes
+              );
+              break a;
+            }
+            reconcileChildren(current, workInProgress, nextProps, renderLanes);
+          }
+          workInProgress = workInProgress.child;
+        }
+        return workInProgress;
+      case 26:
+        if (supportsResources)
+          return (
+            markRef(current, workInProgress),
+            null === current
+              ? (renderLanes = getResource(
+                  workInProgress.type,
+                  null,
+                  workInProgress.pendingProps,
+                  null
+                ))
+                ? (workInProgress.memoizedState = renderLanes)
+                : isHydrating ||
+                  (workInProgress.stateNode = createHoistableInstance(
+                    workInProgress.type,
+                    workInProgress.pendingProps,
+                    rootInstanceStackCursor.current,
+                    workInProgress
+                  ))
+              : (workInProgress.memoizedState = getResource(
+                  workInProgress.type,
+                  current.memoizedProps,
+                  workInProgress.pendingProps,
+                  current.memoizedState
+                )),
+            null
+          );
+      case 27:
+        if (supportsSingletons)
+          return (
+            pushHostContext(workInProgress),
+            null === current &&
+              supportsSingletons &&
+              isHydrating &&
+              ((props = workInProgress.stateNode =
+                resolveSingletonInstance(
+                  workInProgress.type,
+                  workInProgress.pendingProps,
+                  rootInstanceStackCursor.current,
+                  contextStackCursor.current,
+                  !1
+                )),
+              (hydrationParentFiber = workInProgress),
+              (rootOrSingletonContext = !0),
+              (nextHydratableInstance = getFirstHydratableChildWithinSingleton(
+                workInProgress.type,
+                props,
+                nextHydratableInstance
+              ))),
+            reconcileChildren(
+              current,
+              workInProgress,
+              workInProgress.pendingProps.children,
+              renderLanes
+            ),
+            markRef(current, workInProgress),
+            null === current && (workInProgress.flags |= 4194304),
+            workInProgress.child
+          );
+      case 5:
+        if (null === current && isHydrating) {
+          validateHydratableInstance(
+            workInProgress.type,
+            workInProgress.pendingProps,
+            contextStackCursor.current
+          );
+          if (($$typeof = props = nextHydratableInstance))
+            (props = canHydrateInstance(
+              props,
+              workInProgress.type,
+              workInProgress.pendingProps,
+              rootOrSingletonContext
+            )),
+              null !== props
+                ? ((workInProgress.stateNode = props),
+                  (hydrationParentFiber = workInProgress),
+                  (nextHydratableInstance = getFirstHydratableChild(props)),
+                  (rootOrSingletonContext = !1),
+                  ($$typeof = !0))
+                : ($$typeof = !1);
+          $$typeof || throwOnHydrationMismatch(workInProgress);
+        }
+        pushHostContext(workInProgress);
+        $$typeof = workInProgress.type;
+        nextProps = workInProgress.pendingProps;
+        nextState = null !== current ? current.memoizedProps : null;
+        props = nextProps.children;
+        shouldSetTextContent($$typeof, nextProps)
+          ? (props = null)
+          : null !== nextState &&
+            shouldSetTextContent($$typeof, nextState) &&
+            (workInProgress.flags |= 32);
+        null !== workInProgress.memoizedState &&
+          (($$typeof = renderWithHooks(
+            current,
+            workInProgress,
+            TransitionAwareHostComponent,
+            null,
+            null,
+            renderLanes
+          )),
+          isPrimaryRenderer
+            ? (HostTransitionContext._currentValue = $$typeof)
+            : (HostTransitionContext._currentValue2 = $$typeof));
+        markRef(current, workInProgress);
+        reconcileChildren(current, workInProgress, props, renderLanes);
+        return workInProgress.child;
+      case 6:
+        if (null === current && isHydrating) {
+          validateHydratableTextInstance(
+            workInProgress.pendingProps,
+            contextStackCursor.current
+          );
+          if ((current = renderLanes = nextHydratableInstance))
+            (renderLanes = canHydrateTextInstance(
+              renderLanes,
+              workInProgress.pendingProps,
+              rootOrSingletonContext
+            )),
+              null !== renderLanes
+                ? ((workInProgress.stateNode = renderLanes),
+                  (hydrationParentFiber = workInProgress),
+                  (nextHydratableInstance = null),
+                  (current = !0))
+                : (current = !1);
+          current || throwOnHydrationMismatch(workInProgress);
+        }
+        return null;
+      case 13:
+        return updateSuspenseComponent(current, workInProgress, renderLanes);
+      case 4:
+        return (
+          pushHostContainer(
+            workInProgress,
+            workInProgress.stateNode.containerInfo
+          ),
+          (props = workInProgress.pendingProps),
+          null === current
+            ? (workInProgress.child = reconcileChildFibers(
+                workInProgress,
+                null,
+                props,
+                renderLanes
+              ))
+            : reconcileChildren(current, workInProgress, props, renderLanes),
+          workInProgress.child
+        );
+      case 11:
+        return updateForwardRef(
+          current,
+          workInProgress,
+          workInProgress.type,
+          workInProgress.pendingProps,
+          renderLanes
+        );
+      case 7:
+        return (
+          reconcileChildren(
+            current,
+            workInProgress,
+            workInProgress.pendingProps,
+            renderLanes
+          ),
+          workInProgress.child
+        );
+      case 8:
+        return (
+          reconcileChildren(
+            current,
+            workInProgress,
+            workInProgress.pendingProps.children,
+            renderLanes
+          ),
+          workInProgress.child
+        );
+      case 12:
+        return (
+          reconcileChildren(
+            current,
+            workInProgress,
+            workInProgress.pendingProps.children,
+            renderLanes
+          ),
+          workInProgress.child
+        );
+      case 10:
+        return (
+          (props = workInProgress.pendingProps),
+          pushProvider(workInProgress, workInProgress.type, props.value),
+          reconcileChildren(
+            current,
+            workInProgress,
+            props.children,
+            renderLanes
+          ),
+          workInProgress.child
+        );
+      case 9:
+        return (
+          ($$typeof = workInProgress.type._context),
+          (props = workInProgress.pendingProps.children),
+          prepareToReadContext(workInProgress),
+          ($$typeof = readContext($$typeof)),
+          (props = props($$typeof)),
+          (workInProgress.flags |= 1),
+          reconcileChildren(current, workInProgress, props, renderLanes),
+          workInProgress.child
+        );
+      case 14:
+        return updateMemoComponent(
+          current,
+          workInProgress,
+          workInProgress.type,
+          workInProgress.pendingProps,
+          renderLanes
+        );
+      case 15:
+        return updateSimpleMemoComponent(
+          current,
+          workInProgress,
+          workInProgress.type,
+          workInProgress.pendingProps,
+          renderLanes
+        );
+      case 19:
+        return updateSuspenseListComponent(
+          current,
+          workInProgress,
+          renderLanes
+        );
+      case 31:
+        return updateActivityComponent(current, workInProgress, renderLanes);
+      case 22:
+        return updateOffscreenComponent(
+          current,
+          workInProgress,
+          renderLanes,
+          workInProgress.pendingProps
+        );
+      case 24:
+        return (
+          prepareToReadContext(workInProgress),
+          (props = readContext(CacheContext)),
+          null === current
+            ? (($$typeof = peekCacheFromPool()),
+              null === $$typeof &&
+                (($$typeof = workInProgressRoot),
+                (nextProps = createCache()),
+                ($$typeof.pooledCache = nextProps),
+                nextProps.refCount++,
+                null !== nextProps &&
+                  ($$typeof.pooledCacheLanes |= renderLanes),
+                ($$typeof = nextProps)),
+              (workInProgress.memoizedState = {
+                parent: props,
+                cache: $$typeof
+              }),
+              initializeUpdateQueue(workInProgress),
+              pushProvider(workInProgress, CacheContext, $$typeof))
+            : (0 !== (current.lanes & renderLanes) &&
+                (cloneUpdateQueue(current, workInProgress),
+                processUpdateQueue(workInProgress, null, null, renderLanes),
+                suspendIfUpdateReadFromEntangledAsyncAction()),
+              ($$typeof = current.memoizedState),
+              (nextProps = workInProgress.memoizedState),
+              $$typeof.parent !== props
+                ? (($$typeof = { parent: props, cache: props }),
+                  (workInProgress.memoizedState = $$typeof),
+                  0 === workInProgress.lanes &&
+                    (workInProgress.memoizedState =
+                      workInProgress.updateQueue.baseState =
+                        $$typeof),
+                  pushProvider(workInProgress, CacheContext, props))
+                : ((props = nextProps.cache),
+                  pushProvider(workInProgress, CacheContext, props),
+                  props !== $$typeof.cache &&
+                    propagateContextChanges(
+                      workInProgress,
+                      [CacheContext],
+                      renderLanes,
+                      !0
+                    ))),
+          reconcileChildren(
+            current,
+            workInProgress,
+            workInProgress.pendingProps.children,
+            renderLanes
+          ),
+          workInProgress.child
+        );
+      case 29:
+        throw workInProgress.pendingProps;
+    }
+    throw Error(formatProdErrorMessage(156, workInProgress.tag));
+  }
+  function markUpdate(workInProgress) {
+    workInProgress.flags |= 4;
+  }
+  function markCloned(workInProgress) {
+    supportsPersistence && (workInProgress.flags |= 8);
+  }
+  function doesRequireClone(current, completedWork) {
+    if (null !== current && current.child === completedWork.child) return !1;
+    if (0 !== (completedWork.flags & 16)) return !0;
+    for (current = completedWork.child; null !== current; ) {
+      if (0 !== (current.flags & 8218) || 0 !== (current.subtreeFlags & 8218))
+        return !0;
+      current = current.sibling;
+    }
+    return !1;
+  }
+  function appendAllChildren(
+    parent,
+    workInProgress,
+    needsVisibilityToggle,
+    isHidden
+  ) {
+    if (supportsMutation)
+      for (
+        needsVisibilityToggle = workInProgress.child;
+        null !== needsVisibilityToggle;
+
+      ) {
+        if (5 === needsVisibilityToggle.tag || 6 === needsVisibilityToggle.tag)
+          appendInitialChild(parent, needsVisibilityToggle.stateNode);
+        else if (
+          !(
+            4 === needsVisibilityToggle.tag ||
+            (supportsSingletons && 27 === needsVisibilityToggle.tag)
+          ) &&
+          null !== needsVisibilityToggle.child
+        ) {
+          needsVisibilityToggle.child.return = needsVisibilityToggle;
+          needsVisibilityToggle = needsVisibilityToggle.child;
+          continue;
+        }
+        if (needsVisibilityToggle === workInProgress) break;
+        for (; null === needsVisibilityToggle.sibling; ) {
+          if (
+            null === needsVisibilityToggle.return ||
+            needsVisibilityToggle.return === workInProgress
+          )
+            return;
+          needsVisibilityToggle = needsVisibilityToggle.return;
+        }
+        needsVisibilityToggle.sibling.return = needsVisibilityToggle.return;
+        needsVisibilityToggle = needsVisibilityToggle.sibling;
+      }
+    else if (supportsPersistence)
+      for (var node$85 = workInProgress.child; null !== node$85; ) {
+        if (5 === node$85.tag) {
+          var instance = node$85.stateNode;
+          needsVisibilityToggle &&
+            isHidden &&
+            (instance = cloneHiddenInstance(
+              instance,
+              node$85.type,
+              node$85.memoizedProps
+            ));
+          appendInitialChild(parent, instance);
+        } else if (6 === node$85.tag)
+          (instance = node$85.stateNode),
+            needsVisibilityToggle &&
+              isHidden &&
+              (instance = cloneHiddenTextInstance(
+                instance,
+                node$85.memoizedProps
+              )),
+            appendInitialChild(parent, instance);
+        else if (4 !== node$85.tag)
+          if (22 === node$85.tag && null !== node$85.memoizedState)
+            (instance = node$85.child),
+              null !== instance && (instance.return = node$85),
+              appendAllChildren(parent, node$85, !0, !0);
+          else if (null !== node$85.child) {
+            node$85.child.return = node$85;
+            node$85 = node$85.child;
+            continue;
+          }
+        if (node$85 === workInProgress) break;
+        for (; null === node$85.sibling; ) {
+          if (null === node$85.return || node$85.return === workInProgress)
+            return;
+          node$85 = node$85.return;
+        }
+        node$85.sibling.return = node$85.return;
+        node$85 = node$85.sibling;
+      }
+  }
+  function appendAllChildrenToContainer(
+    containerChildSet,
+    workInProgress,
+    needsVisibilityToggle,
+    isHidden
+  ) {
+    var hasOffscreenComponentChild = !1;
+    if (supportsPersistence)
+      for (var node = workInProgress.child; null !== node; ) {
+        if (5 === node.tag) {
+          var instance = node.stateNode;
+          needsVisibilityToggle &&
+            isHidden &&
+            (instance = cloneHiddenInstance(
+              instance,
+              node.type,
+              node.memoizedProps
+            ));
+          appendChildToContainerChildSet(containerChildSet, instance);
+        } else if (6 === node.tag)
+          (instance = node.stateNode),
+            needsVisibilityToggle &&
+              isHidden &&
+              (instance = cloneHiddenTextInstance(
+                instance,
+                node.memoizedProps
+              )),
+            appendChildToContainerChildSet(containerChildSet, instance);
+        else if (4 !== node.tag)
+          if (22 === node.tag && null !== node.memoizedState)
+            (hasOffscreenComponentChild = node.child),
+              null !== hasOffscreenComponentChild &&
+                (hasOffscreenComponentChild.return = node),
+              appendAllChildrenToContainer(containerChildSet, node, !0, !0),
+              (hasOffscreenComponentChild = !0);
+          else if (null !== node.child) {
+            node.child.return = node;
+            node = node.child;
+            continue;
+          }
+        if (node === workInProgress) break;
+        for (; null === node.sibling; ) {
+          if (null === node.return || node.return === workInProgress)
+            return hasOffscreenComponentChild;
+          node = node.return;
+        }
+        node.sibling.return = node.return;
+        node = node.sibling;
+      }
+    return hasOffscreenComponentChild;
+  }
+  function updateHostContainer(current, workInProgress) {
+    if (supportsPersistence && doesRequireClone(current, workInProgress)) {
+      current = workInProgress.stateNode;
+      var container = current.containerInfo,
+        newChildSet = createContainerChildSet();
+      appendAllChildrenToContainer(newChildSet, workInProgress, !1, !1);
+      current.pendingChildren = newChildSet;
+      markUpdate(workInProgress);
+      finalizeContainerChildren(container, newChildSet);
+    }
+  }
+  function updateHostComponent(current, workInProgress, type, newProps) {
+    if (supportsMutation)
+      current.memoizedProps !== newProps && markUpdate(workInProgress);
+    else if (supportsPersistence) {
+      var currentInstance = current.stateNode,
+        oldProps$88 = current.memoizedProps;
+      if (
+        (current = doesRequireClone(current, workInProgress)) ||
+        oldProps$88 !== newProps
+      ) {
+        var currentHostContext = contextStackCursor.current;
+        oldProps$88 = cloneInstance(
+          currentInstance,
+          type,
+          oldProps$88,
+          newProps,
+          !current,
+          null
+        );
+        oldProps$88 === currentInstance
+          ? (workInProgress.stateNode = currentInstance)
+          : (markCloned(workInProgress),
+            finalizeInitialChildren(
+              oldProps$88,
+              type,
+              newProps,
+              currentHostContext
+            ) && markUpdate(workInProgress),
+            (workInProgress.stateNode = oldProps$88),
+            current && appendAllChildren(oldProps$88, workInProgress, !1, !1));
+      } else workInProgress.stateNode = currentInstance;
+    }
+  }
+  function preloadInstanceAndSuspendIfNeeded(
+    workInProgress,
+    type,
+    oldProps,
+    newProps,
+    renderLanes
+  ) {
+    if (
+      0 !== (workInProgress.mode & 32) &&
+      (null === oldProps
+        ? maySuspendCommit(type, newProps)
+        : maySuspendCommitOnUpdate(type, oldProps, newProps))
+    ) {
+      if (
+        ((workInProgress.flags |= 16777216),
+        (renderLanes & 335544128) === renderLanes ||
+          maySuspendCommitInSyncRender(type, newProps))
+      )
+        if (preloadInstance(workInProgress.stateNode, type, newProps))
+          workInProgress.flags |= 8192;
+        else if (shouldRemainOnPreviousScreen()) workInProgress.flags |= 8192;
+        else
+          throw (
+            ((suspendedThenable = noopSuspenseyCommitThenable),
+            SuspenseyCommitException)
+          );
+    } else workInProgress.flags &= -16777217;
+  }
+  function preloadResourceAndSuspendIfNeeded(workInProgress, resource) {
+    if (mayResourceSuspendCommit(resource)) {
+      if (((workInProgress.flags |= 16777216), !preloadResource(resource)))
+        if (shouldRemainOnPreviousScreen()) workInProgress.flags |= 8192;
+        else
+          throw (
+            ((suspendedThenable = noopSuspenseyCommitThenable),
+            SuspenseyCommitException)
+          );
+    } else workInProgress.flags &= -16777217;
+  }
+  function scheduleRetryEffect(workInProgress, retryQueue) {
+    null !== retryQueue && (workInProgress.flags |= 4);
+    workInProgress.flags & 16384 &&
+      ((retryQueue =
+        22 !== workInProgress.tag ? claimNextRetryLane() : 536870912),
+      (workInProgress.lanes |= retryQueue),
+      (workInProgressSuspendedRetryLanes |= retryQueue));
+  }
+  function cutOffTailIfNeeded(renderState, hasRenderedATailFallback) {
+    if (!isHydrating)
+      switch (renderState.tailMode) {
+        case "hidden":
+          hasRenderedATailFallback = renderState.tail;
+          for (var lastTailNode = null; null !== hasRenderedATailFallback; )
+            null !== hasRenderedATailFallback.alternate &&
+              (lastTailNode = hasRenderedATailFallback),
+              (hasRenderedATailFallback = hasRenderedATailFallback.sibling);
+          null === lastTailNode
+            ? (renderState.tail = null)
+            : (lastTailNode.sibling = null);
+          break;
+        case "collapsed":
+          lastTailNode = renderState.tail;
+          for (var lastTailNode$90 = null; null !== lastTailNode; )
+            null !== lastTailNode.alternate && (lastTailNode$90 = lastTailNode),
+              (lastTailNode = lastTailNode.sibling);
+          null === lastTailNode$90
+            ? hasRenderedATailFallback || null === renderState.tail
+              ? (renderState.tail = null)
+              : (renderState.tail.sibling = null)
+            : (lastTailNode$90.sibling = null);
+      }
+  }
+  function bubbleProperties(completedWork) {
+    var didBailout =
+        null !== completedWork.alternate &&
+        completedWork.alternate.child === completedWork.child,
+      newChildLanes = 0,
+      subtreeFlags = 0;
+    if (didBailout)
+      for (var child$91 = completedWork.child; null !== child$91; )
+        (newChildLanes |= child$91.lanes | child$91.childLanes),
+          (subtreeFlags |= child$91.subtreeFlags & 65011712),
+          (subtreeFlags |= child$91.flags & 65011712),
+          (child$91.return = completedWork),
+          (child$91 = child$91.sibling);
+    else
+      for (child$91 = completedWork.child; null !== child$91; )
+        (newChildLanes |= child$91.lanes | child$91.childLanes),
+          (subtreeFlags |= child$91.subtreeFlags),
+          (subtreeFlags |= child$91.flags),
+          (child$91.return = completedWork),
+          (child$91 = child$91.sibling);
+    completedWork.subtreeFlags |= subtreeFlags;
+    completedWork.childLanes = newChildLanes;
+    return didBailout;
+  }
+  function completeWork(current, workInProgress, renderLanes) {
+    var newProps = workInProgress.pendingProps;
+    popTreeContext(workInProgress);
+    switch (workInProgress.tag) {
+      case 16:
+      case 15:
+      case 0:
+      case 11:
+      case 7:
+      case 8:
+      case 12:
+      case 9:
+      case 14:
+        return bubbleProperties(workInProgress), null;
+      case 1:
+        return bubbleProperties(workInProgress), null;
+      case 3:
+        renderLanes = workInProgress.stateNode;
+        newProps = null;
+        null !== current && (newProps = current.memoizedState.cache);
+        workInProgress.memoizedState.cache !== newProps &&
+          (workInProgress.flags |= 2048);
+        popProvider(CacheContext);
+        popHostContainer();
+        renderLanes.pendingContext &&
+          ((renderLanes.context = renderLanes.pendingContext),
+          (renderLanes.pendingContext = null));
+        if (null === current || null === current.child)
+          popHydrationState(workInProgress)
+            ? markUpdate(workInProgress)
+            : null === current ||
+              (current.memoizedState.isDehydrated &&
+                0 === (workInProgress.flags & 256)) ||
+              ((workInProgress.flags |= 1024),
+              upgradeHydrationErrorsToRecoverable());
+        updateHostContainer(current, workInProgress);
+        bubbleProperties(workInProgress);
+        return null;
+      case 26:
+        if (supportsResources) {
+          var type = workInProgress.type,
+            nextResource = workInProgress.memoizedState;
+          null === current
+            ? (markUpdate(workInProgress),
+              null !== nextResource
+                ? (bubbleProperties(workInProgress),
+                  preloadResourceAndSuspendIfNeeded(
+                    workInProgress,
+                    nextResource
+                  ))
+                : (bubbleProperties(workInProgress),
+                  preloadInstanceAndSuspendIfNeeded(
+                    workInProgress,
+                    type,
+                    null,
+                    newProps,
+                    renderLanes
+                  )))
+            : nextResource
+              ? nextResource !== current.memoizedState
+                ? (markUpdate(workInProgress),
+                  bubbleProperties(workInProgress),
+                  preloadResourceAndSuspendIfNeeded(
+                    workInProgress,
+                    nextResource
+                  ))
+                : (bubbleProperties(workInProgress),
+                  (workInProgress.flags &= -16777217))
+              : ((nextResource = current.memoizedProps),
+                supportsMutation
+                  ? nextResource !== newProps && markUpdate(workInProgress)
+                  : updateHostComponent(
+                      current,
+                      workInProgress,
+                      type,
+                      newProps
+                    ),
+                bubbleProperties(workInProgress),
+                preloadInstanceAndSuspendIfNeeded(
+                  workInProgress,
+                  type,
+                  nextResource,
+                  newProps,
+                  renderLanes
+                ));
+          return null;
+        }
+      case 27:
+        if (supportsSingletons) {
+          popHostContext(workInProgress);
+          renderLanes = rootInstanceStackCursor.current;
+          type = workInProgress.type;
+          if (null !== current && null != workInProgress.stateNode)
+            supportsMutation
+              ? current.memoizedProps !== newProps && markUpdate(workInProgress)
+              : updateHostComponent(current, workInProgress, type, newProps);
+          else {
+            if (!newProps) {
+              if (null === workInProgress.stateNode)
+                throw Error(formatProdErrorMessage(166));
+              bubbleProperties(workInProgress);
+              return null;
+            }
+            current = contextStackCursor.current;
+            popHydrationState(workInProgress)
+              ? prepareToHydrateHostInstance(workInProgress, current)
+              : ((current = resolveSingletonInstance(
+                  type,
+                  newProps,
+                  renderLanes,
+                  current,
+                  !0
+                )),
+                (workInProgress.stateNode = current),
+                markUpdate(workInProgress));
+          }
+          bubbleProperties(workInProgress);
+          return null;
+        }
+      case 5:
+        popHostContext(workInProgress);
+        type = workInProgress.type;
+        if (null !== current && null != workInProgress.stateNode)
+          updateHostComponent(current, workInProgress, type, newProps);
+        else {
+          if (!newProps) {
+            if (null === workInProgress.stateNode)
+              throw Error(formatProdErrorMessage(166));
+            bubbleProperties(workInProgress);
+            return null;
+          }
+          nextResource = contextStackCursor.current;
+          if (popHydrationState(workInProgress))
+            prepareToHydrateHostInstance(workInProgress, nextResource),
+              finalizeHydratedChildren(
+                workInProgress.stateNode,
+                type,
+                newProps,
+                nextResource
+              ) && (workInProgress.flags |= 64);
+          else {
+            var instance$101 = createInstance(
+              type,
+              newProps,
+              rootInstanceStackCursor.current,
+              nextResource,
+              workInProgress
+            );
+            markCloned(workInProgress);
+            appendAllChildren(instance$101, workInProgress, !1, !1);
+            workInProgress.stateNode = instance$101;
+            finalizeInitialChildren(
+              instance$101,
+              type,
+              newProps,
+              nextResource
+            ) && markUpdate(workInProgress);
+          }
+        }
+        bubbleProperties(workInProgress);
+        preloadInstanceAndSuspendIfNeeded(
+          workInProgress,
+          workInProgress.type,
+          null === current ? null : current.memoizedProps,
+          workInProgress.pendingProps,
+          renderLanes
+        );
+        return null;
+      case 6:
+        if (current && null != workInProgress.stateNode)
+          (renderLanes = current.memoizedProps),
+            supportsMutation
+              ? renderLanes !== newProps && markUpdate(workInProgress)
+              : supportsPersistence &&
+                (renderLanes !== newProps
+                  ? ((current = rootInstanceStackCursor.current),
+                    (renderLanes = contextStackCursor.current),
+                    markCloned(workInProgress),
+                    (workInProgress.stateNode = createTextInstance(
+                      newProps,
+                      current,
+                      renderLanes,
+                      workInProgress
+                    )))
+                  : (workInProgress.stateNode = current.stateNode));
+        else {
+          if ("string" !== typeof newProps && null === workInProgress.stateNode)
+            throw Error(formatProdErrorMessage(166));
+          current = rootInstanceStackCursor.current;
+          renderLanes = contextStackCursor.current;
+          if (popHydrationState(workInProgress)) {
+            if (!supportsHydration) throw Error(formatProdErrorMessage(176));
+            current = workInProgress.stateNode;
+            renderLanes = workInProgress.memoizedProps;
+            newProps = null;
+            type = hydrationParentFiber;
+            if (null !== type)
+              switch (type.tag) {
+                case 27:
+                case 5:
+                  newProps = type.memoizedProps;
+              }
+            hydrateTextInstance(
+              current,
+              renderLanes,
+              workInProgress,
+              newProps
+            ) || throwOnHydrationMismatch(workInProgress, !0);
+          } else
+            markCloned(workInProgress),
+              (workInProgress.stateNode = createTextInstance(
+                newProps,
+                current,
+                renderLanes,
+                workInProgress
+              ));
+        }
+        bubbleProperties(workInProgress);
+        return null;
+      case 31:
+        renderLanes = workInProgress.memoizedState;
+        if (null === current || null !== current.memoizedState) {
+          newProps = popHydrationState(workInProgress);
+          if (null !== renderLanes) {
+            if (null === current) {
+              if (!newProps) throw Error(formatProdErrorMessage(318));
+              if (!supportsHydration) throw Error(formatProdErrorMessage(556));
+              current = workInProgress.memoizedState;
+              current = null !== current ? current.dehydrated : null;
+              if (!current) throw Error(formatProdErrorMessage(557));
+              hydrateActivityInstance(current, workInProgress);
+            } else
+              resetHydrationState(),
+                0 === (workInProgress.flags & 128) &&
+                  (workInProgress.memoizedState = null),
+                (workInProgress.flags |= 4);
+            bubbleProperties(workInProgress);
+            current = !1;
+          } else
+            (renderLanes = upgradeHydrationErrorsToRecoverable()),
+              null !== current &&
+                null !== current.memoizedState &&
+                (current.memoizedState.hydrationErrors = renderLanes),
+              (current = !0);
+          if (!current) {
+            if (workInProgress.flags & 256)
+              return popSuspenseHandler(workInProgress), workInProgress;
+            popSuspenseHandler(workInProgress);
+            return null;
+          }
+          if (0 !== (workInProgress.flags & 128))
+            throw Error(formatProdErrorMessage(558));
+        }
+        bubbleProperties(workInProgress);
+        return null;
+      case 13:
+        newProps = workInProgress.memoizedState;
+        if (
+          null === current ||
+          (null !== current.memoizedState &&
+            null !== current.memoizedState.dehydrated)
+        ) {
+          type = popHydrationState(workInProgress);
+          if (null !== newProps && null !== newProps.dehydrated) {
+            if (null === current) {
+              if (!type) throw Error(formatProdErrorMessage(318));
+              if (!supportsHydration) throw Error(formatProdErrorMessage(344));
+              type = workInProgress.memoizedState;
+              type = null !== type ? type.dehydrated : null;
+              if (!type) throw Error(formatProdErrorMessage(317));
+              hydrateSuspenseInstance(type, workInProgress);
+            } else
+              resetHydrationState(),
+                0 === (workInProgress.flags & 128) &&
+                  (workInProgress.memoizedState = null),
+                (workInProgress.flags |= 4);
+            bubbleProperties(workInProgress);
+            type = !1;
+          } else
+            (type = upgradeHydrationErrorsToRecoverable()),
+              null !== current &&
+                null !== current.memoizedState &&
+                (current.memoizedState.hydrationErrors = type),
+              (type = !0);
+          if (!type) {
+            if (workInProgress.flags & 256)
+              return popSuspenseHandler(workInProgress), workInProgress;
+            popSuspenseHandler(workInProgress);
+            return null;
+          }
+        }
+        popSuspenseHandler(workInProgress);
+        if (0 !== (workInProgress.flags & 128))
+          return (workInProgress.lanes = renderLanes), workInProgress;
+        renderLanes = null !== newProps;
+        current = null !== current && null !== current.memoizedState;
+        renderLanes &&
+          ((newProps = workInProgress.child),
+          (type = null),
+          null !== newProps.alternate &&
+            null !== newProps.alternate.memoizedState &&
+            null !== newProps.alternate.memoizedState.cachePool &&
+            (type = newProps.alternate.memoizedState.cachePool.pool),
+          (nextResource = null),
+          null !== newProps.memoizedState &&
+            null !== newProps.memoizedState.cachePool &&
+            (nextResource = newProps.memoizedState.cachePool.pool),
+          nextResource !== type && (newProps.flags |= 2048));
+        renderLanes !== current &&
+          renderLanes &&
+          (workInProgress.child.flags |= 8192);
+        scheduleRetryEffect(workInProgress, workInProgress.updateQueue);
+        bubbleProperties(workInProgress);
+        return null;
+      case 4:
+        return (
+          popHostContainer(),
+          updateHostContainer(current, workInProgress),
+          null === current &&
+            preparePortalMount(workInProgress.stateNode.containerInfo),
+          bubbleProperties(workInProgress),
+          null
+        );
+      case 10:
+        return (
+          popProvider(workInProgress.type),
+          bubbleProperties(workInProgress),
+          null
+        );
+      case 19:
+        pop(suspenseStackCursor);
+        newProps = workInProgress.memoizedState;
+        if (null === newProps) return bubbleProperties(workInProgress), null;
+        type = 0 !== (workInProgress.flags & 128);
+        nextResource = newProps.rendering;
+        if (null === nextResource)
+          if (type) cutOffTailIfNeeded(newProps, !1);
+          else {
+            if (
+              0 !== workInProgressRootExitStatus ||
+              (null !== current && 0 !== (current.flags & 128))
+            )
+              for (current = workInProgress.child; null !== current; ) {
+                nextResource = findFirstSuspended(current);
+                if (null !== nextResource) {
+                  workInProgress.flags |= 128;
+                  cutOffTailIfNeeded(newProps, !1);
+                  current = nextResource.updateQueue;
+                  workInProgress.updateQueue = current;
+                  scheduleRetryEffect(workInProgress, current);
+                  workInProgress.subtreeFlags = 0;
+                  current = renderLanes;
+                  for (
+                    renderLanes = workInProgress.child;
+                    null !== renderLanes;
+
+                  )
+                    resetWorkInProgress(renderLanes, current),
+                      (renderLanes = renderLanes.sibling);
+                  push(
+                    suspenseStackCursor,
+                    (suspenseStackCursor.current & 1) | 2
+                  );
+                  isHydrating &&
+                    pushTreeFork(workInProgress, newProps.treeForkCount);
+                  return workInProgress.child;
+                }
+                current = current.sibling;
+              }
+            null !== newProps.tail &&
+              now() > workInProgressRootRenderTargetTime &&
+              ((workInProgress.flags |= 128),
+              (type = !0),
+              cutOffTailIfNeeded(newProps, !1),
+              (workInProgress.lanes = 4194304));
+          }
+        else {
+          if (!type)
+            if (
+              ((current = findFirstSuspended(nextResource)), null !== current)
+            ) {
+              if (
+                ((workInProgress.flags |= 128),
+                (type = !0),
+                (current = current.updateQueue),
+                (workInProgress.updateQueue = current),
+                scheduleRetryEffect(workInProgress, current),
+                cutOffTailIfNeeded(newProps, !0),
+                null === newProps.tail &&
+                  "hidden" === newProps.tailMode &&
+                  !nextResource.alternate &&
+                  !isHydrating)
+              )
+                return bubbleProperties(workInProgress), null;
+            } else
+              2 * now() - newProps.renderingStartTime >
+                workInProgressRootRenderTargetTime &&
+                536870912 !== renderLanes &&
+                ((workInProgress.flags |= 128),
+                (type = !0),
+                cutOffTailIfNeeded(newProps, !1),
+                (workInProgress.lanes = 4194304));
+          newProps.isBackwards
+            ? ((nextResource.sibling = workInProgress.child),
+              (workInProgress.child = nextResource))
+            : ((current = newProps.last),
+              null !== current
+                ? (current.sibling = nextResource)
+                : (workInProgress.child = nextResource),
+              (newProps.last = nextResource));
+        }
+        if (null !== newProps.tail)
+          return (
+            (current = newProps.tail),
+            (newProps.rendering = current),
+            (newProps.tail = current.sibling),
+            (newProps.renderingStartTime = now()),
+            (current.sibling = null),
+            (renderLanes = suspenseStackCursor.current),
+            push(
+              suspenseStackCursor,
+              type ? (renderLanes & 1) | 2 : renderLanes & 1
+            ),
+            isHydrating && pushTreeFork(workInProgress, newProps.treeForkCount),
+            current
+          );
+        bubbleProperties(workInProgress);
+        return null;
+      case 22:
+      case 23:
+        return (
+          popSuspenseHandler(workInProgress),
+          popHiddenContext(),
+          (newProps = null !== workInProgress.memoizedState),
+          null !== current
+            ? (null !== current.memoizedState) !== newProps &&
+              (workInProgress.flags |= 8192)
+            : newProps && (workInProgress.flags |= 8192),
+          newProps
+            ? 0 !== (renderLanes & 536870912) &&
+              0 === (workInProgress.flags & 128) &&
+              (bubbleProperties(workInProgress),
+              workInProgress.subtreeFlags & 6 && (workInProgress.flags |= 8192))
+            : bubbleProperties(workInProgress),
+          (renderLanes = workInProgress.updateQueue),
+          null !== renderLanes &&
+            scheduleRetryEffect(workInProgress, renderLanes.retryQueue),
+          (renderLanes = null),
+          null !== current &&
+            null !== current.memoizedState &&
+            null !== current.memoizedState.cachePool &&
+            (renderLanes = current.memoizedState.cachePool.pool),
+          (newProps = null),
+          null !== workInProgress.memoizedState &&
+            null !== workInProgress.memoizedState.cachePool &&
+            (newProps = workInProgress.memoizedState.cachePool.pool),
+          newProps !== renderLanes && (workInProgress.flags |= 2048),
+          null !== current && pop(resumedCache),
+          null
+        );
+      case 24:
+        return (
+          (renderLanes = null),
+          null !== current && (renderLanes = current.memoizedState.cache),
+          workInProgress.memoizedState.cache !== renderLanes &&
+            (workInProgress.flags |= 2048),
+          popProvider(CacheContext),
+          bubbleProperties(workInProgress),
+          null
+        );
+      case 25:
+        return null;
+      case 30:
+        return null;
+    }
+    throw Error(formatProdErrorMessage(156, workInProgress.tag));
+  }
+  function unwindWork(current, workInProgress) {
+    popTreeContext(workInProgress);
+    switch (workInProgress.tag) {
+      case 1:
+        return (
+          (current = workInProgress.flags),
+          current & 65536
+            ? ((workInProgress.flags = (current & -65537) | 128),
+              workInProgress)
+            : null
+        );
+      case 3:
+        return (
+          popProvider(CacheContext),
+          popHostContainer(),
+          (current = workInProgress.flags),
+          0 !== (current & 65536) && 0 === (current & 128)
+            ? ((workInProgress.flags = (current & -65537) | 128),
+              workInProgress)
+            : null
+        );
+      case 26:
+      case 27:
+      case 5:
+        return popHostContext(workInProgress), null;
+      case 31:
+        if (null !== workInProgress.memoizedState) {
+          popSuspenseHandler(workInProgress);
+          if (null === workInProgress.alternate)
+            throw Error(formatProdErrorMessage(340));
+          resetHydrationState();
+        }
+        current = workInProgress.flags;
+        return current & 65536
+          ? ((workInProgress.flags = (current & -65537) | 128), workInProgress)
+          : null;
+      case 13:
+        popSuspenseHandler(workInProgress);
+        current = workInProgress.memoizedState;
+        if (null !== current && null !== current.dehydrated) {
+          if (null === workInProgress.alternate)
+            throw Error(formatProdErrorMessage(340));
+          resetHydrationState();
+        }
+        current = workInProgress.flags;
+        return current & 65536
+          ? ((workInProgress.flags = (current & -65537) | 128), workInProgress)
+          : null;
+      case 19:
+        return pop(suspenseStackCursor), null;
+      case 4:
+        return popHostContainer(), null;
+      case 10:
+        return popProvider(workInProgress.type), null;
+      case 22:
+      case 23:
+        return (
+          popSuspenseHandler(workInProgress),
+          popHiddenContext(),
+          null !== current && pop(resumedCache),
+          (current = workInProgress.flags),
+          current & 65536
+            ? ((workInProgress.flags = (current & -65537) | 128),
+              workInProgress)
+            : null
+        );
+      case 24:
+        return popProvider(CacheContext), null;
+      case 25:
+        return null;
+      default:
+        return null;
+    }
+  }
+  function unwindInterruptedWork(current, interruptedWork) {
+    popTreeContext(interruptedWork);
+    switch (interruptedWork.tag) {
+      case 3:
+        popProvider(CacheContext);
+        popHostContainer();
+        break;
+      case 26:
+      case 27:
+      case 5:
+        popHostContext(interruptedWork);
+        break;
+      case 4:
+        popHostContainer();
+        break;
+      case 31:
+        null !== interruptedWork.memoizedState &&
+          popSuspenseHandler(interruptedWork);
+        break;
+      case 13:
+        popSuspenseHandler(interruptedWork);
+        break;
+      case 19:
+        pop(suspenseStackCursor);
+        break;
+      case 10:
+        popProvider(interruptedWork.type);
+        break;
+      case 22:
+      case 23:
+        popSuspenseHandler(interruptedWork);
+        popHiddenContext();
+        null !== current && pop(resumedCache);
+        break;
+      case 24:
+        popProvider(CacheContext);
+    }
+  }
+  function commitHookEffectListMount(flags, finishedWork) {
+    try {
+      var updateQueue = finishedWork.updateQueue,
+        lastEffect = null !== updateQueue ? updateQueue.lastEffect : null;
+      if (null !== lastEffect) {
+        var firstEffect = lastEffect.next;
+        updateQueue = firstEffect;
+        do {
+          if ((updateQueue.tag & flags) === flags) {
+            lastEffect = void 0;
+            var create = updateQueue.create,
+              inst = updateQueue.inst;
+            lastEffect = create();
+            inst.destroy = lastEffect;
+          }
+          updateQueue = updateQueue.next;
+        } while (updateQueue !== firstEffect);
+      }
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function commitHookEffectListUnmount(
+    flags,
+    finishedWork,
+    nearestMountedAncestor$jscomp$0
+  ) {
+    try {
+      var updateQueue = finishedWork.updateQueue,
+        lastEffect = null !== updateQueue ? updateQueue.lastEffect : null;
+      if (null !== lastEffect) {
+        var firstEffect = lastEffect.next;
+        updateQueue = firstEffect;
+        do {
+          if ((updateQueue.tag & flags) === flags) {
+            var inst = updateQueue.inst,
+              destroy = inst.destroy;
+            if (void 0 !== destroy) {
+              inst.destroy = void 0;
+              lastEffect = finishedWork;
+              var nearestMountedAncestor = nearestMountedAncestor$jscomp$0,
+                destroy_ = destroy;
+              try {
+                destroy_();
+              } catch (error) {
+                captureCommitPhaseError(
+                  lastEffect,
+                  nearestMountedAncestor,
+                  error
+                );
+              }
+            }
+          }
+          updateQueue = updateQueue.next;
+        } while (updateQueue !== firstEffect);
+      }
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function commitClassCallbacks(finishedWork) {
+    var updateQueue = finishedWork.updateQueue;
+    if (null !== updateQueue) {
+      var instance = finishedWork.stateNode;
+      try {
+        commitCallbacks(updateQueue, instance);
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+  }
+  function safelyCallComponentWillUnmount(
+    current,
+    nearestMountedAncestor,
+    instance
+  ) {
+    instance.props = resolveClassComponentProps(
+      current.type,
+      current.memoizedProps
+    );
+    instance.state = current.memoizedState;
+    try {
+      instance.componentWillUnmount();
+    } catch (error) {
+      captureCommitPhaseError(current, nearestMountedAncestor, error);
+    }
+  }
+  function safelyAttachRef(current, nearestMountedAncestor) {
+    try {
+      var ref = current.ref;
+      if (null !== ref) {
+        switch (current.tag) {
+          case 26:
+          case 27:
+          case 5:
+            var instanceToUse = getPublicInstance(current.stateNode);
+            break;
+          case 30:
+            instanceToUse = current.stateNode;
+            break;
+          default:
+            instanceToUse = current.stateNode;
+        }
+        "function" === typeof ref
+          ? (current.refCleanup = ref(instanceToUse))
+          : (ref.current = instanceToUse);
+      }
+    } catch (error) {
+      captureCommitPhaseError(current, nearestMountedAncestor, error);
+    }
+  }
+  function safelyDetachRef(current, nearestMountedAncestor) {
+    var ref = current.ref,
+      refCleanup = current.refCleanup;
+    if (null !== ref)
+      if ("function" === typeof refCleanup)
+        try {
+          refCleanup();
+        } catch (error) {
+          captureCommitPhaseError(current, nearestMountedAncestor, error);
+        } finally {
+          (current.refCleanup = null),
+            (current = current.alternate),
+            null != current && (current.refCleanup = null);
+        }
+      else if ("function" === typeof ref)
+        try {
+          ref(null);
+        } catch (error$124) {
+          captureCommitPhaseError(current, nearestMountedAncestor, error$124);
+        }
+      else ref.current = null;
+  }
+  function commitHostMount(finishedWork) {
+    var type = finishedWork.type,
+      props = finishedWork.memoizedProps,
+      instance = finishedWork.stateNode;
+    try {
+      commitMount(instance, type, props, finishedWork);
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function commitHostUpdate(finishedWork, newProps, oldProps) {
+    try {
+      commitUpdate(
+        finishedWork.stateNode,
+        finishedWork.type,
+        oldProps,
+        newProps,
+        finishedWork
+      );
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function isHostParent(fiber) {
+    return (
+      5 === fiber.tag ||
+      3 === fiber.tag ||
+      (supportsResources ? 26 === fiber.tag : !1) ||
+      (supportsSingletons
+        ? 27 === fiber.tag && isSingletonScope(fiber.type)
+        : !1) ||
+      4 === fiber.tag
+    );
+  }
+  function getHostSibling(fiber) {
+    a: for (;;) {
+      for (; null === fiber.sibling; ) {
+        if (null === fiber.return || isHostParent(fiber.return)) return null;
+        fiber = fiber.return;
+      }
+      fiber.sibling.return = fiber.return;
+      for (
+        fiber = fiber.sibling;
+        5 !== fiber.tag && 6 !== fiber.tag && 18 !== fiber.tag;
+
+      ) {
+        if (
+          supportsSingletons &&
+          27 === fiber.tag &&
+          isSingletonScope(fiber.type)
+        )
+          continue a;
+        if (fiber.flags & 2) continue a;
+        if (null === fiber.child || 4 === fiber.tag) continue a;
+        else (fiber.child.return = fiber), (fiber = fiber.child);
+      }
+      if (!(fiber.flags & 2)) return fiber.stateNode;
+    }
+  }
+  function insertOrAppendPlacementNodeIntoContainer(node, before, parent) {
+    var tag = node.tag;
+    if (5 === tag || 6 === tag)
+      (node = node.stateNode),
+        before
+          ? insertInContainerBefore(parent, node, before)
+          : appendChildToContainer(parent, node);
+    else if (
+      4 !== tag &&
+      (supportsSingletons &&
+        27 === tag &&
+        isSingletonScope(node.type) &&
+        ((parent = node.stateNode), (before = null)),
+      (node = node.child),
+      null !== node)
+    )
+      for (
+        insertOrAppendPlacementNodeIntoContainer(node, before, parent),
+          node = node.sibling;
+        null !== node;
+
+      )
+        insertOrAppendPlacementNodeIntoContainer(node, before, parent),
+          (node = node.sibling);
+  }
+  function insertOrAppendPlacementNode(node, before, parent) {
+    var tag = node.tag;
+    if (5 === tag || 6 === tag)
+      (node = node.stateNode),
+        before ? insertBefore(parent, node, before) : appendChild(parent, node);
+    else if (
+      4 !== tag &&
+      (supportsSingletons &&
+        27 === tag &&
+        isSingletonScope(node.type) &&
+        (parent = node.stateNode),
+      (node = node.child),
+      null !== node)
+    )
+      for (
+        insertOrAppendPlacementNode(node, before, parent), node = node.sibling;
+        null !== node;
+
+      )
+        insertOrAppendPlacementNode(node, before, parent),
+          (node = node.sibling);
+  }
+  function commitHostPortalContainerChildren(
+    portal,
+    finishedWork,
+    pendingChildren
+  ) {
+    portal = portal.containerInfo;
+    try {
+      replaceContainerChildren(portal, pendingChildren);
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function commitHostSingletonAcquisition(finishedWork) {
+    var singleton = finishedWork.stateNode,
+      props = finishedWork.memoizedProps;
+    try {
+      acquireSingletonInstance(
+        finishedWork.type,
+        props,
+        singleton,
+        finishedWork
+      );
+    } catch (error) {
+      captureCommitPhaseError(finishedWork, finishedWork.return, error);
+    }
+  }
+  function commitBeforeMutationEffects(root, firstChild) {
+    prepareForCommit(root.containerInfo);
+    for (nextEffect = firstChild; null !== nextEffect; )
+      if (
+        ((root = nextEffect),
+        (firstChild = root.child),
+        0 !== (root.subtreeFlags & 1028) && null !== firstChild)
+      )
+        (firstChild.return = root), (nextEffect = firstChild);
+      else
+        for (; null !== nextEffect; ) {
+          root = nextEffect;
+          var current = root.alternate;
+          firstChild = root.flags;
+          switch (root.tag) {
+            case 0:
+              if (
+                0 !== (firstChild & 4) &&
+                ((firstChild = root.updateQueue),
+                (firstChild = null !== firstChild ? firstChild.events : null),
+                null !== firstChild)
+              )
+                for (var ii = 0; ii < firstChild.length; ii++) {
+                  var _eventPayloads$ii = firstChild[ii];
+                  _eventPayloads$ii.ref.impl = _eventPayloads$ii.nextImpl;
+                }
+              break;
+            case 11:
+            case 15:
+              break;
+            case 1:
+              if (0 !== (firstChild & 1024) && null !== current) {
+                firstChild = void 0;
+                ii = root;
+                _eventPayloads$ii = current.memoizedProps;
+                current = current.memoizedState;
+                var instance = ii.stateNode;
+                try {
+                  var resolvedPrevProps = resolveClassComponentProps(
+                    ii.type,
+                    _eventPayloads$ii
+                  );
+                  firstChild = instance.getSnapshotBeforeUpdate(
+                    resolvedPrevProps,
+                    current
+                  );
+                  instance.__reactInternalSnapshotBeforeUpdate = firstChild;
+                } catch (error) {
+                  captureCommitPhaseError(ii, ii.return, error);
+                }
+              }
+              break;
+            case 3:
+              0 !== (firstChild & 1024) &&
+                supportsMutation &&
+                clearContainer(root.stateNode.containerInfo);
+              break;
+            case 5:
+            case 26:
+            case 27:
+            case 6:
+            case 4:
+            case 17:
+              break;
+            default:
+              if (0 !== (firstChild & 1024))
+                throw Error(formatProdErrorMessage(163));
+          }
+          firstChild = root.sibling;
+          if (null !== firstChild) {
+            firstChild.return = root.return;
+            nextEffect = firstChild;
+            break;
+          }
+          nextEffect = root.return;
+        }
+  }
+  function commitLayoutEffectOnFiber(finishedRoot, current, finishedWork) {
+    var flags = finishedWork.flags;
+    switch (finishedWork.tag) {
+      case 0:
+      case 11:
+      case 15:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        flags & 4 && commitHookEffectListMount(5, finishedWork);
+        break;
+      case 1:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        if (flags & 4)
+          if (((finishedRoot = finishedWork.stateNode), null === current))
+            try {
+              finishedRoot.componentDidMount();
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          else {
+            var prevProps = resolveClassComponentProps(
+              finishedWork.type,
+              current.memoizedProps
+            );
+            current = current.memoizedState;
+            try {
+              finishedRoot.componentDidUpdate(
+                prevProps,
+                current,
+                finishedRoot.__reactInternalSnapshotBeforeUpdate
+              );
+            } catch (error$123) {
+              captureCommitPhaseError(
+                finishedWork,
+                finishedWork.return,
+                error$123
+              );
+            }
+          }
+        flags & 64 && commitClassCallbacks(finishedWork);
+        flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+        break;
+      case 3:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        if (
+          flags & 64 &&
+          ((flags = finishedWork.updateQueue), null !== flags)
+        ) {
+          finishedRoot = null;
+          if (null !== finishedWork.child)
+            switch (finishedWork.child.tag) {
+              case 27:
+              case 5:
+                finishedRoot = getPublicInstance(finishedWork.child.stateNode);
+                break;
+              case 1:
+                finishedRoot = finishedWork.child.stateNode;
+            }
+          try {
+            commitCallbacks(flags, finishedRoot);
+          } catch (error) {
+            captureCommitPhaseError(finishedWork, finishedWork.return, error);
+          }
+        }
+        break;
+      case 27:
+        supportsSingletons &&
+          null === current &&
+          flags & 4 &&
+          commitHostSingletonAcquisition(finishedWork);
+      case 26:
+      case 5:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        if (null === current)
+          if (flags & 4) commitHostMount(finishedWork);
+          else if (flags & 64) {
+            finishedRoot = finishedWork.type;
+            current = finishedWork.memoizedProps;
+            prevProps = finishedWork.stateNode;
+            try {
+              commitHydratedInstance(
+                prevProps,
+                finishedRoot,
+                current,
+                finishedWork
+              );
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+        flags & 512 && safelyAttachRef(finishedWork, finishedWork.return);
+        break;
+      case 12:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        break;
+      case 31:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        flags & 4 &&
+          commitActivityHydrationCallbacks(finishedRoot, finishedWork);
+        break;
+      case 13:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+        flags & 4 &&
+          commitSuspenseHydrationCallbacks(finishedRoot, finishedWork);
+        flags & 64 &&
+          ((flags = finishedWork.memoizedState),
+          null !== flags &&
+            ((flags = flags.dehydrated),
+            null !== flags &&
+              ((finishedWork = retryDehydratedSuspenseBoundary.bind(
+                null,
+                finishedWork
+              )),
+              registerSuspenseInstanceRetry(flags, finishedWork))));
+        break;
+      case 22:
+        flags = null !== finishedWork.memoizedState || offscreenSubtreeIsHidden;
+        if (!flags) {
+          current =
+            (null !== current && null !== current.memoizedState) ||
+            offscreenSubtreeWasHidden;
+          prevProps = offscreenSubtreeIsHidden;
+          var prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
+          offscreenSubtreeIsHidden = flags;
+          (offscreenSubtreeWasHidden = current) &&
+          !prevOffscreenSubtreeWasHidden
+            ? recursivelyTraverseReappearLayoutEffects(
+                finishedRoot,
+                finishedWork,
+                0 !== (finishedWork.subtreeFlags & 8772)
+              )
+            : recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+          offscreenSubtreeIsHidden = prevProps;
+          offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden;
+        }
+        break;
+      case 30:
+        break;
+      default:
+        recursivelyTraverseLayoutEffects(finishedRoot, finishedWork);
+    }
+  }
+  function detachFiberAfterEffects(fiber) {
+    var alternate = fiber.alternate;
+    null !== alternate &&
+      ((fiber.alternate = null), detachFiberAfterEffects(alternate));
+    fiber.child = null;
+    fiber.deletions = null;
+    fiber.sibling = null;
+    5 === fiber.tag &&
+      ((alternate = fiber.stateNode),
+      null !== alternate && detachDeletedInstance(alternate));
+    fiber.stateNode = null;
+    fiber.return = null;
+    fiber.dependencies = null;
+    fiber.memoizedProps = null;
+    fiber.memoizedState = null;
+    fiber.pendingProps = null;
+    fiber.stateNode = null;
+    fiber.updateQueue = null;
+  }
+  function recursivelyTraverseDeletionEffects(
+    finishedRoot,
+    nearestMountedAncestor,
+    parent
+  ) {
+    for (parent = parent.child; null !== parent; )
+      commitDeletionEffectsOnFiber(
+        finishedRoot,
+        nearestMountedAncestor,
+        parent
+      ),
+        (parent = parent.sibling);
+  }
+  function commitDeletionEffectsOnFiber(
+    finishedRoot,
+    nearestMountedAncestor,
+    deletedFiber
+  ) {
+    if (injectedHook && "function" === typeof injectedHook.onCommitFiberUnmount)
+      try {
+        injectedHook.onCommitFiberUnmount(rendererID, deletedFiber);
+      } catch (err) {}
+    switch (deletedFiber.tag) {
+      case 26:
+        if (supportsResources) {
+          offscreenSubtreeWasHidden ||
+            safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          deletedFiber.memoizedState
+            ? releaseResource(deletedFiber.memoizedState)
+            : deletedFiber.stateNode &&
+              unmountHoistable(deletedFiber.stateNode);
+          break;
+        }
+      case 27:
+        if (supportsSingletons) {
+          offscreenSubtreeWasHidden ||
+            safelyDetachRef(deletedFiber, nearestMountedAncestor);
+          var prevHostParent = hostParent,
+            prevHostParentIsContainer = hostParentIsContainer;
+          isSingletonScope(deletedFiber.type) &&
+            ((hostParent = deletedFiber.stateNode),
+            (hostParentIsContainer = !1));
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+          releaseSingletonInstance(deletedFiber.stateNode);
+          hostParent = prevHostParent;
+          hostParentIsContainer = prevHostParentIsContainer;
+          break;
+        }
+      case 5:
+        offscreenSubtreeWasHidden ||
+          safelyDetachRef(deletedFiber, nearestMountedAncestor);
+      case 6:
+        if (supportsMutation) {
+          if (
+            ((prevHostParent = hostParent),
+            (prevHostParentIsContainer = hostParentIsContainer),
+            (hostParent = null),
+            recursivelyTraverseDeletionEffects(
+              finishedRoot,
+              nearestMountedAncestor,
+              deletedFiber
+            ),
+            (hostParent = prevHostParent),
+            (hostParentIsContainer = prevHostParentIsContainer),
+            null !== hostParent)
+          )
+            if (hostParentIsContainer)
+              try {
+                removeChildFromContainer(hostParent, deletedFiber.stateNode);
+              } catch (error) {
+                captureCommitPhaseError(
+                  deletedFiber,
+                  nearestMountedAncestor,
+                  error
+                );
+              }
+            else
+              try {
+                removeChild(hostParent, deletedFiber.stateNode);
+              } catch (error) {
+                captureCommitPhaseError(
+                  deletedFiber,
+                  nearestMountedAncestor,
+                  error
+                );
+              }
+        } else
+          recursivelyTraverseDeletionEffects(
+            finishedRoot,
+            nearestMountedAncestor,
+            deletedFiber
+          );
+        break;
+      case 18:
+        supportsMutation &&
+          null !== hostParent &&
+          (hostParentIsContainer
+            ? clearSuspenseBoundaryFromContainer(
+                hostParent,
+                deletedFiber.stateNode
+              )
+            : clearSuspenseBoundary(hostParent, deletedFiber.stateNode));
+        break;
+      case 4:
+        supportsMutation
+          ? ((prevHostParent = hostParent),
+            (prevHostParentIsContainer = hostParentIsContainer),
+            (hostParent = deletedFiber.stateNode.containerInfo),
+            (hostParentIsContainer = !0),
+            recursivelyTraverseDeletionEffects(
+              finishedRoot,
+              nearestMountedAncestor,
+              deletedFiber
+            ),
+            (hostParent = prevHostParent),
+            (hostParentIsContainer = prevHostParentIsContainer))
+          : (supportsPersistence &&
+              commitHostPortalContainerChildren(
+                deletedFiber.stateNode,
+                deletedFiber,
+                createContainerChildSet()
+              ),
+            recursivelyTraverseDeletionEffects(
+              finishedRoot,
+              nearestMountedAncestor,
+              deletedFiber
+            ));
+        break;
+      case 0:
+      case 11:
+      case 14:
+      case 15:
+        commitHookEffectListUnmount(2, deletedFiber, nearestMountedAncestor);
+        offscreenSubtreeWasHidden ||
+          commitHookEffectListUnmount(4, deletedFiber, nearestMountedAncestor);
+        recursivelyTraverseDeletionEffects(
+          finishedRoot,
+          nearestMountedAncestor,
+          deletedFiber
+        );
+        break;
+      case 1:
+        offscreenSubtreeWasHidden ||
+          (safelyDetachRef(deletedFiber, nearestMountedAncestor),
+          (prevHostParent = deletedFiber.stateNode),
+          "function" === typeof prevHostParent.componentWillUnmount &&
+            safelyCallComponentWillUnmount(
+              deletedFiber,
+              nearestMountedAncestor,
+              prevHostParent
+            ));
+        recursivelyTraverseDeletionEffects(
+          finishedRoot,
+          nearestMountedAncestor,
+          deletedFiber
+        );
+        break;
+      case 21:
+        recursivelyTraverseDeletionEffects(
+          finishedRoot,
+          nearestMountedAncestor,
+          deletedFiber
+        );
+        break;
+      case 22:
+        offscreenSubtreeWasHidden =
+          (prevHostParent = offscreenSubtreeWasHidden) ||
+          null !== deletedFiber.memoizedState;
+        recursivelyTraverseDeletionEffects(
+          finishedRoot,
+          nearestMountedAncestor,
+          deletedFiber
+        );
+        offscreenSubtreeWasHidden = prevHostParent;
+        break;
+      default:
+        recursivelyTraverseDeletionEffects(
+          finishedRoot,
+          nearestMountedAncestor,
+          deletedFiber
+        );
+    }
+  }
+  function commitActivityHydrationCallbacks(finishedRoot, finishedWork) {
+    if (
+      supportsHydration &&
+      null === finishedWork.memoizedState &&
+      ((finishedRoot = finishedWork.alternate),
+      null !== finishedRoot &&
+        ((finishedRoot = finishedRoot.memoizedState), null !== finishedRoot))
+    ) {
+      finishedRoot = finishedRoot.dehydrated;
+      try {
+        commitHydratedActivityInstance(finishedRoot);
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+    }
+  }
+  function commitSuspenseHydrationCallbacks(finishedRoot, finishedWork) {
+    if (
+      supportsHydration &&
+      null === finishedWork.memoizedState &&
+      ((finishedRoot = finishedWork.alternate),
+      null !== finishedRoot &&
+        ((finishedRoot = finishedRoot.memoizedState),
+        null !== finishedRoot &&
+          ((finishedRoot = finishedRoot.dehydrated), null !== finishedRoot)))
+    )
+      try {
+        commitHydratedSuspenseInstance(finishedRoot);
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+  }
+  function getRetryCache(finishedWork) {
+    switch (finishedWork.tag) {
+      case 31:
+      case 13:
+      case 19:
+        var retryCache = finishedWork.stateNode;
+        null === retryCache &&
+          (retryCache = finishedWork.stateNode = new PossiblyWeakSet());
+        return retryCache;
+      case 22:
+        return (
+          (finishedWork = finishedWork.stateNode),
+          (retryCache = finishedWork._retryCache),
+          null === retryCache &&
+            (retryCache = finishedWork._retryCache = new PossiblyWeakSet()),
+          retryCache
+        );
+      default:
+        throw Error(formatProdErrorMessage(435, finishedWork.tag));
+    }
+  }
+  function attachSuspenseRetryListeners(finishedWork, wakeables) {
+    var retryCache = getRetryCache(finishedWork);
+    wakeables.forEach(function (wakeable) {
+      if (!retryCache.has(wakeable)) {
+        retryCache.add(wakeable);
+        var retry = resolveRetryWakeable.bind(null, finishedWork, wakeable);
+        wakeable.then(retry, retry);
+      }
+    });
+  }
+  function recursivelyTraverseMutationEffects(root$jscomp$0, parentFiber) {
+    var deletions = parentFiber.deletions;
+    if (null !== deletions)
+      for (var i = 0; i < deletions.length; i++) {
+        var childToDelete = deletions[i],
+          root = root$jscomp$0,
+          returnFiber = parentFiber;
+        if (supportsMutation) {
+          var parent = returnFiber;
+          a: for (; null !== parent; ) {
+            switch (parent.tag) {
+              case 27:
+                if (supportsSingletons) {
+                  if (isSingletonScope(parent.type)) {
+                    hostParent = parent.stateNode;
+                    hostParentIsContainer = !1;
+                    break a;
+                  }
+                  break;
+                }
+              case 5:
+                hostParent = parent.stateNode;
+                hostParentIsContainer = !1;
+                break a;
+              case 3:
+              case 4:
+                hostParent = parent.stateNode.containerInfo;
+                hostParentIsContainer = !0;
+                break a;
+            }
+            parent = parent.return;
+          }
+          if (null === hostParent) throw Error(formatProdErrorMessage(160));
+          commitDeletionEffectsOnFiber(root, returnFiber, childToDelete);
+          hostParent = null;
+          hostParentIsContainer = !1;
+        } else commitDeletionEffectsOnFiber(root, returnFiber, childToDelete);
+        root = childToDelete.alternate;
+        null !== root && (root.return = null);
+        childToDelete.return = null;
+      }
+    if (parentFiber.subtreeFlags & 13886)
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        commitMutationEffectsOnFiber(parentFiber, root$jscomp$0),
+          (parentFiber = parentFiber.sibling);
+  }
+  function commitMutationEffectsOnFiber(finishedWork, root) {
+    var current = finishedWork.alternate,
+      flags = finishedWork.flags;
+    switch (finishedWork.tag) {
+      case 0:
+      case 11:
+      case 14:
+      case 15:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        flags & 4 &&
+          (commitHookEffectListUnmount(3, finishedWork, finishedWork.return),
+          commitHookEffectListMount(3, finishedWork),
+          commitHookEffectListUnmount(5, finishedWork, finishedWork.return));
+        break;
+      case 1:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        flags & 512 &&
+          (offscreenSubtreeWasHidden ||
+            null === current ||
+            safelyDetachRef(current, current.return));
+        flags & 64 &&
+          offscreenSubtreeIsHidden &&
+          ((finishedWork = finishedWork.updateQueue),
+          null !== finishedWork &&
+            ((flags = finishedWork.callbacks),
+            null !== flags &&
+              ((current = finishedWork.shared.hiddenCallbacks),
+              (finishedWork.shared.hiddenCallbacks =
+                null === current ? flags : current.concat(flags)))));
+        break;
+      case 26:
+        if (supportsResources) {
+          var hoistableRoot = currentHoistableRoot;
+          recursivelyTraverseMutationEffects(root, finishedWork);
+          commitReconciliationEffects(finishedWork);
+          flags & 512 &&
+            (offscreenSubtreeWasHidden ||
+              null === current ||
+              safelyDetachRef(current, current.return));
+          if (flags & 4) {
+            flags = null !== current ? current.memoizedState : null;
+            var newResource = finishedWork.memoizedState;
+            null === current
+              ? null === newResource
+                ? null === finishedWork.stateNode
+                  ? (finishedWork.stateNode = hydrateHoistable(
+                      hoistableRoot,
+                      finishedWork.type,
+                      finishedWork.memoizedProps,
+                      finishedWork
+                    ))
+                  : mountHoistable(
+                      hoistableRoot,
+                      finishedWork.type,
+                      finishedWork.stateNode
+                    )
+                : (finishedWork.stateNode = acquireResource(
+                    hoistableRoot,
+                    newResource,
+                    finishedWork.memoizedProps
+                  ))
+              : flags !== newResource
+                ? (null === flags
+                    ? null !== current.stateNode &&
+                      unmountHoistable(current.stateNode)
+                    : releaseResource(flags),
+                  null === newResource
+                    ? mountHoistable(
+                        hoistableRoot,
+                        finishedWork.type,
+                        finishedWork.stateNode
+                      )
+                    : acquireResource(
+                        hoistableRoot,
+                        newResource,
+                        finishedWork.memoizedProps
+                      ))
+                : null === newResource &&
+                  null !== finishedWork.stateNode &&
+                  commitHostUpdate(
+                    finishedWork,
+                    finishedWork.memoizedProps,
+                    current.memoizedProps
+                  );
+          }
+          break;
+        }
+      case 27:
+        if (supportsSingletons) {
+          recursivelyTraverseMutationEffects(root, finishedWork);
+          commitReconciliationEffects(finishedWork);
+          flags & 512 &&
+            (offscreenSubtreeWasHidden ||
+              null === current ||
+              safelyDetachRef(current, current.return));
+          null !== current &&
+            flags & 4 &&
+            commitHostUpdate(
+              finishedWork,
+              finishedWork.memoizedProps,
+              current.memoizedProps
+            );
+          break;
+        }
+      case 5:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        flags & 512 &&
+          (offscreenSubtreeWasHidden ||
+            null === current ||
+            safelyDetachRef(current, current.return));
+        if (supportsMutation) {
+          if (finishedWork.flags & 32) {
+            hoistableRoot = finishedWork.stateNode;
+            try {
+              resetTextContent(hoistableRoot);
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+          flags & 4 &&
+            null != finishedWork.stateNode &&
+            ((hoistableRoot = finishedWork.memoizedProps),
+            commitHostUpdate(
+              finishedWork,
+              hoistableRoot,
+              null !== current ? current.memoizedProps : hoistableRoot
+            ));
+          flags & 1024 && (needsFormReset = !0);
+        } else
+          supportsPersistence &&
+            null !== finishedWork.alternate &&
+            (finishedWork.alternate.stateNode = finishedWork.stateNode);
+        break;
+      case 6:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        if (flags & 4 && supportsMutation) {
+          if (null === finishedWork.stateNode)
+            throw Error(formatProdErrorMessage(162));
+          flags = finishedWork.memoizedProps;
+          current = null !== current ? current.memoizedProps : flags;
+          hoistableRoot = finishedWork.stateNode;
+          try {
+            commitTextUpdate(hoistableRoot, current, flags);
+          } catch (error) {
+            captureCommitPhaseError(finishedWork, finishedWork.return, error);
+          }
+        }
+        break;
+      case 3:
+        supportsResources
+          ? (prepareToCommitHoistables(),
+            (hoistableRoot = currentHoistableRoot),
+            (currentHoistableRoot = getHoistableRoot(root.containerInfo)),
+            recursivelyTraverseMutationEffects(root, finishedWork),
+            (currentHoistableRoot = hoistableRoot))
+          : recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        if (flags & 4) {
+          if (
+            supportsMutation &&
+            supportsHydration &&
+            null !== current &&
+            current.memoizedState.isDehydrated
+          )
+            try {
+              commitHydratedContainer(root.containerInfo);
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          if (supportsPersistence) {
+            flags = root.containerInfo;
+            current = root.pendingChildren;
+            try {
+              replaceContainerChildren(flags, current);
+            } catch (error) {
+              captureCommitPhaseError(finishedWork, finishedWork.return, error);
+            }
+          }
+        }
+        needsFormReset &&
+          ((needsFormReset = !1), recursivelyResetForms(finishedWork));
+        break;
+      case 4:
+        supportsResources
+          ? ((current = currentHoistableRoot),
+            (currentHoistableRoot = getHoistableRoot(
+              finishedWork.stateNode.containerInfo
+            )),
+            recursivelyTraverseMutationEffects(root, finishedWork),
+            commitReconciliationEffects(finishedWork),
+            (currentHoistableRoot = current))
+          : (recursivelyTraverseMutationEffects(root, finishedWork),
+            commitReconciliationEffects(finishedWork));
+        flags & 4 &&
+          supportsPersistence &&
+          commitHostPortalContainerChildren(
+            finishedWork.stateNode,
+            finishedWork,
+            finishedWork.stateNode.pendingChildren
+          );
+        break;
+      case 12:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        break;
+      case 31:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        flags & 4 &&
+          ((flags = finishedWork.updateQueue),
+          null !== flags &&
+            ((finishedWork.updateQueue = null),
+            attachSuspenseRetryListeners(finishedWork, flags)));
+        break;
+      case 13:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        finishedWork.child.flags & 8192 &&
+          (null !== finishedWork.memoizedState) !==
+            (null !== current && null !== current.memoizedState) &&
+          (globalMostRecentFallbackTime = now());
+        flags & 4 &&
+          ((flags = finishedWork.updateQueue),
+          null !== flags &&
+            ((finishedWork.updateQueue = null),
+            attachSuspenseRetryListeners(finishedWork, flags)));
+        break;
+      case 22:
+        hoistableRoot = null !== finishedWork.memoizedState;
+        var wasHidden = null !== current && null !== current.memoizedState,
+          prevOffscreenSubtreeIsHidden = offscreenSubtreeIsHidden,
+          prevOffscreenSubtreeWasHidden = offscreenSubtreeWasHidden;
+        offscreenSubtreeIsHidden =
+          prevOffscreenSubtreeIsHidden || hoistableRoot;
+        offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden || wasHidden;
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        offscreenSubtreeWasHidden = prevOffscreenSubtreeWasHidden;
+        offscreenSubtreeIsHidden = prevOffscreenSubtreeIsHidden;
+        commitReconciliationEffects(finishedWork);
+        if (
+          flags & 8192 &&
+          ((root = finishedWork.stateNode),
+          (root._visibility = hoistableRoot
+            ? root._visibility & -2
+            : root._visibility | 1),
+          hoistableRoot &&
+            (null === current ||
+              wasHidden ||
+              offscreenSubtreeIsHidden ||
+              offscreenSubtreeWasHidden ||
+              recursivelyTraverseDisappearLayoutEffects(finishedWork)),
+          supportsMutation)
+        )
+          a: if (((current = null), supportsMutation))
+            for (root = finishedWork; ; ) {
+              if (5 === root.tag || (supportsResources && 26 === root.tag)) {
+                if (null === current) {
+                  wasHidden = current = root;
+                  try {
+                    (newResource = wasHidden.stateNode),
+                      hoistableRoot
+                        ? hideInstance(newResource)
+                        : unhideInstance(
+                            wasHidden.stateNode,
+                            wasHidden.memoizedProps
+                          );
+                  } catch (error) {
+                    captureCommitPhaseError(wasHidden, wasHidden.return, error);
+                  }
+                }
+              } else if (6 === root.tag) {
+                if (null === current) {
+                  wasHidden = root;
+                  try {
+                    var instance = wasHidden.stateNode;
+                    hoistableRoot
+                      ? hideTextInstance(instance)
+                      : unhideTextInstance(instance, wasHidden.memoizedProps);
+                  } catch (error) {
+                    captureCommitPhaseError(wasHidden, wasHidden.return, error);
+                  }
+                }
+              } else if (18 === root.tag) {
+                if (null === current) {
+                  wasHidden = root;
+                  try {
+                    var instance$jscomp$0 = wasHidden.stateNode;
+                    hoistableRoot
+                      ? hideDehydratedBoundary(instance$jscomp$0)
+                      : unhideDehydratedBoundary(wasHidden.stateNode);
+                  } catch (error) {
+                    captureCommitPhaseError(wasHidden, wasHidden.return, error);
+                  }
+                }
+              } else if (
+                ((22 !== root.tag && 23 !== root.tag) ||
+                  null === root.memoizedState ||
+                  root === finishedWork) &&
+                null !== root.child
+              ) {
+                root.child.return = root;
+                root = root.child;
+                continue;
+              }
+              if (root === finishedWork) break a;
+              for (; null === root.sibling; ) {
+                if (null === root.return || root.return === finishedWork)
+                  break a;
+                current === root && (current = null);
+                root = root.return;
+              }
+              current === root && (current = null);
+              root.sibling.return = root.return;
+              root = root.sibling;
+            }
+        flags & 4 &&
+          ((flags = finishedWork.updateQueue),
+          null !== flags &&
+            ((current = flags.retryQueue),
+            null !== current &&
+              ((flags.retryQueue = null),
+              attachSuspenseRetryListeners(finishedWork, current))));
+        break;
+      case 19:
+        recursivelyTraverseMutationEffects(root, finishedWork);
+        commitReconciliationEffects(finishedWork);
+        flags & 4 &&
+          ((flags = finishedWork.updateQueue),
+          null !== flags &&
+            ((finishedWork.updateQueue = null),
+            attachSuspenseRetryListeners(finishedWork, flags)));
+        break;
+      case 30:
+        break;
+      case 21:
+        break;
+      default:
+        recursivelyTraverseMutationEffects(root, finishedWork),
+          commitReconciliationEffects(finishedWork);
+    }
+  }
+  function commitReconciliationEffects(finishedWork) {
+    var flags = finishedWork.flags;
+    if (flags & 2) {
+      try {
+        for (
+          var hostParentFiber, parentFiber = finishedWork.return;
+          null !== parentFiber;
+
+        ) {
+          if (isHostParent(parentFiber)) {
+            hostParentFiber = parentFiber;
+            break;
+          }
+          parentFiber = parentFiber.return;
+        }
+        if (supportsMutation) {
+          if (null == hostParentFiber) throw Error(formatProdErrorMessage(160));
+          switch (hostParentFiber.tag) {
+            case 27:
+              if (supportsSingletons) {
+                var parent = hostParentFiber.stateNode,
+                  before = getHostSibling(finishedWork);
+                insertOrAppendPlacementNode(finishedWork, before, parent);
+                break;
+              }
+            case 5:
+              var parent$125 = hostParentFiber.stateNode;
+              hostParentFiber.flags & 32 &&
+                (resetTextContent(parent$125), (hostParentFiber.flags &= -33));
+              var before$126 = getHostSibling(finishedWork);
+              insertOrAppendPlacementNode(finishedWork, before$126, parent$125);
+              break;
+            case 3:
+            case 4:
+              var parent$127 = hostParentFiber.stateNode.containerInfo,
+                before$128 = getHostSibling(finishedWork);
+              insertOrAppendPlacementNodeIntoContainer(
+                finishedWork,
+                before$128,
+                parent$127
+              );
+              break;
+            default:
+              throw Error(formatProdErrorMessage(161));
+          }
+        }
+      } catch (error) {
+        captureCommitPhaseError(finishedWork, finishedWork.return, error);
+      }
+      finishedWork.flags &= -3;
+    }
+    flags & 4096 && (finishedWork.flags &= -4097);
+  }
+  function recursivelyResetForms(parentFiber) {
+    if (parentFiber.subtreeFlags & 1024)
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        var fiber = parentFiber;
+        recursivelyResetForms(fiber);
+        5 === fiber.tag &&
+          fiber.flags & 1024 &&
+          resetFormInstance(fiber.stateNode);
+        parentFiber = parentFiber.sibling;
+      }
+  }
+  function recursivelyTraverseLayoutEffects(root, parentFiber) {
+    if (parentFiber.subtreeFlags & 8772)
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        commitLayoutEffectOnFiber(root, parentFiber.alternate, parentFiber),
+          (parentFiber = parentFiber.sibling);
+  }
+  function recursivelyTraverseDisappearLayoutEffects(parentFiber) {
+    for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+      var finishedWork = parentFiber;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 14:
+        case 15:
+          commitHookEffectListUnmount(4, finishedWork, finishedWork.return);
+          recursivelyTraverseDisappearLayoutEffects(finishedWork);
+          break;
+        case 1:
+          safelyDetachRef(finishedWork, finishedWork.return);
+          var instance = finishedWork.stateNode;
+          "function" === typeof instance.componentWillUnmount &&
+            safelyCallComponentWillUnmount(
+              finishedWork,
+              finishedWork.return,
+              instance
+            );
+          recursivelyTraverseDisappearLayoutEffects(finishedWork);
+          break;
+        case 27:
+          supportsSingletons &&
+            releaseSingletonInstance(finishedWork.stateNode);
+        case 26:
+        case 5:
+          safelyDetachRef(finishedWork, finishedWork.return);
+          recursivelyTraverseDisappearLayoutEffects(finishedWork);
+          break;
+        case 22:
+          null === finishedWork.memoizedState &&
+            recursivelyTraverseDisappearLayoutEffects(finishedWork);
+          break;
+        case 30:
+          recursivelyTraverseDisappearLayoutEffects(finishedWork);
+          break;
+        default:
+          recursivelyTraverseDisappearLayoutEffects(finishedWork);
+      }
+      parentFiber = parentFiber.sibling;
+    }
+  }
+  function recursivelyTraverseReappearLayoutEffects(
+    finishedRoot$jscomp$0,
+    parentFiber,
+    includeWorkInProgressEffects
+  ) {
+    includeWorkInProgressEffects =
+      includeWorkInProgressEffects && 0 !== (parentFiber.subtreeFlags & 8772);
+    for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+      var current = parentFiber.alternate,
+        finishedRoot = finishedRoot$jscomp$0,
+        finishedWork = parentFiber,
+        flags = finishedWork.flags;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 15:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          commitHookEffectListMount(4, finishedWork);
+          break;
+        case 1:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          current = finishedWork;
+          finishedRoot = current.stateNode;
+          if ("function" === typeof finishedRoot.componentDidMount)
+            try {
+              finishedRoot.componentDidMount();
+            } catch (error) {
+              captureCommitPhaseError(current, current.return, error);
+            }
+          current = finishedWork;
+          finishedRoot = current.updateQueue;
+          if (null !== finishedRoot) {
+            var instance = current.stateNode;
+            try {
+              var hiddenCallbacks = finishedRoot.shared.hiddenCallbacks;
+              if (null !== hiddenCallbacks)
+                for (
+                  finishedRoot.shared.hiddenCallbacks = null, finishedRoot = 0;
+                  finishedRoot < hiddenCallbacks.length;
+                  finishedRoot++
+                )
+                  callCallback(hiddenCallbacks[finishedRoot], instance);
+            } catch (error) {
+              captureCommitPhaseError(current, current.return, error);
+            }
+          }
+          includeWorkInProgressEffects &&
+            flags & 64 &&
+            commitClassCallbacks(finishedWork);
+          safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 27:
+          supportsSingletons && commitHostSingletonAcquisition(finishedWork);
+        case 26:
+        case 5:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          includeWorkInProgressEffects &&
+            null === current &&
+            flags & 4 &&
+            commitHostMount(finishedWork);
+          safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 12:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          break;
+        case 31:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          includeWorkInProgressEffects &&
+            flags & 4 &&
+            commitActivityHydrationCallbacks(finishedRoot, finishedWork);
+          break;
+        case 13:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+          includeWorkInProgressEffects &&
+            flags & 4 &&
+            commitSuspenseHydrationCallbacks(finishedRoot, finishedWork);
+          break;
+        case 22:
+          null === finishedWork.memoizedState &&
+            recursivelyTraverseReappearLayoutEffects(
+              finishedRoot,
+              finishedWork,
+              includeWorkInProgressEffects
+            );
+          safelyAttachRef(finishedWork, finishedWork.return);
+          break;
+        case 30:
+          break;
+        default:
+          recursivelyTraverseReappearLayoutEffects(
+            finishedRoot,
+            finishedWork,
+            includeWorkInProgressEffects
+          );
+      }
+      parentFiber = parentFiber.sibling;
+    }
+  }
+  function commitOffscreenPassiveMountEffects(current, finishedWork) {
+    var previousCache = null;
+    null !== current &&
+      null !== current.memoizedState &&
+      null !== current.memoizedState.cachePool &&
+      (previousCache = current.memoizedState.cachePool.pool);
+    current = null;
+    null !== finishedWork.memoizedState &&
+      null !== finishedWork.memoizedState.cachePool &&
+      (current = finishedWork.memoizedState.cachePool.pool);
+    current !== previousCache &&
+      (null != current && current.refCount++,
+      null != previousCache && releaseCache(previousCache));
+  }
+  function commitCachePassiveMountEffect(current, finishedWork) {
+    current = null;
+    null !== finishedWork.alternate &&
+      (current = finishedWork.alternate.memoizedState.cache);
+    finishedWork = finishedWork.memoizedState.cache;
+    finishedWork !== current &&
+      (finishedWork.refCount++, null != current && releaseCache(current));
+  }
+  function recursivelyTraversePassiveMountEffects(
+    root,
+    parentFiber,
+    committedLanes,
+    committedTransitions
+  ) {
+    if (parentFiber.subtreeFlags & 10256)
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        commitPassiveMountOnFiber(
+          root,
+          parentFiber,
+          committedLanes,
+          committedTransitions
+        ),
+          (parentFiber = parentFiber.sibling);
+  }
+  function commitPassiveMountOnFiber(
+    finishedRoot,
+    finishedWork,
+    committedLanes,
+    committedTransitions
+  ) {
+    var flags = finishedWork.flags;
+    switch (finishedWork.tag) {
+      case 0:
+      case 11:
+      case 15:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        flags & 2048 && commitHookEffectListMount(9, finishedWork);
+        break;
+      case 1:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        break;
+      case 3:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        flags & 2048 &&
+          ((finishedRoot = null),
+          null !== finishedWork.alternate &&
+            (finishedRoot = finishedWork.alternate.memoizedState.cache),
+          (finishedWork = finishedWork.memoizedState.cache),
+          finishedWork !== finishedRoot &&
+            (finishedWork.refCount++,
+            null != finishedRoot && releaseCache(finishedRoot)));
+        break;
+      case 12:
+        if (flags & 2048) {
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+          finishedRoot = finishedWork.stateNode;
+          try {
+            var _finishedWork$memoize2 = finishedWork.memoizedProps,
+              id = _finishedWork$memoize2.id,
+              onPostCommit = _finishedWork$memoize2.onPostCommit;
+            "function" === typeof onPostCommit &&
+              onPostCommit(
+                id,
+                null === finishedWork.alternate ? "mount" : "update",
+                finishedRoot.passiveEffectDuration,
+                -0
+              );
+          } catch (error) {
+            captureCommitPhaseError(finishedWork, finishedWork.return, error);
+          }
+        } else
+          recursivelyTraversePassiveMountEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions
+          );
+        break;
+      case 31:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        break;
+      case 13:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        break;
+      case 23:
+        break;
+      case 22:
+        _finishedWork$memoize2 = finishedWork.stateNode;
+        id = finishedWork.alternate;
+        null !== finishedWork.memoizedState
+          ? _finishedWork$memoize2._visibility & 2
+            ? recursivelyTraversePassiveMountEffects(
+                finishedRoot,
+                finishedWork,
+                committedLanes,
+                committedTransitions
+              )
+            : recursivelyTraverseAtomicPassiveEffects(
+                finishedRoot,
+                finishedWork
+              )
+          : _finishedWork$memoize2._visibility & 2
+            ? recursivelyTraversePassiveMountEffects(
+                finishedRoot,
+                finishedWork,
+                committedLanes,
+                committedTransitions
+              )
+            : ((_finishedWork$memoize2._visibility |= 2),
+              recursivelyTraverseReconnectPassiveEffects(
+                finishedRoot,
+                finishedWork,
+                committedLanes,
+                committedTransitions,
+                0 !== (finishedWork.subtreeFlags & 10256) || !1
+              ));
+        flags & 2048 && commitOffscreenPassiveMountEffects(id, finishedWork);
+        break;
+      case 24:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+        flags & 2048 &&
+          commitCachePassiveMountEffect(finishedWork.alternate, finishedWork);
+        break;
+      default:
+        recursivelyTraversePassiveMountEffects(
+          finishedRoot,
+          finishedWork,
+          committedLanes,
+          committedTransitions
+        );
+    }
+  }
+  function recursivelyTraverseReconnectPassiveEffects(
+    finishedRoot$jscomp$0,
+    parentFiber,
+    committedLanes$jscomp$0,
+    committedTransitions$jscomp$0,
+    includeWorkInProgressEffects
+  ) {
+    includeWorkInProgressEffects =
+      includeWorkInProgressEffects &&
+      (0 !== (parentFiber.subtreeFlags & 10256) || !1);
+    for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+      var finishedRoot = finishedRoot$jscomp$0,
+        finishedWork = parentFiber,
+        committedLanes = committedLanes$jscomp$0,
+        committedTransitions = committedTransitions$jscomp$0,
+        flags = finishedWork.flags;
+      switch (finishedWork.tag) {
+        case 0:
+        case 11:
+        case 15:
+          recursivelyTraverseReconnectPassiveEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions,
+            includeWorkInProgressEffects
+          );
+          commitHookEffectListMount(8, finishedWork);
+          break;
+        case 23:
+          break;
+        case 22:
+          var instance = finishedWork.stateNode;
+          null !== finishedWork.memoizedState
+            ? instance._visibility & 2
+              ? recursivelyTraverseReconnectPassiveEffects(
+                  finishedRoot,
+                  finishedWork,
+                  committedLanes,
+                  committedTransitions,
+                  includeWorkInProgressEffects
+                )
+              : recursivelyTraverseAtomicPassiveEffects(
+                  finishedRoot,
+                  finishedWork
+                )
+            : ((instance._visibility |= 2),
+              recursivelyTraverseReconnectPassiveEffects(
+                finishedRoot,
+                finishedWork,
+                committedLanes,
+                committedTransitions,
+                includeWorkInProgressEffects
+              ));
+          includeWorkInProgressEffects &&
+            flags & 2048 &&
+            commitOffscreenPassiveMountEffects(
+              finishedWork.alternate,
+              finishedWork
+            );
+          break;
+        case 24:
+          recursivelyTraverseReconnectPassiveEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions,
+            includeWorkInProgressEffects
+          );
+          includeWorkInProgressEffects &&
+            flags & 2048 &&
+            commitCachePassiveMountEffect(finishedWork.alternate, finishedWork);
+          break;
+        default:
+          recursivelyTraverseReconnectPassiveEffects(
+            finishedRoot,
+            finishedWork,
+            committedLanes,
+            committedTransitions,
+            includeWorkInProgressEffects
+          );
+      }
+      parentFiber = parentFiber.sibling;
+    }
+  }
+  function recursivelyTraverseAtomicPassiveEffects(
+    finishedRoot$jscomp$0,
+    parentFiber
+  ) {
+    if (parentFiber.subtreeFlags & 10256)
+      for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+        var finishedRoot = finishedRoot$jscomp$0,
+          finishedWork = parentFiber,
+          flags = finishedWork.flags;
+        switch (finishedWork.tag) {
+          case 22:
+            recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+            flags & 2048 &&
+              commitOffscreenPassiveMountEffects(
+                finishedWork.alternate,
+                finishedWork
+              );
+            break;
+          case 24:
+            recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+            flags & 2048 &&
+              commitCachePassiveMountEffect(
+                finishedWork.alternate,
+                finishedWork
+              );
+            break;
+          default:
+            recursivelyTraverseAtomicPassiveEffects(finishedRoot, finishedWork);
+        }
+        parentFiber = parentFiber.sibling;
+      }
+  }
+  function recursivelyAccumulateSuspenseyCommit(
+    parentFiber,
+    committedLanes,
+    suspendedState
+  ) {
+    if (parentFiber.subtreeFlags & suspenseyCommitFlag)
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        accumulateSuspenseyCommitOnFiber(
+          parentFiber,
+          committedLanes,
+          suspendedState
+        ),
+          (parentFiber = parentFiber.sibling);
+  }
+  function accumulateSuspenseyCommitOnFiber(
+    fiber,
+    committedLanes,
+    suspendedState
+  ) {
+    switch (fiber.tag) {
+      case 26:
+        recursivelyAccumulateSuspenseyCommit(
+          fiber,
+          committedLanes,
+          suspendedState
+        );
+        if (fiber.flags & suspenseyCommitFlag)
+          if (null !== fiber.memoizedState)
+            suspendResource(
+              suspendedState,
+              currentHoistableRoot,
+              fiber.memoizedState,
+              fiber.memoizedProps
+            );
+          else {
+            var instance = fiber.stateNode,
+              type = fiber.type;
+            fiber = fiber.memoizedProps;
+            ((committedLanes & 335544128) === committedLanes ||
+              maySuspendCommitInSyncRender(type, fiber)) &&
+              suspendInstance(suspendedState, instance, type, fiber);
+          }
+        break;
+      case 5:
+        recursivelyAccumulateSuspenseyCommit(
+          fiber,
+          committedLanes,
+          suspendedState
+        );
+        fiber.flags & suspenseyCommitFlag &&
+          ((instance = fiber.stateNode),
+          (type = fiber.type),
+          (fiber = fiber.memoizedProps),
+          ((committedLanes & 335544128) === committedLanes ||
+            maySuspendCommitInSyncRender(type, fiber)) &&
+            suspendInstance(suspendedState, instance, type, fiber));
+        break;
+      case 3:
+      case 4:
+        supportsResources
+          ? ((instance = currentHoistableRoot),
+            (currentHoistableRoot = getHoistableRoot(
+              fiber.stateNode.containerInfo
+            )),
+            recursivelyAccumulateSuspenseyCommit(
+              fiber,
+              committedLanes,
+              suspendedState
+            ),
+            (currentHoistableRoot = instance))
+          : recursivelyAccumulateSuspenseyCommit(
+              fiber,
+              committedLanes,
+              suspendedState
+            );
+        break;
+      case 22:
+        null === fiber.memoizedState &&
+          ((instance = fiber.alternate),
+          null !== instance && null !== instance.memoizedState
+            ? ((instance = suspenseyCommitFlag),
+              (suspenseyCommitFlag = 16777216),
+              recursivelyAccumulateSuspenseyCommit(
+                fiber,
+                committedLanes,
+                suspendedState
+              ),
+              (suspenseyCommitFlag = instance))
+            : recursivelyAccumulateSuspenseyCommit(
+                fiber,
+                committedLanes,
+                suspendedState
+              ));
+        break;
+      default:
+        recursivelyAccumulateSuspenseyCommit(
+          fiber,
+          committedLanes,
+          suspendedState
+        );
+    }
+  }
+  function detachAlternateSiblings(parentFiber) {
+    var previousFiber = parentFiber.alternate;
+    if (
+      null !== previousFiber &&
+      ((parentFiber = previousFiber.child), null !== parentFiber)
+    ) {
+      previousFiber.child = null;
+      do
+        (previousFiber = parentFiber.sibling),
+          (parentFiber.sibling = null),
+          (parentFiber = previousFiber);
+      while (null !== parentFiber);
+    }
+  }
+  function recursivelyTraversePassiveUnmountEffects(parentFiber) {
+    var deletions = parentFiber.deletions;
+    if (0 !== (parentFiber.flags & 16)) {
+      if (null !== deletions)
+        for (var i = 0; i < deletions.length; i++) {
+          var childToDelete = deletions[i];
+          nextEffect = childToDelete;
+          commitPassiveUnmountEffectsInsideOfDeletedTree_begin(
+            childToDelete,
+            parentFiber
+          );
+        }
+      detachAlternateSiblings(parentFiber);
+    }
+    if (parentFiber.subtreeFlags & 10256)
+      for (parentFiber = parentFiber.child; null !== parentFiber; )
+        commitPassiveUnmountOnFiber(parentFiber),
+          (parentFiber = parentFiber.sibling);
+  }
+  function commitPassiveUnmountOnFiber(finishedWork) {
+    switch (finishedWork.tag) {
+      case 0:
+      case 11:
+      case 15:
+        recursivelyTraversePassiveUnmountEffects(finishedWork);
+        finishedWork.flags & 2048 &&
+          commitHookEffectListUnmount(9, finishedWork, finishedWork.return);
+        break;
+      case 3:
+        recursivelyTraversePassiveUnmountEffects(finishedWork);
+        break;
+      case 12:
+        recursivelyTraversePassiveUnmountEffects(finishedWork);
+        break;
+      case 22:
+        var instance = finishedWork.stateNode;
+        null !== finishedWork.memoizedState &&
+        instance._visibility & 2 &&
+        (null === finishedWork.return || 13 !== finishedWork.return.tag)
+          ? ((instance._visibility &= -3),
+            recursivelyTraverseDisconnectPassiveEffects(finishedWork))
+          : recursivelyTraversePassiveUnmountEffects(finishedWork);
+        break;
+      default:
+        recursivelyTraversePassiveUnmountEffects(finishedWork);
+    }
+  }
+  function recursivelyTraverseDisconnectPassiveEffects(parentFiber) {
+    var deletions = parentFiber.deletions;
+    if (0 !== (parentFiber.flags & 16)) {
+      if (null !== deletions)
+        for (var i = 0; i < deletions.length; i++) {
+          var childToDelete = deletions[i];
+          nextEffect = childToDelete;
+          commitPassiveUnmountEffectsInsideOfDeletedTree_begin(
+            childToDelete,
+            parentFiber
+          );
+        }
+      detachAlternateSiblings(parentFiber);
+    }
+    for (parentFiber = parentFiber.child; null !== parentFiber; ) {
+      deletions = parentFiber;
+      switch (deletions.tag) {
+        case 0:
+        case 11:
+        case 15:
+          commitHookEffectListUnmount(8, deletions, deletions.return);
+          recursivelyTraverseDisconnectPassiveEffects(deletions);
+          break;
+        case 22:
+          i = deletions.stateNode;
+          i._visibility & 2 &&
+            ((i._visibility &= -3),
+            recursivelyTraverseDisconnectPassiveEffects(deletions));
+          break;
+        default:
+          recursivelyTraverseDisconnectPassiveEffects(deletions);
+      }
+      parentFiber = parentFiber.sibling;
+    }
+  }
+  function commitPassiveUnmountEffectsInsideOfDeletedTree_begin(
+    deletedSubtreeRoot,
+    nearestMountedAncestor
+  ) {
+    for (; null !== nextEffect; ) {
+      var fiber = nextEffect;
+      switch (fiber.tag) {
+        case 0:
+        case 11:
+        case 15:
+          commitHookEffectListUnmount(8, fiber, nearestMountedAncestor);
+          break;
+        case 23:
+        case 22:
+          if (
+            null !== fiber.memoizedState &&
+            null !== fiber.memoizedState.cachePool
+          ) {
+            var cache = fiber.memoizedState.cachePool.pool;
+            null != cache && cache.refCount++;
+          }
+          break;
+        case 24:
+          releaseCache(fiber.memoizedState.cache);
+      }
+      cache = fiber.child;
+      if (null !== cache) (cache.return = fiber), (nextEffect = cache);
+      else
+        a: for (fiber = deletedSubtreeRoot; null !== nextEffect; ) {
+          cache = nextEffect;
+          var sibling = cache.sibling,
+            returnFiber = cache.return;
+          detachFiberAfterEffects(cache);
+          if (cache === fiber) {
+            nextEffect = null;
+            break a;
+          }
+          if (null !== sibling) {
+            sibling.return = returnFiber;
+            nextEffect = sibling;
+            break a;
+          }
+          nextEffect = returnFiber;
+        }
+    }
+  }
+  function findFiberRootForHostRoot(hostRoot) {
+    var maybeFiber = getInstanceFromNode(hostRoot);
+    if (null != maybeFiber) {
+      if ("string" !== typeof maybeFiber.memoizedProps["data-testname"])
+        throw Error(formatProdErrorMessage(364));
+      return maybeFiber;
+    }
+    hostRoot = findFiberRoot(hostRoot);
+    if (null === hostRoot) throw Error(formatProdErrorMessage(362));
+    return hostRoot.stateNode.current;
+  }
+  function matchSelector(fiber$jscomp$0, selector) {
+    var tag = fiber$jscomp$0.tag;
+    switch (selector.$$typeof) {
+      case COMPONENT_TYPE:
+        if (fiber$jscomp$0.type === selector.value) return !0;
+        break;
+      case HAS_PSEUDO_CLASS_TYPE:
+        a: {
+          selector = selector.value;
+          fiber$jscomp$0 = [fiber$jscomp$0, 0];
+          for (tag = 0; tag < fiber$jscomp$0.length; ) {
+            var fiber = fiber$jscomp$0[tag++],
+              tag$jscomp$0 = fiber.tag,
+              selectorIndex = fiber$jscomp$0[tag++],
+              selector$jscomp$0 = selector[selectorIndex];
+            if (
+              (5 !== tag$jscomp$0 &&
+                26 !== tag$jscomp$0 &&
+                27 !== tag$jscomp$0) ||
+              !isHiddenSubtree(fiber)
+            ) {
+              for (
+                ;
+                null != selector$jscomp$0 &&
+                matchSelector(fiber, selector$jscomp$0);
+
+              )
+                selectorIndex++, (selector$jscomp$0 = selector[selectorIndex]);
+              if (selectorIndex === selector.length) {
+                selector = !0;
+                break a;
+              } else
+                for (fiber = fiber.child; null !== fiber; )
+                  fiber$jscomp$0.push(fiber, selectorIndex),
+                    (fiber = fiber.sibling);
+            }
+          }
+          selector = !1;
+        }
+        return selector;
+      case ROLE_TYPE:
+        if (
+          (5 === tag || 26 === tag || 27 === tag) &&
+          matchAccessibilityRole(fiber$jscomp$0.stateNode, selector.value)
+        )
+          return !0;
+        break;
+      case TEXT_TYPE:
+        if (5 === tag || 6 === tag || 26 === tag || 27 === tag)
+          if (
+            ((fiber$jscomp$0 = getTextContent(fiber$jscomp$0)),
+            null !== fiber$jscomp$0 &&
+              0 <= fiber$jscomp$0.indexOf(selector.value))
+          )
+            return !0;
+        break;
+      case TEST_NAME_TYPE:
+        if (5 === tag || 26 === tag || 27 === tag)
+          if (
+            ((fiber$jscomp$0 = fiber$jscomp$0.memoizedProps["data-testname"]),
+            "string" === typeof fiber$jscomp$0 &&
+              fiber$jscomp$0.toLowerCase() === selector.value.toLowerCase())
+          )
+            return !0;
+        break;
+      default:
+        throw Error(formatProdErrorMessage(365));
+    }
+    return !1;
+  }
+  function selectorToString(selector) {
+    switch (selector.$$typeof) {
+      case COMPONENT_TYPE:
+        return (
+          "<" + (getComponentNameFromType(selector.value) || "Unknown") + ">"
+        );
+      case HAS_PSEUDO_CLASS_TYPE:
+        return ":has(" + (selectorToString(selector) || "") + ")";
+      case ROLE_TYPE:
+        return '[role="' + selector.value + '"]';
+      case TEXT_TYPE:
+        return '"' + selector.value + '"';
+      case TEST_NAME_TYPE:
+        return '[data-testname="' + selector.value + '"]';
+      default:
+        throw Error(formatProdErrorMessage(365));
+    }
+  }
+  function findPaths(root, selectors) {
+    var matchingFibers = [];
+    root = [root, 0];
+    for (var index = 0; index < root.length; ) {
+      var fiber = root[index++],
+        tag = fiber.tag,
+        selectorIndex = root[index++],
+        selector = selectors[selectorIndex];
+      if ((5 !== tag && 26 !== tag && 27 !== tag) || !isHiddenSubtree(fiber)) {
+        for (; null != selector && matchSelector(fiber, selector); )
+          selectorIndex++, (selector = selectors[selectorIndex]);
+        if (selectorIndex === selectors.length) matchingFibers.push(fiber);
+        else
+          for (fiber = fiber.child; null !== fiber; )
+            root.push(fiber, selectorIndex), (fiber = fiber.sibling);
+      }
+    }
+    return matchingFibers;
+  }
+  function findAllNodes(hostRoot, selectors) {
+    if (!supportsTestSelectors) throw Error(formatProdErrorMessage(363));
+    hostRoot = findFiberRootForHostRoot(hostRoot);
+    hostRoot = findPaths(hostRoot, selectors);
+    selectors = [];
+    hostRoot = Array.from(hostRoot);
+    for (var index = 0; index < hostRoot.length; ) {
+      var node = hostRoot[index++],
+        tag = node.tag;
+      if (5 === tag || 26 === tag || 27 === tag)
+        isHiddenSubtree(node) || selectors.push(node.stateNode);
+      else
+        for (node = node.child; null !== node; )
+          hostRoot.push(node), (node = node.sibling);
+    }
+    return selectors;
+  }
+  function requestUpdateLane() {
+    return 0 !== (executionContext & 2) && 0 !== workInProgressRootRenderLanes
+      ? workInProgressRootRenderLanes & -workInProgressRootRenderLanes
+      : null !== ReactSharedInternals.T
+        ? requestTransitionLane()
+        : resolveUpdatePriority();
+  }
+  function requestDeferredLane() {
+    if (0 === workInProgressDeferredLane)
+      if (0 === (workInProgressRootRenderLanes & 536870912) || isHydrating) {
+        var lane = nextTransitionDeferredLane;
+        nextTransitionDeferredLane <<= 1;
+        0 === (nextTransitionDeferredLane & 3932160) &&
+          (nextTransitionDeferredLane = 262144);
+        workInProgressDeferredLane = lane;
+      } else workInProgressDeferredLane = 536870912;
+    lane = suspenseHandlerStackCursor.current;
+    null !== lane && (lane.flags |= 32);
+    return workInProgressDeferredLane;
+  }
+  function scheduleUpdateOnFiber(root, fiber, lane) {
+    if (
+      (root === workInProgressRoot &&
+        (2 === workInProgressSuspendedReason ||
+          9 === workInProgressSuspendedReason)) ||
+      null !== root.cancelPendingCommit
+    )
+      prepareFreshStack(root, 0),
+        markRootSuspended(
+          root,
+          workInProgressRootRenderLanes,
+          workInProgressDeferredLane,
+          !1
+        );
+    markRootUpdated$1(root, lane);
+    if (0 === (executionContext & 2) || root !== workInProgressRoot)
+      root === workInProgressRoot &&
+        (0 === (executionContext & 2) &&
+          (workInProgressRootInterleavedUpdatedLanes |= lane),
+        4 === workInProgressRootExitStatus &&
+          markRootSuspended(
+            root,
+            workInProgressRootRenderLanes,
+            workInProgressDeferredLane,
+            !1
+          )),
+        ensureRootIsScheduled(root);
+  }
+  function performWorkOnRoot(root$jscomp$0, lanes, forceSync) {
+    if (0 !== (executionContext & 6)) throw Error(formatProdErrorMessage(327));
+    var shouldTimeSlice =
+        (!forceSync &&
+          0 === (lanes & 127) &&
+          0 === (lanes & root$jscomp$0.expiredLanes)) ||
+        checkIfRootIsPrerendering(root$jscomp$0, lanes),
+      exitStatus = shouldTimeSlice
+        ? renderRootConcurrent(root$jscomp$0, lanes)
+        : renderRootSync(root$jscomp$0, lanes, !0),
+      renderWasConcurrent = shouldTimeSlice;
+    do {
+      if (0 === exitStatus) {
+        workInProgressRootIsPrerendering &&
+          !shouldTimeSlice &&
+          markRootSuspended(root$jscomp$0, lanes, 0, !1);
+        break;
+      } else {
+        forceSync = root$jscomp$0.current.alternate;
+        if (
+          renderWasConcurrent &&
+          !isRenderConsistentWithExternalStores(forceSync)
+        ) {
+          exitStatus = renderRootSync(root$jscomp$0, lanes, !1);
+          renderWasConcurrent = !1;
+          continue;
+        }
+        if (2 === exitStatus) {
+          renderWasConcurrent = lanes;
+          if (root$jscomp$0.errorRecoveryDisabledLanes & renderWasConcurrent)
+            var JSCompiler_inline_result = 0;
+          else
+            (JSCompiler_inline_result =
+              root$jscomp$0.pendingLanes & -536870913),
+              (JSCompiler_inline_result =
+                0 !== JSCompiler_inline_result
+                  ? JSCompiler_inline_result
+                  : JSCompiler_inline_result & 536870912
+                    ? 536870912
+                    : 0);
+          if (0 !== JSCompiler_inline_result) {
+            lanes = JSCompiler_inline_result;
+            a: {
+              var root = root$jscomp$0;
+              exitStatus = workInProgressRootConcurrentErrors;
+              var wasRootDehydrated =
+                supportsHydration && root.current.memoizedState.isDehydrated;
+              wasRootDehydrated &&
+                (prepareFreshStack(root, JSCompiler_inline_result).flags |=
+                  256);
+              JSCompiler_inline_result = renderRootSync(
+                root,
+                JSCompiler_inline_result,
+                !1
+              );
+              if (2 !== JSCompiler_inline_result) {
+                if (
+                  workInProgressRootDidAttachPingListener &&
+                  !wasRootDehydrated
+                ) {
+                  root.errorRecoveryDisabledLanes |= renderWasConcurrent;
+                  workInProgressRootInterleavedUpdatedLanes |=
+                    renderWasConcurrent;
+                  exitStatus = 4;
+                  break a;
+                }
+                renderWasConcurrent = workInProgressRootRecoverableErrors;
+                workInProgressRootRecoverableErrors = exitStatus;
+                null !== renderWasConcurrent &&
+                  (null === workInProgressRootRecoverableErrors
+                    ? (workInProgressRootRecoverableErrors =
+                        renderWasConcurrent)
+                    : workInProgressRootRecoverableErrors.push.apply(
+                        workInProgressRootRecoverableErrors,
+                        renderWasConcurrent
+                      ));
+              }
+              exitStatus = JSCompiler_inline_result;
+            }
+            renderWasConcurrent = !1;
+            if (2 !== exitStatus) continue;
+          }
+        }
+        if (1 === exitStatus) {
+          prepareFreshStack(root$jscomp$0, 0);
+          markRootSuspended(root$jscomp$0, lanes, 0, !0);
+          break;
+        }
+        a: {
+          shouldTimeSlice = root$jscomp$0;
+          renderWasConcurrent = exitStatus;
+          switch (renderWasConcurrent) {
+            case 0:
+            case 1:
+              throw Error(formatProdErrorMessage(345));
+            case 4:
+              if ((lanes & 4194048) !== lanes) break;
+            case 6:
+              markRootSuspended(
+                shouldTimeSlice,
+                lanes,
+                workInProgressDeferredLane,
+                !workInProgressRootDidSkipSuspendedSiblings
+              );
+              break a;
+            case 2:
+              workInProgressRootRecoverableErrors = null;
+              break;
+            case 3:
+            case 5:
+              break;
+            default:
+              throw Error(formatProdErrorMessage(329));
+          }
+          if (
+            (lanes & 62914560) === lanes &&
+            ((exitStatus = globalMostRecentFallbackTime + 300 - now()),
+            10 < exitStatus)
+          ) {
+            markRootSuspended(
+              shouldTimeSlice,
+              lanes,
+              workInProgressDeferredLane,
+              !workInProgressRootDidSkipSuspendedSiblings
+            );
+            if (0 !== getNextLanes(shouldTimeSlice, 0, !0)) break a;
+            pendingEffectsLanes = lanes;
+            shouldTimeSlice.timeoutHandle = scheduleTimeout(
+              commitRootWhenReady.bind(
+                null,
+                shouldTimeSlice,
+                forceSync,
+                workInProgressRootRecoverableErrors,
+                workInProgressTransitions,
+                workInProgressRootDidIncludeRecursiveRenderUpdate,
+                lanes,
+                workInProgressDeferredLane,
+                workInProgressRootInterleavedUpdatedLanes,
+                workInProgressSuspendedRetryLanes,
+                workInProgressRootDidSkipSuspendedSiblings,
+                renderWasConcurrent,
+                "Throttled",
+                -0,
+                0
+              ),
+              exitStatus
+            );
+            break a;
+          }
+          commitRootWhenReady(
+            shouldTimeSlice,
+            forceSync,
+            workInProgressRootRecoverableErrors,
+            workInProgressTransitions,
+            workInProgressRootDidIncludeRecursiveRenderUpdate,
+            lanes,
+            workInProgressDeferredLane,
+            workInProgressRootInterleavedUpdatedLanes,
+            workInProgressSuspendedRetryLanes,
+            workInProgressRootDidSkipSuspendedSiblings,
+            renderWasConcurrent,
+            null,
+            -0,
+            0
+          );
+        }
+      }
+      break;
+    } while (1);
+    ensureRootIsScheduled(root$jscomp$0);
+  }
+  function commitRootWhenReady(
+    root,
+    finishedWork,
+    recoverableErrors,
+    transitions,
+    didIncludeRenderPhaseUpdate,
+    lanes,
+    spawnedLane,
+    updatedLanes,
+    suspendedRetryLanes,
+    didSkipSuspendedSiblings,
+    exitStatus,
+    suspendedCommitReason,
+    completedRenderStartTime,
+    completedRenderEndTime
+  ) {
+    root.timeoutHandle = noTimeout;
+    suspendedCommitReason = finishedWork.subtreeFlags;
+    if (
+      suspendedCommitReason & 8192 ||
+      16785408 === (suspendedCommitReason & 16785408)
+    ) {
+      suspendedCommitReason = startSuspendingCommit();
+      accumulateSuspenseyCommitOnFiber(
+        finishedWork,
+        lanes,
+        suspendedCommitReason
+      );
+      var timeoutOffset =
+        (lanes & 62914560) === lanes
+          ? globalMostRecentFallbackTime - now()
+          : (lanes & 4194048) === lanes
+            ? globalMostRecentTransitionTime - now()
+            : 0;
+      timeoutOffset = waitForCommitToBeReady(
+        suspendedCommitReason,
+        timeoutOffset
+      );
+      if (null !== timeoutOffset) {
+        pendingEffectsLanes = lanes;
+        root.cancelPendingCommit = timeoutOffset(
+          commitRoot.bind(
+            null,
+            root,
+            finishedWork,
+            lanes,
+            recoverableErrors,
+            transitions,
+            didIncludeRenderPhaseUpdate,
+            spawnedLane,
+            updatedLanes,
+            suspendedRetryLanes,
+            exitStatus,
+            suspendedCommitReason,
+            null,
+            completedRenderStartTime,
+            completedRenderEndTime
+          )
+        );
+        markRootSuspended(root, lanes, spawnedLane, !didSkipSuspendedSiblings);
+        return;
+      }
+    }
+    commitRoot(
+      root,
+      finishedWork,
+      lanes,
+      recoverableErrors,
+      transitions,
+      didIncludeRenderPhaseUpdate,
+      spawnedLane,
+      updatedLanes,
+      suspendedRetryLanes
+    );
+  }
+  function isRenderConsistentWithExternalStores(finishedWork) {
+    for (var node = finishedWork; ; ) {
+      var tag = node.tag;
+      if (
+        (0 === tag || 11 === tag || 15 === tag) &&
+        node.flags & 16384 &&
+        ((tag = node.updateQueue),
+        null !== tag && ((tag = tag.stores), null !== tag))
+      )
+        for (var i = 0; i < tag.length; i++) {
+          var check = tag[i],
+            getSnapshot = check.getSnapshot;
+          check = check.value;
+          try {
+            if (!objectIs(getSnapshot(), check)) return !1;
+          } catch (error) {
+            return !1;
+          }
+        }
+      tag = node.child;
+      if (node.subtreeFlags & 16384 && null !== tag)
+        (tag.return = node), (node = tag);
+      else {
+        if (node === finishedWork) break;
+        for (; null === node.sibling; ) {
+          if (null === node.return || node.return === finishedWork) return !0;
+          node = node.return;
+        }
+        node.sibling.return = node.return;
+        node = node.sibling;
+      }
+    }
+    return !0;
+  }
+  function markRootSuspended(
+    root,
+    suspendedLanes,
+    spawnedLane,
+    didAttemptEntireTree
+  ) {
+    suspendedLanes &= ~workInProgressRootPingedLanes;
+    suspendedLanes &= ~workInProgressRootInterleavedUpdatedLanes;
+    root.suspendedLanes |= suspendedLanes;
+    root.pingedLanes &= ~suspendedLanes;
+    didAttemptEntireTree && (root.warmLanes |= suspendedLanes);
+    didAttemptEntireTree = root.expirationTimes;
+    for (var lanes = suspendedLanes; 0 < lanes; ) {
+      var index$4 = 31 - clz32(lanes),
+        lane = 1 << index$4;
+      didAttemptEntireTree[index$4] = -1;
+      lanes &= ~lane;
+    }
+    0 !== spawnedLane &&
+      markSpawnedDeferredLane(root, spawnedLane, suspendedLanes);
+  }
+  function flushSyncWork() {
+    return 0 === (executionContext & 6)
+      ? (flushSyncWorkAcrossRoots_impl(0, !1), !1)
+      : !0;
+  }
+  function resetWorkInProgressStack() {
+    if (null !== workInProgress) {
+      if (0 === workInProgressSuspendedReason)
+        var interruptedWork = workInProgress.return;
+      else
+        (interruptedWork = workInProgress),
+          (lastContextDependency = currentlyRenderingFiber$1 = null),
+          resetHooksOnUnwind(interruptedWork),
+          (thenableState$1 = null),
+          (thenableIndexCounter$1 = 0),
+          (interruptedWork = workInProgress);
+      for (; null !== interruptedWork; )
+        unwindInterruptedWork(interruptedWork.alternate, interruptedWork),
+          (interruptedWork = interruptedWork.return);
+      workInProgress = null;
+    }
+  }
+  function prepareFreshStack(root, lanes) {
+    var timeoutHandle = root.timeoutHandle;
+    timeoutHandle !== noTimeout &&
+      ((root.timeoutHandle = noTimeout), cancelTimeout(timeoutHandle));
+    timeoutHandle = root.cancelPendingCommit;
+    null !== timeoutHandle &&
+      ((root.cancelPendingCommit = null), timeoutHandle());
+    pendingEffectsLanes = 0;
+    resetWorkInProgressStack();
+    workInProgressRoot = root;
+    workInProgress = timeoutHandle = createWorkInProgress(root.current, null);
+    workInProgressRootRenderLanes = lanes;
+    workInProgressSuspendedReason = 0;
+    workInProgressThrownValue = null;
+    workInProgressRootDidSkipSuspendedSiblings = !1;
+    workInProgressRootIsPrerendering = checkIfRootIsPrerendering(root, lanes);
+    workInProgressRootDidAttachPingListener = !1;
+    workInProgressSuspendedRetryLanes =
+      workInProgressDeferredLane =
+      workInProgressRootPingedLanes =
+      workInProgressRootInterleavedUpdatedLanes =
+      workInProgressRootSkippedLanes =
+      workInProgressRootExitStatus =
+        0;
+    workInProgressRootRecoverableErrors = workInProgressRootConcurrentErrors =
+      null;
+    workInProgressRootDidIncludeRecursiveRenderUpdate = !1;
+    0 !== (lanes & 8) && (lanes |= lanes & 32);
+    var allEntangledLanes = root.entangledLanes;
+    if (0 !== allEntangledLanes)
+      for (
+        root = root.entanglements, allEntangledLanes &= lanes;
+        0 < allEntangledLanes;
+
+      ) {
+        var index$2 = 31 - clz32(allEntangledLanes),
+          lane = 1 << index$2;
+        lanes |= root[index$2];
+        allEntangledLanes &= ~lane;
+      }
+    entangledRenderLanes = lanes;
+    finishQueueingConcurrentUpdates();
+    return timeoutHandle;
+  }
+  function handleThrow(root, thrownValue) {
+    currentlyRenderingFiber = null;
+    ReactSharedInternals.H = ContextOnlyDispatcher;
+    thrownValue === SuspenseException || thrownValue === SuspenseActionException
+      ? ((thrownValue = getSuspendedThenable()),
+        (workInProgressSuspendedReason = 3))
+      : thrownValue === SuspenseyCommitException
+        ? ((thrownValue = getSuspendedThenable()),
+          (workInProgressSuspendedReason = 4))
+        : (workInProgressSuspendedReason =
+            thrownValue === SelectiveHydrationException
+              ? 8
+              : null !== thrownValue &&
+                  "object" === typeof thrownValue &&
+                  "function" === typeof thrownValue.then
+                ? 6
+                : 1);
+    workInProgressThrownValue = thrownValue;
+    null === workInProgress &&
+      ((workInProgressRootExitStatus = 1),
+      logUncaughtError(
+        root,
+        createCapturedValueAtFiber(thrownValue, root.current)
+      ));
+  }
+  function shouldRemainOnPreviousScreen() {
+    var handler = suspenseHandlerStackCursor.current;
+    return null === handler
+      ? !0
+      : (workInProgressRootRenderLanes & 4194048) ===
+          workInProgressRootRenderLanes
+        ? null === shellBoundary
+          ? !0
+          : !1
+        : (workInProgressRootRenderLanes & 62914560) ===
+              workInProgressRootRenderLanes ||
+            0 !== (workInProgressRootRenderLanes & 536870912)
+          ? handler === shellBoundary
+          : !1;
+  }
+  function pushDispatcher() {
+    var prevDispatcher = ReactSharedInternals.H;
+    ReactSharedInternals.H = ContextOnlyDispatcher;
+    return null === prevDispatcher ? ContextOnlyDispatcher : prevDispatcher;
+  }
+  function pushAsyncDispatcher() {
+    var prevAsyncDispatcher = ReactSharedInternals.A;
+    ReactSharedInternals.A = DefaultAsyncDispatcher;
+    return prevAsyncDispatcher;
+  }
+  function renderDidSuspendDelayIfPossible() {
+    workInProgressRootExitStatus = 4;
+    workInProgressRootDidSkipSuspendedSiblings ||
+      ((workInProgressRootRenderLanes & 4194048) !==
+        workInProgressRootRenderLanes &&
+        null !== suspenseHandlerStackCursor.current) ||
+      (workInProgressRootIsPrerendering = !0);
+    (0 === (workInProgressRootSkippedLanes & 134217727) &&
+      0 === (workInProgressRootInterleavedUpdatedLanes & 134217727)) ||
+      null === workInProgressRoot ||
+      markRootSuspended(
+        workInProgressRoot,
+        workInProgressRootRenderLanes,
+        workInProgressDeferredLane,
+        !1
+      );
+  }
+  function renderRootSync(root, lanes, shouldYieldForPrerendering) {
+    var prevExecutionContext = executionContext;
+    executionContext |= 2;
+    var prevDispatcher = pushDispatcher(),
+      prevAsyncDispatcher = pushAsyncDispatcher();
+    if (workInProgressRoot !== root || workInProgressRootRenderLanes !== lanes)
+      (workInProgressTransitions = null), prepareFreshStack(root, lanes);
+    lanes = !1;
+    var exitStatus = workInProgressRootExitStatus;
+    a: do
+      try {
+        if (0 !== workInProgressSuspendedReason && null !== workInProgress) {
+          var unitOfWork = workInProgress,
+            thrownValue = workInProgressThrownValue;
+          switch (workInProgressSuspendedReason) {
+            case 8:
+              resetWorkInProgressStack();
+              exitStatus = 6;
+              break a;
+            case 3:
+            case 2:
+            case 9:
+            case 6:
+              null === suspenseHandlerStackCursor.current && (lanes = !0);
+              var reason = workInProgressSuspendedReason;
+              workInProgressSuspendedReason = 0;
+              workInProgressThrownValue = null;
+              throwAndUnwindWorkLoop(root, unitOfWork, thrownValue, reason);
+              if (
+                shouldYieldForPrerendering &&
+                workInProgressRootIsPrerendering
+              ) {
+                exitStatus = 0;
+                break a;
+              }
+              break;
+            default:
+              (reason = workInProgressSuspendedReason),
+                (workInProgressSuspendedReason = 0),
+                (workInProgressThrownValue = null),
+                throwAndUnwindWorkLoop(root, unitOfWork, thrownValue, reason);
+          }
+        }
+        workLoopSync();
+        exitStatus = workInProgressRootExitStatus;
+        break;
+      } catch (thrownValue$152) {
+        handleThrow(root, thrownValue$152);
+      }
+    while (1);
+    lanes && root.shellSuspendCounter++;
+    lastContextDependency = currentlyRenderingFiber$1 = null;
+    executionContext = prevExecutionContext;
+    ReactSharedInternals.H = prevDispatcher;
+    ReactSharedInternals.A = prevAsyncDispatcher;
+    null === workInProgress &&
+      ((workInProgressRoot = null),
+      (workInProgressRootRenderLanes = 0),
+      finishQueueingConcurrentUpdates());
+    return exitStatus;
+  }
+  function workLoopSync() {
+    for (; null !== workInProgress; ) performUnitOfWork(workInProgress);
+  }
+  function renderRootConcurrent(root, lanes) {
+    var prevExecutionContext = executionContext;
+    executionContext |= 2;
+    var prevDispatcher = pushDispatcher(),
+      prevAsyncDispatcher = pushAsyncDispatcher();
+    workInProgressRoot !== root || workInProgressRootRenderLanes !== lanes
+      ? ((workInProgressTransitions = null),
+        (workInProgressRootRenderTargetTime = now() + 500),
+        prepareFreshStack(root, lanes))
+      : (workInProgressRootIsPrerendering = checkIfRootIsPrerendering(
+          root,
+          lanes
+        ));
+    a: do
+      try {
+        if (0 !== workInProgressSuspendedReason && null !== workInProgress) {
+          lanes = workInProgress;
+          var thrownValue = workInProgressThrownValue;
+          b: switch (workInProgressSuspendedReason) {
+            case 1:
+              workInProgressSuspendedReason = 0;
+              workInProgressThrownValue = null;
+              throwAndUnwindWorkLoop(root, lanes, thrownValue, 1);
+              break;
+            case 2:
+            case 9:
+              if (isThenableResolved(thrownValue)) {
+                workInProgressSuspendedReason = 0;
+                workInProgressThrownValue = null;
+                replaySuspendedUnitOfWork(lanes);
+                break;
+              }
+              lanes = function () {
+                (2 !== workInProgressSuspendedReason &&
+                  9 !== workInProgressSuspendedReason) ||
+                  workInProgressRoot !== root ||
+                  (workInProgressSuspendedReason = 7);
+                ensureRootIsScheduled(root);
+              };
+              thrownValue.then(lanes, lanes);
+              break a;
+            case 3:
+              workInProgressSuspendedReason = 7;
+              break a;
+            case 4:
+              workInProgressSuspendedReason = 5;
+              break a;
+            case 7:
+              isThenableResolved(thrownValue)
+                ? ((workInProgressSuspendedReason = 0),
+                  (workInProgressThrownValue = null),
+                  replaySuspendedUnitOfWork(lanes))
+                : ((workInProgressSuspendedReason = 0),
+                  (workInProgressThrownValue = null),
+                  throwAndUnwindWorkLoop(root, lanes, thrownValue, 7));
+              break;
+            case 5:
+              var resource = null;
+              switch (workInProgress.tag) {
+                case 26:
+                  resource = workInProgress.memoizedState;
+                case 5:
+                case 27:
+                  var hostFiber = workInProgress,
+                    type = hostFiber.type,
+                    props = hostFiber.pendingProps;
+                  if (
+                    resource
+                      ? preloadResource(resource)
+                      : preloadInstance(hostFiber.stateNode, type, props)
+                  ) {
+                    workInProgressSuspendedReason = 0;
+                    workInProgressThrownValue = null;
+                    var sibling = hostFiber.sibling;
+                    if (null !== sibling) workInProgress = sibling;
+                    else {
+                      var returnFiber = hostFiber.return;
+                      null !== returnFiber
+                        ? ((workInProgress = returnFiber),
+                          completeUnitOfWork(returnFiber))
+                        : (workInProgress = null);
+                    }
+                    break b;
+                  }
+              }
+              workInProgressSuspendedReason = 0;
+              workInProgressThrownValue = null;
+              throwAndUnwindWorkLoop(root, lanes, thrownValue, 5);
+              break;
+            case 6:
+              workInProgressSuspendedReason = 0;
+              workInProgressThrownValue = null;
+              throwAndUnwindWorkLoop(root, lanes, thrownValue, 6);
+              break;
+            case 8:
+              resetWorkInProgressStack();
+              workInProgressRootExitStatus = 6;
+              break a;
+            default:
+              throw Error(formatProdErrorMessage(462));
+          }
+        }
+        workLoopConcurrentByScheduler();
+        break;
+      } catch (thrownValue$154) {
+        handleThrow(root, thrownValue$154);
+      }
+    while (1);
+    lastContextDependency = currentlyRenderingFiber$1 = null;
+    ReactSharedInternals.H = prevDispatcher;
+    ReactSharedInternals.A = prevAsyncDispatcher;
+    executionContext = prevExecutionContext;
+    if (null !== workInProgress) return 0;
+    workInProgressRoot = null;
+    workInProgressRootRenderLanes = 0;
+    finishQueueingConcurrentUpdates();
+    return workInProgressRootExitStatus;
+  }
+  function workLoopConcurrentByScheduler() {
+    for (; null !== workInProgress && !shouldYield(); )
+      performUnitOfWork(workInProgress);
+  }
+  function performUnitOfWork(unitOfWork) {
+    var next = beginWork(
+      unitOfWork.alternate,
+      unitOfWork,
+      entangledRenderLanes
+    );
+    unitOfWork.memoizedProps = unitOfWork.pendingProps;
+    null === next ? completeUnitOfWork(unitOfWork) : (workInProgress = next);
+  }
+  function replaySuspendedUnitOfWork(unitOfWork) {
+    var next = unitOfWork;
+    var current = next.alternate;
+    switch (next.tag) {
+      case 15:
+      case 0:
+        next = replayFunctionComponent(
+          current,
+          next,
+          next.pendingProps,
+          next.type,
+          void 0,
+          workInProgressRootRenderLanes
+        );
+        break;
+      case 11:
+        next = replayFunctionComponent(
+          current,
+          next,
+          next.pendingProps,
+          next.type.render,
+          next.ref,
+          workInProgressRootRenderLanes
+        );
+        break;
+      case 5:
+        resetHooksOnUnwind(next);
+      default:
+        unwindInterruptedWork(current, next),
+          (next = workInProgress =
+            resetWorkInProgress(next, entangledRenderLanes)),
+          (next = beginWork(current, next, entangledRenderLanes));
+    }
+    unitOfWork.memoizedProps = unitOfWork.pendingProps;
+    null === next ? completeUnitOfWork(unitOfWork) : (workInProgress = next);
+  }
+  function throwAndUnwindWorkLoop(
+    root,
+    unitOfWork,
+    thrownValue,
+    suspendedReason
+  ) {
+    lastContextDependency = currentlyRenderingFiber$1 = null;
+    resetHooksOnUnwind(unitOfWork);
+    thenableState$1 = null;
+    thenableIndexCounter$1 = 0;
+    var returnFiber = unitOfWork.return;
+    try {
+      if (
+        throwException(
+          root,
+          returnFiber,
+          unitOfWork,
+          thrownValue,
+          workInProgressRootRenderLanes
+        )
+      ) {
+        workInProgressRootExitStatus = 1;
+        logUncaughtError(
+          root,
+          createCapturedValueAtFiber(thrownValue, root.current)
+        );
+        workInProgress = null;
+        return;
+      }
+    } catch (error) {
+      if (null !== returnFiber) throw ((workInProgress = returnFiber), error);
+      workInProgressRootExitStatus = 1;
+      logUncaughtError(
+        root,
+        createCapturedValueAtFiber(thrownValue, root.current)
+      );
+      workInProgress = null;
+      return;
+    }
+    if (unitOfWork.flags & 32768) {
+      if (isHydrating || 1 === suspendedReason) root = !0;
+      else if (
+        workInProgressRootIsPrerendering ||
+        0 !== (workInProgressRootRenderLanes & 536870912)
+      )
+        root = !1;
+      else if (
+        ((workInProgressRootDidSkipSuspendedSiblings = root = !0),
+        2 === suspendedReason ||
+          9 === suspendedReason ||
+          3 === suspendedReason ||
+          6 === suspendedReason)
+      )
+        (suspendedReason = suspenseHandlerStackCursor.current),
+          null !== suspendedReason &&
+            13 === suspendedReason.tag &&
+            (suspendedReason.flags |= 16384);
+      unwindUnitOfWork(unitOfWork, root);
+    } else completeUnitOfWork(unitOfWork);
+  }
+  function completeUnitOfWork(unitOfWork) {
+    var completedWork = unitOfWork;
+    do {
+      if (0 !== (completedWork.flags & 32768)) {
+        unwindUnitOfWork(
+          completedWork,
+          workInProgressRootDidSkipSuspendedSiblings
+        );
+        return;
+      }
+      unitOfWork = completedWork.return;
+      var next = completeWork(
+        completedWork.alternate,
+        completedWork,
+        entangledRenderLanes
+      );
+      if (null !== next) {
+        workInProgress = next;
+        return;
+      }
+      completedWork = completedWork.sibling;
+      if (null !== completedWork) {
+        workInProgress = completedWork;
+        return;
+      }
+      workInProgress = completedWork = unitOfWork;
+    } while (null !== completedWork);
+    0 === workInProgressRootExitStatus && (workInProgressRootExitStatus = 5);
+  }
+  function unwindUnitOfWork(unitOfWork, skipSiblings) {
+    do {
+      var next = unwindWork(unitOfWork.alternate, unitOfWork);
+      if (null !== next) {
+        next.flags &= 32767;
+        workInProgress = next;
+        return;
+      }
+      next = unitOfWork.return;
+      null !== next &&
+        ((next.flags |= 32768),
+        (next.subtreeFlags = 0),
+        (next.deletions = null));
+      if (
+        !skipSiblings &&
+        ((unitOfWork = unitOfWork.sibling), null !== unitOfWork)
+      ) {
+        workInProgress = unitOfWork;
+        return;
+      }
+      workInProgress = unitOfWork = next;
+    } while (null !== unitOfWork);
+    workInProgressRootExitStatus = 6;
+    workInProgress = null;
+  }
+  function commitRoot(
+    root,
+    finishedWork,
+    lanes,
+    recoverableErrors,
+    transitions,
+    didIncludeRenderPhaseUpdate,
+    spawnedLane,
+    updatedLanes,
+    suspendedRetryLanes
+  ) {
+    root.cancelPendingCommit = null;
+    do flushPendingEffects();
+    while (0 !== pendingEffectsStatus);
+    if (0 !== (executionContext & 6)) throw Error(formatProdErrorMessage(327));
+    if (null !== finishedWork) {
+      if (finishedWork === root.current)
+        throw Error(formatProdErrorMessage(177));
+      didIncludeRenderPhaseUpdate =
+        finishedWork.lanes | finishedWork.childLanes;
+      didIncludeRenderPhaseUpdate |= concurrentlyUpdatedLanes;
+      markRootFinished(
+        root,
+        lanes,
+        didIncludeRenderPhaseUpdate,
+        spawnedLane,
+        updatedLanes,
+        suspendedRetryLanes
+      );
+      root === workInProgressRoot &&
+        ((workInProgress = workInProgressRoot = null),
+        (workInProgressRootRenderLanes = 0));
+      pendingFinishedWork = finishedWork;
+      pendingEffectsRoot = root;
+      pendingEffectsLanes = lanes;
+      pendingEffectsRemainingLanes = didIncludeRenderPhaseUpdate;
+      pendingPassiveTransitions = transitions;
+      pendingRecoverableErrors = recoverableErrors;
+      0 !== (finishedWork.subtreeFlags & 10256) ||
+      0 !== (finishedWork.flags & 10256)
+        ? ((root.callbackNode = null),
+          (root.callbackPriority = 0),
+          scheduleCallback(NormalPriority$1, function () {
+            flushPassiveEffects();
+            return null;
+          }))
+        : ((root.callbackNode = null), (root.callbackPriority = 0));
+      recoverableErrors = 0 !== (finishedWork.flags & 13878);
+      if (0 !== (finishedWork.subtreeFlags & 13878) || recoverableErrors) {
+        recoverableErrors = ReactSharedInternals.T;
+        ReactSharedInternals.T = null;
+        transitions = getCurrentUpdatePriority();
+        setCurrentUpdatePriority(2);
+        spawnedLane = executionContext;
+        executionContext |= 4;
+        try {
+          commitBeforeMutationEffects(root, finishedWork, lanes);
+        } finally {
+          (executionContext = spawnedLane),
+            setCurrentUpdatePriority(transitions),
+            (ReactSharedInternals.T = recoverableErrors);
+        }
+      }
+      pendingEffectsStatus = 1;
+      flushMutationEffects();
+      flushLayoutEffects();
+      flushSpawnedWork();
+    }
+  }
+  function flushMutationEffects() {
+    if (1 === pendingEffectsStatus) {
+      pendingEffectsStatus = 0;
+      var root = pendingEffectsRoot,
+        finishedWork = pendingFinishedWork,
+        rootMutationHasEffect = 0 !== (finishedWork.flags & 13878);
+      if (0 !== (finishedWork.subtreeFlags & 13878) || rootMutationHasEffect) {
+        rootMutationHasEffect = ReactSharedInternals.T;
+        ReactSharedInternals.T = null;
+        var previousPriority = getCurrentUpdatePriority();
+        setCurrentUpdatePriority(2);
+        var prevExecutionContext = executionContext;
+        executionContext |= 4;
+        try {
+          commitMutationEffectsOnFiber(finishedWork, root),
+            resetAfterCommit(root.containerInfo);
+        } finally {
+          (executionContext = prevExecutionContext),
+            setCurrentUpdatePriority(previousPriority),
+            (ReactSharedInternals.T = rootMutationHasEffect);
+        }
+      }
+      root.current = finishedWork;
+      pendingEffectsStatus = 2;
+    }
+  }
+  function flushLayoutEffects() {
+    if (2 === pendingEffectsStatus) {
+      pendingEffectsStatus = 0;
+      var root = pendingEffectsRoot,
+        finishedWork = pendingFinishedWork,
+        rootHasLayoutEffect = 0 !== (finishedWork.flags & 8772);
+      if (0 !== (finishedWork.subtreeFlags & 8772) || rootHasLayoutEffect) {
+        rootHasLayoutEffect = ReactSharedInternals.T;
+        ReactSharedInternals.T = null;
+        var previousPriority = getCurrentUpdatePriority();
+        setCurrentUpdatePriority(2);
+        var prevExecutionContext = executionContext;
+        executionContext |= 4;
+        try {
+          commitLayoutEffectOnFiber(root, finishedWork.alternate, finishedWork);
+        } finally {
+          (executionContext = prevExecutionContext),
+            setCurrentUpdatePriority(previousPriority),
+            (ReactSharedInternals.T = rootHasLayoutEffect);
+        }
+      }
+      pendingEffectsStatus = 3;
+    }
+  }
+  function flushSpawnedWork() {
+    if (4 === pendingEffectsStatus || 3 === pendingEffectsStatus) {
+      pendingEffectsStatus = 0;
+      requestPaint();
+      var root = pendingEffectsRoot,
+        finishedWork = pendingFinishedWork,
+        lanes = pendingEffectsLanes,
+        recoverableErrors = pendingRecoverableErrors;
+      0 !== (finishedWork.subtreeFlags & 10256) ||
+      0 !== (finishedWork.flags & 10256)
+        ? (pendingEffectsStatus = 5)
+        : ((pendingEffectsStatus = 0),
+          (pendingFinishedWork = pendingEffectsRoot = null),
+          releaseRootPooledCache(root, root.pendingLanes));
+      var remainingLanes = root.pendingLanes;
+      0 === remainingLanes && (legacyErrorBoundariesThatAlreadyFailed = null);
+      lanesToEventPriority(lanes);
+      finishedWork = finishedWork.stateNode;
+      if (injectedHook && "function" === typeof injectedHook.onCommitFiberRoot)
+        try {
+          injectedHook.onCommitFiberRoot(
+            rendererID,
+            finishedWork,
+            void 0,
+            128 === (finishedWork.current.flags & 128)
+          );
+        } catch (err) {}
+      if (null !== recoverableErrors) {
+        finishedWork = ReactSharedInternals.T;
+        remainingLanes = getCurrentUpdatePriority();
+        setCurrentUpdatePriority(2);
+        ReactSharedInternals.T = null;
+        try {
+          for (
+            var onRecoverableError = root.onRecoverableError, i = 0;
+            i < recoverableErrors.length;
+            i++
+          ) {
+            var recoverableError = recoverableErrors[i];
+            onRecoverableError(recoverableError.value, {
+              componentStack: recoverableError.stack
+            });
+          }
+        } finally {
+          (ReactSharedInternals.T = finishedWork),
+            setCurrentUpdatePriority(remainingLanes);
+        }
+      }
+      0 !== (pendingEffectsLanes & 3) && flushPendingEffects();
+      ensureRootIsScheduled(root);
+      remainingLanes = root.pendingLanes;
+      0 !== (lanes & 261930) && 0 !== (remainingLanes & 42)
+        ? root === rootWithNestedUpdates
+          ? nestedUpdateCount++
+          : ((nestedUpdateCount = 0), (rootWithNestedUpdates = root))
+        : (nestedUpdateCount = 0);
+      supportsHydration && flushHydrationEvents();
+      flushSyncWorkAcrossRoots_impl(0, !1);
+    }
+  }
+  function releaseRootPooledCache(root, remainingLanes) {
+    0 === (root.pooledCacheLanes &= remainingLanes) &&
+      ((remainingLanes = root.pooledCache),
+      null != remainingLanes &&
+        ((root.pooledCache = null), releaseCache(remainingLanes)));
+  }
+  function flushPendingEffects() {
+    flushMutationEffects();
+    flushLayoutEffects();
+    flushSpawnedWork();
+    return flushPassiveEffects();
+  }
+  function flushPassiveEffects() {
+    if (5 !== pendingEffectsStatus) return !1;
+    var root = pendingEffectsRoot,
+      remainingLanes = pendingEffectsRemainingLanes;
+    pendingEffectsRemainingLanes = 0;
+    var renderPriority = lanesToEventPriority(pendingEffectsLanes),
+      priority = 32 > renderPriority ? 32 : renderPriority;
+    renderPriority = ReactSharedInternals.T;
+    var previousPriority = getCurrentUpdatePriority();
+    try {
+      setCurrentUpdatePriority(priority);
+      ReactSharedInternals.T = null;
+      priority = pendingPassiveTransitions;
+      pendingPassiveTransitions = null;
+      var root$jscomp$0 = pendingEffectsRoot,
+        lanes = pendingEffectsLanes;
+      pendingEffectsStatus = 0;
+      pendingFinishedWork = pendingEffectsRoot = null;
+      pendingEffectsLanes = 0;
+      if (0 !== (executionContext & 6))
+        throw Error(formatProdErrorMessage(331));
+      var prevExecutionContext = executionContext;
+      executionContext |= 4;
+      commitPassiveUnmountOnFiber(root$jscomp$0.current);
+      commitPassiveMountOnFiber(
+        root$jscomp$0,
+        root$jscomp$0.current,
+        lanes,
+        priority
+      );
+      executionContext = prevExecutionContext;
+      flushSyncWorkAcrossRoots_impl(0, !1);
+      if (
+        injectedHook &&
+        "function" === typeof injectedHook.onPostCommitFiberRoot
+      )
+        try {
+          injectedHook.onPostCommitFiberRoot(rendererID, root$jscomp$0);
+        } catch (err) {}
+      return !0;
+    } finally {
+      setCurrentUpdatePriority(previousPriority),
+        (ReactSharedInternals.T = renderPriority),
+        releaseRootPooledCache(root, remainingLanes);
+    }
+  }
+  function captureCommitPhaseErrorOnRoot(rootFiber, sourceFiber, error) {
+    sourceFiber = createCapturedValueAtFiber(error, sourceFiber);
+    sourceFiber = createRootErrorUpdate(rootFiber.stateNode, sourceFiber, 2);
+    rootFiber = enqueueUpdate(rootFiber, sourceFiber, 2);
+    null !== rootFiber &&
+      (markRootUpdated$1(rootFiber, 2), ensureRootIsScheduled(rootFiber));
+  }
+  function captureCommitPhaseError(sourceFiber, nearestMountedAncestor, error) {
+    if (3 === sourceFiber.tag)
+      captureCommitPhaseErrorOnRoot(sourceFiber, sourceFiber, error);
+    else
+      for (; null !== nearestMountedAncestor; ) {
+        if (3 === nearestMountedAncestor.tag) {
+          captureCommitPhaseErrorOnRoot(
+            nearestMountedAncestor,
+            sourceFiber,
+            error
+          );
+          break;
+        } else if (1 === nearestMountedAncestor.tag) {
+          var instance = nearestMountedAncestor.stateNode;
+          if (
+            "function" ===
+              typeof nearestMountedAncestor.type.getDerivedStateFromError ||
+            ("function" === typeof instance.componentDidCatch &&
+              (null === legacyErrorBoundariesThatAlreadyFailed ||
+                !legacyErrorBoundariesThatAlreadyFailed.has(instance)))
+          ) {
+            sourceFiber = createCapturedValueAtFiber(error, sourceFiber);
+            error = createClassErrorUpdate(2);
+            instance = enqueueUpdate(nearestMountedAncestor, error, 2);
+            null !== instance &&
+              (initializeClassErrorUpdate(
+                error,
+                instance,
+                nearestMountedAncestor,
+                sourceFiber
+              ),
+              markRootUpdated$1(instance, 2),
+              ensureRootIsScheduled(instance));
+            break;
+          }
+        }
+        nearestMountedAncestor = nearestMountedAncestor.return;
+      }
+  }
+  function attachPingListener(root, wakeable, lanes) {
+    var pingCache = root.pingCache;
+    if (null === pingCache) {
+      pingCache = root.pingCache = new PossiblyWeakMap();
+      var threadIDs = new Set();
+      pingCache.set(wakeable, threadIDs);
+    } else
+      (threadIDs = pingCache.get(wakeable)),
+        void 0 === threadIDs &&
+          ((threadIDs = new Set()), pingCache.set(wakeable, threadIDs));
+    threadIDs.has(lanes) ||
+      ((workInProgressRootDidAttachPingListener = !0),
+      threadIDs.add(lanes),
+      (root = pingSuspendedRoot.bind(null, root, wakeable, lanes)),
+      wakeable.then(root, root));
+  }
+  function pingSuspendedRoot(root, wakeable, pingedLanes) {
+    var pingCache = root.pingCache;
+    null !== pingCache && pingCache.delete(wakeable);
+    root.pingedLanes |= root.suspendedLanes & pingedLanes;
+    root.warmLanes &= ~pingedLanes;
+    workInProgressRoot === root &&
+      (workInProgressRootRenderLanes & pingedLanes) === pingedLanes &&
+      (4 === workInProgressRootExitStatus ||
+      (3 === workInProgressRootExitStatus &&
+        (workInProgressRootRenderLanes & 62914560) ===
+          workInProgressRootRenderLanes &&
+        300 > now() - globalMostRecentFallbackTime)
+        ? 0 === (executionContext & 2) && prepareFreshStack(root, 0)
+        : (workInProgressRootPingedLanes |= pingedLanes),
+      workInProgressSuspendedRetryLanes === workInProgressRootRenderLanes &&
+        (workInProgressSuspendedRetryLanes = 0));
+    ensureRootIsScheduled(root);
+  }
+  function retryTimedOutBoundary(boundaryFiber, retryLane) {
+    0 === retryLane && (retryLane = claimNextRetryLane());
+    boundaryFiber = enqueueConcurrentRenderForLane(boundaryFiber, retryLane);
+    null !== boundaryFiber &&
+      (markRootUpdated$1(boundaryFiber, retryLane),
+      ensureRootIsScheduled(boundaryFiber));
+  }
+  function retryDehydratedSuspenseBoundary(boundaryFiber) {
+    var suspenseState = boundaryFiber.memoizedState,
+      retryLane = 0;
+    null !== suspenseState && (retryLane = suspenseState.retryLane);
+    retryTimedOutBoundary(boundaryFiber, retryLane);
+  }
+  function resolveRetryWakeable(boundaryFiber, wakeable) {
+    var retryLane = 0;
+    switch (boundaryFiber.tag) {
+      case 31:
+      case 13:
+        var retryCache = boundaryFiber.stateNode;
+        var suspenseState = boundaryFiber.memoizedState;
+        null !== suspenseState && (retryLane = suspenseState.retryLane);
+        break;
+      case 19:
+        retryCache = boundaryFiber.stateNode;
+        break;
+      case 22:
+        retryCache = boundaryFiber.stateNode._retryCache;
+        break;
+      default:
+        throw Error(formatProdErrorMessage(314));
+    }
+    null !== retryCache && retryCache.delete(wakeable);
+    retryTimedOutBoundary(boundaryFiber, retryLane);
+  }
+  function scheduleCallback(priorityLevel, callback) {
+    return scheduleCallback$3(priorityLevel, callback);
+  }
+  function FiberNode(tag, pendingProps, key, mode) {
+    this.tag = tag;
+    this.key = key;
+    this.sibling =
+      this.child =
+      this.return =
+      this.stateNode =
+      this.type =
+      this.elementType =
+        null;
+    this.index = 0;
+    this.refCleanup = this.ref = null;
+    this.pendingProps = pendingProps;
+    this.dependencies =
+      this.memoizedState =
+      this.updateQueue =
+      this.memoizedProps =
+        null;
+    this.mode = mode;
+    this.subtreeFlags = this.flags = 0;
+    this.deletions = null;
+    this.childLanes = this.lanes = 0;
+    this.alternate = null;
+  }
+  function shouldConstruct(Component) {
+    Component = Component.prototype;
+    return !(!Component || !Component.isReactComponent);
+  }
+  function createWorkInProgress(current, pendingProps) {
+    var workInProgress = current.alternate;
+    null === workInProgress
+      ? ((workInProgress = createFiber(
+          current.tag,
+          pendingProps,
+          current.key,
+          current.mode
+        )),
+        (workInProgress.elementType = current.elementType),
+        (workInProgress.type = current.type),
+        (workInProgress.stateNode = current.stateNode),
+        (workInProgress.alternate = current),
+        (current.alternate = workInProgress))
+      : ((workInProgress.pendingProps = pendingProps),
+        (workInProgress.type = current.type),
+        (workInProgress.flags = 0),
+        (workInProgress.subtreeFlags = 0),
+        (workInProgress.deletions = null));
+    workInProgress.flags = current.flags & 65011712;
+    workInProgress.childLanes = current.childLanes;
+    workInProgress.lanes = current.lanes;
+    workInProgress.child = current.child;
+    workInProgress.memoizedProps = current.memoizedProps;
+    workInProgress.memoizedState = current.memoizedState;
+    workInProgress.updateQueue = current.updateQueue;
+    pendingProps = current.dependencies;
+    workInProgress.dependencies =
+      null === pendingProps
+        ? null
+        : {
+            lanes: pendingProps.lanes,
+            firstContext: pendingProps.firstContext
+          };
+    workInProgress.sibling = current.sibling;
+    workInProgress.index = current.index;
+    workInProgress.ref = current.ref;
+    workInProgress.refCleanup = current.refCleanup;
+    return workInProgress;
+  }
+  function resetWorkInProgress(workInProgress, renderLanes) {
+    workInProgress.flags &= 65011714;
+    var current = workInProgress.alternate;
+    null === current
+      ? ((workInProgress.childLanes = 0),
+        (workInProgress.lanes = renderLanes),
+        (workInProgress.child = null),
+        (workInProgress.subtreeFlags = 0),
+        (workInProgress.memoizedProps = null),
+        (workInProgress.memoizedState = null),
+        (workInProgress.updateQueue = null),
+        (workInProgress.dependencies = null),
+        (workInProgress.stateNode = null))
+      : ((workInProgress.childLanes = current.childLanes),
+        (workInProgress.lanes = current.lanes),
+        (workInProgress.child = current.child),
+        (workInProgress.subtreeFlags = 0),
+        (workInProgress.deletions = null),
+        (workInProgress.memoizedProps = current.memoizedProps),
+        (workInProgress.memoizedState = current.memoizedState),
+        (workInProgress.updateQueue = current.updateQueue),
+        (workInProgress.type = current.type),
+        (renderLanes = current.dependencies),
+        (workInProgress.dependencies =
+          null === renderLanes
+            ? null
+            : {
+                lanes: renderLanes.lanes,
+                firstContext: renderLanes.firstContext
+              }));
+    return workInProgress;
+  }
+  function createFiberFromTypeAndProps(
+    type,
+    key,
+    pendingProps,
+    owner,
+    mode,
+    lanes
+  ) {
+    var fiberTag = 0;
+    owner = type;
+    if ("function" === typeof type) shouldConstruct(type) && (fiberTag = 1);
+    else if ("string" === typeof type)
+      fiberTag =
+        supportsResources && supportsSingletons
+          ? isHostHoistableType(type, pendingProps, contextStackCursor.current)
+            ? 26
+            : isHostSingletonType(type)
+              ? 27
+              : 5
+          : supportsResources
+            ? isHostHoistableType(
+                type,
+                pendingProps,
+                contextStackCursor.current
+              )
+              ? 26
+              : 5
+            : supportsSingletons
+              ? isHostSingletonType(type)
+                ? 27
+                : 5
+              : 5;
+    else
+      a: switch (type) {
+        case REACT_ACTIVITY_TYPE:
+          return (
+            (type = createFiber(31, pendingProps, key, mode)),
+            (type.elementType = REACT_ACTIVITY_TYPE),
+            (type.lanes = lanes),
+            type
+          );
+        case REACT_FRAGMENT_TYPE:
+          return createFiberFromFragment(
+            pendingProps.children,
+            mode,
+            lanes,
+            key
+          );
+        case REACT_STRICT_MODE_TYPE:
+          fiberTag = 8;
+          mode |= 24;
+          break;
+        case REACT_PROFILER_TYPE:
+          return (
+            (type = createFiber(12, pendingProps, key, mode | 2)),
+            (type.elementType = REACT_PROFILER_TYPE),
+            (type.lanes = lanes),
+            type
+          );
+        case REACT_SUSPENSE_TYPE:
+          return (
+            (type = createFiber(13, pendingProps, key, mode)),
+            (type.elementType = REACT_SUSPENSE_TYPE),
+            (type.lanes = lanes),
+            type
+          );
+        case REACT_SUSPENSE_LIST_TYPE:
+          return (
+            (type = createFiber(19, pendingProps, key, mode)),
+            (type.elementType = REACT_SUSPENSE_LIST_TYPE),
+            (type.lanes = lanes),
+            type
+          );
+        default:
+          if ("object" === typeof type && null !== type)
+            switch (type.$$typeof) {
+              case REACT_CONTEXT_TYPE:
+                fiberTag = 10;
+                break a;
+              case REACT_CONSUMER_TYPE:
+                fiberTag = 9;
+                break a;
+              case REACT_FORWARD_REF_TYPE:
+                fiberTag = 11;
+                break a;
+              case REACT_MEMO_TYPE:
+                fiberTag = 14;
+                break a;
+              case REACT_LAZY_TYPE:
+                fiberTag = 16;
+                owner = null;
+                break a;
+            }
+          fiberTag = 29;
+          pendingProps = Error(
+            formatProdErrorMessage(
+              130,
+              null === type ? "null" : typeof type,
+              ""
+            )
+          );
+          owner = null;
+      }
+    key = createFiber(fiberTag, pendingProps, key, mode);
+    key.elementType = type;
+    key.type = owner;
+    key.lanes = lanes;
+    return key;
+  }
+  function createFiberFromFragment(elements, mode, lanes, key) {
+    elements = createFiber(7, elements, key, mode);
+    elements.lanes = lanes;
+    return elements;
+  }
+  function createFiberFromText(content, mode, lanes) {
+    content = createFiber(6, content, null, mode);
+    content.lanes = lanes;
+    return content;
+  }
+  function createFiberFromDehydratedFragment(dehydratedNode) {
+    var fiber = createFiber(18, null, null, 0);
+    fiber.stateNode = dehydratedNode;
+    return fiber;
+  }
+  function createFiberFromPortal(portal, mode, lanes) {
+    mode = createFiber(
+      4,
+      null !== portal.children ? portal.children : [],
+      portal.key,
+      mode
+    );
+    mode.lanes = lanes;
+    mode.stateNode = {
+      containerInfo: portal.containerInfo,
+      pendingChildren: null,
+      implementation: portal.implementation
+    };
+    return mode;
+  }
+  function FiberRootNode(
+    containerInfo,
+    tag,
+    hydrate,
+    identifierPrefix,
+    onUncaughtError,
+    onCaughtError,
+    onRecoverableError,
+    onDefaultTransitionIndicator,
+    formState
+  ) {
+    this.tag = 1;
+    this.containerInfo = containerInfo;
+    this.pingCache = this.current = this.pendingChildren = null;
+    this.timeoutHandle = noTimeout;
+    this.callbackNode =
+      this.next =
+      this.pendingContext =
+      this.context =
+      this.cancelPendingCommit =
+        null;
+    this.callbackPriority = 0;
+    this.expirationTimes = createLaneMap(-1);
+    this.entangledLanes =
+      this.shellSuspendCounter =
+      this.errorRecoveryDisabledLanes =
+      this.expiredLanes =
+      this.warmLanes =
+      this.pingedLanes =
+      this.suspendedLanes =
+      this.pendingLanes =
+        0;
+    this.entanglements = createLaneMap(0);
+    this.hiddenUpdates = createLaneMap(null);
+    this.identifierPrefix = identifierPrefix;
+    this.onUncaughtError = onUncaughtError;
+    this.onCaughtError = onCaughtError;
+    this.onRecoverableError = onRecoverableError;
+    this.pooledCache = null;
+    this.pooledCacheLanes = 0;
+    this.formState = formState;
+    this.incompleteTransitions = new Map();
+  }
+  function createFiberRoot(
+    containerInfo,
+    tag,
+    hydrate,
+    initialChildren,
+    hydrationCallbacks,
+    isStrictMode,
+    identifierPrefix,
+    formState,
+    onUncaughtError,
+    onCaughtError,
+    onRecoverableError,
+    onDefaultTransitionIndicator
+  ) {
+    containerInfo = new FiberRootNode(
+      containerInfo,
+      tag,
+      hydrate,
+      identifierPrefix,
+      onUncaughtError,
+      onCaughtError,
+      onRecoverableError,
+      onDefaultTransitionIndicator,
+      formState
+    );
+    tag = 1;
+    !0 === isStrictMode && (tag |= 24);
+    isStrictMode = createFiber(3, null, null, tag);
+    containerInfo.current = isStrictMode;
+    isStrictMode.stateNode = containerInfo;
+    tag = createCache();
+    tag.refCount++;
+    containerInfo.pooledCache = tag;
+    tag.refCount++;
+    isStrictMode.memoizedState = {
+      element: initialChildren,
+      isDehydrated: hydrate,
+      cache: tag
+    };
+    initializeUpdateQueue(isStrictMode);
+    return containerInfo;
+  }
+  function getContextForSubtree(parentComponent) {
+    if (!parentComponent) return emptyContextObject;
+    parentComponent = emptyContextObject;
+    return parentComponent;
+  }
+  function findHostInstance(component) {
+    var fiber = component._reactInternals;
+    if (void 0 === fiber) {
+      if ("function" === typeof component.render)
+        throw Error(formatProdErrorMessage(188));
+      component = Object.keys(component).join(",");
+      throw Error(formatProdErrorMessage(268, component));
+    }
+    component = findCurrentFiberUsingSlowPath(fiber);
+    component = null !== component ? findCurrentHostFiberImpl(component) : null;
+    return null === component ? null : getPublicInstance(component.stateNode);
+  }
+  function updateContainerImpl(
+    rootFiber,
+    lane,
+    element,
+    container,
+    parentComponent,
+    callback
+  ) {
+    parentComponent = getContextForSubtree(parentComponent);
+    null === container.context
+      ? (container.context = parentComponent)
+      : (container.pendingContext = parentComponent);
+    container = createUpdate(lane);
+    container.payload = { element: element };
+    callback = void 0 === callback ? null : callback;
+    null !== callback && (container.callback = callback);
+    element = enqueueUpdate(rootFiber, container, lane);
+    null !== element &&
+      (scheduleUpdateOnFiber(element, rootFiber, lane),
+      entangleTransitions(element, rootFiber, lane));
+  }
+  function markRetryLaneImpl(fiber, retryLane) {
+    fiber = fiber.memoizedState;
+    if (null !== fiber && null !== fiber.dehydrated) {
+      var a = fiber.retryLane;
+      fiber.retryLane = 0 !== a && a < retryLane ? a : retryLane;
+    }
+  }
+  function markRetryLaneIfNotHydrated(fiber, retryLane) {
+    markRetryLaneImpl(fiber, retryLane);
+    (fiber = fiber.alternate) && markRetryLaneImpl(fiber, retryLane);
+  }
+  var exports = {};
+  ("use strict");
+  var React = require("react"),
+    Scheduler = require("scheduler"),
+    assign = Object.assign,
+    REACT_LEGACY_ELEMENT_TYPE = Symbol.for("react.element"),
+    REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element"),
+    REACT_PORTAL_TYPE = Symbol.for("react.portal"),
+    REACT_FRAGMENT_TYPE = Symbol.for("react.fragment"),
+    REACT_STRICT_MODE_TYPE = Symbol.for("react.strict_mode"),
+    REACT_PROFILER_TYPE = Symbol.for("react.profiler"),
+    REACT_CONSUMER_TYPE = Symbol.for("react.consumer"),
+    REACT_CONTEXT_TYPE = Symbol.for("react.context"),
+    REACT_FORWARD_REF_TYPE = Symbol.for("react.forward_ref"),
+    REACT_SUSPENSE_TYPE = Symbol.for("react.suspense"),
+    REACT_SUSPENSE_LIST_TYPE = Symbol.for("react.suspense_list"),
+    REACT_MEMO_TYPE = Symbol.for("react.memo"),
+    REACT_LAZY_TYPE = Symbol.for("react.lazy");
+  Symbol.for("react.scope");
+  var REACT_ACTIVITY_TYPE = Symbol.for("react.activity");
+  Symbol.for("react.legacy_hidden");
+  Symbol.for("react.tracing_marker");
+  var REACT_MEMO_CACHE_SENTINEL = Symbol.for("react.memo_cache_sentinel");
+  Symbol.for("react.view_transition");
+  var MAYBE_ITERATOR_SYMBOL = Symbol.iterator,
+    REACT_CLIENT_REFERENCE = Symbol.for("react.client.reference"),
+    isArrayImpl = Array.isArray,
+    ReactSharedInternals =
+      React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE,
+    rendererVersion = $$$config.rendererVersion,
+    rendererPackageName = $$$config.rendererPackageName,
+    extraDevToolsConfig = $$$config.extraDevToolsConfig,
+    getPublicInstance = $$$config.getPublicInstance,
+    getRootHostContext = $$$config.getRootHostContext,
+    getChildHostContext = $$$config.getChildHostContext,
+    prepareForCommit = $$$config.prepareForCommit,
+    resetAfterCommit = $$$config.resetAfterCommit,
+    createInstance = $$$config.createInstance;
+  $$$config.cloneMutableInstance;
+  var appendInitialChild = $$$config.appendInitialChild,
+    finalizeInitialChildren = $$$config.finalizeInitialChildren,
+    shouldSetTextContent = $$$config.shouldSetTextContent,
+    createTextInstance = $$$config.createTextInstance;
+  $$$config.cloneMutableTextInstance;
+  var scheduleTimeout = $$$config.scheduleTimeout,
+    cancelTimeout = $$$config.cancelTimeout,
+    noTimeout = $$$config.noTimeout,
+    isPrimaryRenderer = $$$config.isPrimaryRenderer;
+  $$$config.warnsIfNotActing;
+  var supportsMutation = $$$config.supportsMutation,
+    supportsPersistence = $$$config.supportsPersistence,
+    supportsHydration = $$$config.supportsHydration,
+    getInstanceFromNode = $$$config.getInstanceFromNode;
+  $$$config.beforeActiveInstanceBlur;
+  var preparePortalMount = $$$config.preparePortalMount;
+  $$$config.prepareScopeUpdate;
+  $$$config.getInstanceFromScope;
+  var setCurrentUpdatePriority = $$$config.setCurrentUpdatePriority,
+    getCurrentUpdatePriority = $$$config.getCurrentUpdatePriority,
+    resolveUpdatePriority = $$$config.resolveUpdatePriority;
+  $$$config.trackSchedulerEvent;
+  $$$config.resolveEventType;
+  $$$config.resolveEventTimeStamp;
+  var shouldAttemptEagerTransition = $$$config.shouldAttemptEagerTransition,
+    detachDeletedInstance = $$$config.detachDeletedInstance;
+  $$$config.requestPostPaintCallback;
+  var maySuspendCommit = $$$config.maySuspendCommit,
+    maySuspendCommitOnUpdate = $$$config.maySuspendCommitOnUpdate,
+    maySuspendCommitInSyncRender = $$$config.maySuspendCommitInSyncRender,
+    preloadInstance = $$$config.preloadInstance,
+    startSuspendingCommit = $$$config.startSuspendingCommit,
+    suspendInstance = $$$config.suspendInstance;
+  $$$config.suspendOnActiveViewTransition;
+  var waitForCommitToBeReady = $$$config.waitForCommitToBeReady;
+  $$$config.getSuspendedCommitReason;
+  var NotPendingTransition = $$$config.NotPendingTransition,
+    HostTransitionContext = $$$config.HostTransitionContext,
+    resetFormInstance = $$$config.resetFormInstance;
+  $$$config.bindToConsole;
+  var supportsMicrotasks = $$$config.supportsMicrotasks,
+    scheduleMicrotask = $$$config.scheduleMicrotask,
+    supportsTestSelectors = $$$config.supportsTestSelectors,
+    findFiberRoot = $$$config.findFiberRoot,
+    getBoundingRect = $$$config.getBoundingRect,
+    getTextContent = $$$config.getTextContent,
+    isHiddenSubtree = $$$config.isHiddenSubtree,
+    matchAccessibilityRole = $$$config.matchAccessibilityRole,
+    setFocusIfFocusable = $$$config.setFocusIfFocusable,
+    setupIntersectionObserver = $$$config.setupIntersectionObserver,
+    appendChild = $$$config.appendChild,
+    appendChildToContainer = $$$config.appendChildToContainer,
+    commitTextUpdate = $$$config.commitTextUpdate,
+    commitMount = $$$config.commitMount,
+    commitUpdate = $$$config.commitUpdate,
+    insertBefore = $$$config.insertBefore,
+    insertInContainerBefore = $$$config.insertInContainerBefore,
+    removeChild = $$$config.removeChild,
+    removeChildFromContainer = $$$config.removeChildFromContainer,
+    resetTextContent = $$$config.resetTextContent,
+    hideInstance = $$$config.hideInstance,
+    hideTextInstance = $$$config.hideTextInstance,
+    unhideInstance = $$$config.unhideInstance,
+    unhideTextInstance = $$$config.unhideTextInstance;
+  $$$config.cancelViewTransitionName;
+  $$$config.cancelRootViewTransitionName;
+  $$$config.restoreRootViewTransitionName;
+  $$$config.cloneRootViewTransitionContainer;
+  $$$config.removeRootViewTransitionClone;
+  $$$config.measureClonedInstance;
+  $$$config.hasInstanceChanged;
+  $$$config.hasInstanceAffectedParent;
+  $$$config.startViewTransition;
+  $$$config.startGestureTransition;
+  $$$config.stopViewTransition;
+  $$$config.getCurrentGestureOffset;
+  $$$config.createViewTransitionInstance;
+  var clearContainer = $$$config.clearContainer;
+  $$$config.createFragmentInstance;
+  $$$config.updateFragmentInstanceFiber;
+  $$$config.commitNewChildToFragmentInstance;
+  $$$config.deleteChildFromFragmentInstance;
+  var cloneInstance = $$$config.cloneInstance,
+    createContainerChildSet = $$$config.createContainerChildSet,
+    appendChildToContainerChildSet = $$$config.appendChildToContainerChildSet,
+    finalizeContainerChildren = $$$config.finalizeContainerChildren,
+    replaceContainerChildren = $$$config.replaceContainerChildren,
+    cloneHiddenInstance = $$$config.cloneHiddenInstance,
+    cloneHiddenTextInstance = $$$config.cloneHiddenTextInstance,
+    isSuspenseInstancePending = $$$config.isSuspenseInstancePending,
+    isSuspenseInstanceFallback = $$$config.isSuspenseInstanceFallback,
+    getSuspenseInstanceFallbackErrorDetails =
+      $$$config.getSuspenseInstanceFallbackErrorDetails,
+    registerSuspenseInstanceRetry = $$$config.registerSuspenseInstanceRetry,
+    canHydrateFormStateMarker = $$$config.canHydrateFormStateMarker,
+    isFormStateMarkerMatching = $$$config.isFormStateMarkerMatching,
+    getNextHydratableSibling = $$$config.getNextHydratableSibling,
+    getNextHydratableSiblingAfterSingleton =
+      $$$config.getNextHydratableSiblingAfterSingleton,
+    getFirstHydratableChild = $$$config.getFirstHydratableChild,
+    getFirstHydratableChildWithinContainer =
+      $$$config.getFirstHydratableChildWithinContainer,
+    getFirstHydratableChildWithinActivityInstance =
+      $$$config.getFirstHydratableChildWithinActivityInstance,
+    getFirstHydratableChildWithinSuspenseInstance =
+      $$$config.getFirstHydratableChildWithinSuspenseInstance,
+    getFirstHydratableChildWithinSingleton =
+      $$$config.getFirstHydratableChildWithinSingleton,
+    canHydrateInstance = $$$config.canHydrateInstance,
+    canHydrateTextInstance = $$$config.canHydrateTextInstance,
+    canHydrateActivityInstance = $$$config.canHydrateActivityInstance,
+    canHydrateSuspenseInstance = $$$config.canHydrateSuspenseInstance,
+    hydrateInstance = $$$config.hydrateInstance,
+    hydrateTextInstance = $$$config.hydrateTextInstance,
+    hydrateActivityInstance = $$$config.hydrateActivityInstance,
+    hydrateSuspenseInstance = $$$config.hydrateSuspenseInstance,
+    getNextHydratableInstanceAfterActivityInstance =
+      $$$config.getNextHydratableInstanceAfterActivityInstance,
+    getNextHydratableInstanceAfterSuspenseInstance =
+      $$$config.getNextHydratableInstanceAfterSuspenseInstance,
+    commitHydratedInstance = $$$config.commitHydratedInstance,
+    commitHydratedContainer = $$$config.commitHydratedContainer,
+    commitHydratedActivityInstance = $$$config.commitHydratedActivityInstance,
+    commitHydratedSuspenseInstance = $$$config.commitHydratedSuspenseInstance,
+    finalizeHydratedChildren = $$$config.finalizeHydratedChildren,
+    flushHydrationEvents = $$$config.flushHydrationEvents;
+  $$$config.clearActivityBoundary;
+  var clearSuspenseBoundary = $$$config.clearSuspenseBoundary;
+  $$$config.clearActivityBoundaryFromContainer;
+  var clearSuspenseBoundaryFromContainer =
+      $$$config.clearSuspenseBoundaryFromContainer,
+    hideDehydratedBoundary = $$$config.hideDehydratedBoundary,
+    unhideDehydratedBoundary = $$$config.unhideDehydratedBoundary,
+    shouldDeleteUnhydratedTailInstances =
+      $$$config.shouldDeleteUnhydratedTailInstances;
+  $$$config.diffHydratedPropsForDevWarnings;
+  $$$config.diffHydratedTextForDevWarnings;
+  $$$config.describeHydratableInstanceForDevWarnings;
+  var validateHydratableInstance = $$$config.validateHydratableInstance,
+    validateHydratableTextInstance = $$$config.validateHydratableTextInstance,
+    supportsResources = $$$config.supportsResources,
+    isHostHoistableType = $$$config.isHostHoistableType,
+    getHoistableRoot = $$$config.getHoistableRoot,
+    getResource = $$$config.getResource,
+    acquireResource = $$$config.acquireResource,
+    releaseResource = $$$config.releaseResource,
+    hydrateHoistable = $$$config.hydrateHoistable,
+    mountHoistable = $$$config.mountHoistable,
+    unmountHoistable = $$$config.unmountHoistable,
+    createHoistableInstance = $$$config.createHoistableInstance,
+    prepareToCommitHoistables = $$$config.prepareToCommitHoistables,
+    mayResourceSuspendCommit = $$$config.mayResourceSuspendCommit,
+    preloadResource = $$$config.preloadResource,
+    suspendResource = $$$config.suspendResource,
+    supportsSingletons = $$$config.supportsSingletons,
+    resolveSingletonInstance = $$$config.resolveSingletonInstance,
+    acquireSingletonInstance = $$$config.acquireSingletonInstance,
+    releaseSingletonInstance = $$$config.releaseSingletonInstance,
+    isHostSingletonType = $$$config.isHostSingletonType,
+    isSingletonScope = $$$config.isSingletonScope,
+    valueStack = [],
+    index$jscomp$0 = -1,
+    emptyContextObject = {},
+    clz32 = Math.clz32 ? Math.clz32 : clz32Fallback,
+    log$1 = Math.log,
+    LN2 = Math.LN2,
+    nextTransitionUpdateLane = 256,
+    nextTransitionDeferredLane = 262144,
+    nextRetryLane = 4194304,
+    scheduleCallback$3 = Scheduler.unstable_scheduleCallback,
+    cancelCallback$1 = Scheduler.unstable_cancelCallback,
+    shouldYield = Scheduler.unstable_shouldYield,
+    requestPaint = Scheduler.unstable_requestPaint,
+    now = Scheduler.unstable_now,
+    ImmediatePriority = Scheduler.unstable_ImmediatePriority,
+    UserBlockingPriority = Scheduler.unstable_UserBlockingPriority,
+    NormalPriority$1 = Scheduler.unstable_NormalPriority,
+    IdlePriority = Scheduler.unstable_IdlePriority,
+    log = Scheduler.log,
+    unstable_setDisableYieldValue = Scheduler.unstable_setDisableYieldValue,
+    rendererID = null,
+    injectedHook = null,
+    objectIs = "function" === typeof Object.is ? Object.is : is,
+    reportGlobalError =
+      "function" === typeof reportError
+        ? reportError
+        : function (error) {
+            if (
+              "object" === typeof window &&
+              "function" === typeof window.ErrorEvent
+            ) {
+              var event = new window.ErrorEvent("error", {
+                bubbles: !0,
+                cancelable: !0,
+                message:
+                  "object" === typeof error &&
+                  null !== error &&
+                  "string" === typeof error.message
+                    ? String(error.message)
+                    : String(error),
+                error: error
+              });
+              if (!window.dispatchEvent(event)) return;
+            } else if (
+              "object" === typeof process &&
+              "function" === typeof process.emit
+            ) {
+              process.emit("uncaughtException", error);
+              return;
+            }
+            console.error(error);
+          },
+    hasOwnProperty = Object.prototype.hasOwnProperty,
+    prefix,
+    suffix,
+    reentry = !1,
+    CapturedStacks = new WeakMap(),
+    forkStack = [],
+    forkStackIndex = 0,
+    treeForkProvider = null,
+    treeForkCount = 0,
+    idStack = [],
+    idStackIndex = 0,
+    treeContextProvider = null,
+    treeContextId = 1,
+    treeContextOverflow = "",
+    contextStackCursor = createCursor(null),
+    contextFiberStackCursor = createCursor(null),
+    rootInstanceStackCursor = createCursor(null),
+    hostTransitionProviderCursor = createCursor(null),
+    hydrationParentFiber = null,
+    nextHydratableInstance = null,
+    isHydrating = !1,
+    hydrationErrors = null,
+    rootOrSingletonContext = !1,
+    HydrationMismatchException = Error(formatProdErrorMessage(519)),
+    valueCursor = createCursor(null),
+    currentlyRenderingFiber$1 = null,
+    lastContextDependency = null,
+    AbortControllerLocal =
+      "undefined" !== typeof AbortController
+        ? AbortController
+        : function () {
+            var listeners = [],
+              signal = (this.signal = {
+                aborted: !1,
+                addEventListener: function (type, listener) {
+                  listeners.push(listener);
+                }
+              });
+            this.abort = function () {
+              signal.aborted = !0;
+              listeners.forEach(function (listener) {
+                return listener();
+              });
+            };
+          },
+    scheduleCallback$2 = Scheduler.unstable_scheduleCallback,
+    NormalPriority = Scheduler.unstable_NormalPriority,
+    CacheContext = {
+      $$typeof: REACT_CONTEXT_TYPE,
+      Consumer: null,
+      Provider: null,
+      _currentValue: null,
+      _currentValue2: null,
+      _threadCount: 0
+    },
+    firstScheduledRoot = null,
+    lastScheduledRoot = null,
+    didScheduleMicrotask = !1,
+    mightHavePendingSyncWork = !1,
+    isFlushingWork = !1,
+    currentEventTransitionLane = 0,
+    currentEntangledListeners = null,
+    currentEntangledPendingCount = 0,
+    currentEntangledLane = 0,
+    currentEntangledActionThenable = null,
+    prevOnStartTransitionFinish = ReactSharedInternals.S;
+  ReactSharedInternals.S = function (transition, returnValue) {
+    globalMostRecentTransitionTime = now();
+    "object" === typeof returnValue &&
+      null !== returnValue &&
+      "function" === typeof returnValue.then &&
+      entangleAsyncAction(transition, returnValue);
+    null !== prevOnStartTransitionFinish &&
+      prevOnStartTransitionFinish(transition, returnValue);
+  };
+  var resumedCache = createCursor(null),
+    SuspenseException = Error(formatProdErrorMessage(460)),
+    SuspenseyCommitException = Error(formatProdErrorMessage(474)),
+    SuspenseActionException = Error(formatProdErrorMessage(542)),
+    noopSuspenseyCommitThenable = { then: function () {} },
+    suspendedThenable = null,
+    thenableState$1 = null,
+    thenableIndexCounter$1 = 0,
+    reconcileChildFibers = createChildReconciler(!0),
+    mountChildFibers = createChildReconciler(!1),
+    concurrentQueues = [],
+    concurrentQueuesIndex = 0,
+    concurrentlyUpdatedLanes = 0,
+    hasForceUpdate = !1,
+    didReadFromEntangledAsyncAction = !1,
+    currentTreeHiddenStackCursor = createCursor(null),
+    prevEntangledRenderLanesCursor = createCursor(0),
+    suspenseHandlerStackCursor = createCursor(null),
+    shellBoundary = null,
+    suspenseStackCursor = createCursor(0),
+    renderLanes = 0,
+    currentlyRenderingFiber = null,
+    currentHook = null,
+    workInProgressHook = null,
+    didScheduleRenderPhaseUpdate = !1,
+    didScheduleRenderPhaseUpdateDuringThisPass = !1,
+    shouldDoubleInvokeUserFnsInHooksDEV = !1,
+    localIdCounter = 0,
+    thenableIndexCounter = 0,
+    thenableState = null,
+    globalClientIdCounter = 0,
+    ContextOnlyDispatcher = {
+      readContext: readContext,
+      use: use,
+      useCallback: throwInvalidHookError,
+      useContext: throwInvalidHookError,
+      useEffect: throwInvalidHookError,
+      useImperativeHandle: throwInvalidHookError,
+      useLayoutEffect: throwInvalidHookError,
+      useInsertionEffect: throwInvalidHookError,
+      useMemo: throwInvalidHookError,
+      useReducer: throwInvalidHookError,
+      useRef: throwInvalidHookError,
+      useState: throwInvalidHookError,
+      useDebugValue: throwInvalidHookError,
+      useDeferredValue: throwInvalidHookError,
+      useTransition: throwInvalidHookError,
+      useSyncExternalStore: throwInvalidHookError,
+      useId: throwInvalidHookError,
+      useHostTransitionStatus: throwInvalidHookError,
+      useFormState: throwInvalidHookError,
+      useActionState: throwInvalidHookError,
+      useOptimistic: throwInvalidHookError,
+      useMemoCache: throwInvalidHookError,
+      useCacheRefresh: throwInvalidHookError
+    };
+  ContextOnlyDispatcher.useEffectEvent = throwInvalidHookError;
+  var HooksDispatcherOnMount = {
+      readContext: readContext,
+      use: use,
+      useCallback: function (callback, deps) {
+        mountWorkInProgressHook().memoizedState = [
+          callback,
+          void 0 === deps ? null : deps
+        ];
+        return callback;
+      },
+      useContext: readContext,
+      useEffect: mountEffect,
+      useImperativeHandle: function (ref, create, deps) {
+        deps = null !== deps && void 0 !== deps ? deps.concat([ref]) : null;
+        mountEffectImpl(
+          4194308,
+          4,
+          imperativeHandleEffect.bind(null, create, ref),
+          deps
+        );
+      },
+      useLayoutEffect: function (create, deps) {
+        return mountEffectImpl(4194308, 4, create, deps);
+      },
+      useInsertionEffect: function (create, deps) {
+        mountEffectImpl(4, 2, create, deps);
+      },
+      useMemo: function (nextCreate, deps) {
+        var hook = mountWorkInProgressHook();
+        deps = void 0 === deps ? null : deps;
+        var nextValue = nextCreate();
+        if (shouldDoubleInvokeUserFnsInHooksDEV) {
+          setIsStrictModeForDevtools(!0);
+          try {
+            nextCreate();
+          } finally {
+            setIsStrictModeForDevtools(!1);
+          }
+        }
+        hook.memoizedState = [nextValue, deps];
+        return nextValue;
+      },
+      useReducer: function (reducer, initialArg, init) {
+        var hook = mountWorkInProgressHook();
+        if (void 0 !== init) {
+          var initialState = init(initialArg);
+          if (shouldDoubleInvokeUserFnsInHooksDEV) {
+            setIsStrictModeForDevtools(!0);
+            try {
+              init(initialArg);
+            } finally {
+              setIsStrictModeForDevtools(!1);
+            }
+          }
+        } else initialState = initialArg;
+        hook.memoizedState = hook.baseState = initialState;
+        reducer = {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: reducer,
+          lastRenderedState: initialState
+        };
+        hook.queue = reducer;
+        reducer = reducer.dispatch = dispatchReducerAction.bind(
+          null,
+          currentlyRenderingFiber,
+          reducer
+        );
+        return [hook.memoizedState, reducer];
+      },
+      useRef: function (initialValue) {
+        var hook = mountWorkInProgressHook();
+        initialValue = { current: initialValue };
+        return (hook.memoizedState = initialValue);
+      },
+      useState: function (initialState) {
+        initialState = mountStateImpl(initialState);
+        var queue = initialState.queue,
+          dispatch = dispatchSetState.bind(
+            null,
+            currentlyRenderingFiber,
+            queue
+          );
+        queue.dispatch = dispatch;
+        return [initialState.memoizedState, dispatch];
+      },
+      useDebugValue: mountDebugValue,
+      useDeferredValue: function (value, initialValue) {
+        var hook = mountWorkInProgressHook();
+        return mountDeferredValueImpl(hook, value, initialValue);
+      },
+      useTransition: function () {
+        var stateHook = mountStateImpl(!1);
+        stateHook = startTransition.bind(
+          null,
+          currentlyRenderingFiber,
+          stateHook.queue,
+          !0,
+          !1
+        );
+        mountWorkInProgressHook().memoizedState = stateHook;
+        return [!1, stateHook];
+      },
+      useSyncExternalStore: function (
+        subscribe,
+        getSnapshot,
+        getServerSnapshot
+      ) {
+        var fiber = currentlyRenderingFiber,
+          hook = mountWorkInProgressHook();
+        if (isHydrating) {
+          if (void 0 === getServerSnapshot)
+            throw Error(formatProdErrorMessage(407));
+          getServerSnapshot = getServerSnapshot();
+        } else {
+          getServerSnapshot = getSnapshot();
+          if (null === workInProgressRoot)
+            throw Error(formatProdErrorMessage(349));
+          0 !== (workInProgressRootRenderLanes & 127) ||
+            pushStoreConsistencyCheck(fiber, getSnapshot, getServerSnapshot);
+        }
+        hook.memoizedState = getServerSnapshot;
+        var inst = { value: getServerSnapshot, getSnapshot: getSnapshot };
+        hook.queue = inst;
+        mountEffect(subscribeToStore.bind(null, fiber, inst, subscribe), [
+          subscribe
+        ]);
+        fiber.flags |= 2048;
+        pushSimpleEffect(
+          9,
+          { destroy: void 0 },
+          updateStoreInstance.bind(
+            null,
+            fiber,
+            inst,
+            getServerSnapshot,
+            getSnapshot
+          ),
+          null
+        );
+        return getServerSnapshot;
+      },
+      useId: function () {
+        var hook = mountWorkInProgressHook(),
+          identifierPrefix = workInProgressRoot.identifierPrefix;
+        if (isHydrating) {
+          var JSCompiler_inline_result = treeContextOverflow;
+          var idWithLeadingBit = treeContextId;
+          JSCompiler_inline_result =
+            (
+              idWithLeadingBit & ~(1 << (32 - clz32(idWithLeadingBit) - 1))
+            ).toString(32) + JSCompiler_inline_result;
+          identifierPrefix =
+            "_" + identifierPrefix + "R_" + JSCompiler_inline_result;
+          JSCompiler_inline_result = localIdCounter++;
+          0 < JSCompiler_inline_result &&
+            (identifierPrefix += "H" + JSCompiler_inline_result.toString(32));
+          identifierPrefix += "_";
+        } else
+          (JSCompiler_inline_result = globalClientIdCounter++),
+            (identifierPrefix =
+              "_" +
+              identifierPrefix +
+              "r_" +
+              JSCompiler_inline_result.toString(32) +
+              "_");
+        return (hook.memoizedState = identifierPrefix);
+      },
+      useHostTransitionStatus: useHostTransitionStatus,
+      useFormState: mountActionState,
+      useActionState: mountActionState,
+      useOptimistic: function (passthrough) {
+        var hook = mountWorkInProgressHook();
+        hook.memoizedState = hook.baseState = passthrough;
+        var queue = {
+          pending: null,
+          lanes: 0,
+          dispatch: null,
+          lastRenderedReducer: null,
+          lastRenderedState: null
+        };
+        hook.queue = queue;
+        hook = dispatchOptimisticSetState.bind(
+          null,
+          currentlyRenderingFiber,
+          !0,
+          queue
+        );
+        queue.dispatch = hook;
+        return [passthrough, hook];
+      },
+      useMemoCache: useMemoCache,
+      useCacheRefresh: function () {
+        return (mountWorkInProgressHook().memoizedState = refreshCache.bind(
+          null,
+          currentlyRenderingFiber
+        ));
+      },
+      useEffectEvent: function (callback) {
+        var hook = mountWorkInProgressHook(),
+          ref = { impl: callback };
+        hook.memoizedState = ref;
+        return function () {
+          if (0 !== (executionContext & 2))
+            throw Error(formatProdErrorMessage(440));
+          return ref.impl.apply(void 0, arguments);
+        };
+      }
+    },
+    HooksDispatcherOnUpdate = {
+      readContext: readContext,
+      use: use,
+      useCallback: updateCallback,
+      useContext: readContext,
+      useEffect: updateEffect,
+      useImperativeHandle: updateImperativeHandle,
+      useInsertionEffect: updateInsertionEffect,
+      useLayoutEffect: updateLayoutEffect,
+      useMemo: updateMemo,
+      useReducer: updateReducer,
+      useRef: updateRef,
+      useState: function () {
+        return updateReducer(basicStateReducer);
+      },
+      useDebugValue: mountDebugValue,
+      useDeferredValue: function (value, initialValue) {
+        var hook = updateWorkInProgressHook();
+        return updateDeferredValueImpl(
+          hook,
+          currentHook.memoizedState,
+          value,
+          initialValue
+        );
+      },
+      useTransition: function () {
+        var booleanOrThenable = updateReducer(basicStateReducer)[0],
+          start = updateWorkInProgressHook().memoizedState;
+        return [
+          "boolean" === typeof booleanOrThenable
+            ? booleanOrThenable
+            : useThenable(booleanOrThenable),
+          start
+        ];
+      },
+      useSyncExternalStore: updateSyncExternalStore,
+      useId: updateId,
+      useHostTransitionStatus: useHostTransitionStatus,
+      useFormState: updateActionState,
+      useActionState: updateActionState,
+      useOptimistic: function (passthrough, reducer) {
+        var hook = updateWorkInProgressHook();
+        return updateOptimisticImpl(hook, currentHook, passthrough, reducer);
+      },
+      useMemoCache: useMemoCache,
+      useCacheRefresh: updateRefresh
+    };
+  HooksDispatcherOnUpdate.useEffectEvent = updateEvent;
+  var HooksDispatcherOnRerender = {
+    readContext: readContext,
+    use: use,
+    useCallback: updateCallback,
+    useContext: readContext,
+    useEffect: updateEffect,
+    useImperativeHandle: updateImperativeHandle,
+    useInsertionEffect: updateInsertionEffect,
+    useLayoutEffect: updateLayoutEffect,
+    useMemo: updateMemo,
+    useReducer: rerenderReducer,
+    useRef: updateRef,
+    useState: function () {
+      return rerenderReducer(basicStateReducer);
+    },
+    useDebugValue: mountDebugValue,
+    useDeferredValue: function (value, initialValue) {
+      var hook = updateWorkInProgressHook();
+      return null === currentHook
+        ? mountDeferredValueImpl(hook, value, initialValue)
+        : updateDeferredValueImpl(
+            hook,
+            currentHook.memoizedState,
+            value,
+            initialValue
+          );
+    },
+    useTransition: function () {
+      var booleanOrThenable = rerenderReducer(basicStateReducer)[0],
+        start = updateWorkInProgressHook().memoizedState;
+      return [
+        "boolean" === typeof booleanOrThenable
+          ? booleanOrThenable
+          : useThenable(booleanOrThenable),
+        start
+      ];
+    },
+    useSyncExternalStore: updateSyncExternalStore,
+    useId: updateId,
+    useHostTransitionStatus: useHostTransitionStatus,
+    useFormState: rerenderActionState,
+    useActionState: rerenderActionState,
+    useOptimistic: function (passthrough, reducer) {
+      var hook = updateWorkInProgressHook();
+      if (null !== currentHook)
+        return updateOptimisticImpl(hook, currentHook, passthrough, reducer);
+      hook.baseState = passthrough;
+      return [passthrough, hook.queue.dispatch];
+    },
+    useMemoCache: useMemoCache,
+    useCacheRefresh: updateRefresh
+  };
+  HooksDispatcherOnRerender.useEffectEvent = updateEvent;
+  var classComponentUpdater = {
+      enqueueSetState: function (inst, payload, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(),
+          update = createUpdate(lane);
+        update.payload = payload;
+        void 0 !== callback &&
+          null !== callback &&
+          (update.callback = callback);
+        payload = enqueueUpdate(inst, update, lane);
+        null !== payload &&
+          (scheduleUpdateOnFiber(payload, inst, lane),
+          entangleTransitions(payload, inst, lane));
+      },
+      enqueueReplaceState: function (inst, payload, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(),
+          update = createUpdate(lane);
+        update.tag = 1;
+        update.payload = payload;
+        void 0 !== callback &&
+          null !== callback &&
+          (update.callback = callback);
+        payload = enqueueUpdate(inst, update, lane);
+        null !== payload &&
+          (scheduleUpdateOnFiber(payload, inst, lane),
+          entangleTransitions(payload, inst, lane));
+      },
+      enqueueForceUpdate: function (inst, callback) {
+        inst = inst._reactInternals;
+        var lane = requestUpdateLane(),
+          update = createUpdate(lane);
+        update.tag = 2;
+        void 0 !== callback &&
+          null !== callback &&
+          (update.callback = callback);
+        callback = enqueueUpdate(inst, update, lane);
+        null !== callback &&
+          (scheduleUpdateOnFiber(callback, inst, lane),
+          entangleTransitions(callback, inst, lane));
+      }
+    },
+    SelectiveHydrationException = Error(formatProdErrorMessage(461)),
+    didReceiveUpdate = !1,
+    SUSPENDED_MARKER = {
+      dehydrated: null,
+      treeContext: null,
+      retryLane: 0,
+      hydrationErrors: null
+    },
+    offscreenSubtreeIsHidden = !1,
+    offscreenSubtreeWasHidden = !1,
+    needsFormReset = !1,
+    PossiblyWeakSet = "function" === typeof WeakSet ? WeakSet : Set,
+    nextEffect = null,
+    hostParent = null,
+    hostParentIsContainer = !1,
+    currentHoistableRoot = null,
+    suspenseyCommitFlag = 8192,
+    DefaultAsyncDispatcher = {
+      getCacheForType: function (resourceType) {
+        var cache = readContext(CacheContext),
+          cacheForType = cache.data.get(resourceType);
+        void 0 === cacheForType &&
+          ((cacheForType = resourceType()),
+          cache.data.set(resourceType, cacheForType));
+        return cacheForType;
+      },
+      cacheSignal: function () {
+        return readContext(CacheContext).controller.signal;
+      }
+    },
+    COMPONENT_TYPE = 0,
+    HAS_PSEUDO_CLASS_TYPE = 1,
+    ROLE_TYPE = 2,
+    TEST_NAME_TYPE = 3,
+    TEXT_TYPE = 4;
+  if ("function" === typeof Symbol && Symbol.for) {
+    var symbolFor = Symbol.for;
+    COMPONENT_TYPE = symbolFor("selector.component");
+    HAS_PSEUDO_CLASS_TYPE = symbolFor("selector.has_pseudo_class");
+    ROLE_TYPE = symbolFor("selector.role");
+    TEST_NAME_TYPE = symbolFor("selector.test_id");
+    TEXT_TYPE = symbolFor("selector.text");
+  }
+  var PossiblyWeakMap = "function" === typeof WeakMap ? WeakMap : Map,
+    executionContext = 0,
+    workInProgressRoot = null,
+    workInProgress = null,
+    workInProgressRootRenderLanes = 0,
+    workInProgressSuspendedReason = 0,
+    workInProgressThrownValue = null,
+    workInProgressRootDidSkipSuspendedSiblings = !1,
+    workInProgressRootIsPrerendering = !1,
+    workInProgressRootDidAttachPingListener = !1,
+    entangledRenderLanes = 0,
+    workInProgressRootExitStatus = 0,
+    workInProgressRootSkippedLanes = 0,
+    workInProgressRootInterleavedUpdatedLanes = 0,
+    workInProgressRootPingedLanes = 0,
+    workInProgressDeferredLane = 0,
+    workInProgressSuspendedRetryLanes = 0,
+    workInProgressRootConcurrentErrors = null,
+    workInProgressRootRecoverableErrors = null,
+    workInProgressRootDidIncludeRecursiveRenderUpdate = !1,
+    globalMostRecentFallbackTime = 0,
+    globalMostRecentTransitionTime = 0,
+    workInProgressRootRenderTargetTime = Infinity,
+    workInProgressTransitions = null,
+    legacyErrorBoundariesThatAlreadyFailed = null,
+    pendingEffectsStatus = 0,
+    pendingEffectsRoot = null,
+    pendingFinishedWork = null,
+    pendingEffectsLanes = 0,
+    pendingEffectsRemainingLanes = 0,
+    pendingPassiveTransitions = null,
+    pendingRecoverableErrors = null,
+    nestedUpdateCount = 0,
+    rootWithNestedUpdates = null;
+  exports.attemptContinuousHydration = function (fiber) {
+    if (13 === fiber.tag || 31 === fiber.tag) {
+      var root = enqueueConcurrentRenderForLane(fiber, 67108864);
+      null !== root && scheduleUpdateOnFiber(root, fiber, 67108864);
+      markRetryLaneIfNotHydrated(fiber, 67108864);
+    }
+  };
+  exports.attemptHydrationAtCurrentPriority = function (fiber) {
+    if (13 === fiber.tag || 31 === fiber.tag) {
+      var lane = requestUpdateLane();
+      lane = getBumpedLaneForHydrationByLane(lane);
+      var root = enqueueConcurrentRenderForLane(fiber, lane);
+      null !== root && scheduleUpdateOnFiber(root, fiber, lane);
+      markRetryLaneIfNotHydrated(fiber, lane);
+    }
+  };
+  exports.attemptSynchronousHydration = function (fiber) {
+    switch (fiber.tag) {
+      case 3:
+        fiber = fiber.stateNode;
+        if (fiber.current.memoizedState.isDehydrated) {
+          var lanes = getHighestPriorityLanes(fiber.pendingLanes);
+          if (0 !== lanes) {
+            fiber.pendingLanes |= 2;
+            for (fiber.entangledLanes |= 2; lanes; ) {
+              var lane = 1 << (31 - clz32(lanes));
+              fiber.entanglements[1] |= lane;
+              lanes &= ~lane;
+            }
+            ensureRootIsScheduled(fiber);
+            0 === (executionContext & 6) &&
+              ((workInProgressRootRenderTargetTime = now() + 500),
+              flushSyncWorkAcrossRoots_impl(0, !1));
+          }
+        }
+        break;
+      case 31:
+      case 13:
+        (lanes = enqueueConcurrentRenderForLane(fiber, 2)),
+          null !== lanes && scheduleUpdateOnFiber(lanes, fiber, 2),
+          flushSyncWork(),
+          markRetryLaneIfNotHydrated(fiber, 2);
+    }
+  };
+  exports.batchedUpdates = function (fn, a) {
+    return fn(a);
+  };
+  exports.createComponentSelector = function (component) {
+    return { $$typeof: COMPONENT_TYPE, value: component };
+  };
+  exports.createContainer = function (
+    containerInfo,
+    tag,
+    hydrationCallbacks,
+    isStrictMode,
+    concurrentUpdatesByDefaultOverride,
+    identifierPrefix,
+    onUncaughtError,
+    onCaughtError,
+    onRecoverableError,
+    onDefaultTransitionIndicator
+  ) {
+    return createFiberRoot(
+      containerInfo,
+      tag,
+      !1,
+      null,
+      hydrationCallbacks,
+      isStrictMode,
+      identifierPrefix,
+      null,
+      onUncaughtError,
+      onCaughtError,
+      onRecoverableError,
+      onDefaultTransitionIndicator
+    );
+  };
+  exports.createHasPseudoClassSelector = function (selectors) {
+    return { $$typeof: HAS_PSEUDO_CLASS_TYPE, value: selectors };
+  };
+  exports.createHydrationContainer = function (
+    initialChildren,
+    callback,
+    containerInfo,
+    tag,
+    hydrationCallbacks,
+    isStrictMode,
+    concurrentUpdatesByDefaultOverride,
+    identifierPrefix,
+    onUncaughtError,
+    onCaughtError,
+    onRecoverableError,
+    onDefaultTransitionIndicator,
+    transitionCallbacks,
+    formState
+  ) {
+    initialChildren = createFiberRoot(
+      containerInfo,
+      tag,
+      !0,
+      initialChildren,
+      hydrationCallbacks,
+      isStrictMode,
+      identifierPrefix,
+      formState,
+      onUncaughtError,
+      onCaughtError,
+      onRecoverableError,
+      onDefaultTransitionIndicator
+    );
+    initialChildren.context = getContextForSubtree(null);
+    containerInfo = initialChildren.current;
+    tag = requestUpdateLane();
+    tag = getBumpedLaneForHydrationByLane(tag);
+    hydrationCallbacks = createUpdate(tag);
+    hydrationCallbacks.callback =
+      void 0 !== callback && null !== callback ? callback : null;
+    enqueueUpdate(containerInfo, hydrationCallbacks, tag);
+    callback = tag;
+    initialChildren.current.lanes = callback;
+    markRootUpdated$1(initialChildren, callback);
+    ensureRootIsScheduled(initialChildren);
+    return initialChildren;
+  };
+  exports.createPortal = function (children, containerInfo, implementation) {
+    var key =
+      3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+    return {
+      $$typeof: REACT_PORTAL_TYPE,
+      key: null == key ? null : "" + key,
+      children: children,
+      containerInfo: containerInfo,
+      implementation: implementation
+    };
+  };
+  exports.createRoleSelector = function (role) {
+    return { $$typeof: ROLE_TYPE, value: role };
+  };
+  exports.createTestNameSelector = function (id) {
+    return { $$typeof: TEST_NAME_TYPE, value: id };
+  };
+  exports.createTextSelector = function (text) {
+    return { $$typeof: TEXT_TYPE, value: text };
+  };
+  exports.defaultOnCaughtError = function (error) {
+    console.error(error);
+  };
+  exports.defaultOnRecoverableError = function (error) {
+    reportGlobalError(error);
+  };
+  exports.defaultOnUncaughtError = function (error) {
+    reportGlobalError(error);
+  };
+  exports.deferredUpdates = function (fn) {
+    var prevTransition = ReactSharedInternals.T,
+      previousPriority = getCurrentUpdatePriority();
+    try {
+      return (
+        setCurrentUpdatePriority(32), (ReactSharedInternals.T = null), fn()
+      );
+    } finally {
+      setCurrentUpdatePriority(previousPriority),
+        (ReactSharedInternals.T = prevTransition);
+    }
+  };
+  exports.discreteUpdates = function (fn, a, b, c, d) {
+    var prevTransition = ReactSharedInternals.T,
+      previousPriority = getCurrentUpdatePriority();
+    try {
+      return (
+        setCurrentUpdatePriority(2),
+        (ReactSharedInternals.T = null),
+        fn(a, b, c, d)
+      );
+    } finally {
+      setCurrentUpdatePriority(previousPriority),
+        (ReactSharedInternals.T = prevTransition),
+        0 === executionContext &&
+          (workInProgressRootRenderTargetTime = now() + 500);
+    }
+  };
+  exports.findAllNodes = findAllNodes;
+  exports.findBoundingRects = function (hostRoot, selectors) {
+    if (!supportsTestSelectors) throw Error(formatProdErrorMessage(363));
+    selectors = findAllNodes(hostRoot, selectors);
+    hostRoot = [];
+    for (var i = 0; i < selectors.length; i++)
+      hostRoot.push(getBoundingRect(selectors[i]));
+    for (selectors = hostRoot.length - 1; 0 < selectors; selectors--) {
+      i = hostRoot[selectors];
+      for (
+        var targetLeft = i.x,
+          targetRight = targetLeft + i.width,
+          targetTop = i.y,
+          targetBottom = targetTop + i.height,
+          j = selectors - 1;
+        0 <= j;
+        j--
+      )
+        if (selectors !== j) {
+          var otherRect = hostRoot[j],
+            otherLeft = otherRect.x,
+            otherRight = otherLeft + otherRect.width,
+            otherTop = otherRect.y,
+            otherBottom = otherTop + otherRect.height;
+          if (
+            targetLeft >= otherLeft &&
+            targetTop >= otherTop &&
+            targetRight <= otherRight &&
+            targetBottom <= otherBottom
+          ) {
+            hostRoot.splice(selectors, 1);
+            break;
+          } else if (
+            !(
+              targetLeft !== otherLeft ||
+              i.width !== otherRect.width ||
+              otherBottom < targetTop ||
+              otherTop > targetBottom
+            )
+          ) {
+            otherTop > targetTop &&
+              ((otherRect.height += otherTop - targetTop),
+              (otherRect.y = targetTop));
+            otherBottom < targetBottom &&
+              (otherRect.height = targetBottom - otherTop);
+            hostRoot.splice(selectors, 1);
+            break;
+          } else if (
+            !(
+              targetTop !== otherTop ||
+              i.height !== otherRect.height ||
+              otherRight < targetLeft ||
+              otherLeft > targetRight
+            )
+          ) {
+            otherLeft > targetLeft &&
+              ((otherRect.width += otherLeft - targetLeft),
+              (otherRect.x = targetLeft));
+            otherRight < targetRight &&
+              (otherRect.width = targetRight - otherLeft);
+            hostRoot.splice(selectors, 1);
+            break;
+          }
+        }
+    }
+    return hostRoot;
+  };
+  exports.findHostInstance = findHostInstance;
+  exports.findHostInstanceWithNoPortals = function (fiber) {
+    fiber = findCurrentFiberUsingSlowPath(fiber);
+    fiber =
+      null !== fiber ? findCurrentHostFiberWithNoPortalsImpl(fiber) : null;
+    return null === fiber ? null : getPublicInstance(fiber.stateNode);
+  };
+  exports.findHostInstanceWithWarning = function (component) {
+    return findHostInstance(component);
+  };
+  exports.flushPassiveEffects = flushPendingEffects;
+  exports.flushSyncFromReconciler = function (fn) {
+    var prevExecutionContext = executionContext;
+    executionContext |= 1;
+    var prevTransition = ReactSharedInternals.T,
+      previousPriority = getCurrentUpdatePriority();
+    try {
+      if ((setCurrentUpdatePriority(2), (ReactSharedInternals.T = null), fn))
+        return fn();
+    } finally {
+      setCurrentUpdatePriority(previousPriority),
+        (ReactSharedInternals.T = prevTransition),
+        (executionContext = prevExecutionContext),
+        0 === (executionContext & 6) && flushSyncWorkAcrossRoots_impl(0, !1);
+    }
+  };
+  exports.flushSyncWork = flushSyncWork;
+  exports.focusWithin = function (hostRoot, selectors) {
+    if (!supportsTestSelectors) throw Error(formatProdErrorMessage(363));
+    hostRoot = findFiberRootForHostRoot(hostRoot);
+    selectors = findPaths(hostRoot, selectors);
+    selectors = Array.from(selectors);
+    for (hostRoot = 0; hostRoot < selectors.length; ) {
+      var fiber = selectors[hostRoot++],
+        tag = fiber.tag;
+      if (!isHiddenSubtree(fiber)) {
+        if (
+          (5 === tag || 26 === tag || 27 === tag) &&
+          setFocusIfFocusable(fiber.stateNode)
+        )
+          return !0;
+        for (fiber = fiber.child; null !== fiber; )
+          selectors.push(fiber), (fiber = fiber.sibling);
+      }
+    }
+    return !1;
+  };
+  exports.getFindAllNodesFailureDescription = function (hostRoot, selectors) {
+    if (!supportsTestSelectors) throw Error(formatProdErrorMessage(363));
+    var maxSelectorIndex = 0,
+      matchedNames = [];
+    hostRoot = [findFiberRootForHostRoot(hostRoot), 0];
+    for (var index = 0; index < hostRoot.length; ) {
+      var fiber = hostRoot[index++],
+        tag = fiber.tag,
+        selectorIndex = hostRoot[index++],
+        selector = selectors[selectorIndex];
+      if ((5 !== tag && 26 !== tag && 27 !== tag) || !isHiddenSubtree(fiber))
+        if (
+          (matchSelector(fiber, selector) &&
+            (matchedNames.push(selectorToString(selector)),
+            selectorIndex++,
+            selectorIndex > maxSelectorIndex &&
+              (maxSelectorIndex = selectorIndex)),
+          selectorIndex < selectors.length)
+        )
+          for (fiber = fiber.child; null !== fiber; )
+            hostRoot.push(fiber, selectorIndex), (fiber = fiber.sibling);
+    }
+    if (maxSelectorIndex < selectors.length) {
+      for (
+        hostRoot = [];
+        maxSelectorIndex < selectors.length;
+        maxSelectorIndex++
+      )
+        hostRoot.push(selectorToString(selectors[maxSelectorIndex]));
+      return (
+        "findAllNodes was able to match part of the selector:\n  " +
+        (matchedNames.join(" > ") +
+          "\n\nNo matching component was found for:\n  ") +
+        hostRoot.join(" > ")
+      );
+    }
+    return null;
+  };
+  exports.getPublicRootInstance = function (container) {
+    container = container.current;
+    if (!container.child) return null;
+    switch (container.child.tag) {
+      case 27:
+      case 5:
+        return getPublicInstance(container.child.stateNode);
+      default:
+        return container.child.stateNode;
+    }
+  };
+  exports.injectIntoDevTools = function () {
+    var internals = {
+      bundleType: 0,
+      version: rendererVersion,
+      rendererPackageName: rendererPackageName,
+      currentDispatcherRef: ReactSharedInternals,
+      reconcilerVersion: "19.2.0"
+    };
+    null !== extraDevToolsConfig &&
+      (internals.rendererConfig = extraDevToolsConfig);
+    if ("undefined" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) internals = !1;
+    else {
+      var hook = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+      if (hook.isDisabled || !hook.supportsFiber) internals = !0;
+      else {
+        try {
+          (rendererID = hook.inject(internals)), (injectedHook = hook);
+        } catch (err) {}
+        internals = hook.checkDCE ? !0 : !1;
+      }
+    }
+    return internals;
+  };
+  exports.isAlreadyRendering = function () {
+    return 0 !== (executionContext & 6);
+  };
+  exports.observeVisibleRects = function (
+    hostRoot,
+    selectors,
+    callback,
+    options
+  ) {
+    if (!supportsTestSelectors) throw Error(formatProdErrorMessage(363));
+    hostRoot = findAllNodes(hostRoot, selectors);
+    var disconnect = setupIntersectionObserver(
+      hostRoot,
+      callback,
+      options
+    ).disconnect;
+    return {
+      disconnect: function () {
+        disconnect();
+      }
+    };
+  };
+  exports.shouldError = function () {
+    return null;
+  };
+  exports.shouldSuspend = function () {
+    return !1;
+  };
+  exports.startHostTransition = function (
+    formFiber,
+    pendingState,
+    action,
+    formData
+  ) {
+    if (5 !== formFiber.tag) throw Error(formatProdErrorMessage(476));
+    var queue = ensureFormComponentIsStateful(formFiber).queue;
+    startTransition(
+      formFiber,
+      queue,
+      pendingState,
+      NotPendingTransition,
+      null === action
+        ? noop
+        : function () {
+            var stateHook = ensureFormComponentIsStateful(formFiber);
+            null === stateHook.next &&
+              (stateHook = formFiber.alternate.memoizedState);
+            dispatchSetStateInternal(
+              formFiber,
+              stateHook.next.queue,
+              {},
+              requestUpdateLane()
+            );
+            return action(formData);
+          }
+    );
+  };
+  exports.updateContainer = function (
+    element,
+    container,
+    parentComponent,
+    callback
+  ) {
+    var current = container.current,
+      lane = requestUpdateLane();
+    updateContainerImpl(
+      current,
+      lane,
+      element,
+      container,
+      parentComponent,
+      callback
+    );
+    return lane;
+  };
+  exports.updateContainerSync = function (
+    element,
+    container,
+    parentComponent,
+    callback
+  ) {
+    updateContainerImpl(
+      container.current,
+      2,
+      element,
+      container,
+      parentComponent,
+      callback
+    );
+    return 2;
+  };
+  return exports;
+};
+module.exports.default = module.exports;
+Object.defineProperty(module.exports, "__esModule", { value: !0 });
+
+})(__module,__module.exports,function(name){if(name==='react')return __react;if(name==='scheduler')return __scheduler;throw Error('Unsupported require in pinned React runtime: '+name);});
+const __eltelem_default=({default:(__module.exports)}).default;
+const {attemptContinuousHydration,attemptHydrationAtCurrentPriority,attemptSynchronousHydration,batchedUpdates,createComponentSelector,createContainer,createHasPseudoClassSelector,createHydrationContainer,createPortal,createRoleSelector,createTestNameSelector,createTextSelector,defaultOnCaughtError,defaultOnRecoverableError,defaultOnUncaughtError,deferredUpdates,discreteUpdates,findAllNodes,findBoundingRects,findHostInstance,findHostInstanceWithNoPortals,findHostInstanceWithWarning,flushPassiveEffects,flushSyncFromReconciler,flushSyncWork,focusWithin,getFindAllNodesFailureDescription,getPublicRootInstance,injectIntoDevTools,isAlreadyRendering,observeVisibleRects,shouldError,shouldSuspend,startHostTransition,updateContainer,updateContainerSync,}=__module.exports;
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("ConcurrentRoot",()=>ConcurrentRoot);
+__eltelem_bind("ContinuousEventPriority",()=>ContinuousEventPriority);
+__eltelem_bind("DefaultEventPriority",()=>DefaultEventPriority);
+__eltelem_bind("DiscreteEventPriority",()=>DiscreteEventPriority);
+__eltelem_bind("IdleEventPriority",()=>IdleEventPriority);
+__eltelem_bind("LegacyRoot",()=>LegacyRoot);
+__eltelem_bind("NoEventPriority",()=>NoEventPriority);
+__eltelem_bind("default",()=>__eltelem_default);
+yield;
+/*
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const __module={exports:{}};
+(function(module,exports,require){
+/**
+ * @license React
+ * react-reconciler-constants.production.js
+ *
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+"use strict";
+exports.ConcurrentRoot = 1;
+exports.ContinuousEventPriority = 8;
+exports.DefaultEventPriority = 32;
+exports.DiscreteEventPriority = 2;
+exports.IdleEventPriority = 268435456;
+exports.LegacyRoot = 0;
+exports.NoEventPriority = 0;
+
+})(__module,__module.exports,function(name){throw Error('Unsupported require in pinned React runtime: '+name);});
+const __eltelem_default=({default:(__module.exports)}).default;
+const {ConcurrentRoot,ContinuousEventPriority,DefaultEventPriority,DiscreteEventPriority,IdleEventPriority,LegacyRoot,NoEventPriority,}=__module.exports;
+
+};}},
+function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
+__eltelem_bind("default",()=>__eltelem_default);
+__eltelem_bind("unstable_IdlePriority",()=>unstable_IdlePriority);
+__eltelem_bind("unstable_ImmediatePriority",()=>unstable_ImmediatePriority);
+__eltelem_bind("unstable_LowPriority",()=>unstable_LowPriority);
+__eltelem_bind("unstable_NormalPriority",()=>unstable_NormalPriority);
+__eltelem_bind("unstable_Profiling",()=>unstable_Profiling);
+__eltelem_bind("unstable_UserBlockingPriority",()=>unstable_UserBlockingPriority);
+__eltelem_bind("unstable_cancelCallback",()=>unstable_cancelCallback);
+__eltelem_bind("unstable_forceFrameRate",()=>unstable_forceFrameRate);
+__eltelem_bind("unstable_getCurrentPriorityLevel",()=>unstable_getCurrentPriorityLevel);
+__eltelem_bind("unstable_next",()=>unstable_next);
+__eltelem_bind("unstable_now",()=>unstable_now);
+__eltelem_bind("unstable_requestPaint",()=>unstable_requestPaint);
+__eltelem_bind("unstable_runWithPriority",()=>unstable_runWithPriority);
+__eltelem_bind("unstable_scheduleCallback",()=>unstable_scheduleCallback);
+__eltelem_bind("unstable_shouldYield",()=>unstable_shouldYield);
+__eltelem_bind("unstable_wrapCallback",()=>unstable_wrapCallback);
+yield;
+/*
+MIT License
+
+Copyright (c) Meta Platforms, Inc. and affiliates.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const __module={exports:{}};
+(function(module,exports,require){
+/**
+ * @license React
+ * scheduler.production.js
+ *
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+"use strict";
+function push(heap, node) {
+  var index = heap.length;
+  heap.push(node);
+  a: for (; 0 < index; ) {
+    var parentIndex = (index - 1) >>> 1,
+      parent = heap[parentIndex];
+    if (0 < compare(parent, node))
+      (heap[parentIndex] = node), (heap[index] = parent), (index = parentIndex);
+    else break a;
+  }
+}
+function peek(heap) {
+  return 0 === heap.length ? null : heap[0];
+}
+function pop(heap) {
+  if (0 === heap.length) return null;
+  var first = heap[0],
+    last = heap.pop();
+  if (last !== first) {
+    heap[0] = last;
+    a: for (
+      var index = 0, length = heap.length, halfLength = length >>> 1;
+      index < halfLength;
+
+    ) {
+      var leftIndex = 2 * (index + 1) - 1,
+        left = heap[leftIndex],
+        rightIndex = leftIndex + 1,
+        right = heap[rightIndex];
+      if (0 > compare(left, last))
+        rightIndex < length && 0 > compare(right, left)
+          ? ((heap[index] = right),
+            (heap[rightIndex] = last),
+            (index = rightIndex))
+          : ((heap[index] = left),
+            (heap[leftIndex] = last),
+            (index = leftIndex));
+      else if (rightIndex < length && 0 > compare(right, last))
+        (heap[index] = right), (heap[rightIndex] = last), (index = rightIndex);
+      else break a;
+    }
+  }
+  return first;
+}
+function compare(a, b) {
+  var diff = a.sortIndex - b.sortIndex;
+  return 0 !== diff ? diff : a.id - b.id;
+}
+exports.unstable_now = void 0;
+if ("object" === typeof performance && "function" === typeof performance.now) {
+  var localPerformance = performance;
+  exports.unstable_now = function () {
+    return localPerformance.now();
+  };
+} else {
+  var localDate = Date,
+    initialTime = localDate.now();
+  exports.unstable_now = function () {
+    return localDate.now() - initialTime;
+  };
+}
+var taskQueue = [],
+  timerQueue = [],
+  taskIdCounter = 1,
+  currentTask = null,
+  currentPriorityLevel = 3,
+  isPerformingWork = !1,
+  isHostCallbackScheduled = !1,
+  isHostTimeoutScheduled = !1,
+  needsPaint = !1,
+  localSetTimeout = "function" === typeof setTimeout ? setTimeout : null,
+  localClearTimeout = "function" === typeof clearTimeout ? clearTimeout : null,
+  localSetImmediate = "undefined" !== typeof setImmediate ? setImmediate : null;
+function advanceTimers(currentTime) {
+  for (var timer = peek(timerQueue); null !== timer; ) {
+    if (null === timer.callback) pop(timerQueue);
+    else if (timer.startTime <= currentTime)
+      pop(timerQueue),
+        (timer.sortIndex = timer.expirationTime),
+        push(taskQueue, timer);
+    else break;
+    timer = peek(timerQueue);
+  }
+}
+function handleTimeout(currentTime) {
+  isHostTimeoutScheduled = !1;
+  advanceTimers(currentTime);
+  if (!isHostCallbackScheduled)
+    if (null !== peek(taskQueue))
+      (isHostCallbackScheduled = !0),
+        isMessageLoopRunning ||
+          ((isMessageLoopRunning = !0), schedulePerformWorkUntilDeadline());
+    else {
+      var firstTimer = peek(timerQueue);
+      null !== firstTimer &&
+        requestHostTimeout(handleTimeout, firstTimer.startTime - currentTime);
+    }
+}
+var isMessageLoopRunning = !1,
+  taskTimeoutID = -1,
+  frameInterval = 5,
+  startTime = -1;
+function shouldYieldToHost() {
+  return needsPaint
+    ? !0
+    : exports.unstable_now() - startTime < frameInterval
+      ? !1
+      : !0;
+}
+function performWorkUntilDeadline() {
+  needsPaint = !1;
+  if (isMessageLoopRunning) {
+    var currentTime = exports.unstable_now();
+    startTime = currentTime;
+    var hasMoreWork = !0;
+    try {
+      a: {
+        isHostCallbackScheduled = !1;
+        isHostTimeoutScheduled &&
+          ((isHostTimeoutScheduled = !1),
+          localClearTimeout(taskTimeoutID),
+          (taskTimeoutID = -1));
+        isPerformingWork = !0;
+        var previousPriorityLevel = currentPriorityLevel;
+        try {
+          b: {
+            advanceTimers(currentTime);
+            for (
+              currentTask = peek(taskQueue);
+              null !== currentTask &&
+              !(
+                currentTask.expirationTime > currentTime && shouldYieldToHost()
+              );
+
+            ) {
+              var callback = currentTask.callback;
+              if ("function" === typeof callback) {
+                currentTask.callback = null;
+                currentPriorityLevel = currentTask.priorityLevel;
+                var continuationCallback = callback(
+                  currentTask.expirationTime <= currentTime
+                );
+                currentTime = exports.unstable_now();
+                if ("function" === typeof continuationCallback) {
+                  currentTask.callback = continuationCallback;
+                  advanceTimers(currentTime);
+                  hasMoreWork = !0;
+                  break b;
+                }
+                currentTask === peek(taskQueue) && pop(taskQueue);
+                advanceTimers(currentTime);
+              } else pop(taskQueue);
+              currentTask = peek(taskQueue);
+            }
+            if (null !== currentTask) hasMoreWork = !0;
+            else {
+              var firstTimer = peek(timerQueue);
+              null !== firstTimer &&
+                requestHostTimeout(
+                  handleTimeout,
+                  firstTimer.startTime - currentTime
+                );
+              hasMoreWork = !1;
+            }
+          }
+          break a;
+        } finally {
+          (currentTask = null),
+            (currentPriorityLevel = previousPriorityLevel),
+            (isPerformingWork = !1);
+        }
+        hasMoreWork = void 0;
+      }
+    } finally {
+      hasMoreWork
+        ? schedulePerformWorkUntilDeadline()
+        : (isMessageLoopRunning = !1);
+    }
+  }
+}
+var schedulePerformWorkUntilDeadline;
+if ("function" === typeof localSetImmediate)
+  schedulePerformWorkUntilDeadline = function () {
+    localSetImmediate(performWorkUntilDeadline);
+  };
+else if ("undefined" !== typeof MessageChannel) {
+  var channel = new MessageChannel(),
+    port = channel.port2;
+  channel.port1.onmessage = performWorkUntilDeadline;
+  schedulePerformWorkUntilDeadline = function () {
+    port.postMessage(null);
+  };
+} else
+  schedulePerformWorkUntilDeadline = function () {
+    localSetTimeout(performWorkUntilDeadline, 0);
+  };
+function requestHostTimeout(callback, ms) {
+  taskTimeoutID = localSetTimeout(function () {
+    callback(exports.unstable_now());
+  }, ms);
+}
+exports.unstable_IdlePriority = 5;
+exports.unstable_ImmediatePriority = 1;
+exports.unstable_LowPriority = 4;
+exports.unstable_NormalPriority = 3;
+exports.unstable_Profiling = null;
+exports.unstable_UserBlockingPriority = 2;
+exports.unstable_cancelCallback = function (task) {
+  task.callback = null;
+};
+exports.unstable_forceFrameRate = function (fps) {
+  0 > fps || 125 < fps
+    ? console.error(
+        "forceFrameRate takes a positive int between 0 and 125, forcing frame rates higher than 125 fps is not supported"
+      )
+    : (frameInterval = 0 < fps ? Math.floor(1e3 / fps) : 5);
+};
+exports.unstable_getCurrentPriorityLevel = function () {
+  return currentPriorityLevel;
+};
+exports.unstable_next = function (eventHandler) {
+  switch (currentPriorityLevel) {
+    case 1:
+    case 2:
+    case 3:
+      var priorityLevel = 3;
+      break;
+    default:
+      priorityLevel = currentPriorityLevel;
+  }
+  var previousPriorityLevel = currentPriorityLevel;
+  currentPriorityLevel = priorityLevel;
+  try {
+    return eventHandler();
+  } finally {
+    currentPriorityLevel = previousPriorityLevel;
+  }
+};
+exports.unstable_requestPaint = function () {
+  needsPaint = !0;
+};
+exports.unstable_runWithPriority = function (priorityLevel, eventHandler) {
+  switch (priorityLevel) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+      break;
+    default:
+      priorityLevel = 3;
+  }
+  var previousPriorityLevel = currentPriorityLevel;
+  currentPriorityLevel = priorityLevel;
+  try {
+    return eventHandler();
+  } finally {
+    currentPriorityLevel = previousPriorityLevel;
+  }
+};
+exports.unstable_scheduleCallback = function (
+  priorityLevel,
+  callback,
+  options
+) {
+  var currentTime = exports.unstable_now();
+  "object" === typeof options && null !== options
+    ? ((options = options.delay),
+      (options =
+        "number" === typeof options && 0 < options
+          ? currentTime + options
+          : currentTime))
+    : (options = currentTime);
+  switch (priorityLevel) {
+    case 1:
+      var timeout = -1;
+      break;
+    case 2:
+      timeout = 250;
+      break;
+    case 5:
+      timeout = 1073741823;
+      break;
+    case 4:
+      timeout = 1e4;
+      break;
+    default:
+      timeout = 5e3;
+  }
+  timeout = options + timeout;
+  priorityLevel = {
+    id: taskIdCounter++,
+    callback: callback,
+    priorityLevel: priorityLevel,
+    startTime: options,
+    expirationTime: timeout,
+    sortIndex: -1
+  };
+  options > currentTime
+    ? ((priorityLevel.sortIndex = options),
+      push(timerQueue, priorityLevel),
+      null === peek(taskQueue) &&
+        priorityLevel === peek(timerQueue) &&
+        (isHostTimeoutScheduled
+          ? (localClearTimeout(taskTimeoutID), (taskTimeoutID = -1))
+          : (isHostTimeoutScheduled = !0),
+        requestHostTimeout(handleTimeout, options - currentTime)))
+    : ((priorityLevel.sortIndex = timeout),
+      push(taskQueue, priorityLevel),
+      isHostCallbackScheduled ||
+        isPerformingWork ||
+        ((isHostCallbackScheduled = !0),
+        isMessageLoopRunning ||
+          ((isMessageLoopRunning = !0), schedulePerformWorkUntilDeadline())));
+  return priorityLevel;
+};
+exports.unstable_shouldYield = shouldYieldToHost;
+exports.unstable_wrapCallback = function (callback) {
+  var parentPriorityLevel = currentPriorityLevel;
+  return function () {
+    var previousPriorityLevel = currentPriorityLevel;
+    currentPriorityLevel = parentPriorityLevel;
+    try {
+      return callback.apply(this, arguments);
+    } finally {
+      currentPriorityLevel = previousPriorityLevel;
+    }
+  };
+};
+
+})(__module,__module.exports,function(name){throw Error('Unsupported require in pinned React runtime: '+name);});
+const __eltelem_default=({default:(__module.exports)}).default;
+const {unstable_IdlePriority,unstable_ImmediatePriority,unstable_LowPriority,unstable_NormalPriority,unstable_Profiling,unstable_UserBlockingPriority,unstable_cancelCallback,unstable_forceFrameRate,unstable_getCurrentPriorityLevel,unstable_next,unstable_now,unstable_requestPaint,unstable_runWithPriority,unstable_scheduleCallback,unstable_shouldYield,unstable_wrapCallback,}=__module.exports;
+
+};}},
+]);
