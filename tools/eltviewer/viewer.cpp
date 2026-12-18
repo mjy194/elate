@@ -107,8 +107,8 @@ namespace elt::viewer {
             return r - static_cast<int>(std::sqrt(static_cast<double>(r) * r - dy * dy) + 0.5);
         }
 
-        template <class Callback>
-        void round_bands(elt::rect box, int radius, Callback draw) {
+        template <class callback_t>
+        void round_bands(elt::rect box, int radius, callback_t draw) {
             if (box.empty())
                 return;
             const auto band = [&](int top, int bottom, int pad) {
