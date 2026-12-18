@@ -1,3 +1,4 @@
+#include <elt/gfx/gradient.hpp>
 #include <elt/runtime/react_host.hpp>
 #include <fstream>
 #include <iostream>

@@ -1,12 +1,9 @@
 #pragma once
 #include <array>
+#include <elt/core/color.hpp>
 #include <elt/core/geom.hpp>
 
 namespace elt::gfx {
-    struct color {
-            unsigned char _red, _green, _blue, _alpha{255};
-            bool operator==(const color &) const = default;
-    };
 
     // An opaque, bounded procedural brush. Stops are evenly spread horizontally;
     // the optional bottom colour interpolates vertically. Transparent stops reveal the checker.

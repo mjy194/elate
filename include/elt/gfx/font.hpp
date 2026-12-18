@@ -5,6 +5,8 @@
 
 namespace elt::gfx {
 
+    enum class text_align { left, center, right };
+
     enum class font_weight { normal, bold, medium, semibold };
     // Native font roles, not embedded assets: code prefers Space Mono, headline Space Grotesk and label Ubuntu.
     // Backends fall back to the system monospace or UI face when the preferred family is unavailable.

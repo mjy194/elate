@@ -10,8 +10,6 @@
 #include <string_view>
 
 namespace elt::gfx {
-    enum class text_align { left, center, right };
-
     // Input is in the painter's coordinate space. The primitive text API is not a text layout engine.
     class painter {
         public:

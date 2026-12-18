@@ -9,9 +9,9 @@
 
 namespace elt::core {
 
-    std::optional<gfx::color> parse_color(std::string_view value) {
+    std::optional<elt::color> parse_color(std::string_view value) {
         if (value == "transparent")
-            return gfx::color{0, 0, 0, 0};
+            return elt::color{0, 0, 0, 0};
         const bool compact = value.size() == 4 || value.size() == 5;
         if ((!compact && value.size() != 7 && value.size() != 9) || value.front() != '#')
             return std::nullopt;
@@ -33,7 +33,7 @@ namespace elt::core {
                 return std::nullopt;
             rgba[i] = static_cast<unsigned char>(high * 16 + low);
         }
-        return gfx::color{rgba[0], rgba[1], rgba[2], rgba[3]};
+        return elt::color{rgba[0], rgba[1], rgba[2], rgba[3]};
     }
 
     std::optional<insets> parse_spacing(std::string_view value) {
@@ -80,7 +80,7 @@ namespace elt::core {
         return text;
     }
 
-    std::string format_color(gfx::color c) {
+    std::string format_color(elt::color c) {
         constexpr char digits[] = "0123456789ABCDEF";
         std::string text{"#"};
         const auto append = [&](unsigned char value) {

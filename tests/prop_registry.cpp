@@ -1,5 +1,6 @@
 #include <elt/core/type_registry.hpp>
 #include <elt/core/uitree.hpp>
+#include <elt/gfx/outline.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <iostream>

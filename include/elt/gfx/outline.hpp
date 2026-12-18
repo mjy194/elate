@@ -1,12 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <elt/core/color.hpp>
 #include <elt/core/geom.hpp>
 #include <span>
 
 namespace elt::gfx {
     class painter;
-    struct color;
 
     // A filled icon silhouette in a 960 × 960, top-down view box. Each contour starts at _first
     // and is implicitly closed. Winding, not contour order, determines holes.

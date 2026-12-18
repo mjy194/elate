@@ -1,7 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <elt/gfx/painter.hpp>
+#include <elt/core/color.hpp>
+#include <elt/core/geom.hpp>
 #include <limits>
 #include <optional>
 #include <string>
@@ -38,13 +39,13 @@ namespace elt::core {
             bool operator==(const tree_revisions &) const = default;
     };
 
-    using prop_value = std::variant<bool, int, double, std::string, gfx::color, elt::insets>;
+    using prop_value = std::variant<bool, int, double, std::string, elt::color, elt::insets>;
 
     // CSS hex uses straight RGBA, with alpha last. Accept #RGB[A], #RRGGBB[AA] and transparent at the JS/editor
     // boundary.
-    std::optional<gfx::color> parse_color(std::string_view);
+    std::optional<elt::color> parse_color(std::string_view);
 
-    std::string format_color(gfx::color);
+    std::string format_color(elt::color);
 
     std::optional<insets> parse_spacing(std::string_view);
     std::string format_spacing(insets);
@@ -62,7 +63,7 @@ namespace elt::core {
             case prop_kind::spacing:
                 return std::holds_alternative<int>(value) || std::holds_alternative<insets>(value);
             case prop_kind::color:
-                return std::holds_alternative<gfx::color>(value);
+                return std::holds_alternative<elt::color>(value);
         }
         return false;
     }

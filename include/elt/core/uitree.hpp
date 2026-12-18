@@ -8,7 +8,6 @@
 #include <elt/core/node_id.hpp>
 #include <elt/core/prop.hpp>
 #include <elt/core/type_registry.hpp>
-#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
