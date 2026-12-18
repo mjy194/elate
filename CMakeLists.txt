@@ -33,13 +33,13 @@ add_library(elt
     src/gfx/display_list.cpp
     src/gfx/outline.cpp
     src/ui/ctrl/btn.cpp
-    src/ui/paint_style.cpp
     src/ui/ctrl/gradient_field.cpp
     src/ui/ctrl/slider.cpp
     src/ui/ctrl/factory.cpp
     src/ui/layout/column.cpp
     src/ui/layout/tiles.cpp
     src/ui/layout/ctrl_scene.cpp
+    src/ui/style/paint_style.cpp
     src/runtime/uiloop.cpp)
 add_library(Elate::elt ALIAS elt)
 target_compile_features(elt PUBLIC cxx_std_20)
@@ -61,6 +61,11 @@ if(WIN32)
         src/render/win32/gdi.cpp)
     target_compile_definitions(elt PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(elt PRIVATE user32 gdi32 msimg32 dwmapi)
+    if(MSVC)
+        target_link_options(elt INTERFACE "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:/STACK:8388608>")
+    elseif(MINGW)
+        target_link_options(elt INTERFACE "$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:-Wl,--stack,8388608>")
+    endif()
     if(BUILD_SHARED_LIBS)
         set_target_properties(elt PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
     endif()

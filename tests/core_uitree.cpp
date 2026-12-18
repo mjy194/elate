@@ -36,30 +36,31 @@ namespace {
         uitree tree;
         bool rejected{};
         try {
-            tree.create(node_kind::view, nullptr);
+            tree.create(nullptr);
         } catch (const std::invalid_argument &) {
             rejected = true;
         }
         CHECK(rejected && tree.size() == 0 && tree.revision() == 0);
 
-        // Deliberately disagree with the kind tags: only the actual ctrl decides.
-        const auto parent = tree.create(node_kind::text, std::make_unique<parent_probe>(true));
-        const auto leaf = tree.create(node_kind::view, std::make_unique<parent_probe>(false));
+        // Only the actual ctrl decides whether a node accepts children.
+        const auto parent = tree.create(std::make_unique<parent_probe>(true));
+        const auto leaf = tree.create(std::make_unique<parent_probe>(false));
         CHECK(tree.insert(parent, leaf));
         CHECK(!tree.insert(leaf, parent));
-        const auto child = tree.create(node_kind::text, std::make_unique<parent_probe>(false));
+        const auto child = tree.create(std::make_unique<parent_probe>(false));
         CHECK(!tree.insert(leaf, child));
         CHECK(!tree.read(child)->_parent);
     }
 }  // namespace
 
 void uitree_operations() {
+    using elt::ui::ctrl_kind;
     parent_capability();
     uitree controls;
     CHECK(controls.revision() == 0);
-    const auto root = controls.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    const auto panel = controls.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    const auto text = controls.create(node_kind::text, elt::ui::make_ctrl(node_kind::text));
+    const auto root = controls.create(elt::ui::make_ctrl(ctrl_kind::view));
+    const auto panel = controls.create(elt::ui::make_ctrl(ctrl_kind::view));
+    const auto text = controls.create(elt::ui::make_ctrl(ctrl_kind::text));
     CHECK(controls.revision() == 3);
     CHECK(!controls.read(text)->_parent);
     CHECK(controls.insert(root, panel));
@@ -91,7 +92,7 @@ void uitree_operations() {
     CHECK(controls.revision() == rev + 1);
     CHECK(controls.set_enabled(text, false));
     CHECK(controls.revision() == rev + 2);
-    const auto col = controls.create(node_kind::column, elt::ui::make_ctrl(node_kind::column));
+    const auto col = controls.create(elt::ui::make_ctrl(ctrl_kind::column));
     auto *col_ctrl = dynamic_cast<elt::ui::column *>(controls.control(col));
     const auto col_weak = controls.weak_control(col);
     CHECK(col_ctrl != nullptr);
@@ -110,14 +111,15 @@ void uitree_operations() {
     CHECK(controls.read(root)->_children.empty());
     CHECK(!controls.read(panel) && !controls.read(text));
     CHECK(!controls.set_text(text, "stale") && !controls.insert(root, text) && !controls.remove(text));
-    CHECK(controls.create(node_kind::text, elt::ui::make_ctrl(node_kind::text)) != text);
+    CHECK(controls.create(elt::ui::make_ctrl(ctrl_kind::text)) != text);
 }
 
 void counter() {
+    using elt::ui::ctrl_kind;
     uitree tree;
-    const auto root = tree.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    const auto text = tree.create(node_kind::text, elt::ui::make_ctrl(node_kind::text));
-    const auto button = tree.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
+    const auto root = tree.create(elt::ui::make_ctrl(ctrl_kind::view));
+    const auto text = tree.create(elt::ui::make_ctrl(ctrl_kind::text));
+    const auto button = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
     CHECK(tree.insert(root, text) && tree.insert(root, button));
     CHECK(tree.set_text(text, "0") && tree.set_text(button, "+1"));
     const auto before = tree.read(text);
@@ -136,14 +138,15 @@ void counter() {
 }
 
 void event_lifetime() {
+    using elt::ui::ctrl_kind;
     uitree tree, foreign;
-    const auto root = tree.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    const auto parent = tree.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    const auto button = tree.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
-    const auto sibling = tree.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
-    foreign.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    foreign.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-    foreign.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
+    const auto root = tree.create(elt::ui::make_ctrl(ctrl_kind::view));
+    const auto parent = tree.create(elt::ui::make_ctrl(ctrl_kind::view));
+    const auto button = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
+    const auto sibling = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
+    foreign.create(elt::ui::make_ctrl(ctrl_kind::view));
+    foreign.create(elt::ui::make_ctrl(ctrl_kind::view));
+    foreign.create(elt::ui::make_ctrl(ctrl_kind::button));
     const auto weak = tree.weak_control(button);
     CHECK(!foreign.id_of(*weak.lock()));
     CHECK(tree.insert(root, parent) && tree.insert(parent, button) && tree.insert(root, sibling));

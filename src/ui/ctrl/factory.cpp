@@ -563,29 +563,28 @@ namespace elt::ui {
 
     }  // namespace
 
-    std::unique_ptr<ctrl> make_ctrl(core::node_kind kind) {
-        using core::node_kind;
+    std::unique_ptr<ctrl> make_ctrl(ctrl_kind kind) {
         switch (kind) {
-            case node_kind::view:
-            case node_kind::column:
+            case ctrl_kind::view:
+            case ctrl_kind::column:
                 return std::make_unique<column>();
-            case node_kind::text:
+            case ctrl_kind::text:
                 return std::make_unique<label>();
-            case node_kind::button:
+            case ctrl_kind::button:
                 return std::make_unique<btn>();
-            case node_kind::row:
+            case ctrl_kind::row:
                 return std::make_unique<row>();
-            case node_kind::grid:
+            case ctrl_kind::grid:
                 return std::make_unique<grid>();
-            case node_kind::stack:
+            case ctrl_kind::stack:
                 return std::make_unique<stack>();
-            case node_kind::gradient_field:
+            case ctrl_kind::gradient_field:
                 return std::make_unique<gradient_field>();
-            case node_kind::icon_button:
+            case ctrl_kind::icon_button:
                 return std::make_unique<icon>(true);
-            case node_kind::slider:
+            case ctrl_kind::slider:
                 return std::make_unique<slider>();
-            case node_kind::icon:
+            case ctrl_kind::icon:
                 return std::make_unique<icon>();
         }
         throw std::invalid_argument("unknown Elate control kind");

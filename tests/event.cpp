@@ -112,10 +112,11 @@ namespace {
     }
 
     void control_targets() {
+        using elt::ui::ctrl_kind;
         uitree tree;
-        const auto root = tree.create(node_kind::view, elt::ui::make_ctrl(node_kind::view));
-        const auto a = tree.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
-        const auto b = tree.create(node_kind::button, elt::ui::make_ctrl(node_kind::button));
+        const auto root = tree.create(elt::ui::make_ctrl(ctrl_kind::view));
+        const auto a = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
+        const auto b = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
         check(tree.insert(root, a) && tree.insert(root, b), "attach buttons");
         elt::ui::ctrl_scene scene(tree, root);
         const auto target_a = tree.control(a)->events();

@@ -54,13 +54,36 @@ namespace elt::js {
         }
     }  // namespace
 
+    namespace {
+        struct call_guard {
+                unsigned &_depth;
+
+                explicit call_guard(unsigned &depth) noexcept : _depth(depth) {
+                    ++_depth;
+                }
+
+                ~call_guard() {
+                    --_depth;
+                }
+        };
+    }  // namespace
+
     runtime::runtime() : _ptr(JS_NewRuntime()) {
         if (!_ptr)
             throw std::bad_alloc{};
+        // React reconciler Fiber commits in unoptimized Debug builds exceed QuickJS's 1 MiB C stack budget.
+        // Paired with the 8 MiB executable stack configured for Elate targets on Windows (matching Linux defaults);
+        // custom embedders running QuickJS on smaller worker stacks must reserve > 4 MiB on that thread.
+        JS_SetMaxStackSize(_ptr, 4U * 1024U * 1024U);
     }
 
     runtime::~runtime() {
         JS_FreeRuntime(_ptr);
+    }
+
+    void runtime::enter_top_level() noexcept {
+        if (!_active_calls)
+            JS_UpdateStackTop(_ptr);
     }
 
     void runtime::collect() noexcept {
@@ -72,6 +95,8 @@ namespace elt::js {
     }
 
     bool runtime::run_job() {
+        enter_top_level();
+        const call_guard active(_active_calls);
         JSContext *job_context{};
         const int status = JS_ExecutePendingJob(_ptr, &job_context);
         if (status < 0)
@@ -79,7 +104,7 @@ namespace elt::js {
         return status > 0;
     }
 
-    context::context(runtime &owner) : _ptr(JS_NewContext(owner._ptr)) {
+    context::context(runtime &owner) : _runtime(owner), _ptr(JS_NewContext(owner._ptr)) {
         if (!_ptr)
             throw std::bad_alloc{};
         JS_SetContextOpaque(_ptr, this);
@@ -191,12 +216,16 @@ namespace elt::js {
     }
 
     void context::evaluate(std::string_view source) {
+        _runtime.enter_top_level();
+        const call_guard active(_runtime._active_calls);
         // QuickJS requires the byte after the source to be NUL even with an explicit length.
         const std::string terminated(source);
         auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "elate.js", JS_EVAL_TYPE_GLOBAL));
     }
 
     void context::check_script(std::string_view source) {
+        _runtime.enter_top_level();
+        const call_guard active(_runtime._active_calls);
         const std::string terminated(source);
         auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "generated-bundle.js",
                                     JS_EVAL_TYPE_GLOBAL | JS_EVAL_FLAG_COMPILE_ONLY));
@@ -219,6 +248,8 @@ namespace elt::js {
     }
 
     value context::module_entry(build::mod_graph graph, bool compile_only) {
+        _runtime.enter_top_level();
+        const call_guard active(_runtime._active_calls);
         if (!_mods.empty())
             throw std::logic_error("A module graph is already installed in this host");
         for (auto &module : graph._mods)
@@ -247,6 +278,8 @@ namespace elt::js {
     }
 
     void context::call(value_view fn) {
+        _runtime.enter_top_level();
+        const call_guard active(_runtime._active_calls);
         auto result = adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 0, nullptr));
     }
 
@@ -255,6 +288,8 @@ namespace elt::js {
     }
 
     value context::invoke(value_view fn, value_view argument) {
+        _runtime.enter_top_level();
+        const call_guard active(_runtime._active_calls);
         JSValueConst raw_arg = check(argument);
         return adopt(JS_Call(_ptr, check(fn), JS_UNDEFINED, 1, &raw_arg));
     }
@@ -265,16 +300,8 @@ namespace elt::js {
 
     JSValue context::trampoline(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) noexcept {
         auto &self = *static_cast<context *>(JS_GetContextOpaque(ctx));
-
-        struct native_scope {
-                unsigned &_depth;
-
-                ~native_scope() {
-                    --_depth;
-                }
-        } scope{self._native_depth};
-
-        ++self._native_depth;
+        const call_guard native(self._native_depth);
+        const call_guard active(self._runtime._active_calls);
         try {
             if (!self._dispatch)
                 throw std::logic_error("missing Elate JS dispatcher");

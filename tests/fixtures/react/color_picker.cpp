@@ -1,3 +1,4 @@
+#include <elt/gfx/gradient.hpp>
 #include <elt/runtime/react_host.hpp>
 #include <fstream>
 #include <iostream>
@@ -35,12 +36,12 @@ namespace elt::test {
                 deliver(r);
                 return r._handled;
             };
-            const auto ptr = [&](core::ptr_phase phase, elt::pt pos) {
+            const auto ptr = [&](ui::ptr_phase phase, elt::pt pos) {
                 deliver(scene.pointer(phase, pos));
             };
             const auto click = [&](int x, int y) {
-                ptr(core::ptr_phase::down, {x, y});
-                ptr(core::ptr_phase::up, {x, y});
+                ptr(ui::ptr_phase::down, {x, y});
+                ptr(ui::ptr_phase::up, {x, y});
             };
             const auto expect = [&](std::string_view action) {
                 host.evaluate("if(actions.at(-1)!=='" + std::string(action) +
@@ -52,14 +53,13 @@ namespace elt::test {
             };
             using enum core::input::key_code;
             mount("false");
-            const auto count_kind = [&](core::node_kind kind) {
+            const auto count_type = [&](std::string_view name) {
                 return std::count_if(scene.frame().begin(), scene.frame().end(), [&](const ui::arranged_ctrl &c) {
-                    return host.uitree().inspect(c._id)->_kind == kind;
+                    return host.uitree().type_name(c._id) == name;
                 });
             };
-            check(count_kind(core::node_kind::icon_button) == 1, "sampler icon exposed without a capability");
-            check(count_kind(core::node_kind::gradient_field) == 4,
-                  "missing spectrum, hue, opacity or circular preview");
+            check(count_type("iconButton") == 1, "sampler icon exposed without a capability");
+            check(count_type("gradientField") == 4, "missing spectrum, hue, opacity or circular preview");
             // The common brush samples device coordinates at both DPRs; compositing a half-alpha stop
             // must return different shades on the two checker tiles.
             gfx::gradient brush;
@@ -89,15 +89,15 @@ namespace elt::test {
             click(15, 151);
             host.evaluate("if(typeof sampleResult!=='undefined')throw Error('untrusted sampler installed');");
             // Top-right of the full width plane = pure hue; drag outside to bottom left = black.
-            ptr(core::ptr_phase::down, {253, 1});
+            ptr(ui::ptr_phase::down, {253, 1});
             expect("preview:#FF0000");
-            ptr(core::ptr_phase::move, {-40, 400});
+            ptr(ui::ptr_phase::move, {-40, 400});
             expect("preview:#000000");
-            ptr(core::ptr_phase::up, {-40, 400});
+            ptr(ui::ptr_phase::up, {-40, 400});
             key(escape);
             expect("cancel");
             mount("true");
-            check(count_kind(core::node_kind::icon_button) == 2, "missing injected sampling affordance");
+            check(count_type("iconButton") == 2, "missing injected sampling affordance");
             click(17, 151);
             expect("preview:#13579B");
             // The injected result is live, not committed. The caller owns closing/rollback.

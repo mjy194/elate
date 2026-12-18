@@ -395,7 +395,7 @@ namespace {
                 if (_stage == 0) {
                     driver::verify_decor(title, _decor);
                     const auto rows = observe(_ui);
-                    require(rows.size() == 2 && rows[0]._text == "0" && rows[1]._kind == core::node_kind::button,
+                    require(rows.size() == 2 && rows[0]._text == "0" && rows[1]._type == "button",
                             "initial Counter layout");
                     _first_label = rows[0];
                     _first_button = rows[1];

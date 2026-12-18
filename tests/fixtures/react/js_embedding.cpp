@@ -212,6 +212,37 @@ namespace {
         )");
     }
 
+    struct cross_context_probe {
+            js::context &_second;
+
+            js::value dispatch(js::args, int) {
+                _second.evaluate("throw new TypeError('second context boom');");
+                return _second.undefined();
+            }
+    };
+
+    void verify_multi_context_isolation() {
+        js::runtime rt;
+        js::context first(rt);
+        js::context second(rt);
+        cross_context_probe bridge{second};
+        first.bind<&cross_context_probe::dispatch>(bridge);
+        auto global = first.global();
+        first.define(global.view(), "callSecond", 0, 0);
+
+        bool caught_second = false;
+        try {
+            first.evaluate("callSecond();");
+        } catch (const std::runtime_error &e) {
+            caught_second = std::string_view(e.what()).find("second context boom") != std::string_view::npos;
+        }
+        require(caught_second, "exception from a second context in the same runtime lost its diagnostic or leaked");
+
+        // Both contexts in the shared runtime must remain usable with no lingering pending exception.
+        first.evaluate("globalThis.okFirst = 1;");
+        second.evaluate("globalThis.okSecond = 2;");
+    }
+
     void verify_old_host() {
         runtime::react_host live;
         live.evaluate(R"(
@@ -259,6 +290,7 @@ namespace {
 int elt::test::run_js_embedding() {
     try {
         verify_failed_candidate();
+        verify_multi_context_isolation();
         verify_old_host();
         verify_platform_primitives();
         verify_instance_messages();

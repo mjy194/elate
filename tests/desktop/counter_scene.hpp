@@ -16,19 +16,20 @@ namespace elt::example::counter {
     // Inspection helper for the native smoke tests, not used in production painting or input.
     struct observed_ctrl {
             core::node_id _id{};
-            core::node_kind _kind{};
+            std::string _type;
             elt::rect _rect{};
             std::string _text;
     };
 
     inline std::vector<observed_ctrl> observe(runtime::react_host &host) {
-        using core::node_kind;
         std::vector<observed_ctrl> result;
+        const auto &tree = host.uitree();
         for (const auto &placed : host.controls().frame()) {
-            const auto *state = host.uitree().inspect(placed._id);
-            if (!state || state->_kind == node_kind::view || state->_kind == node_kind::column)
+            const auto *state = tree.inspect(placed._id);
+            const auto type = tree.type_name(placed._id);
+            if (!state || type == "view" || type == "column")
                 continue;
-            result.push_back({placed._id, state->_kind, placed._bounds, state->_text});
+            result.push_back({placed._id, std::string(type), placed._bounds, state->_text});
         }
         return result;
     }

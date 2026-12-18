@@ -130,7 +130,7 @@ Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器�
 
 这张图对应当前 `include/elt/core/uitree.hpp`。
 `uitree` 拥有内部节点记录；父子关系通过 `node_id` 表达，`read()` 返回快照。
-每个节点都持有一个实际控件；父控件的 `accepts_children()` 决定能否挂子节点，与 `node_kind` 无关。移动保留 ID，删除子树会让相关 ID 失效。
+每个节点都持有一个实际控件及可选的 `type_id`（对应 `type_registry` 中的类型名）；父控件的 `accepts_children()` 决定能否挂子节点，Core 不枚举具体 UI 控件种类。移动保留 ID，删除子树会让相关 ID 失效。
 `ctrl::on<T>()` 订阅控件事件；场景只有确认控件仍挂载、且祖先均启用时才派发点击。
 宿主向 React 提供不透明的 `weak_ptr<ctrl>` 句柄，JS 不延长控件寿命，也不传数字 ID。
 未提交的候选子树由 QuickJS 终结通知在宿主安全边界回收。

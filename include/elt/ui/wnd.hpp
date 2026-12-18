@@ -51,7 +51,7 @@ namespace elt::ui {
         public:
             // Starts hidden; size is in logical units. No callbacks during construction.
             explicit wnd(wnd_decor decor = wnd_decor::custom, wnd_hooks hooks = {}, elt::szf client_sz = {640, 480});
-            // Creates a hidden React-backed window. Link Elate::react_desktop.
+            // Creates a hidden React-backed window (requires ELATE_ENABLE_REACT).
             [[nodiscard]] static wnd create(std::string_view bundle);
 
             template <class event_t, class handler_t>

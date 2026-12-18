@@ -17,10 +17,7 @@
 
 namespace elt::core {
 
-    enum class node_kind { view, text, button, column, row, grid, slider, icon, gradient_field, icon_button, stack };
-
     struct node_state {
-            node_kind _kind;
             std::string _text;
             bool _enabled = true;
             std::optional<node_id> _parent;
@@ -41,9 +38,9 @@ namespace elt::core {
             uitree &operator=(const uitree &) = delete;
 
             // Requires a non-null control. The new node starts detached.
-            node_id create(node_kind kind, std::unique_ptr<ctrl> object);
+            node_id create(std::unique_ptr<ctrl> object);
             // Creates a registered node from this tree's bound type_registry.
-            node_id create(type_id type, node_kind kind);
+            node_id create(type_id type);
             std::optional<node_state> read(node_id id) const;  // Copy; no borrowed state.
 
             // Borrowed until node removal. Use read() for an independent snapshot.
@@ -51,6 +48,7 @@ namespace elt::core {
             ctrl *control(node_id id);
             const ctrl *control(node_id id) const;
             type_id type_of(node_id id) const noexcept;
+            std::string_view type_name(node_id id) const noexcept;
 
             // Reparent or reorder. Index is measured after removing child from its old parent.
             // Omit index to append. Invalid IDs, indices and cycles leave the tree unchanged.
@@ -83,7 +81,7 @@ namespace elt::core {
                     type_id _type{};
             };
 
-            node_id create_node(node_kind kind, std::unique_ptr<ctrl> object, type_id type);
+            node_id create_node(std::unique_ptr<ctrl> object, type_id type);
             void bump(dirty_flag impact) noexcept;
             entry *find(node_id id);
             const entry *find(node_id id) const;

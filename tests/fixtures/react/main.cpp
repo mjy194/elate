@@ -104,8 +104,8 @@ int elt::test::run_react_counter(std::string_view path) {
             check(ids.size() == 4, "layout controls did not mount");
             const auto pair = test_tree.inspect(ids[0])->_children;
             const auto cells = test_tree.inspect(ids[1])->_children;
-            check(test_tree.inspect(ids[0])->_kind == node_kind::row && pair.size() == 2 &&
-                      test_tree.inspect(ids[1])->_kind == node_kind::grid && cells.size() == 3,
+            check(test_tree.type_name(ids[0]) == "row" && pair.size() == 2 && test_tree.type_name(ids[1]) == "grid" &&
+                      cells.size() == 3,
                   "row/grid did not retain their React children");
             const auto *thumb = dynamic_cast<const elt::ui::slider *>(test_tree.control(ids[2]));
             check(thumb && thumb->value() == 0.6, "slider initial React value not applied");
@@ -325,12 +325,12 @@ int elt::test::run_react_counter(std::string_view path) {
         const auto roots = tree.read(ui.root())->_children;
         check(roots.size() == 1, "React did not mount a single root");
         const auto view = roots.front();
-        check(tree.read(view)->_kind == node_kind::column, "React did not create a column");
+        check(tree.type_name(view) == "column", "React did not create a column");
         const auto nodes = tree.read(view)->_children;
         check(nodes.size() == 2, "React did not mount two controls");
         const auto [text, button] = std::pair{nodes[0], nodes[1]};
-        check(tree.read(text)->_kind == node_kind::text && tree.read(text)->_text == "0", "bad initial text");
-        check(tree.read(button)->_kind == node_kind::button && tree.read(button)->_text == "+1", "bad button");
+        check(tree.type_name(text) == "text" && tree.read(text)->_text == "0", "bad initial text");
+        check(tree.type_name(button) == "button" && tree.read(button)->_text == "+1", "bad button");
         check(!ui.set_live_prop(ui.root(), "enabled", false), "inspector allowed editing the internal root");
         check(!ui.set_live_prop(node_id{99999}, "enabled", false), "inspector allowed editing a missing node");
         const auto *layout = dynamic_cast<const elt::ui::column *>(tree.control(view));

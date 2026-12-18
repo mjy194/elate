@@ -2,7 +2,7 @@
 #include <elt/ui/ctrl_scene.hpp>
 #include <utility>
 
-#include "../paint_style.hpp"
+#include "../style/paint_style.hpp"
 
 namespace elt::ui {
     namespace {

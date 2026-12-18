@@ -275,33 +275,9 @@ namespace elt::viewer {
             return code;
         }
 
-        const char *kind(core::node_kind value) {
-            using enum core::node_kind;
-            switch (value) {
-                case view:
-                    return "view";
-                case text:
-                    return "text";
-                case button:
-                    return "button";
-                case column:
-                    return "column";
-                case row:
-                    return "row";
-                case grid:
-                    return "grid";
-                case slider:
-                    return "slider";
-                case icon:
-                    return "icon";
-                case stack:
-                    return "stack";
-                case gradient_field:
-                    return "gradientField";
-                case icon_button:
-                    return "iconButton";
-            }
-            return "control";
+        std::string_view kind_name(const core::uitree &tree, node_id id) {
+            const auto name = tree.type_name(id);
+            return name.empty() ? "control" : name;
         }
 
         enum class inspect_id : std::uint64_t {};
@@ -1244,7 +1220,8 @@ namespace elt::viewer {
                                 continue;
                             const auto parent =
                                 state->_parent ? std::optional{static_cast<inspect_id>(*state->_parent)} : std::nullopt;
-                            add_node(static_cast<inspect_id>(id), parent, id, parent ? kind(state->_kind) : "window");
+                            add_node(static_cast<inspect_id>(id), parent, id,
+                                     parent ? std::string(kind_name(tree, id)) : "window");
                             pending.insert(pending.end(), state->_children.rbegin(), state->_children.rend());
                         }
                     }
@@ -2118,15 +2095,16 @@ namespace elt::viewer {
                     const auto area = bounds(id);
                     const auto native = property_target(id);
                     if (native) {
-                        if (const auto *state = _host->uitree().inspect(*native)) {
-                            if (state->_kind == core::node_kind::column || state->_kind == core::node_kind::row)
-                                rows.emplace_back("flexDirection", kind(state->_kind));
+                        const auto &tree = _host->uitree();
+                        if (tree.inspect(*native)) {
+                            const auto kind = kind_name(tree, *native);
+                            if (kind == "column" || kind == "row")
+                                rows.emplace_back("flexDirection", std::string(kind));
                             if (const auto *grid = dynamic_cast<const ui::grid *>(_host->uitree().control(*native)))
                                 rows.emplace_back("columns", std::to_string(grid->columns()));
                             if (const auto *object = ui::as_ui_ctrl(_host->uitree().control(*native)))
                                 rows.emplace_back("borderWidth", std::to_string(object->style()._border_width) + " dp");
-                            rows.emplace_back("C++ Render Node",
-                                              std::string(kind(state->_kind)) + " (" + node_label(*native) + ")");
+                            rows.emplace_back("C++ Render Node", std::string(kind) + " (" + node_label(*native) + ")");
                         }
                     }
                     if (area) {

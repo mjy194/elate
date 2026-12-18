@@ -75,7 +75,7 @@ namespace elt::runtime {
             js::native_class<handle> _handle_class{_runtime, "ElateControl"};
             builtin_registry _types;
             core::uitree _uitree{_types._registry};
-            node_id _root = _uitree.create(*_types._registry.find("view"), node_kind::view);
+            node_id _root = _uitree.create(*_types._registry.find("view"));
             ui::ctrl_scene _controls{_uitree, _root};
             std::map<int, timer> _timers;
             std::set<std::pair<clock::time_point, int>> _schedule;
@@ -498,25 +498,7 @@ namespace elt::runtime {
                         const auto type = _types._registry.find(name);
                         if (!type)
                             throw std::invalid_argument("unsupported Elate control: " + name);
-                        constexpr std::pair<std::string_view, node_kind> kinds[]{
-                            {"view", node_kind::view},
-                            {"text", node_kind::text},
-                            {"button", node_kind::button},
-                            {"column", node_kind::column},
-                            {"row", node_kind::row},
-                            {"grid", node_kind::grid},
-                            {"slider", node_kind::slider},
-                            {"icon", node_kind::icon},
-                            {"gradientField", node_kind::gradient_field},
-                            {"iconButton", node_kind::icon_button},
-                            {"stack", node_kind::stack}};
-                        const auto match = std::find_if(std::begin(kinds), std::end(kinds), [&](const auto &entry) {
-                            return entry.first == name;
-                        });
-                        if (match == std::end(kinds))
-                            throw std::invalid_argument("unknown Elate control kind: " + name);
-                        const auto kind = match->second;
-                        const auto id = _uitree.create(*type, kind);
+                        const auto id = _uitree.create(*type);
                         try {
                             return wrap(id);
                         } catch (...) {
@@ -565,8 +547,8 @@ namespace elt::runtime {
                     }
                     case on_click: {
                         const auto id = read_control(arg[0]);
-                        if (!_uitree.attached(_root, id) || (require_node(id)._kind != node_kind::button &&
-                                                             require_node(id)._kind != node_kind::icon_button))
+                        const auto type = _uitree.type_name(id);
+                        if (!_uitree.attached(_root, id) || (type != "button" && type != "iconButton"))
                             throw std::invalid_argument("onClick requires an attached button");
                         if (!_ctx.is_function(arg[1])) {
                             _clicks.erase(id);
@@ -600,8 +582,8 @@ namespace elt::runtime {
                     }
                     case on_change: {
                         const auto id = read_control(arg[0]);
-                        if (!_uitree.attached(_root, id) || (require_node(id)._kind != node_kind::slider &&
-                                                             require_node(id)._kind != node_kind::gradient_field))
+                        const auto type = _uitree.type_name(id);
+                        if (!_uitree.attached(_root, id) || (type != "slider" && type != "gradientField"))
                             throw std::invalid_argument("onChange requires an attached slider");
                         if (!_ctx.is_function(arg[1])) {
                             _changes.erase(id);

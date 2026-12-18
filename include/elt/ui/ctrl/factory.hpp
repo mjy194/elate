@@ -6,7 +6,9 @@
 
 namespace elt::ui {
 
-    std::unique_ptr<ctrl> make_ctrl(core::node_kind kind);
+    enum class ctrl_kind { view, text, button, column, row, grid, slider, icon, gradient_field, icon_button, stack };
+
+    std::unique_ptr<ctrl> make_ctrl(ctrl_kind kind);
     void register_builtin_ctrls(core::type_registry &registry);
 
 }  // namespace elt::ui

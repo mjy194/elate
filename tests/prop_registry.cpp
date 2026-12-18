@@ -1,5 +1,6 @@
 #include <elt/core/type_registry.hpp>
 #include <elt/core/uitree.hpp>
+#include <elt/gfx/outline.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <iostream>
@@ -35,11 +36,6 @@ namespace {
 
     class probe_ctrl final : public ctrl {
         public:
-            elt::sz measure(ctrl_props, elt::ui::layout::constraints, elt::ui::layout::measure_ctx,
-                            elt::ui::layout::children &) const override {
-                return {_size, _size};
-            }
-
             bool set_tint(int tint) noexcept {
                 if (_tint == tint)
                     return false;
@@ -194,8 +190,10 @@ namespace {
         check(registry.find_prop(probe_type, "missing") == nullptr, "unexpected prop lookup hit");
 
         uitree tree(registry);
-        const auto id = tree.create(probe_type, node_kind::view);
-        const auto untyped = tree.create(node_kind::view, std::make_unique<probe_ctrl>());
+        const auto id = tree.create(probe_type);
+        const auto untyped = tree.create(std::make_unique<probe_ctrl>());
+        check(tree.type_name(id) == "probe" && tree.type_name(untyped).empty() && tree.type_name(node_id{999}).empty(),
+              "type_name did not distinguish registered, untyped, and missing nodes");
         expect_invalid(
             [&] {
                 tree.set_prop(untyped, "tint", 1);
@@ -203,7 +201,7 @@ namespace {
             "untyped node accepted set_prop");
         expect_invalid(
             [&] {
-                tree.create(99, node_kind::view);
+                tree.create(99);
             },
             "unknown type_id accepted");
 
@@ -250,8 +248,8 @@ namespace {
         check(col_type && btn_type && registry.find("view") && registry.find("text"), "missing builtin types");
 
         uitree tree(registry);
-        const auto col = tree.create(*col_type, node_kind::column);
-        const auto btn = tree.create(*btn_type, node_kind::button);
+        const auto col = tree.create(*col_type);
+        const auto btn = tree.create(*btn_type);
         check(tree.insert(col, btn), "column attach failed");
         expect_invalid(
             [&] {
@@ -288,10 +286,11 @@ namespace {
         type_registry registry;
         elt::ui::register_builtin_ctrls(registry);
         uitree tree(registry);
-        const auto id = tree.create(*registry.find("text"), node_kind::text);
-        const auto *label = tree.control(id);
+        const auto id = tree.create(*registry.find("text"));
+        const auto *label = elt::ui::as_ui_ctrl(tree.control(id));
         const auto before = tree.revisions();
-        check(tree.set_prop(id, "fontFamily", std::string("Space Mono")) && tree.set_prop(id, "fontWeight", 600) &&
+        check(label && tree.set_prop(id, "fontFamily", std::string("Space Mono")) &&
+                  tree.set_prop(id, "fontWeight", 600) &&
                   label->style().font() == font_desc{14, font_weight::semibold, font_family::code},
               "font style not propagated to renderer descriptor");
         const auto after = tree.revisions();
@@ -318,7 +317,7 @@ namespace {
         type_registry registry;
         elt::ui::register_builtin_ctrls(registry);
         uitree tree(registry);
-        const auto id = tree.create(*registry.find("icon"), node_kind::icon);
+        const auto id = tree.create(*registry.find("icon"));
         const auto before = tree.revisions();
         const std::string ring = "0 0 960 0 960 960 0 960;240 240 240 720 720 720 720 240";
         check(tree.set_prop(id, "outline", ring), "valid outline failed");
@@ -359,7 +358,7 @@ namespace {
         const auto type = registry.find("icon");
         check(type.has_value(), "missing native icon type");
         uitree tree(registry);
-        const auto id = tree.create(*type, node_kind::icon);
+        const auto id = tree.create(*type);
         const auto before = tree.revisions();
         const std::string strokes = "3 5 12 12 21 5;3 19 21 19";
         check(tree.set_prop(id, "strokes", strokes), "icon rejected valid strokes");

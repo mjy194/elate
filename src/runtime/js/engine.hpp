@@ -99,7 +99,9 @@ namespace elt::js {
             friend class context;
             template <class t>
             friend class native_class;
+            void enter_top_level() noexcept;
             JSRuntime *_ptr;
+            unsigned _active_calls{};
     };
 
     class args {
@@ -200,6 +202,7 @@ namespace elt::js {
             [[noreturn]] void fail();
             value adopt(JSValue raw);
             JSValueConst check(value_view val) const;
+            runtime &_runtime;
             JSContext *_ptr;
             void *_host{};
             value (*_dispatch)(void *, args, int){};

@@ -34,7 +34,7 @@ namespace elt::core {
         return it == _nodes.end() ? nullptr : &it->second;
     }
 
-    node_id uitree::create_node(node_kind kind, std::unique_ptr<ctrl> object, type_id type) {
+    node_id uitree::create_node(std::unique_ptr<ctrl> object, type_id type) {
         if (!object)
             throw std::invalid_argument("Elate node requires a control");
         if (_last_id == std::numeric_limits<std::uint64_t>::max()) {
@@ -43,23 +43,23 @@ namespace elt::core {
         const auto id = node_id{_last_id + 1};
         object->_id = id;
         object->_revisions = &_revisions;
-        _nodes.emplace(id, entry{node_state{kind, {}, true, {}, {}}, std::move(object), type});
+        _nodes.emplace(id, entry{node_state{{}, true, {}, {}}, std::move(object), type});
         ++_last_id;
         bump(dirty_flag::layout);
         return id;
     }
 
-    node_id uitree::create(node_kind kind, std::unique_ptr<ctrl> object) {
-        return create_node(kind, std::move(object), 0);
+    node_id uitree::create(std::unique_ptr<ctrl> object) {
+        return create_node(std::move(object), 0);
     }
 
-    node_id uitree::create(type_id type, node_kind kind) {
+    node_id uitree::create(type_id type) {
         if (!_registry)
             throw std::logic_error("Elate uitree has no bound type_registry");
         const auto *desc = _registry->get(type);
         if (!desc)
             throw std::invalid_argument("unknown Elate type_id");
-        return create_node(kind, desc->_create(), type);
+        return create_node(desc->_create(), type);
     }
 
     std::optional<node_state> uitree::read(node_id id) const {
@@ -85,6 +85,13 @@ namespace elt::core {
     type_id uitree::type_of(node_id id) const noexcept {
         const auto *node = find(id);
         return node ? node->_type : 0;
+    }
+
+    std::string_view uitree::type_name(node_id id) const noexcept {
+        if (!_registry)
+            return {};
+        const auto *desc = _registry->get(type_of(id));
+        return desc ? desc->_name : std::string_view{};
     }
 
     bool uitree::insert(node_id parent, node_id child, std::optional<std::size_t> index) {

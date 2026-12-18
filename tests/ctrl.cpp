@@ -77,7 +77,7 @@ namespace {
     };
 
     void icon_background() {
-        for (const auto kind : {node_kind::icon, node_kind::icon_button}) {
+        for (const auto kind : {ctrl_kind::icon, ctrl_kind::icon_button}) {
             auto icon = make_ctrl(kind);
             for (const auto enabled : {false, true})
                 for (const auto focused : {false, true}) {
@@ -88,14 +88,14 @@ namespace {
                     icon->on_pointer(ptr_phase::cancel, false);
                 }
         }
-        check(make_ctrl(node_kind::button)->default_background({"", true, false}) == btn::normal_fill,
+        check(make_ctrl(ctrl_kind::button)->default_background({"", true, false}) == btn::normal_fill,
               "ordinary buttons must retain their default fill");
     }
 
     void constrained_btn() {
         uitree storage;
-        const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
-        const auto id = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto root = storage.create(make_ctrl(ctrl_kind::column));
+        const auto id = storage.create(make_ctrl(ctrl_kind::button));
         auto *object = dynamic_cast<btn *>(storage.control(id));
         check(object && storage.insert(root, id), "factory and attachment");
         check(storage.set_text(id, "Button"), "set label");
@@ -149,9 +149,9 @@ namespace {
 
     void column_layout() {
         uitree storage;
-        const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
-        const auto first = storage.create(node_kind::text, make_ctrl(node_kind::text));
-        const auto second = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto root = storage.create(make_ctrl(ctrl_kind::column));
+        const auto first = storage.create(make_ctrl(ctrl_kind::text));
+        const auto second = storage.create(make_ctrl(ctrl_kind::button));
         auto *layout = static_cast<column *>(storage.control(root));
         check(!layout->set_spacing(0, 0), "setting an unchanged native spacing must not dirty layout");
         layout->set_spacing(20, 8);
@@ -222,9 +222,9 @@ namespace {
         register_builtin_ctrls(registry);
         for (const auto implicit : {10, -4}) {
             uitree tree(registry);
-            const auto root = tree.create(node_kind::view, std::make_unique<intrinsic_parent>());
-            const auto pane = tree.create(node_kind::view, std::make_unique<native_padded_panel>(implicit));
-            const auto button = tree.create(*registry.find("button"), node_kind::button);
+            const auto root = tree.create(std::make_unique<intrinsic_parent>());
+            const auto pane = tree.create(std::make_unique<native_padded_panel>(implicit));
+            const auto button = tree.create(*registry.find("button"));
             check(tree.insert(root, pane) && tree.insert(pane, button), "attach native padding regression");
             tree.set_prop(button, "width", 60);
             tree.set_prop(button, "height", 30);
@@ -270,9 +270,9 @@ namespace {
         type_registry registry;
         register_builtin_ctrls(registry);
         uitree tree(registry);
-        const auto root = tree.create(node_kind::view, std::make_unique<intrinsic_parent>());
-        const auto card = tree.create(*registry.find("column"), node_kind::column);
-        const auto action = tree.create(*registry.find("button"), node_kind::button);
+        const auto root = tree.create(std::make_unique<intrinsic_parent>());
+        const auto card = tree.create(*registry.find("column"));
+        const auto action = tree.create(*registry.find("button"));
         check(tree.insert(root, card) && tree.insert(card, action) && tree.set_text(action, "Child"),
               "attach border probe");
         tree.set_prop(card, "padding", 5);
@@ -329,19 +329,19 @@ namespace {
     }
 
     void tile_border_layout() {
-        for (const auto kind : {node_kind::row, node_kind::grid}) {
+        for (const auto *name : {"row", "grid"}) {
             type_registry registry;
             register_builtin_ctrls(registry);
             uitree tree(registry);
-            const auto root = tree.create(*registry.find("column"), node_kind::column);
-            const auto tiles = tree.create(*registry.find(kind == node_kind::row ? "row" : "grid"), kind);
+            const auto root = tree.create(*registry.find("column"));
+            const auto tiles = tree.create(*registry.find(name));
             tree.insert(root, tiles);
             tree.set_prop(tiles, "boxSizing", std::string("border-box"));
             tree.set_prop(tiles, "padding", 5);
             tree.set_prop(tiles, "borderWidth", 3);
             tree.set_prop(tiles, "gap", 4);
             for (int i = 0; i < 2; ++i) {
-                const auto id = tree.create(*registry.find("button"), node_kind::button);
+                const auto id = tree.create(*registry.find("button"));
                 tree.insert(tiles, id);
                 tree.set_prop(id, "height", 26);
             }
@@ -361,9 +361,9 @@ namespace {
         type_registry registry;
         register_builtin_ctrls(registry);
         uitree tree(registry);
-        const auto root = tree.create(*registry.find("column"), node_kind::column);
-        const auto card = tree.create(*registry.find("column"), node_kind::column);
-        const auto action = tree.create(*registry.find("button"), node_kind::button);
+        const auto root = tree.create(*registry.find("column"));
+        const auto card = tree.create(*registry.find("column"));
+        const auto action = tree.create(*registry.find("button"));
         check(tree.insert(root, card) && tree.insert(card, action), "attach card and action");
         tree.set_prop(card, "height", 90);
         tree.set_prop(card, "padding", 12);
@@ -420,10 +420,10 @@ namespace {
     void mixed_core_and_ui_tree() {
         using namespace elt::core::input;
         uitree storage;
-        const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
-        const auto pure_core = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
-        const auto hidden_child = storage.create(node_kind::button, make_ctrl(node_kind::button));
-        const auto visible_button = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto root = storage.create(make_ctrl(ctrl_kind::column));
+        const auto pure_core = storage.create(std::make_unique<non_visual_probe>());
+        const auto hidden_child = storage.create(make_ctrl(ctrl_kind::button));
+        const auto visible_button = storage.create(make_ctrl(ctrl_kind::button));
         check(storage.insert(root, pure_core) && storage.insert(pure_core, hidden_child) &&
                   storage.insert(root, visible_button) && storage.set_text(visible_button, "OK"),
               "attach mixed core/ui subtree");
@@ -433,8 +433,8 @@ namespace {
         ctrl_scene scene(storage, root);
         auto *col = static_cast<column *>(storage.control(root));
         col->set_gap(12);
-        const auto trailing_core = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
-        const auto second_button = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto trailing_core = storage.create(std::make_unique<non_visual_probe>());
+        const auto second_button = storage.create(make_ctrl(ctrl_kind::button));
         check(storage.insert(root, trailing_core) && storage.insert(root, second_button),
               "attach trailing mixed siblings");
         scene.layout({0, 0, 160, 100});
@@ -451,15 +451,15 @@ namespace {
                   scene.pointer(ptr_phase::up, {10, 10})._click == visible_button,
               "pointer interaction on visual sibling must remain intact");
 
-        for (const auto kind : {node_kind::row, node_kind::grid}) {
+        for (const auto kind : {ctrl_kind::row, ctrl_kind::grid}) {
             uitree tiles_tree;
-            const auto container = tiles_tree.create(kind, make_ctrl(kind));
+            const auto container = tiles_tree.create(make_ctrl(kind));
             auto *tiles_ctrl = static_cast<tile_layout *>(tiles_tree.control(container));
             tiles_ctrl->set_gap(10);
-            const auto c0 = tiles_tree.create(node_kind::view, std::make_unique<non_visual_probe>());
-            const auto b0 = tiles_tree.create(node_kind::button, make_ctrl(node_kind::button));
-            const auto c1 = tiles_tree.create(node_kind::view, std::make_unique<non_visual_probe>());
-            const auto b1 = tiles_tree.create(node_kind::button, make_ctrl(node_kind::button));
+            const auto c0 = tiles_tree.create(std::make_unique<non_visual_probe>());
+            const auto b0 = tiles_tree.create(make_ctrl(ctrl_kind::button));
+            const auto c1 = tiles_tree.create(std::make_unique<non_visual_probe>());
+            const auto b1 = tiles_tree.create(make_ctrl(ctrl_kind::button));
             check(tiles_tree.insert(container, c0) && tiles_tree.insert(container, b0) &&
                       tiles_tree.insert(container, c1) && tiles_tree.insert(container, b1),
                   "attach mixed row/grid children");
@@ -471,7 +471,7 @@ namespace {
                   "non-visual core::ctrl must not consume row/grid tracks or add extra gaps");
         }
 
-        const auto detached_core_root = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
+        const auto detached_core_root = storage.create(std::make_unique<non_visual_probe>());
         ctrl_scene empty_scene(storage, detached_core_root);
         empty_scene.layout({0, 0, 100, 100});
         empty_scene.paint(painter);
@@ -484,10 +484,10 @@ namespace {
     void keyboard_focus() {
         using namespace elt::core::input;
         uitree storage;
-        const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
-        const auto first = storage.create(node_kind::button, make_ctrl(node_kind::button));
-        const auto disabled = storage.create(node_kind::button, make_ctrl(node_kind::button));
-        const auto last = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto root = storage.create(make_ctrl(ctrl_kind::column));
+        const auto first = storage.create(make_ctrl(ctrl_kind::button));
+        const auto disabled = storage.create(make_ctrl(ctrl_kind::button));
+        const auto last = storage.create(make_ctrl(ctrl_kind::button));
         check(storage.insert(root, first) && storage.insert(root, disabled) && storage.insert(root, last),
               "attach focus targets");
         storage.set_enabled(disabled, false);
