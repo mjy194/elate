@@ -2,7 +2,7 @@
 
 namespace elt::ui {
 
-    void paint_style(gfx::painter &p, elt::rect box, const core::ctrl_style &style) {
+    void paint_style(gfx::painter &p, elt::rect box, const ctrl_style &style) {
         if (box.empty())
             return;
         // A CSS border can consume the last odd pixel of a narrow box. Such a box has no interior.

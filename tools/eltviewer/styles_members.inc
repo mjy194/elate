@@ -178,7 +178,7 @@ bool styles_pointer(const ev::ptr &event, elt::pt pos) {
         _window.req_redraw();
     if (event._phase == phase::cancel) {
         if (_style_capture)
-            _styles_ui.pointer(core::ptr_phase::cancel);
+            _styles_ui.pointer(ui::ptr_phase::cancel);
         _style_capture = false;
         return false;
     }
@@ -192,10 +192,10 @@ bool styles_pointer(const ev::ptr &event, elt::pt pos) {
     }
     if (event._phase == phase::move && !_style_capture)
         return inside;
-    const auto p = event._phase == phase::down ? core::ptr_phase::down
-                   : event._phase == phase::up ? core::ptr_phase::up
-                                               : core::ptr_phase::move;
-    if (p == core::ptr_phase::up)
+    const auto p = event._phase == phase::down ? ui::ptr_phase::down
+                   : event._phase == phase::up ? ui::ptr_phase::up
+                                               : ui::ptr_phase::move;
+    if (p == ui::ptr_phase::up)
         _style_capture = false;
     _styles_ui.pointer(p, pos);
     style_actions();

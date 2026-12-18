@@ -31,7 +31,7 @@ namespace elt::ui {
         return changed_gap;
     }
 
-    elt::sz column::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
+    elt::sz column::measure(ctrl_props, layout::constraints room, layout::measure_ctx,
                             layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
         const int inner_w = room._max_w, inner_h = room._max_h;

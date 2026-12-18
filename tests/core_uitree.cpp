@@ -28,11 +28,6 @@ namespace {
                 return _accepts;
             }
 
-            elt::sz measure(ctrl_props, elt::ui::layout::constraints, elt::ui::layout::measure_ctx,
-                            elt::ui::layout::children &) const override {
-                return {};
-            }
-
         private:
             bool _accepts;
     };

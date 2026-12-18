@@ -81,8 +81,8 @@ int elt::test::run_viewer_declarations(const char *path) {
             scene.layout(pane);
         };
         const auto release = [&](pt begin, pt end) {
-            scene.pointer(core::ptr_phase::down, begin);
-            const auto result = scene.pointer(core::ptr_phase::up, end);
+            scene.pointer(ui::ptr_phase::down, begin);
+            const auto result = scene.pointer(ui::ptr_phase::up, end);
             if (result._click)
                 host.click(*result._click);
         };
@@ -101,9 +101,9 @@ int elt::test::run_viewer_declarations(const char *path) {
                       "incorrect declaration height/spacing");
                 check(toggle == rect{pane._left + 24, row._top + 3, pane._left + 38, row._top + 17},
                       "checkbox must occupy exactly 14dp and align at the authored inset");
+                const auto *label_ctrl = ui::as_ui_ctrl(host.uitree().control(label._id));
                 check(label._bounds._left == pane._left + 44 && label._bounds._top == row._top + 2 &&
-                          label._bounds.height() == 16 &&
-                          host.uitree().control(label._id)->style().font()._size_dp == 11,
+                          label._bounds.height() == 16 && label_ctrl && label_ctrl->style().font()._size_dp == 11,
                       "property name is not aligned with the checkbox");
                 check(value._top == label._bounds._top && value.height() == 16 && value._right == pane._right - 36 &&
                           remove._top == toggle._top && remove._right == pane._right - 16,

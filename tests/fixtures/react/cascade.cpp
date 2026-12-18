@@ -108,7 +108,8 @@ int elt::test::run_cascade(const char *path) {
                 "removing inspector side override did not fall back to rule");
 
         require(host.change_style_source(button, "reset"), "reset earlier masks and overrides");
-        const auto *control = host.uitree().control(button);
+        const auto *control = ui::as_ui_ctrl(host.uitree().control(button));
+        require(control != nullptr, "expected ui::ctrl button");
         const auto spacing = [&](std::string_view command, insets padding, insets margin) {
             require(host.change_style_source(button, command), "source-aware spacing edit rejected");
             require(control->style()._padding == padding && control->style()._margin == margin,

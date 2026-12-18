@@ -1,18 +1,18 @@
 #pragma once
-#include <elt/core/ctrl/ctrl.hpp>
+#include <elt/gfx/gradient.hpp>
+#include <elt/ui/ctrl/ctrl.hpp>
 
 namespace elt::ui {
     // A controlled one- or two-axis normalized input over an arbitrary gradient. No JS colour model here.
-    class gradient_field final : public core::ctrl {
+    class gradient_field final : public ctrl {
         public:
             bool stops(std::string_view);
             bool bottom(gfx::color);
             bool checker(int);
             bool axes(int);
             bool position(double, bool vertical);
-            elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
-                            layout::children &) const override;
-            void on_paint(gfx::painter &, core::ctrl_props, elt::rect) const override;
+            elt::sz measure(ctrl_props, layout::constraints, layout::measure_ctx, layout::children &) const override;
+            void on_paint(gfx::painter &, ctrl_props, elt::rect) const override;
 
             bool focusable() const noexcept override {
                 return _axes != 0;
@@ -22,9 +22,9 @@ namespace elt::ui {
                 return _axes != 0;
             }
 
-            bool on_pointer(core::ptr_phase, bool) noexcept override;
-            core::key_result on_pointer_input(core::ptr_phase, bool, elt::pt, elt::rect) noexcept override;
-            core::key_result on_key(const core::input::key_event &) noexcept override;
+            bool on_pointer(ptr_phase, bool) noexcept override;
+            key_result on_pointer_input(ptr_phase, bool, elt::pt, elt::rect) noexcept override;
+            key_result on_key(const core::input::key_event &) noexcept override;
 
         private:
             gfx::gradient _brush;

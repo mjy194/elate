@@ -1,6 +1,7 @@
 #pragma once
-#include <elt/core/ctrl/ctrl.hpp>
+#include <elt/gfx/painter.hpp>
+#include <elt/ui/ctrl/ctrl.hpp>
 
 namespace elt::ui {
-    void paint_style(gfx::painter &, elt::rect, const core::ctrl_style &);
+    void paint_style(gfx::painter &, elt::rect, const ctrl_style &);
 }  // namespace elt::ui

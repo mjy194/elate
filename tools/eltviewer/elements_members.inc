@@ -149,9 +149,9 @@ bool elements_pointer(const ev::ptr &event, elt::pt pos) {
         return false;
     if (phase == ev::ptr_phase::move)
         update_hover(pos);
-    const auto now = phase == ev::ptr_phase::down ? core::ptr_phase::down
-                     : phase == ev::ptr_phase::up ? core::ptr_phase::up
-                                                  : core::ptr_phase::move;
+    const auto now = phase == ev::ptr_phase::down ? ui::ptr_phase::down
+                     : phase == ev::ptr_phase::up ? ui::ptr_phase::up
+                                                  : ui::ptr_phase::move;
     if (phase == ev::ptr_phase::down) {
         _elements_tab_focus = false;
         _elements_press = true;

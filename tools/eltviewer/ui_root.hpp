@@ -88,7 +88,7 @@ namespace elt::viewer {
                 return p;
             }
 
-            bool pointer(core::ptr_phase phase, pt position = {}) {
+            bool pointer(ui::ptr_phase phase, pt position = {}) {
                 return _host && dispatch(_host->controls().pointer(phase, logical(position)));
             }
 

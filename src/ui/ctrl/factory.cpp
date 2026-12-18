@@ -1,6 +1,8 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <elt/gfx/outline.hpp>
+#include <elt/gfx/painter.hpp>
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl/gradient_field.hpp>
@@ -15,9 +17,9 @@
 namespace elt::ui {
     namespace {
 
-        class label final : public core::ctrl {
+        class label final : public ctrl {
             public:
-                elt::sz measure(core::ctrl_props props, layout::constraints room, layout::measure_ctx ctx,
+                elt::sz measure(ctrl_props props, layout::constraints room, layout::measure_ctx ctx,
                                 layout::children &) const override {
                     const auto metrics =
                         props._text.empty() ? gfx::text_metrics{} : ctx.measure_text(props._text, style().font());
@@ -26,7 +28,7 @@ namespace elt::ui {
                     return room.fit({width, std::max(38, text_h + 16)});
                 }
 
-                void on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds) const override {
+                void on_paint(gfx::painter &painter, ctrl_props props, elt::rect bounds) const override {
                     if (!props._text.empty())
                         painter.draw_text(bounds, props._text, style()._foreground.value_or(gfx::color{23, 33, 52}),
                                           style().align(), style().font());
@@ -34,13 +36,13 @@ namespace elt::ui {
         };
 
         // Overlay siblings in paint order without assigning a separate window or surface.
-        class stack final : public core::ctrl {
+        class stack final : public ctrl {
             public:
                 bool accepts_children() const noexcept override {
                     return true;
                 }
 
-                elt::sz measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
+                elt::sz measure(ctrl_props, layout::constraints room, layout::measure_ctx,
                                 layout::children &children) const override {
                     elt::sz size{};
                     for (std::size_t i = 0; i < children.count(); ++i) {
@@ -65,7 +67,7 @@ namespace elt::ui {
 
                 // Reuse button activation, not the button's default chrome. The icon and
                 // iconButton background remain the parent's unless the caller supplies a fill.
-                std::optional<gfx::color> default_background(core::ctrl_props) const noexcept override {
+                std::optional<gfx::color> default_background(ctrl_props) const noexcept override {
                     return std::nullopt;
                 }
 
@@ -174,12 +176,12 @@ namespace elt::ui {
                     return true;
                 }
 
-                elt::sz measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
+                elt::sz measure(ctrl_props, layout::constraints room, layout::measure_ctx,
                                 layout::children &) const override {
                     return room.fit({20, 20});
                 }
 
-                void on_paint(gfx::painter &painter, core::ctrl_props props, elt::rect bounds) const override {
+                void on_paint(gfx::painter &painter, ctrl_props props, elt::rect bounds) const override {
                     if (_action && props._focused)
                         painter.stroke_rect(bounds, {0, 55, 176});
                     const auto color = style()._foreground.value_or(gfx::color{26, 27, 35});
@@ -217,60 +219,79 @@ namespace elt::ui {
                 std::vector<segment> _segments;
         };
 
+        template <class ctrl_t = ctrl>
+        ctrl_t &require_ctrl(core::ctrl &object) {
+            auto *typed = dynamic_cast<ctrl_t *>(&object);
+            if (!typed)
+                throw std::invalid_argument("Elate property target control type mismatch");
+            return *typed;
+        }
+
+        template <class ctrl_t = ctrl>
+        const ctrl_t &require_ctrl(const core::ctrl &object) {
+            const auto *typed = dynamic_cast<const ctrl_t *>(&object);
+            if (!typed)
+                throw std::invalid_argument("Elate property target control type mismatch");
+            return *typed;
+        }
+
         const core::prop_desc icon_props[]{
             {"outline", core::prop_kind::text, core::dirty_flag::paint,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<icon &>(object).set_outline(std::get<std::string>(value));
+                 return require_ctrl<icon>(object).set_outline(std::get<std::string>(value));
              }},
             {"strokes", core::prop_kind::text, core::dirty_flag::paint,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<icon &>(object).set_strokes(std::get<std::string>(value));
+                 return require_ctrl<icon>(object).set_strokes(std::get<std::string>(value));
              }},
         };
 
         template <auto member, core::prop_kind kind, core::dirty_flag dirty = core::dirty_flag::paint>
         core::prop_desc style_definition(std::string_view name, core::prop_value initial, double min = 0,
                                          double max = 32767) {
-            using value_type = std::remove_cvref_t<decltype(core::ctrl_style{}.*member)>;
+            using value_type = std::remove_cvref_t<decltype(ctrl_style{}.*member)>;
             return {name,
                     kind,
                     dirty,
                     [](core::ctrl &object, const core::prop_value &value) {
-                        auto style = object.style();
+                        auto &ui_obj = require_ctrl(object);
+                        auto style = ui_obj.style();
                         style.*member = std::get<value_type>(value);
-                        return object.set_style(style);
+                        return ui_obj.set_style(style);
                     },
                     min,
                     max,
                     [](const core::ctrl &object) -> core::prop_value {
-                        return object.style().*member;
+                        return require_ctrl(object).style().*member;
                     },
                     std::move(initial),
                     true};
         }
 
-        template <std::optional<gfx::color> core::ctrl_style::*member>
+        template <std::optional<gfx::color> ctrl_style::*member>
         core::prop_desc optional_color(std::string_view name) {
             constexpr gfx::color clear{0, 0, 0, 0};
             return {name,
                     core::prop_kind::color,
                     core::dirty_flag::paint,
                     [](core::ctrl &object, const core::prop_value &value) {
-                        auto style = object.style();
+                        auto &ui_obj = require_ctrl(object);
+                        auto style = ui_obj.style();
                         style.*member = std::get<gfx::color>(value);
-                        return object.set_style(style);
+                        return ui_obj.set_style(style);
                     },
                     0,
                     0,
                     [](const core::ctrl &object) -> core::prop_value {
-                        return (object.style().*member).value_or(gfx::color{0, 0, 0, 0});
+                        return (require_ctrl(object).style().*member).value_or(gfx::color{0, 0, 0, 0});
                     },
                     clear,
                     true,
                     [](core::ctrl &object) {
-                        auto style = object.style();
+                        auto &ui_obj = require_ctrl(object);
+                        auto style = ui_obj.style();
                         (style.*member).reset();
-                        object.set_style(style);
+                        ui_obj.set_style(style);
                     }};
         }
 
@@ -292,14 +313,15 @@ namespace elt::ui {
                 const auto &name = std::get<std::string>(value);
                 if (name != "border-box" && name != "-elate-overlay")
                     throw std::invalid_argument("unsupported Elate box sizing");
-                auto style = object.style();
+                auto &ui_obj = require_ctrl(object);
+                auto style = ui_obj.style();
                 style._border_box = name == "border-box";
-                return object.set_style(style);
+                return ui_obj.set_style(style);
             },
             0,
             0,
             [](const core::ctrl &object) -> core::prop_value {
-                return std::string(object.style()._border_box ? "border-box" : "-elate-overlay");
+                return std::string(require_ctrl(object).style()._border_box ? "border-box" : "-elate-overlay");
             },
             std::string("-elate-overlay"),
             true};
@@ -315,15 +337,17 @@ namespace elt::ui {
                 });
                 if (font == std::end(font_families))
                     throw std::invalid_argument("unsupported Elate font family");
-                auto style = object.style();
+                auto &ui_obj = require_ctrl(object);
+                auto style = ui_obj.style();
                 style._font_family = font->second;
-                return object.set_style(style);
+                return ui_obj.set_style(style);
             },
             0,
             0,
             [](const core::ctrl &object) -> core::prop_value {
+                const auto current = require_ctrl(object).style()._font_family;
                 for (const auto &[name, family] : font_families)
-                    if (family == object.style()._font_family)
+                    if (family == current)
                         return std::string(name);
                 return std::string("system-ui");
             },
@@ -336,7 +360,8 @@ namespace elt::ui {
             core::dirty_flag::layout,
             [](core::ctrl &object, const core::prop_value &value) {
                 const auto weight = std::get<int>(value);
-                auto style = object.style();
+                auto &ui_obj = require_ctrl(object);
+                auto style = ui_obj.style();
                 if (weight == 0)
                     style._font_weight.reset();  // Fall back to the legacy bold prop.
                 else {
@@ -347,13 +372,14 @@ namespace elt::ui {
                         throw std::invalid_argument("unsupported Elate font weight");
                     style._font_weight = font->second;
                 }
-                return object.set_style(style);
+                return ui_obj.set_style(style);
             },
             0,
             700,
             [](const core::ctrl &object) -> core::prop_value {
+                const auto current = require_ctrl(object).style()._font_weight;
                 for (const auto &[weight, font] : font_weights)
-                    if (font == object.style()._font_weight)
+                    if (font == current)
                         return weight;
                 return 0;
             },
@@ -363,32 +389,35 @@ namespace elt::ui {
         template <auto member>
         core::prop_desc spacing_prop(std::string_view name) {
             constexpr bool has_native_fallback =
-                std::is_same_v<decltype(member), std::optional<insets> core::ctrl_style::*>;
+                std::is_same_v<decltype(member), std::optional<insets> ctrl_style::*>;
             void (*unset)(core::ctrl &) = nullptr;
             if constexpr (has_native_fallback)
                 unset = [](core::ctrl &object) {
-                    auto style = object.style();
+                    auto &ui_obj = require_ctrl(object);
+                    auto style = ui_obj.style();
                     (style.*member).reset();
-                    object.set_style(style);
+                    ui_obj.set_style(style);
                 };
             return {name,
                     core::prop_kind::spacing,
                     core::dirty_flag::layout,
                     [](core::ctrl &object, const core::prop_value &value) {
-                        auto style = object.style();
+                        auto &ui_obj = require_ctrl(object);
+                        auto style = ui_obj.style();
                         const auto *edges = std::get_if<insets>(&value);
                         style.*member = edges ? *edges : insets::uniform(std::get<int>(value));
-                        return object.set_style(style);
+                        return ui_obj.set_style(style);
                     },
                     0,
                     32767,
                     [](const core::ctrl &object) -> core::prop_value {
+                        const auto &ui_obj = require_ctrl(object);
                         auto e = insets{};
                         if constexpr (has_native_fallback) {
-                            const auto &authored = object.style().*member;
-                            e = authored ? *authored : insets::uniform(std::max(0, object.padding()));
+                            const auto &authored = ui_obj.style().*member;
+                            e = authored ? *authored : insets::uniform(std::max(0, ui_obj.padding()));
                         } else
-                            e = object.style().*member;
+                            e = ui_obj.style().*member;
                         if (e == insets::uniform(e._top))
                             return e._top;
                         return e;
@@ -399,7 +428,7 @@ namespace elt::ui {
         }
 
         std::vector<core::prop_desc> builtins(std::span<const core::prop_desc> extra, bool legacy_padding) {
-            using s = core::ctrl_style;
+            using s = ctrl_style;
             using enum core::prop_kind;
             constexpr auto layout = core::dirty_flag::layout;
             const gfx::color none{0, 0, 0, 0};
@@ -438,12 +467,12 @@ namespace elt::ui {
             core::prop_kind::boolean,
             core::dirty_flag::layout,
             [](core::ctrl &object, const core::prop_value &value) {
-                return static_cast<column &>(object).set_focusable(std::get<bool>(value));
+                return require_ctrl<column>(object).set_focusable(std::get<bool>(value));
             },
             0,
             1,
             [](const core::ctrl &object) -> core::prop_value {
-                return object.focusable();
+                return require_ctrl<column>(object).focusable();
             },
             false};
 
@@ -451,11 +480,11 @@ namespace elt::ui {
             focusable_column,
             {"gap", core::prop_kind::integer, core::dirty_flag::layout,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<column &>(object).set_gap(std::get<int>(value));
+                 return require_ctrl<column>(object).set_gap(std::get<int>(value));
              },
              0.0, 32767.0,
              [](const core::ctrl &c) -> core::prop_value {
-                 return static_cast<const column &>(c).gap();
+                 return require_ctrl<column>(c).gap();
              },
              0},
         };
@@ -464,12 +493,12 @@ namespace elt::ui {
                                        core::prop_kind::integer,
                                        core::dirty_flag::layout,
                                        [](core::ctrl &object, const core::prop_value &value) {
-                                           return static_cast<tile_layout &>(object).set_gap(std::get<int>(value));
+                                           return require_ctrl<tile_layout>(object).set_gap(std::get<int>(value));
                                        },
                                        0,
                                        32767,
                                        [](const core::ctrl &object) -> core::prop_value {
-                                           return static_cast<const tile_layout &>(object).gap();
+                                           return require_ctrl<tile_layout>(object).gap();
                                        },
                                        0};
         const core::prop_desc row_props[]{tile_gap};
@@ -477,64 +506,64 @@ namespace elt::ui {
             tile_gap,
             {"columns", core::prop_kind::integer, core::dirty_flag::layout,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<grid &>(object).set_columns(std::get<int>(value));
+                 return require_ctrl<grid>(object).set_columns(std::get<int>(value));
              },
              1, 256,
              [](const core::ctrl &c) -> core::prop_value {
-                 return static_cast<const grid &>(c).columns();
+                 return require_ctrl<grid>(c).columns();
              },
              2},
         };
         const core::prop_desc button_props[]{
             {"flat", core::prop_kind::boolean, core::dirty_flag::paint,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<btn &>(object).set_flat(std::get<bool>(value));
+                 return require_ctrl<btn>(object).set_flat(std::get<bool>(value));
              }},
         };
         const core::prop_desc field_props[]{
             {"stops", core::prop_kind::text, core::dirty_flag::paint,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).stops(std::get<std::string>(v));
+                 return require_ctrl<gradient_field>(o).stops(std::get<std::string>(v));
              }},
             {"bottomColor", core::prop_kind::color, core::dirty_flag::paint,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).bottom(std::get<gfx::color>(v));
+                 return require_ctrl<gradient_field>(o).bottom(std::get<gfx::color>(v));
              }},
             {"checkerSize", core::prop_kind::integer, core::dirty_flag::paint,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).checker(std::get<int>(v));
+                 return require_ctrl<gradient_field>(o).checker(std::get<int>(v));
              },
              0, 256},
             {"axes", core::prop_kind::integer, core::dirty_flag::layout,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).axes(std::get<int>(v));
+                 return require_ctrl<gradient_field>(o).axes(std::get<int>(v));
              },
              0, 2},
             {"x", core::prop_kind::number, core::dirty_flag::paint,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).position(std::get<double>(v), false);
+                 return require_ctrl<gradient_field>(o).position(std::get<double>(v), false);
              },
              0, 1},
             {"y", core::prop_kind::number, core::dirty_flag::paint,
              [](core::ctrl &o, const core::prop_value &v) {
-                 return static_cast<gradient_field &>(o).position(std::get<double>(v), true);
+                 return require_ctrl<gradient_field>(o).position(std::get<double>(v), true);
              },
              0, 1}};
         const core::prop_desc slider_props[]{
             {"trackOnly", core::prop_kind::boolean, core::dirty_flag::paint,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<slider &>(object).set_track_only(std::get<bool>(value));
+                 return require_ctrl<slider>(object).set_track_only(std::get<bool>(value));
              }},
             {"value", core::prop_kind::number, core::dirty_flag::paint,
              [](core::ctrl &object, const core::prop_value &value) {
-                 return static_cast<slider &>(object).set_value(std::get<double>(value));
+                 return require_ctrl<slider>(object).set_value(std::get<double>(value));
              },
              0, 1},
         };
 
     }  // namespace
 
-    std::unique_ptr<core::ctrl> make_ctrl(core::node_kind kind) {
+    std::unique_ptr<ctrl> make_ctrl(core::node_kind kind) {
         using core::node_kind;
         switch (kind) {
             case node_kind::view:

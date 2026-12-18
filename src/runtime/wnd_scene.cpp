@@ -6,7 +6,7 @@
 namespace elt::runtime {
 
     namespace wnd_ev = ui::event::wnd;
-    using core::ptr_phase;
+    using ui::ptr_phase;
 
     class wnd_scene::measurer final : public gfx::text_measurer {
         public:

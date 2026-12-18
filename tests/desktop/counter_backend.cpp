@@ -17,7 +17,6 @@ namespace {
     using namespace elt;
     using namespace elt::ui;
     using namespace elt::example::counter;
-    using core::ptr_phase;
     namespace driver = elt::test::desktop;
     namespace input = elt::core::input;
 

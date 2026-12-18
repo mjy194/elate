@@ -1,11 +1,11 @@
 #pragma once
 
-#include <elt/core/ctrl/ctrl.hpp>
 #include <elt/core/geom.hpp>
+#include <elt/ui/ctrl/ctrl.hpp>
 
 namespace elt::ui {
 
-    class column final : public core::ctrl {
+    class column final : public ctrl {
         public:
             bool accepts_children() const noexcept override {
                 return true;
@@ -27,8 +27,7 @@ namespace elt::ui {
                 return _gap;
             }
 
-            elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
-                            layout::children &) const override;
+            elt::sz measure(ctrl_props, layout::constraints, layout::measure_ctx, layout::children &) const override;
             void arrange(elt::rect, layout::children &) const override;
 
         private:

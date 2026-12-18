@@ -1,11 +1,11 @@
 #pragma once
 
-#include <elt/core/ctrl/ctrl.hpp>
+#include <elt/ui/ctrl/ctrl.hpp>
 
 namespace elt::ui {
 
     // Equal-width tracks with independent row heights. Row uses one track per child.
-    class tile_layout : public core::ctrl {
+    class tile_layout : public ctrl {
         public:
             bool accepts_children() const noexcept override {
                 return true;
@@ -17,8 +17,7 @@ namespace elt::ui {
                 return _gap;
             }
 
-            elt::sz measure(core::ctrl_props, layout::constraints, layout::measure_ctx,
-                            layout::children &) const override;
+            elt::sz measure(ctrl_props, layout::constraints, layout::measure_ctx, layout::children &) const override;
             void arrange(elt::rect, layout::children &) const override;
 
         protected:

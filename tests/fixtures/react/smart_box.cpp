@@ -51,14 +51,17 @@ int elt::test::run_smart_box(const char *path) {
         scene.layout(reference);
         const auto &tree = host.uitree();
         const auto &saved = entry(scene, card);
+        const auto *card_ctrl = ui::as_ui_ctrl(tree.control(card));
+        const auto *tile_ctrl = ui::as_ui_ctrl(tree.control(tile));
         check(saved._bounds == rect{162, 188, 518, 318} && saved._padding_box == rect{163, 189, 517, 317} &&
-                  saved._content_box == rect{179, 205, 501, 301} && tree.control(card)->padding() == 16,
+                  saved._content_box == rect{179, 205, 501, 301} && card_ctrl && card_ctrl->padding() == 16,
               "ThermostatCard does not have the reference border=1, padding=16, content=322x96");
         check(entry(scene, slider)._bounds == rect{179, 293, 501, 301} && scene.hit({179, 293}) == slider &&
                   scene.hit({500, 300}) == slider && scene.hit({501, 300}) != slider && scene.hit({178, 293}) != slider,
               "hit geometry disagrees with the visible slider");
         check(entry(scene, tile)._bounds == rect{162, 342, 334, 432} &&
-                  entry(scene, tile)._content_box == rect{175, 355, 321, 419} && tree.control(tile)->padding() == 12 &&
+                  entry(scene, tile)._content_box == rect{175, 355, 321, 419} && tile_ctrl &&
+                  tile_ctrl->padding() == 12 &&
                   scene.hit({162, 342}) == tile && scene.hit({170, 350}) == tile,
               "tile border/padding no longer hit its card");
         const auto before = tree.revisions()._layout;

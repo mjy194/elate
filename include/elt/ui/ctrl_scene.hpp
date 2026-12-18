@@ -3,6 +3,7 @@
 #include <elt/core/geom.hpp>
 #include <elt/core/uitree.hpp>
 #include <elt/gfx/font.hpp>
+#include <elt/ui/ctrl/ctrl.hpp>
 #include <functional>
 
 namespace elt::ui {
@@ -40,7 +41,7 @@ namespace elt::ui {
             // Update hover appearance without changing capture, focus, or selection.
             // Return true only when a hovered style changes; nullopt means outside the scene.
             bool hover(std::optional<elt::pt>);
-            pointer_result pointer(core::ptr_phase phase, elt::pt pos = {});
+            pointer_result pointer(ptr_phase phase, elt::pt pos = {});
             bool dispatch_click(core::node_id);
             bool dispatch_value(core::event::ctrl::value_change);
 

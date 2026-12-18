@@ -14,21 +14,25 @@ namespace elt::ui {
                 child_pass(const core::uitree &tree, const node_state &state, std::vector<arranged_ctrl> &frame,
                            layout::measure_ctx ctx, elt::rect parent = {}, bool enabled = true, bool bounded = false)
                     : _uitree(tree),
-                      _state(state),
                       _frame(frame),
                       _ctx(ctx),
                       _parent(parent),
                       _enabled(enabled),
-                      _bounded(bounded) {}
+                      _bounded(bounded) {
+                    _visual.reserve(state._children.size());
+                    for (const auto id : state._children)
+                        if (as_ui_ctrl(_uitree.control(id)))
+                            _visual.push_back(id);
+                }
 
                 std::size_t count() const noexcept override {
-                    return _state._children.size();
+                    return _visual.size();
                 }
 
                 elt::sz measure(std::size_t index, layout::constraints room) override {
-                    const auto id = _state._children.at(index);
+                    const auto id = _visual.at(index);
                     const auto *state = _uitree.inspect(id);
-                    const auto *object = _uitree.control(id);
+                    const auto *object = as_ui_ctrl(_uitree.control(id));
                     if (!state || !object || room._max_w <= 0 || room._max_h <= 0)
                         return {};
                     const auto &style = object->style();
@@ -52,13 +56,13 @@ namespace elt::ui {
                 }
 
                 layout::child_size size_hint(std::size_t index) const override {
-                    if (const auto *object = _uitree.control(_state._children.at(index)))
+                    if (const auto *object = as_ui_ctrl(_uitree.control(_visual.at(index))))
                         return {outer_width(object->style()), object->style()._grow};
                     return {};
                 }
 
                 void arrange(std::size_t index, elt::rect bounds) override {
-                    const auto id = _state._children.at(index);
+                    const auto id = _visual.at(index);
                     bounds = bounds.intersect(_parent);
                     place(_uitree, id, _frame, _ctx, bounds, _enabled, _bounded);
                 }
@@ -66,7 +70,7 @@ namespace elt::ui {
                 static void place(const core::uitree &tree, node_id id, std::vector<arranged_ctrl> &frame,
                                   layout::measure_ctx ctx, elt::rect bounds, bool enabled, bool bounded = false) {
                     const auto *state = tree.inspect(id);
-                    const auto *object = tree.control(id);
+                    const auto *object = as_ui_ctrl(tree.control(id));
                     if (!state || !object || bounds.empty())
                         return;
                     enabled = enabled && state->_enabled;
@@ -97,11 +101,11 @@ namespace elt::ui {
                         std::numeric_limits<int>::max()));
                 }
 
-                static int outer_width(const core::ctrl_style &style) {
+                static int outer_width(const ctrl_style &style) {
                     return outer_extent(style._width, style._margin._left, style._margin._right);
                 }
 
-                static rect limit_size(rect bounds, const core::ctrl_style &style) {
+                static rect limit_size(rect bounds, const ctrl_style &style) {
                     const int w = outer_width(style),
                               h = outer_extent(style._height, style._margin._top, style._margin._bottom);
                     if (w >= 0)
@@ -112,7 +116,7 @@ namespace elt::ui {
                 }
 
                 const core::uitree &_uitree;
-                const node_state &_state;
+                std::vector<node_id> _visual;
                 std::vector<arranged_ctrl> &_frame;
                 layout::measure_ctx _ctx;
                 elt::rect _parent;
@@ -132,13 +136,13 @@ namespace elt::ui {
             const auto it = std::find_if(_frame.begin(), _frame.end(), [&](const arranged_ctrl &entry) {
                 return entry._id == *_pressed && entry._enabled;
             });
-            auto *object = _uitree.control(*_pressed);
+            auto *object = as_ui_ctrl(_uitree.control(*_pressed));
             if (it == _frame.end() || !object) {
                 if (object)
-                    object->on_pointer(core::ptr_phase::cancel, false);
+                    object->on_pointer(ptr_phase::cancel, false);
                 _pressed.reset();
             } else {
-                object->on_pointer(core::ptr_phase::move, hit(_ptr_pos) == _pressed);
+                object->on_pointer(ptr_phase::move, hit(_ptr_pos) == _pressed);
             }
         }
     }
@@ -146,13 +150,13 @@ namespace elt::ui {
     void ctrl_scene::paint(gfx::painter &painter) const {
         for (const auto &entry : _frame) {
             const auto *state = _uitree.inspect(entry._id);
-            if (const auto *object = _uitree.control(entry._id); state && object) {
+            if (const auto *object = as_ui_ctrl(_uitree.control(entry._id)); state && object) {
                 auto style = object->style();
                 const bool focused = _window_focused && _focused == entry._id;
                 if (style._hover_border && entry._enabled &&
                     (focused || (_hover_pos && entry._bounds.contains(*_hover_pos))))
                     style._border = *style._hover_border;
-                const core::ctrl_props props{state->_text, entry._enabled, focused};
+                const ctrl_props props{state->_text, entry._enabled, focused};
                 if (!style._background)
                     style._background = object->default_background(props);
                 paint_style(painter, entry._bounds, style);
@@ -174,7 +178,7 @@ namespace elt::ui {
         for (auto it = _frame.rbegin(); it != _frame.rend(); ++it) {
             if (!it->_enabled || !it->_bounds.contains(pos))
                 continue;
-            if (const auto *object = _uitree.control(it->_id); object && object->accepts_pointer())
+            if (const auto *object = as_ui_ctrl(_uitree.control(it->_id)); object && object->accepts_pointer())
                 if (_uitree.accepts_input(_root, it->_id))
                     return it->_id;
         }
@@ -190,14 +194,13 @@ namespace elt::ui {
             const bool is_hovered = pos && entry._bounds.contains(*pos);
             if (was_hovered == is_hovered || !entry._enabled || (_window_focused && _focused == entry._id))
                 return false;
-            const auto *object = _uitree.control(entry._id);
+            const auto *object = as_ui_ctrl(_uitree.control(entry._id));
             return object && object->style()._border_width > 0 && object->style()._hover_border &&
                    object->style()._hover_border != object->style()._border;
         });
     }
 
-    pointer_result ctrl_scene::pointer(core::ptr_phase phase, elt::pt pos) {
-        using core::ptr_phase;
+    pointer_result ctrl_scene::pointer(ptr_phase phase, elt::pt pos) {
         _ptr_pos = pos;
         if (phase == ptr_phase::down) {
             if (_pressed)
@@ -213,7 +216,8 @@ namespace elt::ui {
         const bool inside = phase != ptr_phase::cancel && hit(pos) == id;
         if (phase == ptr_phase::up || phase == ptr_phase::cancel)
             _pressed.reset();
-        const auto object = _uitree.weak_control(id).lock();
+        const auto holder = _uitree.weak_control(id).lock();
+        auto *object = as_ui_ctrl(holder.get());
         if (!object) {
             _pressed.reset();
             return {};
@@ -237,7 +241,7 @@ namespace elt::ui {
     }
 
     bool ctrl_scene::eligible(node_id id) const {
-        const auto *object = _uitree.control(id);
+        const auto *object = as_ui_ctrl(_uitree.control(id));
         return object && object->focusable() && _uitree.accepts_input(_root, id) &&
                std::any_of(_frame.begin(), _frame.end(), [id](const arranged_ctrl &entry) {
                    return entry._id == id && entry._enabled;
@@ -250,12 +254,16 @@ namespace elt::ui {
         const auto old = std::exchange(_focused, id);
         if (!_window_focused)
             return;
-        if (old)
-            if (const auto object = _uitree.weak_control(*old).lock())
+        if (old) {
+            const auto holder = _uitree.weak_control(*old).lock();
+            if (auto *object = as_ui_ctrl(holder.get()))
                 object->on_focus(false);
-        if (id)
-            if (const auto object = _uitree.weak_control(*id).lock())
+        }
+        if (id) {
+            const auto holder = _uitree.weak_control(*id).lock();
+            if (auto *object = as_ui_ctrl(holder.get()))
                 object->on_focus(true);
+        }
     }
 
     std::optional<node_id> ctrl_scene::focused() const {
@@ -267,12 +275,12 @@ namespace elt::ui {
             return false;
         _window_focused = active;
         if (_focused) {
-            if (auto *object = _uitree.control(*_focused); object && (!active || eligible(*_focused)))
+            if (auto *object = as_ui_ctrl(_uitree.control(*_focused)); object && (!active || eligible(*_focused)))
                 object->on_focus(active);
             if (active && !eligible(*_focused))
                 _focused.reset();
         }
-        const bool cancelled = !active && pointer(core::ptr_phase::cancel)._handled;
+        const bool cancelled = !active && pointer(ptr_phase::cancel)._handled;
         const bool hover_changed = !active && hover(std::nullopt);
         return cancelled || hover_changed || _focused.has_value();
     }
@@ -281,7 +289,7 @@ namespace elt::ui {
         std::optional<node_id> first;
         bool found = false;
         const auto candidate = [&](const arranged_ctrl &entry) {
-            const auto *object = _uitree.control(entry._id);
+            const auto *object = as_ui_ctrl(_uitree.control(entry._id));
             if (!entry._enabled || !object || !object->focusable() || !_uitree.accepts_input(_root, entry._id))
                 return false;
             if (!first)
@@ -340,7 +348,8 @@ namespace elt::ui {
         if (!_focused)
             return {};
         const auto id = *_focused;
-        const auto object = _uitree.weak_control(id).lock();
+        const auto holder = _uitree.weak_control(id).lock();
+        auto *object = as_ui_ctrl(holder.get());
         if (!object)
             return {};
         const auto result = object->on_key(event);

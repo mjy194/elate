@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <elt/gfx/painter.hpp>
 #include <elt/ui/ctrl/gradient_field.hpp>
 #include <stdexcept>
 #include <utility>
@@ -88,12 +89,12 @@ namespace elt::ui {
         return true;
     }
 
-    elt::sz gradient_field::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
+    elt::sz gradient_field::measure(ctrl_props, layout::constraints room, layout::measure_ctx,
                                     layout::children &) const {
         return room.fit({room._max_w, _axes == 2 ? 128 : 12});
     }
 
-    void gradient_field::on_paint(gfx::painter &p, core::ctrl_props props, elt::rect box) const {
+    void gradient_field::on_paint(gfx::painter &p, ctrl_props props, elt::rect box) const {
         if (box.empty())
             return;
         auto brush = _brush;
@@ -140,23 +141,22 @@ namespace elt::ui {
             p.outline(thumb(radius - 1), inner, white, {0, 0, 0, 0});
     }
 
-    bool gradient_field::on_pointer(core::ptr_phase phase, bool) noexcept {
-        if (phase == core::ptr_phase::cancel) {
+    bool gradient_field::on_pointer(ptr_phase phase, bool) noexcept {
+        if (phase == ptr_phase::cancel) {
             _dragging = false;
             _last.reset();
         }
         return false;
     }
 
-    core::key_result gradient_field::on_pointer_input(core::ptr_phase phase, bool inside, elt::pt pos,
-                                                      elt::rect box) noexcept {
+    key_result gradient_field::on_pointer_input(ptr_phase phase, bool inside, elt::pt pos, elt::rect box) noexcept {
         if (!_axes)
             return {};
-        if (phase == core::ptr_phase::cancel) {
+        if (phase == ptr_phase::cancel) {
             on_pointer(phase, false);
             return {true};
         }
-        if (phase == core::ptr_phase::down) {
+        if (phase == ptr_phase::down) {
             _dragging = inside;
             _last.reset();
         }
@@ -173,12 +173,12 @@ namespace elt::ui {
                                    _axes == 2 ? norm(pos._y, box._top, box._bottom) : _point._y};
         const bool fresh = next != _last.value_or(_point);
         _last = next;
-        if (phase == core::ptr_phase::up)
-            on_pointer(core::ptr_phase::cancel, false);
-        return fresh ? core::key_result{true, false, next._x, next._y} : core::key_result{true};
+        if (phase == ptr_phase::up)
+            on_pointer(ptr_phase::cancel, false);
+        return fresh ? key_result{true, false, next._x, next._y} : key_result{true};
     }
 
-    core::key_result gradient_field::on_key(const core::input::key_event &event) noexcept {
+    key_result gradient_field::on_key(const core::input::key_event &event) noexcept {
         using enum core::input::key_code;
         if (!_axes || event._mods._alt || event._mods._ctrl || event._mods._super)
             return {};

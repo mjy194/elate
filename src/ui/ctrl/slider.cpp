@@ -1,4 +1,5 @@
 #include <cmath>
+#include <elt/gfx/painter.hpp>
 #include <elt/ui/ctrl/slider.hpp>
 
 namespace elt::ui {
@@ -39,11 +40,11 @@ namespace elt::ui {
         return set_value(value) ? std::optional{_value} : std::nullopt;
     }
 
-    elt::sz slider::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx, layout::children &) const {
+    elt::sz slider::measure(ctrl_props, layout::constraints room, layout::measure_ctx, layout::children &) const {
         return room.fit({room._max_w, 24});
     }
 
-    void slider::on_paint(gfx::painter &p, core::ctrl_props props, elt::rect box) const {
+    void slider::on_paint(gfx::painter &p, ctrl_props props, elt::rect box) const {
         if (box.empty())
             return;
         if (_track_only) {
@@ -79,16 +80,15 @@ namespace elt::ui {
             p.stroke_rect(box, active);
     }
 
-    bool slider::on_pointer(core::ptr_phase phase, bool) noexcept {
-        if (phase == core::ptr_phase::cancel) {
+    bool slider::on_pointer(ptr_phase phase, bool) noexcept {
+        if (phase == ptr_phase::cancel) {
             _dragging = false;
             _drag_value.reset();
         }
         return false;
     }
 
-    core::key_result slider::on_pointer_input(core::ptr_phase phase, bool inside, elt::pt pos, elt::rect box) noexcept {
-        using core::ptr_phase;
+    key_result slider::on_pointer_input(ptr_phase phase, bool inside, elt::pt pos, elt::rect box) noexcept {
         if (phase == ptr_phase::cancel) {
             on_pointer(phase, false);
             return {true, false};
@@ -117,7 +117,7 @@ namespace elt::ui {
         return {true, false, proposal};
     }
 
-    core::key_result slider::on_key(const core::input::key_event &event) noexcept {
+    key_result slider::on_key(const core::input::key_event &event) noexcept {
         using enum core::input::key_code;
         if (event._mods._ctrl || event._mods._alt || event._mods._super)
             return {};

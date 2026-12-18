@@ -99,7 +99,7 @@ namespace elt::ui {
         return true;
     }
 
-    elt::sz tile_layout::measure(core::ctrl_props, layout::constraints room, layout::measure_ctx,
+    elt::sz tile_layout::measure(ctrl_props, layout::constraints room, layout::measure_ctx,
                                  layout::children &children) const {
         room = {std::max(0, room._max_w), std::max(0, room._max_h)};
         return {room._max_w, place_tiles({0, 0, room._max_w, room._max_h}, _gap, _columns, children, false)};

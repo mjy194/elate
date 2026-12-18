@@ -1,7 +1,9 @@
+#include <elt/gfx/painter.hpp>
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/layout/column.hpp>
+#include <elt/ui/layout/tiles.hpp>
 #include <iostream>
 #include <stdexcept>
 
@@ -165,7 +167,7 @@ namespace {
     }
 
     // Unlike column's cross-axis stretch, this test parent uses the child's intrinsic measure on BOTH axes.
-    class intrinsic_parent final : public ctrl {
+    class intrinsic_parent final : public ui::ctrl {
         public:
             bool accepts_children() const noexcept override {
                 return true;
@@ -186,7 +188,7 @@ namespace {
 
     // Existing native containers may subtract their own padding in both callbacks.
     // Do not pass them a second inset or replace the virtual value with an absent style.
-    class native_padded_panel final : public ctrl {
+    class native_padded_panel final : public ui::ctrl {
         public:
             explicit native_padded_panel(int pad) noexcept : _pad(pad) {}
 
@@ -226,7 +228,8 @@ namespace {
             check(tree.insert(root, pane) && tree.insert(pane, button), "attach native padding regression");
             tree.set_prop(button, "width", 60);
             tree.set_prop(button, "height", 30);
-            auto *native = tree.control(pane);
+            auto *native = as_ui_ctrl(tree.control(pane));
+            check(native != nullptr, "expected ui::ctrl pane");
             ctrl_scene scene(tree, root);
             constexpr rect viewport{20, 30, 220, 230};
             const auto pad = std::max(0, implicit);
@@ -407,6 +410,77 @@ namespace {
         check(p._stroke_color == idle && !scene.focused() && !scene.hit({100, 80}), "disabled card is inert");
     }
 
+    class non_visual_probe final : public core::ctrl {
+        public:
+            bool accepts_children() const noexcept override {
+                return true;
+            }
+    };
+
+    void mixed_core_and_ui_tree() {
+        using namespace elt::core::input;
+        uitree storage;
+        const auto root = storage.create(node_kind::column, make_ctrl(node_kind::column));
+        const auto pure_core = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
+        const auto hidden_child = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        const auto visible_button = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        check(storage.insert(root, pure_core) && storage.insert(pure_core, hidden_child) &&
+                  storage.insert(root, visible_button) && storage.set_text(visible_button, "OK"),
+              "attach mixed core/ui subtree");
+        check(as_ui_ctrl(storage.control(pure_core)) == nullptr && as_ui_ctrl(storage.control(visible_button)) != nullptr,
+              "as_ui_ctrl must distinguish pure core::ctrl from ui::ctrl");
+
+        ctrl_scene scene(storage, root);
+        auto *col = static_cast<column *>(storage.control(root));
+        col->set_gap(12);
+        const auto trailing_core = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
+        const auto second_button = storage.create(node_kind::button, make_ctrl(node_kind::button));
+        check(storage.insert(root, trailing_core) && storage.insert(root, second_button),
+              "attach trailing mixed siblings");
+        scene.layout({0, 0, 160, 100});
+        check(scene.frame().size() == 3 && scene.frame()[0]._id == root && scene.frame()[1]._id == visible_button &&
+                  scene.frame()[1]._bounds == rect{0, 0, 160, 38} && scene.frame()[2]._id == second_button &&
+                  scene.frame()[2]._bounds == rect{0, 50, 160, 88},
+              "non-visual core::ctrl must not add extra column gap or occupy layout space");
+        recording_painter painter;
+        scene.paint(painter);
+        check(scene.hit({10, 10}) == visible_button && scene.key({key_code::tab, key_phase::down})._handled &&
+                  scene.focused() == visible_button,
+              "hit testing and focus traversal must ignore non-visual core::ctrl nodes");
+        check(scene.pointer(ptr_phase::down, {10, 10})._handled &&
+                  scene.pointer(ptr_phase::up, {10, 10})._click == visible_button,
+              "pointer interaction on visual sibling must remain intact");
+
+        for (const auto kind : {node_kind::row, node_kind::grid}) {
+            uitree tiles_tree;
+            const auto container = tiles_tree.create(kind, make_ctrl(kind));
+            auto *tiles_ctrl = static_cast<tile_layout *>(tiles_tree.control(container));
+            tiles_ctrl->set_gap(10);
+            const auto c0 = tiles_tree.create(node_kind::view, std::make_unique<non_visual_probe>());
+            const auto b0 = tiles_tree.create(node_kind::button, make_ctrl(node_kind::button));
+            const auto c1 = tiles_tree.create(node_kind::view, std::make_unique<non_visual_probe>());
+            const auto b1 = tiles_tree.create(node_kind::button, make_ctrl(node_kind::button));
+            check(tiles_tree.insert(container, c0) && tiles_tree.insert(container, b0) &&
+                      tiles_tree.insert(container, c1) && tiles_tree.insert(container, b1),
+                  "attach mixed row/grid children");
+            ctrl_scene tiles_scene(tiles_tree, container);
+            tiles_scene.layout({0, 0, 110, 100});
+            check(tiles_scene.frame().size() == 3 && tiles_scene.frame()[1]._id == b0 &&
+                      tiles_scene.frame()[1]._bounds == rect{0, 0, 50, 38} && tiles_scene.frame()[2]._id == b1 &&
+                      tiles_scene.frame()[2]._bounds == rect{60, 0, 110, 38},
+                  "non-visual core::ctrl must not consume row/grid tracks or add extra gaps");
+        }
+
+        const auto detached_core_root = storage.create(node_kind::view, std::make_unique<non_visual_probe>());
+        ctrl_scene empty_scene(storage, detached_core_root);
+        empty_scene.layout({0, 0, 100, 100});
+        empty_scene.paint(painter);
+        check(empty_scene.frame().empty() && !empty_scene.hit({10, 10}) && !empty_scene.hover(elt::pt{10, 10}) &&
+                  !empty_scene.pointer(ptr_phase::down, {10, 10})._handled &&
+                  empty_scene.key({key_code::tab, key_phase::down})._handled && !empty_scene.focused(),
+              "scene rooted at a pure core::ctrl must stay inert");
+    }
+
     void keyboard_focus() {
         using namespace elt::core::input;
         uitree storage;
@@ -462,6 +536,7 @@ int elt::test::run_ctrl() {
         legacy_native_padding();
         column_layout();
         focusable_card();
+        mixed_core_and_ui_tree();
         keyboard_focus();
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

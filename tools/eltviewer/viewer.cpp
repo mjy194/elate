@@ -353,7 +353,7 @@ namespace elt::viewer {
                     auto accepted = _input;
                     static_cast<void>(fresh->take_window_decor());
                     if (_elements_press)
-                        _elements_ui.pointer(core::ptr_phase::cancel, {});
+                        _elements_ui.pointer(ui::ptr_phase::cancel, {});
                     _elements_press = false;
                     _source_node.reset();
                     ++_elements_epoch;
@@ -794,7 +794,7 @@ namespace elt::viewer {
                     }
                     if (!_host || !_preview_press || _failed)
                         return;
-                    using core::ptr_phase;
+                    using ui::ptr_phase;
                     const auto phase = event._phase == ev::ptr_phase::down ? ptr_phase::down
                                        : event._phase == ev::ptr_phase::up ? ptr_phase::up
                                                                            : ptr_phase::move;
@@ -916,13 +916,13 @@ namespace elt::viewer {
 
                 void cancel() {
                     if (_style_capture)
-                        _styles_ui.pointer(core::ptr_phase::cancel);
+                        _styles_ui.pointer(ui::ptr_phase::cancel);
                     _style_capture = false;
                     if (_elements_press)
-                        _elements_ui.pointer(core::ptr_phase::cancel, {});
+                        _elements_ui.pointer(ui::ptr_phase::cancel, {});
                     _elements_press = false;
                     if (_host && !committing() && _preview_press)
-                        apply(_host->controls().pointer(core::ptr_phase::cancel));
+                        apply(_host->controls().pointer(ui::ptr_phase::cancel));
                     _preview_press = false;
                     _panel_press.reset();
                     _split_drag = false;
@@ -1803,7 +1803,7 @@ namespace elt::viewer {
                     using phase = ev::ptr_phase;
                     if (event._phase == phase::cancel) {
                         s._pressed = false;
-                        tool_input(scene.pointer(core::ptr_phase::cancel));
+                        tool_input(scene.pointer(ui::ptr_phase::cancel));
                         return;
                     }
                     if (event._btn != ev::btn::none && event._btn != ev::btn::left)
@@ -1815,10 +1815,10 @@ namespace elt::viewer {
                         _window.req_redraw();
                     if (!s._pressed)
                         return;
-                    const auto p = event._phase == phase::down ? core::ptr_phase::down
-                                   : event._phase == phase::up ? core::ptr_phase::up
-                                                               : core::ptr_phase::move;
-                    if (p == core::ptr_phase::up)
+                    const auto p = event._phase == phase::down ? ui::ptr_phase::down
+                                   : event._phase == phase::up ? ui::ptr_phase::up
+                                                               : ui::ptr_phase::move;
+                    if (p == ui::ptr_phase::up)
                         s._pressed = false;
                     tool_input(scene.pointer(p, pos));
                 }
@@ -1927,7 +1927,7 @@ namespace elt::viewer {
 
                 void blur_title() {
                     if (_title_press) {
-                        _title_ui.pointer(core::ptr_phase::cancel, {});
+                        _title_ui.pointer(ui::ptr_phase::cancel, {});
                         _title_press = false;
                     }
                     _title_swallow = false;
@@ -1970,10 +1970,10 @@ namespace elt::viewer {
                         return true;
                     }
                     if (_title_press) {
-                        const auto step = event._phase == phase::down ? core::ptr_phase::down
-                                          : event._phase == phase::up ? core::ptr_phase::up
-                                                                      : core::ptr_phase::move;
-                        if (step == core::ptr_phase::up)
+                        const auto step = event._phase == phase::down ? ui::ptr_phase::down
+                                          : event._phase == phase::up ? ui::ptr_phase::up
+                                                                      : ui::ptr_phase::move;
+                        if (step == ui::ptr_phase::up)
                             _title_press = false;
                         _title_ui.pointer(step, pos);
                         title_actions();
@@ -2076,7 +2076,7 @@ namespace elt::viewer {
                     const auto r = workbench_rect(*area);
                     int radius = 0;
                     if (const auto node = property_target(id))
-                        if (const auto *control = _host->uitree().control(*node))
+                        if (const auto *control = ui::as_ui_ctrl(_host->uitree().control(*node)))
                             radius =
                                 gfx::unscale_coord(gfx::scale_coord(control->style()._radius, render_scale()), _scale);
                     outline_box(p, r, radius, accent);
@@ -2123,7 +2123,7 @@ namespace elt::viewer {
                                 rows.emplace_back("flexDirection", kind(state->_kind));
                             if (const auto *grid = dynamic_cast<const ui::grid *>(_host->uitree().control(*native)))
                                 rows.emplace_back("columns", std::to_string(grid->columns()));
-                            if (const auto *object = _host->uitree().control(*native))
+                            if (const auto *object = ui::as_ui_ctrl(_host->uitree().control(*native)))
                                 rows.emplace_back("borderWidth", std::to_string(object->style()._border_width) + " dp");
                             rows.emplace_back("C++ Render Node",
                                               std::string(kind(state->_kind)) + " (" + node_label(*native) + ")");

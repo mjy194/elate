@@ -13,6 +13,7 @@
 #include "suite.hpp"
 
 using namespace elt::core;
+using elt::ui::ptr_phase;
 
 void check(bool good, const char *message) {
     if (!good)
@@ -227,7 +228,8 @@ int elt::test::run_react_counter(std::string_view path) {
                       frame[3]._bounds._left - frame[2]._bounds._right == 8,
                   "CSS grow and fixed width did not allocate the reference header tracks");
             const elt::gfx::color declared{0x24, 0x68, 0xac}, dark{0xe7, 0xab, 0x12}, override{4, 5, 6};
-            check(tree.control(right)->style()._background == declared && tree.control(right)->style()._radius == 5,
+            const auto *right_ctrl = elt::ui::as_ui_ctrl(tree.control(right));
+            check(right_ctrl && right_ctrl->style()._background == declared && right_ctrl->style()._radius == 5,
                   "CSS token or radius missing");
             const auto live = [](const elt::runtime::react_host &host, node_id id, std::string_view name) {
                 for (const auto &prop : host.live_properties(id))
@@ -241,29 +243,29 @@ int elt::test::run_react_counter(std::string_view path) {
             check(live(preview, row, "gap")._authored && !live(preview, row, "padding")._authored,
                   "row layout lost its source declaration status");
             check(preview.set_live_prop(right, "color", override) && preview.live_prop_modified(right, "color") &&
-                      tree.control(right)->style()._foreground == override && preview.reset_live_prop(right, "color") &&
+                      right_ctrl->style()._foreground == override && preview.reset_live_prop(right, "color") &&
                       !preview.live_prop_modified(right, "color") && live(preview, right, "color")._is_default &&
                       !live(preview, right, "color")._authored,
                   "Inspector could not add and remove an unset style");
             const elt::gfx::color clear{0, 0, 0, 0};
-            check(preview.set_live_prop(right, "color", clear) && tree.control(right)->style()._foreground == clear &&
+            check(preview.set_live_prop(right, "color", clear) && right_ctrl->style()._foreground == clear &&
                       preview.live_prop_modified(right, "color") && preview.reset_live_prop(right, "color") &&
-                      !tree.control(right)->style()._foreground,
+                      !right_ctrl->style()._foreground,
                   "explicit zero alpha must not become the default text pigment");
             check(preview.set_live_prop(right, "backgroundColor", override) &&
-                      tree.control(right)->style()._background == override &&
+                      right_ctrl->style()._background == override &&
                       preview.live_prop_modified(right, "backgroundColor"),
                   "Inspector override did not use the CSS style property");
             check(preview.set_live_prop(row, "gap", 10) && preview.live_prop_modified(row, "gap"),
                   "could not preview a row gap");
             const auto layout = tree.revisions()._layout;
             preview.evaluate("darkCssProbe()");
-            check(tree.control(right)->style()._background == override && tree.inspect(row)->_children == children &&
+            check(right_ctrl->style()._background == override && tree.inspect(row)->_children == children &&
                       tree.revisions()._layout == layout && preview.live_prop_modified(right, "backgroundColor") &&
                       preview.live_prop_modified(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 10,
                   "theme refresh erased overrides, remounted or churned layout");
             check(preview.reset_live_prop(right, "backgroundColor") &&
-                      tree.control(right)->style()._background == dark &&
+                      right_ctrl->style()._background == dark &&
                       !preview.live_prop_modified(right, "backgroundColor"),
                   "Inspector reset did not restore the latest CSS theme value");
             check(preview.reset_live_prop(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 12 &&
@@ -347,8 +349,8 @@ int elt::test::run_react_counter(std::string_view path) {
             scene.layout({0, 0, 120, 180});
             const int y = count == 1 ? 68 : 22;
             check(scene.hit({99, y}) == button && !scene.hit({100, y}), "expected an 80 px slot");
-            check(scene.pointer(elt::core::ptr_phase::down, {99, y})._handled, "button refused pointer down");
-            const auto result = scene.pointer(elt::core::ptr_phase::up, {99, y});
+            check(scene.pointer(ptr_phase::down, {99, y})._handled, "button refused pointer down");
+            const auto result = scene.pointer(ptr_phase::up, {99, y});
             check(result._click == button && ui.click(*result._click), "C++ click was not dispatched");
             const auto state = tree.read(text);
             check(state && state->_text == std::to_string(count), "React did not update the original C++ text node");

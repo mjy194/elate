@@ -3,10 +3,11 @@
 | 目录 | 职责 |
 | --- | --- |
 | `include/elt` | 公共 C++ 头文件 |
-| `include/elt/core/geom.hpp` | 共享几何值类型，不引入 Core 链接依赖 |
+| `include/elt/core/{geom,color}.hpp` | 共享几何与 RGBA 颜色值类型，不引入 Core 链接依赖 |
 | `src/core` | 控件树、节点身份、属性和事件，不依赖 JS |
-| `include/elt/core/ctrl` | 控件协议，不管理树或节点身份 |
-| `src/ui/{ctrl,layout,style}` | 控件、布局、样式 |
+| `include/elt/core/ctrl` | 树节点控件协议（事件、脏标记与子节点挂载能力），不依赖 Gfx 或 UI 布局 |
+| `include/elt/ui/ctrl/ctrl.hpp` | 视觉控件基类 `ui::ctrl`（样式、测量、排列、绘制和输入意图） |
+| `src/ui/{ctrl,layout,style}` | 具体控件、布局、样式绘制 |
 | `src/gfx` | 绘制接口及命令描述 |
 | `src/render` | 绘制执行、设备、表面和呈现，含渲染相关的平台适配 |
 | `src/runtime` | UI 线程循环、任务调度、原生窗口宿主、QuickJS 接入 |
@@ -61,8 +62,9 @@ Viewer 使用同一个 `elt::runtime::react_host` 类型、控件场景与原生
 
 ## 控件与布局（已接通）
 
-- Core 的 `ctrl` 定义共同的测量、排列、绘制和输入接口。`uitree` 的节点以 `shared_ptr<ctrl>` 持有控件。
-  移动不重建控件；删除先撤销树归属和控件事件，正在执行的回调可以持有临时强引用，退出后才析构。具体控件由 UI 工厂创建，不由 Core 选实现。
+- `core::ctrl` 只定义树节点协议（类型化事件、脏修订通知与 `accepts_children()`），不依赖 `gfx` 或 `ui::layout`；
+  `ui::ctrl` 派生自 `core::ctrl`，定义共同的样式、测量、排列、绘制和输入意图接口。`uitree` 的节点以 `shared_ptr<core::ctrl>` 持有控件。
+  移动不重建控件；删除先撤销树归属和控件事件，正在执行的回调可以持有临时强引用，退出后才析构。具体控件由 UI 工厂创建，场景通过 `ui::as_ui_ctrl()` 安全识别视觉控件。
 - `ui/layout` 定义布局约束与子项接口；`column` 决定子控件的可用尺寸和位置。
   `btn` 只测量期望大小，服从布局的最终矩形，不知道父容器的类型。
   `ctrl_scene` 生成用于绘制与命中的同一份布局结果，不建立第二棵控件树。
