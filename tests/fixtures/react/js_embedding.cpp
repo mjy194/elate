@@ -131,6 +131,23 @@ namespace {
         require(!tool.send_message("sample"), "revoked message channel must stop dispatching");
     }
 
+    void verify_ui_scale() {
+        runtime::react_host host;
+        host.evaluate("elt.window.setUiScale(1.25)");
+        require(host.window_ui_scale() == 1.25f, "initial UI scale was not retained before window creation");
+        host.evaluate("elt.window.setUiScale(99)");
+        require(host.window_ui_scale() == 3.0f, "UI scale upper bound was not enforced");
+
+        static_cast<void>(host.take_window_decor());
+        float observed = 0.0f;
+        host.on_ui_scale([&](float scale) {
+            observed = scale;
+        });
+        host.evaluate("elt.window.setUiScale(0.75)");
+        require(host.window_ui_scale() == 0.75f && observed == 0.75f,
+                "runtime UI scale update was not delivered to the window");
+    }
+
     void verify_embedded_sources() {
         runtime::react_host preview;
         preview.enable_inspection();
@@ -294,6 +311,7 @@ int elt::test::run_js_embedding() {
         verify_old_host();
         verify_platform_primitives();
         verify_instance_messages();
+        verify_ui_scale();
         verify_embedded_sources();
         return 0;
     } catch (const std::exception &e) {

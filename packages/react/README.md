@@ -11,8 +11,10 @@ is not a production event loop. Hydration, portals and Suspense/Offscreen are ou
 React receives opaque weak control handles rather than numeric node IDs.
 Native code owns mounted nodes; a wrapper finalized for an abandoned candidate
 lets native code reclaim its unattached subtree at the next host boundary.
-The public `elt.window.configure(title, decorations)` is available independently
-of the renderer. Timers and a monotonic clock are installed before bundle
+The public `elt.window.configure(title, decorations)` and `elt.window.setUiScale(scale)`
+are available independently of the renderer. `setUiScale` changes application content
+scale in the range `0.5`–`3`; it is multiplied by the monitor DPI and does not change
+the native window's logical client size. Timers and a monotonic clock are installed before bundle
 evaluation and run on the same UI thread as input and drawing.
 
 `Window` is an exported React component for the single desktop window. It

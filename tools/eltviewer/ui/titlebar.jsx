@@ -125,4 +125,3 @@ export function Titlebar({model:m, action=()=>{}, listen}) {
     </stack></At>}
   </stack>;
 }
-

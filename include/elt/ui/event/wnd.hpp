@@ -11,7 +11,7 @@ namespace elt::ui::event::wnd {
 
     struct closed {};  // Native window is gone.
 
-    struct metrics_changed {};  // Query client_sz() and scale(); either may have changed.
+    struct metrics_changed {};  // Query logical client_sz() and scale(); either may have changed.
 
     struct state_changed {};  // Query state() and caps(); either may have changed.
 

@@ -86,6 +86,26 @@ namespace elt::gfx {
         return logical;
     }
 
+    // Converts window-logical coordinates (physical / device_scale) to physical device pixels.
+    inline elt::pt window_to_physical(elt::ptf pos, float device_scale) noexcept {
+        const double safe_sys =
+            std::isfinite(device_scale) && device_scale > 0.0f ? static_cast<double>(device_scale) : 1.0;
+        constexpr double min_val = static_cast<double>(std::numeric_limits<int>::min());
+        constexpr double max_val = static_cast<double>(std::numeric_limits<int>::max());
+        return {static_cast<int>(std::clamp(std::round(static_cast<double>(pos._x) * safe_sys), min_val, max_val)),
+                static_cast<int>(std::clamp(std::round(static_cast<double>(pos._y) * safe_sys), min_val, max_val))};
+    }
+
+    // Converts window-logical coordinates into UI-scaled logical coordinates after subtracting a
+    // physical-pixel origin offset (e.g. a custom titlebar's physical height). Exact inverse of scaled_painter.
+    inline elt::pt window_to_ui(elt::ptf pos, float device_scale, float ui_scale, elt::pt offset_px = {}) noexcept {
+        const float safe_sys = std::isfinite(device_scale) && device_scale > 0.0f ? device_scale : 1.0f;
+        const float safe_ui = std::isfinite(ui_scale) && ui_scale > 0.0f ? ui_scale : 1.0f;
+        const float eff = safe_sys * safe_ui;
+        const auto px = window_to_physical(pos, safe_sys);
+        return {unscale_coord(px._x, eff, offset_px._x), unscale_coord(px._y, eff, offset_px._y)};
+    }
+
     // Maps logical coordinates (dp) into physical coordinates with edge-aligned rounding.
     class scaled_painter final : public painter {
         public:

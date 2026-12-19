@@ -18,6 +18,8 @@ return elt::run(wnd);
 
 C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区为 640×480 逻辑单位。
 用 `wnd.set_title("Elate")` 设置标题，用 `wnd.title()` 读取，不需要构造一个配置对象。
+`wnd.scale()` 是设备 DPI 比例；`wnd.ui_scale()` 是应用内容缩放比例，默认 `1`，可用
+`wnd.set_ui_scale()` 设置为 `0.5`–`3`。标准 React 场景的最终绘制比例是两者相乘。
 如需原生标题栏，在创建时显式传入 `wnd_decor::system`。
 
 `create(bundle)` 执行受信任的 JS、读取 JSX `<Window>` 的标题、装饰模式及可选初始宽高（默认 640×480 逻辑单位）并创建隐藏窗口；
@@ -43,7 +45,9 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
 - **事件统一坐标。** 鼠标位置和客户区大小用客户区逻辑单位，左上为原点。
   物理像素换算在后端。尺寸和缩放一起更新后再派发 `event::wnd::metrics_changed`。
   已投递到客户区的鼠标按下有对应的释放或取消，即使指针拖到了窗口外。
-  Win32 按窗口 DPI 换算；X11 V1 固定比例 1。
+  Win32 按窗口 DPI 换算；X11 从根窗口 `RESOURCE_MANAGER` 的 `Xft.dpi` 读取当前桌面比例，
+  资源变化时重新计算逻辑客户区并派发同一事件。X11 没有统一的每窗口 DPI 协议，因此这里采用
+  桌面级比例，未设置 `Xft.dpi` 时回退到 96 DPI（比例 1）。
 - **自绘只归 UI。** 自绘模式的命中回调只返回客户区、拖动或缩放区。
   标题栏上的可点击按钮返回 `client`，由 UI 处理，不把一次按下同时交给 UI 和系统拖动。
   默认自绘，系统标题栏可在创建时显式选择；不支持在运行时切换。
@@ -59,6 +63,42 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
   内容没变时，原生重绘请求复用上一帧命令，不再进入应用布局或绘制回调。
   Win32 保留 `WM_PAINT` 的 GDI 呈现；原生调整大小循环暂未回到 Runtime 时，
   先回放上一帧，剪裁到当前客户区，新布局由 Runtime 随后提交。X11 使用 Xlib 呈现。
+
+### DPI 接入约定
+
+DPI 相关能力分成三层，不能把它们合并成一个缩放值：
+
+1. **设备感知**：平台后端知道当前窗口所在设备的 DPI。Win32 使用每窗口 DPI 感知和
+   `WM_DPICHANGED`；X11 使用桌面级 `Xft.dpi`。这一层决定 `wnd::scale()`。
+2. **DPI 缩放**：把逻辑坐标转换成当前设备的物理像素，或把输入物理坐标转换回逻辑坐标。
+   这一层由 runtime、平台后端和 `gfx::scaled_painter` 完成。
+3. **界面缩放**：应用或用户偏好的内容缩放，通过 `wnd::ui_scale()` 和
+   `wnd::set_ui_scale()` 设置，默认是 `1`，范围是 `0.5`–`3`。标准 React 场景把它与设备
+   DPI 相乘；它不改变原生窗口的逻辑客户区尺寸，只改变内容布局、字体、绘制和命中。
+
+应用只使用逻辑坐标。`wnd::client_sz()`、`event::wnd::ptr::_pos` 和
+`event::wnd::wheel::_pos` 都是以 96 DPI 为基准的逻辑像素；`wnd::scale()` 返回
+“物理像素 / 逻辑像素”的当前比例。布局、命中和绘制必须使用同一个值：
+
+```cpp
+const float scale = window.effective_scale();  // window.scale() * window.ui_scale()
+const auto physical_pos = window.to_physical(ptr_event._pos);
+const auto ui_pos = window.to_ui(ptr_event._pos);
+elt::gfx::scaled_painter painter(target, scale);
+```
+
+后端的职责分成四步：
+
+1. 创建窗口时取得初始比例，并把逻辑客户区换算成物理客户区；
+2. 收到平台 DPI 或桌面资源变化时，先更新比例和物理表面，再更新逻辑客户区；
+3. 输入从物理坐标转换成逻辑坐标后才投递给 UI；
+4. 渲染把逻辑绘制命令转换成物理坐标，字体也按同一比例测量和栅格化。
+
+Win32 使用线程级 `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`、`WM_DPICHANGED` 的建议矩形
+和 `GetDpiForWindow`。X11 使用 `Xft.dpi`，监听根窗口的 `RESOURCE_MANAGER` 属性变化；桌面 DPI
+变化时物理窗口保持不变，因此逻辑客户区尺寸会按新比例重新计算。Xft 不可用时，核心字体按
+物理字号缓存加载；找不到对应字号时才回退到 `fixed`。比例或客户区任一发生变化，后端都必须
+只派发一次 `metrics_changed`，并请求一帧新的布局和绘制。
 
 实现验收：一份计数器代码在 Win32/X11 启动、点 +1、调整大小和关闭；
 上层无平台分支、不处理原生消息。自绘模式验证标题不叠加；不支持的按钮不出现；

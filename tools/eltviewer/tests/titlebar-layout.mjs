@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {arrangeTitlebar, dpiLabels, widths} from '../ui/titlebar-layout.js';
 
 const m = {windowWidth:1280, name:'SmartHomeScreen.tsx', nameWidths: Array.from({length:19}, (_,i)=>(i+1)*7),
-  brand:82,dash:7,dpi:21,longDpi:77,suffix:7,presets:[35,35,35,34],dpiIndex:0,widthIndex:0};
+  brand:82,dash:7,dpi:21,longDpi:77,suffix:7,presets:[35,35,35,34],dpiIndex:0,widthIndex:0,uiScale:1};
 const wide = arrangeTitlebar(m);
 assert.equal(wide.logo.x,12);
 assert.equal(wide.brand.x,40);
@@ -32,4 +32,3 @@ const long=arrangeTitlebar({...m,windowWidth:640,name,nameWidths:[...name].map((
 assert(long.visibleName.endsWith('…') && !long.visibleName.includes('�'));
 assert(long.name.w<=640 && long.reload.x+long.reload.w<=long.dpi.x);
 console.log('PASS: independent DPI/width, all 4×9 widths, Unicode elision, logical drag/hit separation');
-

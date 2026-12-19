@@ -56,7 +56,9 @@ namespace elt::runtime {
             ui::wnd_decor take_window_decor();
             std::string_view window_title() const noexcept;
             elt::szf window_client_sz() const noexcept;
+            float window_ui_scale() const noexcept;
             void on_window_title(std::function<void(std::string_view)>);
+            void on_ui_scale(std::function<void(float)>);
             bool click(core::node_id id);
             // Opt-in, per-instance channel. Unconfigured apps have no native messaging or desktop permissions.
             // Outgoing callbacks must not destroy or re-enter this host; process returned actions after dispatch.

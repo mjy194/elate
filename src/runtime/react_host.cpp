@@ -84,7 +84,9 @@ namespace elt::runtime {
             std::string _window_title{"Elate"};
             ui::wnd_decor _window_decor{ui::wnd_decor::custom};
             elt::szf _window_client_sz{640, 480};
+            float _window_ui_scale{1.0f};
             std::function<void(std::string_view)> _on_window_title;
+            std::function<void(float)> _on_ui_scale;
             bool _window_sealed = false;
             const clock::time_point _start = clock::now();
 
@@ -99,6 +101,7 @@ namespace elt::runtime {
                 cancel,
                 report,
                 configure_window,
+                set_ui_scale,
                 set_prop,
                 set_props,
                 set_style,
@@ -373,6 +376,7 @@ namespace elt::runtime {
                 auto api = _ctx.object();
                 auto window = _ctx.object();
                 register_fn(window.view(), "configure", 4, configure_window);
+                register_fn(window.view(), "setUiScale", 1, set_ui_scale);
                 _ctx.set(api.view(), "window", std::move(window));
                 _ctx.set(global, "elt", std::move(api));
             }
@@ -864,6 +868,18 @@ namespace elt::runtime {
                         _window_client_sz = next_sz;
                         return _ctx.undefined();
                     }
+                    case set_ui_scale: {
+                        auto scale = _ctx.to_double(arg[0]);
+                        if (!std::isfinite(scale))
+                            throw std::invalid_argument("UI scale must be finite");
+                        scale = std::clamp(scale, 0.5, 3.0);
+                        const auto next = static_cast<float>(scale);
+                        _window_ui_scale = next;
+                        if (_window_sealed)
+                            if (_on_ui_scale)
+                                _on_ui_scale(next);
+                        return _ctx.undefined();
+                    }
                     case post_message:
                         if (_on_message)
                             _on_message(_ctx.to_string(arg[0]));
@@ -939,8 +955,16 @@ namespace elt::runtime {
         return _impl->_window_client_sz;
     }
 
+    float react_host::window_ui_scale() const noexcept {
+        return _impl->_window_ui_scale;
+    }
+
     void react_host::on_window_title(std::function<void(std::string_view)> callback) {
         _impl->_on_window_title = std::move(callback);
+    }
+
+    void react_host::on_ui_scale(std::function<void(float)> callback) {
+        _impl->_on_ui_scale = std::move(callback);
     }
 
     bool react_host::click(node_id id) {

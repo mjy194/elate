@@ -24,19 +24,12 @@ namespace elt::runtime {
     wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
         : _wnd(window), _scene(scene), _decor(decor) {}
 
-    void wnd_scene::set_zoom(float zoom) {
-        if (!std::isfinite(zoom))
-            return;
-        const float clamped = std::clamp(zoom, 0.5f, 3.0f);
-        if (_zoom == clamped)
-            return;
-        _zoom = clamped;
-        _wnd.req_redraw();
+    void wnd_scene::set_ui_scale(float scale) {
+        _wnd.set_ui_scale(scale);
     }
 
     elt::pt wnd_scene::pixels(elt::ptf pos) const {
-        const auto scale = _wnd.scale();
-        return {static_cast<int>(std::lround(pos._x * scale)), static_cast<int>(std::lround(pos._y * scale))};
+        return _wnd.to_physical(pos);
     }
 
     elt::rect wnd_scene::bounds() const {
@@ -50,8 +43,7 @@ namespace elt::runtime {
     }
 
     float wnd_scene::effective_scale() const {
-        const float sys = _wnd.scale();
-        return (sys > 0.0f ? sys : 1.0f) * _zoom;
+        return _wnd.effective_scale();
     }
 
     int wnd_scene::content_top_px(elt::rect area) const {
@@ -162,10 +154,12 @@ namespace elt::runtime {
                            : event._phase == wnd_ev::ptr_phase::up ? ptr_phase::up
                                                                    : ptr_phase::move;
         const int top_px = content_top_px(area);
-        const float eff = effective_scale();
-        const elt::pt logical_pos{gfx::unscale_coord(pos._x, eff), gfx::unscale_coord(pos._y, eff, top_px)};
-        if (_scene.hover(area.contains(pos) ? std::optional{logical_pos} : std::nullopt))
+        const elt::rect content{area._left, area._top + top_px, area._right, area._bottom};
+        const elt::pt logical_pos = _wnd.to_ui(event._pos, {content._left, content._top});
+        if (_scene.hover(content.contains(pos) ? std::optional{logical_pos} : std::nullopt))
             _wnd.req_redraw();
+        if (phase == ptr_phase::down && !content.contains(pos))
+            return;
         apply(_scene.pointer(phase, logical_pos));
     }
 

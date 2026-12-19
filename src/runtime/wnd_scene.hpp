@@ -14,10 +14,10 @@ namespace elt::runtime {
             void route(const ui::wnd_event &);
             void paint(gfx::painter &, elt::rect);
             ui::wnd_hit hit(elt::ptf) const;
-            void set_zoom(float zoom);
+            void set_ui_scale(float);
 
-            float zoom() const noexcept {
-                return _zoom;
+            float ui_scale() const noexcept {
+                return _wnd.ui_scale();
             }
 
         private:
@@ -41,7 +41,6 @@ namespace elt::runtime {
             ui::wnd &_wnd;
             ui::ctrl_scene &_scene;
             ui::wnd_decor _decor;
-            float _zoom{1.0f};
             std::optional<ui::wnd_action> _armed;
             std::optional<elt::rect> _layout_area;
             float _layout_scale{};

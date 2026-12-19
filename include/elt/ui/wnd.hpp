@@ -76,11 +76,22 @@ namespace elt::ui {
             void set_title(std::string_view utf8);
             [[nodiscard]] std::string_view title() const noexcept;
             [[nodiscard]] elt::szf client_sz() const;
+            // Physical device pixels per logical 96-DPI pixel. Input and client_sz() stay logical.
             [[nodiscard]] float scale() const;
+            // Application content scale, independent of the monitor DPI. Clamped to [0.5, 3].
+            [[nodiscard]] float ui_scale() const noexcept;
+            void set_ui_scale(float);
+            // Physical pixels per UI-scaled logical unit (scale() * ui_scale()).
+            [[nodiscard]] float effective_scale() const;
+            // Convert window-logical event coordinates (physical / scale()) to physical device pixels.
+            [[nodiscard]] elt::pt to_physical(elt::ptf pos) const;
+            // Convert window-logical event coordinates to physical pixels, subtract physical offset_px
+            // (such as a custom titlebar height), and inverse-map by effective_scale() into UI coordinates.
+            [[nodiscard]] elt::pt to_ui(elt::ptf pos, elt::pt offset_px = {}) const;
             [[nodiscard]] wnd_state state() const;
             [[nodiscard]] wnd_caps caps() const;
 
-            // Measure with the native backend at the specified pixel-to-logical scale.
+            // Measure logical text size after rasterizing at the specified physical scale.
             gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const;
 
             // true means the request was issued, not that the WM accepted it.

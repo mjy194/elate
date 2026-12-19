@@ -74,4 +74,3 @@ export function arrangeTitlebar(m) {
   }
   return g;
 }
-

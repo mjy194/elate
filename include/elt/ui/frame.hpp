@@ -55,6 +55,7 @@ namespace elt::ui {
                 const int bottom = std::min(_bar, _height);
                 if (_width <= 0 || bottom <= 0)
                     return;
+                const gfx::font_desc font{std::max(1, (_bar * 14 + 16) / 32)};
                 target.fill({0, 0, _width, bottom}, {29, 38, 56});
                 int title_end = _width;
                 for (const auto &[r, action] : buttons()) {
@@ -69,10 +70,10 @@ namespace elt::ui {
                                          : action == wnd_action::minimize ? "_"
                                          : _maximized                     ? "[]"
                                                                           : "[ ]",
-                                         {255, 255, 255});
+                                         {255, 255, 255}, font);
                 }
                 if (title_end > 0)
-                    target.text_centered({0, 0, title_end, bottom}, title, {255, 255, 255});
+                    target.text_centered({0, 0, title_end, bottom}, title, {255, 255, 255}, font);
             }
 
         private:

@@ -1,5 +1,6 @@
 #include <cmath>
 #include <elt/gfx/display_list.hpp>
+#include <elt/gfx/painter.hpp>
 #include <elt/wnd.hpp>
 #include <stdexcept>
 #include <utility>
@@ -62,6 +63,7 @@ namespace elt::ui {
             bool _close_after_record{};
             bool _asking_close{};
             bool _close_after_request{};
+            float _ui_scale{1.0f};
             gfx::display_list _frame;
             std::optional<elt::rect> _frame_area;
             // Destroy the backend first: native teardown may still reach its private adapter.
@@ -262,6 +264,33 @@ namespace elt::ui {
 
     float wnd::scale() const {
         return _impl->_backend->scale();
+    }
+
+    float wnd::ui_scale() const noexcept {
+        return _impl->_ui_scale;
+    }
+
+    void wnd::set_ui_scale(float scale) {
+        if (!std::isfinite(scale))
+            return;
+        const float next = std::clamp(scale, 0.5f, 3.0f);
+        if (_impl->_ui_scale == next)
+            return;
+        _impl->_ui_scale = next;
+        req_redraw();
+    }
+
+    float wnd::effective_scale() const {
+        const float sys = scale();
+        return (std::isfinite(sys) && sys > 0.0f ? sys : 1.0f) * _impl->_ui_scale;
+    }
+
+    elt::pt wnd::to_physical(elt::ptf pos) const {
+        return gfx::window_to_physical(pos, scale());
+    }
+
+    elt::pt wnd::to_ui(elt::ptf pos, elt::pt offset_px) const {
+        return gfx::window_to_ui(pos, scale(), _impl->_ui_scale, offset_px);
     }
 
     wnd_state wnd::state() const {

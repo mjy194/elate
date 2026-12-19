@@ -55,19 +55,30 @@ namespace elt::viewer {
         // Synchronous platform hit tests only consult the last committed geometry.
         struct titlebar_layout {
                 elt::rect _drag{};
-                int _width{-1};
+                elt::szf _client_sz{};
+                float _ui_scale{1.0f};
         };
 
         struct device_header {
                 std::string _title, _file_label;
                 std::vector<std::string> _badge_lines;
                 int _width{-1}, _title_width{}, _height{};
-                float _scale{};
+                float _scale{}, _ui_scale{};
                 std::size_t _dpi{};
                 bool _stacked{};
         };
 
-        ui::wnd_hit workbench_hit(elt::ptf pos, elt::szf size, const titlebar_layout &header) {
+        std::string scale_text(float scale) {
+            std::string text = std::to_string(scale);
+            while (text.size() > 1 && text.back() == '0')
+                text.pop_back();
+            if (!text.empty() && text.back() == '.')
+                text.pop_back();
+            return text;
+        }
+
+        ui::wnd_hit workbench_hit(const ui::wnd &window, elt::ptf pos, const titlebar_layout &header) {
+            const auto size = window.client_sz();
             constexpr float edge = 4;
             const bool left = pos._x < edge, right = pos._x >= size._w - edge;
             const bool top = pos._y < edge, bottom = pos._y >= size._h - edge;
@@ -80,8 +91,8 @@ namespace elt::viewer {
             if (right)
                 return ui::wnd_hit::right;
             // The blank center of the titlebar is the drag region. Inputs remain client area.
-            if (header._width == static_cast<int>(size._w) &&
-                header._drag.contains({static_cast<int>(pos._x), static_cast<int>(pos._y)}))
+            if (header._client_sz == size && header._ui_scale == window.ui_scale() &&
+                header._drag.contains(window.to_ui(pos)))
                 return ui::wnd_hit::drag;
             return ui::wnd_hit::client;
         }
@@ -499,7 +510,7 @@ namespace elt::viewer {
                 }
 
                 void draw(gfx::painter &target, elt::rect px) {
-                    const auto scale = _window.scale();
+                    const auto scale = _window.effective_scale();
                     _scale = scale;
                     _full = {0, 0, static_cast<int>(px.width() / scale), static_cast<int>(px.height() / scale)};
                     geometry();
@@ -548,6 +559,7 @@ namespace elt::viewer {
                         if (_host && _open && !committing())
                             draw_overlay(p);
                     }
+                    draw_ui_scale(p);
                     if (_open)
                         draw_elements(p);
                     draw_titlebar(p);
@@ -697,6 +709,27 @@ namespace elt::viewer {
                     const auto pos = logical_pos(event._pos);
                     const auto view = view_pos(event._pos);
                     const bool motion = event._phase == ev::ptr_phase::move;
+                    if (event._phase == ev::ptr_phase::down && event._btn == ev::btn::left) {
+                        if (const auto action = ui_scale_button_at(pos)) {
+                            _ui_scale_press = *action;
+                            _window.req_redraw();
+                            return;
+                        }
+                    }
+                    if (_ui_scale_press) {
+                        if (event._phase == ev::ptr_phase::up) {
+                            const auto action = ui_scale_button_at(pos);
+                            if (action && *action == *_ui_scale_press) {
+                                if (*_ui_scale_press == 1)
+                                    _window.set_ui_scale(1.0f);
+                                else
+                                    _window.set_ui_scale(_window.ui_scale() + (*_ui_scale_press == 0 ? -0.25f : 0.25f));
+                            }
+                            _ui_scale_press.reset();
+                            _window.req_redraw();
+                        }
+                        return;
+                    }
                     if (motion || event._phase == ev::ptr_phase::down || event._phase == ev::ptr_phase::up)
                         update_chrome_hover(pos);
                     if (!_style_capture && !_elements_press && !_split_drag && !_panel_press && !_preview_press &&
@@ -858,11 +891,7 @@ namespace elt::viewer {
 
             private:
                 elt::pt logical_pos(elt::ptf pos) const {
-                    const auto scale = _window.scale();
-                    const auto axis = [scale](float value) {
-                        return gfx::unscale_coord(static_cast<int>(std::lround(value * scale)), scale);
-                    };
-                    return {axis(pos._x), axis(pos._y)};
+                    return _window.to_ui(pos);
                 }
 
                 template <typename action_t>
@@ -903,6 +932,7 @@ namespace elt::viewer {
                     _panel_press.reset();
                     _split_drag = false;
                     _pan_start.reset();
+                    _ui_scale_press.reset();
                     blur_title();
                     preview_hover(std::nullopt);
                 }
@@ -952,15 +982,23 @@ namespace elt::viewer {
                     const int width = gfx::unscale_coord(render_extent()._w, _scale);
                     auto &heading = _device_header;
                     if (heading._width == width && heading._dpi == _dpi_index && heading._scale == _scale &&
+                        heading._ui_scale == _window.ui_scale() &&
                         heading._title == title)
                         return;
                     heading._title = title;
                     heading._width = width;
                     heading._dpi = _dpi_index;
                     heading._scale = _scale;
+                    heading._ui_scale = _window.ui_scale();
                     heading._file_label = "elate://" + std::string(title);
                     const auto label = dpi_labels[_dpi_index];
-                    const auto badge = "Elate Layout · " + std::string(label.substr(0, label.size() - 1)) + " DPI)";
+                    const auto device_scale = _window.scale();
+                    const auto device_dpi = static_cast<int>(std::lround(device_scale * 96.0f));
+                    const auto ui_percent = static_cast<int>(std::lround(_window.ui_scale() * 100.0f));
+                    const auto badge = "Device " + std::to_string(device_dpi) + " DPI (" + scale_text(device_scale) +
+                                       "x) · UI " + std::to_string(ui_percent) + "% (" +
+                                       scale_text(_window.ui_scale()) + "x) · Preview " +
+                                       std::string(label.substr(0, label.size() - 1)) + " DPI)";
                     const auto measure = [&](std::string_view text) {
                         // The design uses seven logical pixels per Space Mono cell. Raster advance can
                         // round down at fractional monitor DPI; it must not collapse a designed line.
@@ -1132,8 +1170,7 @@ namespace elt::viewer {
 
                 elt::pt view_pos(elt::ptf pos) const {
                     const auto body = viewport_px();
-                    const elt::pt pixel{static_cast<int>(std::lround(pos._x * _scale)),
-                                        static_cast<int>(std::lround(pos._y * _scale))};
+                    const elt::pt pixel = _window.to_physical(pos);
                     if (body.contains(pixel)) {
                         const int border = std::max(1, gfx::scale_coord(1, _scale));
                         const auto inner = inset(preview_card_px(body), border, border);
@@ -1834,9 +1871,9 @@ namespace elt::viewer {
                         return b ? "true" : "false";
                     };
                     const auto snapshot = "{" + _title_metrics + ",\"windowWidth\":" + std::to_string(_full.width()) +
-                                          ",\"widthIndex\":" + std::to_string(_width_index) +
-                                          ",\"dpiIndex\":" + std::to_string(_dpi_index) +
-                                          ",\"minimize\":" + truth(caps._minimize) +
+                                           ",\"widthIndex\":" + std::to_string(_width_index) +
+                                           ",\"dpiIndex\":" + std::to_string(_dpi_index) +
+                                           ",\"minimize\":" + truth(caps._minimize) +
                                           ",\"maximize\":" + truth(caps._maximize) +
                                           ",\"maximized\":" + truth(_window.state() == ui::wnd_state::maximized) + "}";
                     const measurer measure(_window, _scale);
@@ -1846,7 +1883,7 @@ namespace elt::viewer {
                         &measure, "titlebar", snapshot);
                     title_actions();
                     _header = {_title_menu ? elt::rect{} : _title_ui.bounds("title-drag").value_or(elt::rect{}),
-                               _full.width()};
+                               _window.client_sz(), _window.ui_scale()};
                 }
 
                 void title_actions() {
@@ -2082,6 +2119,47 @@ namespace elt::viewer {
                             gfx::text_align::right);
                 }
 
+                std::array<elt::rect, 3> ui_scale_buttons() const {
+                    const auto card = workbench_rect(_viewport);
+                    constexpr int width = 32, height = 26, gap = 4, margin = 12;
+                    int left = card._right + margin;
+                    if (left + width > _preview._right - margin)
+                        left = card._left - margin - width;
+                    if (left < _preview._left + margin)
+                        return {};
+                    const int top = card._top + 12;
+                    return {elt::rect{left, top, left + width, top + height},
+                            elt::rect{left, top + height + gap, left + width, top + 2 * height + gap},
+                            elt::rect{left, top + 2 * (height + gap), left + width, top + 3 * height + 2 * gap}};
+                }
+
+                std::optional<int> ui_scale_button_at(elt::pt pos) const {
+                    const auto buttons = ui_scale_buttons();
+                    for (int i = 0; i < static_cast<int>(buttons.size()); ++i)
+                        if (buttons[static_cast<std::size_t>(i)].contains(pos))
+                            return i;
+                    return {};
+                }
+
+                void draw_ui_scale(gfx::painter &p) const {
+                    if (_preview.empty())
+                        return;
+                    const auto buttons = ui_scale_buttons();
+                    if (buttons[0].empty())
+                        return;
+                    const auto value = std::to_string(static_cast<int>(std::lround(_window.ui_scale() * 100.0f))) + "%";
+                    for (int i = 0; i < static_cast<int>(buttons.size()); ++i) {
+                        const auto &button = buttons[static_cast<std::size_t>(i)];
+                        const bool pressed = _ui_scale_press && *_ui_scale_press == i;
+                        round_bands(button, 4, [&](elt::rect band) {
+                            p.fill(band, pressed ? choice : panel);
+                        });
+                        p.stroke_rect(button, line, 1);
+                        caption(p, button, i == 0 ? "−" : i == 1 ? value : "+", ink, code,
+                                gfx::text_align::center);
+                    }
+                }
+
 #include "elements_members.inc"
 
                 std::string node_label(node_id id) const {
@@ -2183,6 +2261,7 @@ namespace elt::viewer {
                 std::chrono::steady_clock::duration _layout_duration{};
                 bool _title_menu{}, _title_focus{}, _title_press{}, _title_swallow{}, _stacked{};
                 std::optional<elt::pt> _pointer;
+                std::optional<int> _ui_scale_press;
                 elt::pt _pan{}, _pan_base{};
                 std::optional<elt::pt> _pan_start;
                 pane _pane{pane::styles};
@@ -2198,7 +2277,9 @@ namespace elt::viewer {
         wnd window(ui::wnd_decor::custom,
                    {{},
                     [&](elt::ptf pos) {
-                        return current ? workbench_hit(pos, current->client_sz(), header) : ui::wnd_hit::client;
+                        if (!current)
+                            return ui::wnd_hit::client;
+                        return workbench_hit(*current, pos, header);
                     }},
                    {1280, 800});
         current = &window;

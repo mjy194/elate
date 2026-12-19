@@ -40,6 +40,10 @@ namespace elt::ui {
         });
         // The binding is owned by this window; callbacks into it run on the UI thread.
         session->_scene.emplace(*this, session->_host.controls(), decor);
+        set_ui_scale(session->_host.window_ui_scale());
+        session->_host.on_ui_scale([this](float next_scale) {
+            set_ui_scale(next_scale);
+        });
         bind_desktop({[session] {
                           return session->_host.next_task_delay();
                       },

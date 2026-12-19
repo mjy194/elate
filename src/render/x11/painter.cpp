@@ -197,10 +197,28 @@ namespace elt::render::x11 {
 
     painter::~painter() {
         _xft.reset();
+        for (const auto &entry : _core_fonts)
+            if (entry._owned && entry._font)
+                XFreeFont(_display, entry._font);
         if (_buffer)
             XFreePixmap(_display, _buffer);
         XFreeFont(_display, _font);
         XFreeGC(_display, _gc);
+    }
+
+    XFontStruct *painter::core_font_for(int size) const {
+        const int safe_size = std::clamp(size, 1, 4096);
+        for (const auto &entry : _core_fonts)
+            if (entry._size == safe_size)
+                return entry._font;
+
+        const auto pattern = "-misc-fixed-*-*-*-*-" + std::to_string(safe_size) + "-*-*-*-*-*-*-*";
+        auto *font = XLoadQueryFont(_display, pattern.c_str());
+        const bool owned = font != nullptr;
+        if (!font)
+            font = _font;
+        _core_fonts.push_back({safe_size, font, owned});
+        return font;
     }
 
     unsigned long painter::pixel(rgb rgb) const noexcept {
@@ -465,14 +483,18 @@ namespace elt::render::x11 {
 #else
         static_cast<void>(font);
 #endif
+        const auto *core = core_font_for(font._size_dp);
+        if (!core)
+            return;
         XSetForeground(_display, _gc, pixel(rgb));
-        const auto text_width = XTextWidth(_font, utf8.data(), count);
+        XSetFont(_display, _gc, core->fid);
+        const auto text_width = XTextWidth(core, utf8.data(), count);
         int text_x = r._left;
         if (align == gfx::text_align::center)
             text_x = r._left + (r.width() - text_width) / 2;
         else if (align == gfx::text_align::right)
             text_x = r._right - text_width;
-        const auto baseline = r._top + (r.height() + _font->ascent - _font->descent) / 2;
+        const auto baseline = r._top + (r.height() + core->ascent - core->descent) / 2;
         XSetClipRectangles(_display, _gc, 0, 0, &clip, 1, Unsorted);
         XDrawString(_display, _buffer, _gc, text_x, baseline, utf8.data(), count);
         apply_clip();
@@ -483,9 +505,9 @@ namespace elt::render::x11 {
             return {};
         const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const auto count = static_cast<int>(utf8.size());
-#ifdef ELATE_HAS_XFT
         const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);
         font._size_dp = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
+#ifdef ELATE_HAS_XFT
         if (_xft) {
             const auto runs = _xft->measure_runs(utf8, font);
             if (runs._first._font) {
@@ -499,11 +521,14 @@ namespace elt::render::x11 {
 #else
         static_cast<void>(font);
 #endif
-        const int phys_w = std::max(0, XTextWidth(_font, utf8.data(), count));
-        const int phys_h = std::max(1, _font->ascent + _font->descent);
+        const auto *core = core_font_for(font._size_dp);
+        if (!core)
+            return {};
+        const int phys_w = std::max(0, XTextWidth(core, utf8.data(), count));
+        const int phys_h = std::max(1, core->ascent + core->descent);
         return {{static_cast<int>(std::ceil(static_cast<double>(phys_w) / safe_scale)),
                  static_cast<int>(std::ceil(static_cast<double>(phys_h) / safe_scale))},
-                static_cast<int>(std::ceil(static_cast<double>(_font->ascent) / safe_scale))};
+                static_cast<int>(std::ceil(static_cast<double>(core->ascent) / safe_scale))};
     }
 
     void painter::push_clip(elt::rect area) {

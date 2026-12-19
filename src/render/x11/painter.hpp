@@ -37,9 +37,15 @@ namespace elt::render::x11 {
             void blend_mask(elt::rect, std::span<const unsigned char>, gfx::color, gfx::color) override;
             void composite(elt::rect, rgb, const std::function<void()> &paint = {});
             struct xft_state;
+            struct core_font {
+                    int _size{};
+                    XFontStruct *_font{};
+                    bool _owned{};
+            };
 
             void apply_clip() const noexcept;
             bool clipped_out() const noexcept;
+            XFontStruct *core_font_for(int size) const;
 
             Display *_display;
             ::Window _window;
@@ -50,6 +56,7 @@ namespace elt::render::x11 {
             Pixmap _buffer = None;
             int _width = 0, _height = 0;
             std::vector<elt::rect> _clips;
+            mutable std::vector<core_font> _core_fonts;
             std::unique_ptr<xft_state> _xft;
     };
 

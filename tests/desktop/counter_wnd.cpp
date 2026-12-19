@@ -55,6 +55,22 @@ namespace {
         }
         require(wnd.title() == "Elate Initial Size" && wnd.client_sz() == elt::szf{320, 200},
                 "create(bundle) ignored initial window size or title");
+        const float dev = wnd.scale();
+        wnd.set_ui_scale(0.5f);
+        require(std::fabs(wnd.effective_scale() - dev * 0.5f) < 0.001f, "effective_scale did not combine scales");
+        require(wnd.to_physical({100.0f, 50.0f}) ==
+                    elt::pt{static_cast<int>(std::lround(100.0f * dev)), static_cast<int>(std::lround(50.0f * dev))},
+                "to_physical did not use device scale");
+        require(wnd.to_ui({100.0f, 50.0f}) == elt::pt{200, 100}, "to_ui did not inverse-map ui_scale");
+        for (const float ui_scale : {1.0f, 1.25f, 0.75f}) {
+            wnd.set_ui_scale(ui_scale);
+            const int top_px = std::max(20, static_cast<int>(std::lround(32.0f * dev)));
+            require(wnd.to_ui({24.0f, static_cast<float>(top_px) / dev}, {0, top_px})._y == 0,
+                    "to_ui with custom titlebar offset did not map content top to Y=0");
+            require(wnd.to_ui({24.0f, static_cast<float>(top_px - 1) / dev}, {0, top_px})._y == -1,
+                    "to_ui with custom titlebar offset did not exclude titlebar pixel");
+        }
+        wnd.set_ui_scale(1.0f);
         int step = 0;
         auto redraw = wnd.on<ev::redraw>([&](const auto &) {
             if (step == 0) {
