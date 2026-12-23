@@ -41,7 +41,6 @@ if(ELATE_ENABLE_REACT)
     find_program(ELATE_TEST_NODE node)
     set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/react")
     if(ELATE_TEST_NODE)
-        add_test(NAME elate.react.style_sheet COMMAND "${ELATE_TEST_NODE}" "${fixture}/style_sheet.mjs")
         add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
             "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
     endif()

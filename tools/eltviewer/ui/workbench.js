@@ -18,8 +18,6 @@ r[12]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[13]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[14]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[15]={ns:Object.create(null),scope:Object.create(null),state:0};
-r[16]={ns:Object.create(null),scope:Object.create(null),state:0};
-r[17]={ns:Object.create(null),scope:Object.create(null),state:0};
 bind(r[0].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
 bind(r[0].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
 bind(r[0].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
@@ -42,12 +40,12 @@ bind(r[3].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
 bind(r[3].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
 bind(r[3].scope,"DeclarationToggle",()=>r[0].ns["DeclarationToggle"]);
 bind(r[3].scope,"DeclarationFocus",()=>r[0].ns["DeclarationFocus"]);
-bind(r[3].scope,"useEffect",()=>r[14].ns["useEffect"]);
-bind(r[3].scope,"useRef",()=>r[14].ns["useRef"]);
-bind(r[3].scope,"useState",()=>r[14].ns["useState"]);
+bind(r[3].scope,"useEffect",()=>r[12].ns["useEffect"]);
+bind(r[3].scope,"useRef",()=>r[12].ns["useRef"]);
+bind(r[3].scope,"useState",()=>r[12].ns["useState"]);
 make=factories[3](r[3].scope,bind.bind(null,r[3].ns));
 g=make();g.next();r[3].body=g;
-r[3].deps=[8,9,0,14,];
+r[3].deps=[8,9,0,12,];
 make=factories[4](r[4].scope,bind.bind(null,r[4].ns));
 g=make();g.next();r[4].body=g;
 r[4].deps=[];
@@ -57,8 +55,8 @@ r[5].deps=[];
 bind(r[6].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
 bind(r[6].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
 bind(r[6].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
-bind(r[6].scope,"useLayoutEffect",()=>r[14].ns["useLayoutEffect"]);
-bind(r[6].scope,"useState",()=>r[14].ns["useState"]);
+bind(r[6].scope,"useLayoutEffect",()=>r[12].ns["useLayoutEffect"]);
+bind(r[6].scope,"useState",()=>r[12].ns["useState"]);
 bind(r[6].scope,"arrangeTitlebar",()=>r[4].ns["arrangeTitlebar"]);
 bind(r[6].scope,"dpiLabels",()=>r[4].ns["dpiLabels"]);
 bind(r[6].scope,"dpiShort",()=>r[4].ns["dpiShort"]);
@@ -67,67 +65,54 @@ bind(r[6].scope,"widths",()=>r[4].ns["widths"]);
 bind(r[6].scope,"titleSymbols",()=>r[5].ns["titleSymbols"]);
 make=factories[6](r[6].scope,bind.bind(null,r[6].ns));
 g=make();g.next();r[6].body=g;
-r[6].deps=[8,9,14,4,5,];
+r[6].deps=[8,9,12,4,5,];
 bind(r[7].scope,"__elt_jsx",()=>r[8].ns["jsxDEV"]);
 bind(r[7].scope,"__elt_jsx_fragment",()=>r[8].ns["Fragment"]);
 bind(r[7].scope,"__elt_jsx_register",()=>r[9].ns["registerSource"]);
-bind(r[7].scope,"render",()=>r[11].ns["render"]);
+bind(r[7].scope,"render",()=>r[10].ns["render"]);
 bind(r[7].scope,"Titlebar",()=>r[6].ns["Titlebar"]);
 bind(r[7].scope,"Elements",()=>r[2].ns["Elements"]);
 bind(r[7].scope,"Inspector",()=>r[3].ns["Inspector"]);
 make=factories[7](r[7].scope,bind.bind(null,r[7].ns));
 g=make();g.next();r[7].body=g;
-r[7].deps=[8,9,11,6,2,3,];
-bind(r[8].scope,"jsx",()=>r[13].ns["jsx"]);
-bind(r[8].scope,"jsxs",()=>r[13].ns["jsxs"]);
-bind(r[8].scope,"Fragment",()=>r[13].ns["Fragment"]);
+r[7].deps=[8,9,10,6,2,3,];
+bind(r[8].scope,"jsx",()=>r[11].ns["jsx"]);
+bind(r[8].scope,"jsxs",()=>r[11].ns["jsxs"]);
+bind(r[8].scope,"Fragment",()=>r[11].ns["Fragment"]);
 bind(r[8].scope,"linkSource",()=>r[9].ns["linkSource"]);
 make=factories[8](r[8].scope,bind.bind(null,r[8].ns));
 g=make();g.next();r[8].body=g;
-r[8].deps=[13,9,];
+r[8].deps=[11,9,];
 make=factories[9](r[9].scope,bind.bind(null,r[9].ns));
 g=make();g.next();r[9].body=g;
 r[9].deps=[];
-bind(r[10].scope,"edgeProperty",()=>r[12].ns["edgeProperty"]);
-bind(r[10].scope,"normalizeSpacing",()=>r[12].ns["normalizeSpacing"]);
-bind(r[10].scope,"resolveDeclarations",()=>r[12].ns["resolveDeclarations"]);
+bind(r[10].scope,"useLayoutEffect",()=>r[12].ns["useLayoutEffect"]);
+bind(r[10].scope,"Reconciler",()=>r[13].ns["default"]);
+bind(r[10].scope,"sourceOf",()=>r[9].ns["sourceOf"]);
+bind(r[10].scope,"ConcurrentRoot",()=>r[14].ns["ConcurrentRoot"]);
+bind(r[10].scope,"DefaultEventPriority",()=>r[14].ns["DefaultEventPriority"]);
+bind(r[10].scope,"NoEventPriority",()=>r[14].ns["NoEventPriority"]);
 make=factories[10](r[10].scope,bind.bind(null,r[10].ns));
 g=make();g.next();r[10].body=g;
-r[10].deps=[12,];
-bind(r[11].scope,"useLayoutEffect",()=>r[14].ns["useLayoutEffect"]);
-bind(r[11].scope,"Reconciler",()=>r[15].ns["default"]);
-bind(r[11].scope,"sourceOf",()=>r[9].ns["sourceOf"]);
-bind(r[11].scope,"parseStyleSheet",()=>r[12].ns["parseStyleSheet"]);
-bind(r[11].scope,"resolveDeclarations",()=>r[12].ns["resolveDeclarations"]);
-bind(r[11].scope,"inspectorStyles",()=>r[10].ns["inspectorStyles"]);
-bind(r[11].scope,"authoredStyles",()=>r[10].ns["authoredStyles"]);
-bind(r[11].scope,"ConcurrentRoot",()=>r[16].ns["ConcurrentRoot"]);
-bind(r[11].scope,"DefaultEventPriority",()=>r[16].ns["DefaultEventPriority"]);
-bind(r[11].scope,"NoEventPriority",()=>r[16].ns["NoEventPriority"]);
+r[10].deps=[12,13,9,14,];
+bind(r[11].scope,"__react",()=>r[12].ns["default"]);
 make=factories[11](r[11].scope,bind.bind(null,r[11].ns));
 g=make();g.next();r[11].body=g;
-r[11].deps=[14,15,9,12,10,16,];
+r[11].deps=[12,];
 make=factories[12](r[12].scope,bind.bind(null,r[12].ns));
 g=make();g.next();r[12].body=g;
 r[12].deps=[];
-bind(r[13].scope,"__react",()=>r[14].ns["default"]);
+bind(r[13].scope,"__react",()=>r[12].ns["default"]);
+bind(r[13].scope,"__scheduler",()=>r[15].ns["default"]);
 make=factories[13](r[13].scope,bind.bind(null,r[13].ns));
 g=make();g.next();r[13].body=g;
-r[13].deps=[14,];
+r[13].deps=[12,15,];
 make=factories[14](r[14].scope,bind.bind(null,r[14].ns));
 g=make();g.next();r[14].body=g;
 r[14].deps=[];
-bind(r[15].scope,"__react",()=>r[14].ns["default"]);
-bind(r[15].scope,"__scheduler",()=>r[17].ns["default"]);
 make=factories[15](r[15].scope,bind.bind(null,r[15].ns));
 g=make();g.next();r[15].body=g;
-r[15].deps=[14,17,];
-make=factories[16](r[16].scope,bind.bind(null,r[16].ns));
-g=make();g.next();r[16].body=g;
-r[16].deps=[];
-make=factories[17](r[17].scope,bind.bind(null,r[17].ns));
-g=make();g.next();r[17].body=g;
-r[17].deps=[];
+r[15].deps=[];
 for(i=0;i<r.length;++i){Object.preventExtensions(r[i].scope);Object.preventExtensions(r[i].ns);}
 function run(i){var m=r[i];if(m.state)return;m.state=1;for(var j of m.deps)run(j);m.body.next();m.state=2;}
 run(7);
@@ -512,7 +497,6 @@ function arrangeTitlebar(m) {
   return g;
 }
 
-
 };}},
 function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
 __eltelem_bind("titleSymbols",()=>titleSymbols);
@@ -536,7 +520,7 @@ function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(
 __eltelem_bind("Titlebar",()=>Titlebar);
 yield;
 ;;
-(0,__elt_jsx_register)("titlebar.jsx","import {useLayoutEffect, useState} from 'react';\u000aimport {arrangeTitlebar, dpiLabels, dpiShort, titleHeight, widths} from './titlebar-layout.js';\u000aimport {titleSymbols} from './titlebar-symbols.js';\u000a\u000aconst c = {paper:'#ffffff', chrome:'#f3f2fe', raised:'#ededf9', line:'#c4c5d7', ink:'#1a1b23',\u000a  muted:'#434655', accent:'#0037b0', choice:'#c9e6ff', disabled:'#747686', close:'#ffdad6', closeText:'#93000a'};\u000aconst code = {fontFamily:'Space Mono', fontSize:11, textAlign:'left'};\u000aconst label = {fontFamily:'Ubuntu', fontSize:11, fontWeight:500};\u000aconst headline = {fontFamily:'Space Grotesk', fontSize:15, fontWeight:600, textAlign:'left'};\u000aconst sizeOf = ({w,h}) => ({width:w, height:h});\u000aconst inside = b => b && b.x >= 0 && b.w > 0 && b.h > 0;\u000aconst fill = (b, color, radius=0, borderWidth=0) => ({...sizeOf(b), backgroundColor:color,\u000a  borderRadius:radius, borderWidth, borderColor:c.line});\u000a\u000a// In a stack, unpainted positioning rows accept no pointer input. Only the actual\u000a// JSX buttons are hit targets. Labels cannot steal hits from the DPI select below.\u000afunction At({box, children}) {\u000a  if (!inside(box)) return null;\u000a  const {x,y,w,h} = box;\u000a  return <row style={{width:x+w, height:y+h}}>\u000a    {x > 0 && <view style={{width:x,height:1}}/>}\u000a    <column style={{width:w,height:y+h}}>\u000a      {y > 0 && <view style={{height:y}}/>}{children}\u000a    </column>\u000a  </row>;\u000a}\u000a\u000afunction Text({box, children, style=code, color=c.muted}) {\u000a  return inside(box) && <At box={box}><text style={{...sizeOf(box),...style,color}}>{children}</text></At>;\u000a}\u000a\u000afunction WindowButton({box, name, outline, size=16, active, disabled, danger, action}) {\u000a  if (!inside(box)) return null;\u000a  const over = active === name && !disabled;\u000a  const color = disabled ? c.disabled : over && danger ? c.closeText\u000a    : over && (name === 'open' || name === 'reload') ? c.ink : c.muted;\u000a  return <At box={box}><iconButton uiTag={name} disabled={disabled} outline={outline} onClick={()=>action(name)}\u000a    style={{...sizeOf(box),fontSize:size,color,borderRadius:2,backgroundColor:over?(danger?c.close:c.raised):c.paper}}/></At>;\u000a}\u000a\u000a// An embeddable, controlled title bar. It needs measured text and ordinary callbacks,\u000a// not a Window handle. Popup navigation and all visible tool controls live here.\u000aexport function Titlebar({model:m, action=()=>{}, listen}) {\u000a  const [menu,setMenu] = useState(null), [hot,setHot] = useState(''), [dpiFocus,setDpiFocus] = useState(false);\u000a  const g = arrangeTitlebar(m);\u000a  function show() {\u000a    if (!g.menu) return false;\u000a    setMenu(m.dpiIndex); setDpiFocus(true); action('menu','1'); return true;\u000a  }\u000a  function dismiss(clearFocus=false) {\u000a    if (menu !== null) { setMenu(null); action('menu','0'); }\u000a    if (clearFocus) setDpiFocus(false);\u000a  }\u000a  function pick(i) { dismiss(); setDpiFocus(true); action('dpi',String(i)); }\u000a  function navigate(key) {\u000a    if (menu === null) return false;\u000a    switch (key) {\u000a      case 'ArrowUp': setMenu(Math.max(0,menu-1)); break;\u000a      case 'ArrowDown': setMenu(Math.min(dpiLabels.length-1,menu+1)); break;\u000a      case 'Home': setMenu(0); break;\u000a      case 'End': setMenu(dpiLabels.length-1); break;\u000a      case 'Enter': case ' ': pick(menu); break;\u000a      case 'Escape': dismiss(); break;\u000a      case 'Tab': dismiss(true); return false;\u000a      default: return false;\u000a    }\u000a    return true;\u000a  }\u000a  useLayoutEffect(()=>listen?.((name,arg)=>{\u000a    if (name==='open-dpi') return show();\u000a    if (name==='menu-key') return navigate(arg);\u000a    if (name==='outside' || name==='blur') { dismiss(true); setHot(''); return true; }\u000a    if (name==='hover') { setHot(arg); return true; }\u000a    return false;\u000a  }),[listen,menu,m.dpiIndex,Boolean(g.dpi)]);\u000a  useLayoutEffect(()=>{if(!g.dpi && menu!==null)dismiss(true);},[Boolean(g.dpi),menu]);\u000a  const active = menu===null ? hot : '';\u000a  const command = name=>{dismiss(true);action(name);};\u000a  const preset = i=>{dismiss(true);action('width',String(i));};\u000a  const presetStyle = i => i===widths.length-1 ? label : code;\u000a  const plate = (b,col,r=0,line=0,tag) => inside(b) && <At box={b}><view uiTag={tag} style={fill(b,col,r,line)}/></At>;\u000a  const size = {width:m.windowWidth,height:titleHeight};\u000a  const control = g.dpi;\u000a  const dpiPrefix = control && control.w>=70;\u000a  const valueX = control && control.x + 9 + (dpiPrefix ? m.dpi+6 : 0);\u000a  return <stack style={{width:m.windowWidth,height:Math.max(titleHeight,menu!==null && g.menu?g.menu.y+g.menu.h:0)}}>\u000a    <column style={size}><view style={{height:titleHeight-1,backgroundColor:c.paper}}/><view style={{height:1,backgroundColor:c.line}}/></column>\u000a    {inside(g.logo) && <At box={g.logo}><stack style={sizeOf(g.logo)}>\u000a      <icon outline={titleSymbols.brand_badge} style={{...sizeOf(g.logo),color:c.accent}}/>\u000a      <icon outline={titleSymbols.brand_mark} style={{...sizeOf(g.logo),color:c.paper}}/>\u000a    </stack></At>}\u000a    <Text box={g.brand} color={c.ink} style={headline}>Elate Viewer</Text>\u000a    <Text box={g.dash}>—</Text><Text box={g.name}>{g.visibleName}</Text>\u000a    {plate(g.fileDivider,c.line)}\u000a    <WindowButton name=\"open\" box={g.open} outline={titleSymbols.folder_open} active={active} action={command}/>\u000a    <WindowButton name=\"reload\" box={g.reload} outline={titleSymbols.refresh} active={active} action={command}/>\u000a    {inside(g.drag) && <At box={g.drag}><view uiTag=\"title-drag\" style={sizeOf(g.drag)}/></At>}\u000a    {inside(control) && <At box={control}><button flat uiTag=\"title-dpi\" onClick={show}\u000a      onKeyDown={e=>{\u000a        if(menu!==null)return navigate(e.key);\u000a        if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End')return show();\u000a        return false;\u000a      }} style={{...fill(control,c.chrome,4,1),borderColor:dpiFocus?c.accent:c.line}}>{''}</button></At>}\u000a    {dpiPrefix && <Text box={{x:control.x+9,y:control.y,w:m.dpi,h:control.h}}>DPI</Text>}\u000a    {control && <Text color={c.ink} box={{x:valueX,y:control.y,w:Math.max(0,control.x+control.w-(g.compact?2:18)-valueX),h:control.h}}>\u000a      {g.compact?dpiShort[m.dpiIndex]:dpiLabels[m.dpiIndex]}</Text>}\u000a    {control && !g.compact && <At box={{x:control.x+control.w-33,y:14,w:16,h:16}}>\u000a      <icon outline={titleSymbols.select_arrow} style={{width:16,height:16,color:'#6b7280'}}/></At>}\u000a    {g.compact ? inside(g.group) && <At box={g.group}><button flat uiTag=\"preset-cycle\" style={{...fill(g.group,c.paper,4,1),\u000a      ...presetStyle(m.widthIndex),textAlign:'center',color:c.ink}} onClick={()=>preset((m.widthIndex+1)%widths.length)}>{widths[m.widthIndex]}</button></At>\u000a      : <>{plate(g.group,c.chrome,4,1)}{g.presets.map((b,i)=><At key={i} box={b}><button flat uiTag={'preset-'+i}\u000a        style={{...fill(b,i===m.widthIndex?c.paper:'transparent',2,i===m.widthIndex?1:0),...presetStyle(i),textAlign:'center',\u000a          color:i===m.widthIndex||active==='preset-'+i?c.ink:c.muted}} onClick={()=>preset(i)}>{widths[i]}</button></At>)}</>}\u000a    {plate(g.divider,c.line)}\u000a    <WindowButton name=\"minimize\" box={g.windows[0]} outline={titleSymbols.remove} active={active} disabled={!m.minimize} action={command}/>\u000a    <WindowButton name=\"maximize\" box={g.windows[1]} outline={m.maximized?titleSymbols.filter_none:titleSymbols.crop_square}\u000a      size={14} active={active} disabled={!m.maximize} action={command}/>\u000a    <WindowButton name=\"close\" box={g.windows[2]} outline={titleSymbols.close} active={active} danger action={command}/>\u000a    {menu!==null && g.menu && <At box={g.menu}><stack uiTag=\"title-menu\" style={sizeOf(g.menu)}>\u000a      <view style={fill(g.menu,c.paper,0,1)}/>\u000a      <row style={sizeOf(g.menu)}><view style={{width:1,height:1}}/><column style={{width:g.menu.w-2,height:g.menu.h}}>\u000a        {dpiLabels.map((name,i)=><button key={name} flat uiTag={'dpi-'+i} style={{height:24,...code,color:c.ink,\u000a          backgroundColor:menu===i?c.choice:'transparent'}} onClick={()=>pick(i)}>{' '+name}</button>)}\u000a      </column></row>\u000a    </stack></At>}\u000a  </stack>;\u000a}\u000a\u000a");
+(0,__elt_jsx_register)("titlebar.jsx","import {useLayoutEffect, useState} from 'react';\u000aimport {arrangeTitlebar, dpiLabels, dpiShort, titleHeight, widths} from './titlebar-layout.js';\u000aimport {titleSymbols} from './titlebar-symbols.js';\u000a\u000aconst c = {paper:'#ffffff', chrome:'#f3f2fe', raised:'#ededf9', line:'#c4c5d7', ink:'#1a1b23',\u000a  muted:'#434655', accent:'#0037b0', choice:'#c9e6ff', disabled:'#747686', close:'#ffdad6', closeText:'#93000a'};\u000aconst code = {fontFamily:'Space Mono', fontSize:11, textAlign:'left'};\u000aconst label = {fontFamily:'Ubuntu', fontSize:11, fontWeight:500};\u000aconst headline = {fontFamily:'Space Grotesk', fontSize:15, fontWeight:600, textAlign:'left'};\u000aconst sizeOf = ({w,h}) => ({width:w, height:h});\u000aconst inside = b => b && b.x >= 0 && b.w > 0 && b.h > 0;\u000aconst fill = (b, color, radius=0, borderWidth=0) => ({...sizeOf(b), backgroundColor:color,\u000a  borderRadius:radius, borderWidth, borderColor:c.line});\u000a\u000a// In a stack, unpainted positioning rows accept no pointer input. Only the actual\u000a// JSX buttons are hit targets. Labels cannot steal hits from the DPI select below.\u000afunction At({box, children}) {\u000a  if (!inside(box)) return null;\u000a  const {x,y,w,h} = box;\u000a  return <row style={{width:x+w, height:y+h}}>\u000a    {x > 0 && <view style={{width:x,height:1}}/>}\u000a    <column style={{width:w,height:y+h}}>\u000a      {y > 0 && <view style={{height:y}}/>}{children}\u000a    </column>\u000a  </row>;\u000a}\u000a\u000afunction Text({box, children, style=code, color=c.muted}) {\u000a  return inside(box) && <At box={box}><text style={{...sizeOf(box),...style,color}}>{children}</text></At>;\u000a}\u000a\u000afunction WindowButton({box, name, outline, size=16, active, disabled, danger, action}) {\u000a  if (!inside(box)) return null;\u000a  const over = active === name && !disabled;\u000a  const color = disabled ? c.disabled : over && danger ? c.closeText\u000a    : over && (name === 'open' || name === 'reload') ? c.ink : c.muted;\u000a  return <At box={box}><iconButton uiTag={name} disabled={disabled} outline={outline} onClick={()=>action(name)}\u000a    style={{...sizeOf(box),fontSize:size,color,borderRadius:2,backgroundColor:over?(danger?c.close:c.raised):c.paper}}/></At>;\u000a}\u000a\u000a// An embeddable, controlled title bar. It needs measured text and ordinary callbacks,\u000a// not a Window handle. Popup navigation and all visible tool controls live here.\u000aexport function Titlebar({model:m, action=()=>{}, listen}) {\u000a  const [menu,setMenu] = useState(null), [hot,setHot] = useState(''), [dpiFocus,setDpiFocus] = useState(false);\u000a  const g = arrangeTitlebar(m);\u000a  function show() {\u000a    if (!g.menu) return false;\u000a    setMenu(m.dpiIndex); setDpiFocus(true); action('menu','1'); return true;\u000a  }\u000a  function dismiss(clearFocus=false) {\u000a    if (menu !== null) { setMenu(null); action('menu','0'); }\u000a    if (clearFocus) setDpiFocus(false);\u000a  }\u000a  function pick(i) { dismiss(); setDpiFocus(true); action('dpi',String(i)); }\u000a  function navigate(key) {\u000a    if (menu === null) return false;\u000a    switch (key) {\u000a      case 'ArrowUp': setMenu(Math.max(0,menu-1)); break;\u000a      case 'ArrowDown': setMenu(Math.min(dpiLabels.length-1,menu+1)); break;\u000a      case 'Home': setMenu(0); break;\u000a      case 'End': setMenu(dpiLabels.length-1); break;\u000a      case 'Enter': case ' ': pick(menu); break;\u000a      case 'Escape': dismiss(); break;\u000a      case 'Tab': dismiss(true); return false;\u000a      default: return false;\u000a    }\u000a    return true;\u000a  }\u000a  useLayoutEffect(()=>listen?.((name,arg)=>{\u000a    if (name==='open-dpi') return show();\u000a    if (name==='menu-key') return navigate(arg);\u000a    if (name==='outside' || name==='blur') { dismiss(true); setHot(''); return true; }\u000a    if (name==='hover') { setHot(arg); return true; }\u000a    return false;\u000a  }),[listen,menu,m.dpiIndex,Boolean(g.dpi)]);\u000a  useLayoutEffect(()=>{if(!g.dpi && menu!==null)dismiss(true);},[Boolean(g.dpi),menu]);\u000a  const active = menu===null ? hot : '';\u000a  const command = name=>{dismiss(true);action(name);};\u000a  const preset = i=>{dismiss(true);action('width',String(i));};\u000a  const presetStyle = i => i===widths.length-1 ? label : code;\u000a  const plate = (b,col,r=0,line=0,tag) => inside(b) && <At box={b}><view uiTag={tag} style={fill(b,col,r,line)}/></At>;\u000a  const size = {width:m.windowWidth,height:titleHeight};\u000a  const control = g.dpi;\u000a  const dpiPrefix = control && control.w>=70;\u000a  const valueX = control && control.x + 9 + (dpiPrefix ? m.dpi+6 : 0);\u000a  return <stack style={{width:m.windowWidth,height:Math.max(titleHeight,menu!==null && g.menu?g.menu.y+g.menu.h:0)}}>\u000a    <column style={size}><view style={{height:titleHeight-1,backgroundColor:c.paper}}/><view style={{height:1,backgroundColor:c.line}}/></column>\u000a    {inside(g.logo) && <At box={g.logo}><stack style={sizeOf(g.logo)}>\u000a      <icon outline={titleSymbols.brand_badge} style={{...sizeOf(g.logo),color:c.accent}}/>\u000a      <icon outline={titleSymbols.brand_mark} style={{...sizeOf(g.logo),color:c.paper}}/>\u000a    </stack></At>}\u000a    <Text box={g.brand} color={c.ink} style={headline}>Elate Viewer</Text>\u000a    <Text box={g.dash}>—</Text><Text box={g.name}>{g.visibleName}</Text>\u000a    {plate(g.fileDivider,c.line)}\u000a    <WindowButton name=\"open\" box={g.open} outline={titleSymbols.folder_open} active={active} action={command}/>\u000a    <WindowButton name=\"reload\" box={g.reload} outline={titleSymbols.refresh} active={active} action={command}/>\u000a    {inside(g.drag) && <At box={g.drag}><view uiTag=\"title-drag\" style={sizeOf(g.drag)}/></At>}\u000a    {inside(control) && <At box={control}><button flat uiTag=\"title-dpi\" onClick={show}\u000a      onKeyDown={e=>{\u000a        if(menu!==null)return navigate(e.key);\u000a        if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End')return show();\u000a        return false;\u000a      }} style={{...fill(control,c.chrome,4,1),borderColor:dpiFocus?c.accent:c.line}}>{''}</button></At>}\u000a    {dpiPrefix && <Text box={{x:control.x+9,y:control.y,w:m.dpi,h:control.h}}>DPI</Text>}\u000a    {control && <Text color={c.ink} box={{x:valueX,y:control.y,w:Math.max(0,control.x+control.w-(g.compact?2:18)-valueX),h:control.h}}>\u000a      {g.compact?dpiShort[m.dpiIndex]:dpiLabels[m.dpiIndex]}</Text>}\u000a    {control && !g.compact && <At box={{x:control.x+control.w-33,y:14,w:16,h:16}}>\u000a      <icon outline={titleSymbols.select_arrow} style={{width:16,height:16,color:'#6b7280'}}/></At>}\u000a    {g.compact ? inside(g.group) && <At box={g.group}><button flat uiTag=\"preset-cycle\" style={{...fill(g.group,c.paper,4,1),\u000a      ...presetStyle(m.widthIndex),textAlign:'center',color:c.ink}} onClick={()=>preset((m.widthIndex+1)%widths.length)}>{widths[m.widthIndex]}</button></At>\u000a      : <>{plate(g.group,c.chrome,4,1)}{g.presets.map((b,i)=><At key={i} box={b}><button flat uiTag={'preset-'+i}\u000a        style={{...fill(b,i===m.widthIndex?c.paper:'transparent',2,i===m.widthIndex?1:0),...presetStyle(i),textAlign:'center',\u000a          color:i===m.widthIndex||active==='preset-'+i?c.ink:c.muted}} onClick={()=>preset(i)}>{widths[i]}</button></At>)}</>}\u000a    {plate(g.divider,c.line)}\u000a    <WindowButton name=\"minimize\" box={g.windows[0]} outline={titleSymbols.remove} active={active} disabled={!m.minimize} action={command}/>\u000a    <WindowButton name=\"maximize\" box={g.windows[1]} outline={m.maximized?titleSymbols.filter_none:titleSymbols.crop_square}\u000a      size={14} active={active} disabled={!m.maximize} action={command}/>\u000a    <WindowButton name=\"close\" box={g.windows[2]} outline={titleSymbols.close} active={active} danger action={command}/>\u000a    {menu!==null && g.menu && <At box={g.menu}><stack uiTag=\"title-menu\" style={sizeOf(g.menu)}>\u000a      <view style={fill(g.menu,c.paper,0,1)}/>\u000a      <row style={sizeOf(g.menu)}><view style={{width:1,height:1}}/><column style={{width:g.menu.w-2,height:g.menu.h}}>\u000a        {dpiLabels.map((name,i)=><button key={name} flat uiTag={'dpi-'+i} style={{height:24,...code,color:c.ink,\u000a          backgroundColor:menu===i?c.choice:'transparent'}} onClick={()=>pick(i)}>{' '+name}</button>)}\u000a      </column></row>\u000a    </stack></At>}\u000a  </stack>;\u000a}\u000a");
 ;
 ;
 ;
@@ -627,7 +611,6 @@ function Titlebar({model:m, action=()=>{}, listen}) {
           backgroundColor:menu===i?c.choice:'transparent'}),["onClick"]:(()=>pick(i)),children:(' '+name)},void 0,false,{fileName:"titlebar.jsx",lineNumber:122,columnNumber:34})))},void 0,false,{fileName:"titlebar.jsx",lineNumber:121,columnNumber:69}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:121,columnNumber:7}),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:119,columnNumber:48})},void 0,false,{fileName:"titlebar.jsx",lineNumber:119,columnNumber:31})),]},void 0,true,{fileName:"titlebar.jsx",lineNumber:86,columnNumber:10});
 }
 
-
 };}},
 function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
 yield;
@@ -694,106 +677,12 @@ function sourceOf(props) { return locations?.get(props); }
 
 };}},
 function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
-__eltelem_bind("authoredStyles",()=>authoredStyles);
-__eltelem_bind("inspectorStyles",()=>inspectorStyles);
-yield;
-// Style source records and temporary masks are scoped to a mounted host node. No source is rewritten.
-// The same authored var() is re-resolved on theme changes; changed JSX values invalidate their old masks.
-;
-
-const masks = new WeakMap(), overrides=new WeakMap();
-function authoredStyles(kind, props, sheet, theme) {
-  const rows = [...sheet.declarations(props.className, theme)];
-  const inline = (property, value, attr) => {
-    if (value === undefined || value === null) return;
-    rows.push({key:(attr?'prop/':'inline/')+property, kind:attr?'attribute':'inline',
-      origin:attr?'JSX property':'JSX style',property,raw:String(value),value});
-  };
-  for(const [name,value] of Object.entries(props.style ?? {})) inline(name,value,false);
-  const container = kind === 'column' || kind === 'row' || kind === 'grid';
-  if(container) {
-    inline('padding',props.padding,true); inline('gap',props.gap,true);
-    if(kind === 'grid') inline('columns',props.columns,true);
-  }
-  return rows;
-}
-function inspectorStyles(handle, rows, publish, refresh) {
-  const state = masks.get(handle) ?? new Map();
-  const signature = row => JSON.stringify([row.property,row.origin,row.file,row.raw]);
-  const live = new Map(rows.map(row => [row.key,row]));
-  const authored = [...rows];
-  const groupSignature = name => JSON.stringify(authored.filter(row => (0,edgeProperty)(row.property)?.[0]===name)
-    .map(row => [row.key,signature(row)]));
-  const edited=overrides.get(handle)??new Map();
-  for(const [key,entry] of edited){
-    const base=entry.from===undefined?undefined:live.get(entry.from);
-    const current=entry.from===undefined?groupSignature(entry.property):base&&signature(base);
-    if(current!==entry.signature){edited.delete(key);continue;}
-    const row={...base,key,property:entry.property,kind:'spacingOverride',origin:'Inspector overrides',
-      raw:String(entry.value),value:entry.value};
-    live.set(key,row);rows.push(row);
-  }
-  for (const [key,mask] of state) {
-    const row=live.get(key);
-    if(!row || signature(row)!==mask.signature) state.delete(key);
-  }
-  const winner=new Map(), values=(0,resolveDeclarations)(rows,state,winner);
-  const trace=rows.map(row=>{
-    const edge=(0,edgeProperty)(row.property);
-    const keys=!edge?[row.property]:edge[1]===-1?[0,1,2,3].map(i=>edge[0]+i):[edge[0]+edge[1]];
-    const active=keys.filter(k=>winner.get(k)===row.key).length;
-    return {...row,...(edge?{group:edge[0],side:edge[1]}:{}),
-      state:state.get(row.key)?.mode??(active===keys.length?'active':active?'partial':'overridden')};
-  });
-  // Report only data. Native passes even malicious metadata as an escaped string to the tools UI.
-  publish(handle, JSON.stringify(trace), command => {
-    function override(key,entry){
-      // Both forms are Inspector declarations. An edit takes the latest position,
-      // but toggling it off must still reveal the previous declaration.
-      edited.delete(key);edited.set(key,entry);state.delete(key);
-    }
-    if(command==='reset'){
-      if(!state.size&&!edited.size)return false;state.clear();edited.clear();
-    } else if(command.startsWith('spacing:')){
-      const split=command.indexOf('\n',8);
-      if(split<0)return false;
-      const property=command.slice(8,split);
-      if(property!=='padding' && property!=='margin')return false;
-      let value;
-      try{value=(0,normalizeSpacing)(command.slice(split+1));}catch{return false;}
-      override('spacing/'+property,{property,signature:groupSignature(property),value});
-    } else if(command.startsWith('edge:')){
-      const split=command.indexOf('\n',5);
-      if(split<0)return false;
-      const key=command.slice(5,split), row=live.get(key), raw=command.slice(split+1).trim();
-      if(!row || !((0,edgeProperty)(row.property)?.[1]>=0) || !/^\d+(?:px|dp)?$/.test(raw))return false;
-      const value=Number.parseInt(raw,10);if(value>32767)return false;
-      const from=edited.get(key)?.from??key;
-      override('edge/'+row.property,{property:row.property,from,signature:signature(live.get(from)),value});
-    } else {
-      const separator=command.indexOf(':');
-      if(separator<0)return false;
-      const op=command.slice(0,separator), key=command.slice(separator+1), row=live.get(key);
-      if(!row || (op!=='toggle' && op!=='delete'))return false;
-      if(op==='delete'&&edited.has(key)) {edited.delete(key);state.delete(key);}
-      else if(op==='toggle' && state.has(key)) state.delete(key);
-      else state.set(key,{mode:op==='delete'?'deleted':'disabled',signature:signature(row)});
-    }
-    masks.set(handle,state);overrides.set(handle,edited);refresh();return true;
-  });
-  return values;
-}
-
-};}},
-function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
 __eltelem_bind("Window",()=>Window);
+__eltelem_bind("loadStyleSheet",()=>loadStyleSheet);
 __eltelem_bind("registerStyleSource",()=>registerStyleSource);
 __eltelem_bind("render",()=>render);
 __eltelem_bind("setStyleSheet",()=>setStyleSheet);
-__eltelem_bind("setTheme",()=>setTheme);
 yield;
-;
-;
 ;
 ;
 ;
@@ -813,58 +702,16 @@ function label(kind, props) {
   return String(value);
 }
 
-let sheet = (0,parseStyleSheet)('');
-let activeTheme = '';
-let themeQueued = false;
-let removedStyledNodes = false;
-const styledNodes = new Map();
-
-const inspectStyles = globalThis.__elateInspector?.cascade;
-function applyStyle(handle, kind, props, themeRefresh = false) {
-  const inspected = inspectStyles && host.isAttached(handle);
+function applyStyle(handle, kind, props) {
   const layoutNode = kind === 'column' || kind === 'row' || kind === 'grid';
-  // The Viewer shell itself mainly uses inline numeric styles. Avoid making
-  // Inspector source records for ordinary, uninspected native components.
-  let resolved;
-  if (!inspected && !props.className && !Object.keys(props.style??{}).some(k=>/^(?:margin|padding)(?:Left|Right|Top|Bottom)$/.test(k))) {
-    resolved={...props.style};
-    if(layoutNode) {
-      for(const name of kind==='grid'?['padding','gap','columns']:['padding','gap'])
-        if(props[name]!=null) resolved[name]=props[name];
-    }
-    for(const name of Object.keys(resolved)) if(resolved[name]==null) delete resolved[name];
-  } else {
-    const rows=(0,authoredStyles)(kind,props,sheet,activeTheme);
-    resolved=inspected ? (0,inspectorStyles)(handle, rows, inspectStyles, () => applyStyle(handle, kind, props, true)) : (0,resolveDeclarations)(rows);
-  }
-  const { gap, columns, ...style } = resolved;
+  let attrs;
   if (layoutNode) {
-    const authored={padding:style.padding,gap};
-    const layout={padding:style.padding??0,gap:gap??0};
-    delete style.padding;
-    if (kind === 'grid') {
-      authored.columns = columns;
-      layout.columns = authored.columns ?? 2;
-    }
-    host.setProps(handle, layout, themeRefresh, authored);
+    attrs = {};
+    if (props.padding != null) attrs.padding = props.padding;
+    if (props.gap != null) attrs.gap = props.gap;
+    if (kind === 'grid' && props.columns != null) attrs.columns = props.columns;
   }
-  host.style(handle, style, themeRefresh);
-}
-
-function scheduleThemeUpdate() {
-  if (themeQueued) return;
-  themeQueued = true;
-  Promise.resolve().then(() => {
-    themeQueued = false;
-    host.beginCommit();
-    try {
-      for (const [handle, [kind, props]] of styledNodes)
-        if (host.isAttached(handle)) applyStyle(handle, kind, props, true);
-        else styledNodes.delete(handle);
-    } finally {
-      host.endCommit();
-    }
-  }).catch(report);
+  host.applyStyle(handle, props.className ?? '', props.style, attrs);
 }
 
 const sources = new Map();
@@ -873,26 +720,24 @@ function registerStyleSource(source, file) {
   sources.set(source, file);
   return source;
 }
+
+// Register one stylesheet into the native C++ style engine. Later rules are
+// appended; loading the same filename replaces that sheet instead of stacking it.
+function loadStyleSheet(source, filename = sources.get(source) ?? '') {
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  if (typeof host.loadStyleSheet !== 'function') throw new Error('native stylesheet bridge missing');
+  host.loadStyleSheet(source, filename);
+}
+
+// Compatibility entry: old callers replace the active set with one sheet.
 function setStyleSheet(source, filename = sources.get(source) ?? '') {
-  sheet = (0,parseStyleSheet)(source, filename);
-  scheduleThemeUpdate();
-}
-
-function setTheme(name) {
-  if (typeof name !== 'string') throw new TypeError('theme name must be a string');
-  if (name === activeTheme) return;
-  activeTheme = name;
-  scheduleThemeUpdate();
-}
-
-function trackStyle(handle, kind, props) {
-  if (props.className) styledNodes.set(handle, [kind, props]);
-  else styledNodes.delete(handle);
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  host.clearStyleSheets();
+  loadStyleSheet(source, filename);
 }
 
 function removeChild(parent, child) {
   host.remove(parent, child);
-  removedStyledNodes = true;
 }
 
 function apply(handle, kind, props) {
@@ -951,11 +796,6 @@ const renderer = (0,Reconciler)({
     handlerUpdates = [];
     try {
       for (const [handle, kind, props] of updates) bindHandler(handle, kind, props);
-      if (removedStyledNodes) {
-        removedStyledNodes = false;
-        for (const handle of styledNodes.keys())
-          if (!host.isAttached(handle)) styledNodes.delete(handle);
-      }
     } finally {
       host.endCommit();
     }
@@ -980,16 +820,13 @@ const renderer = (0,Reconciler)({
   removeChildFromContainer: removeChild,
   // The host starts empty and persists across React mount/unmount.
   clearContainer: no,
-  detachDeletedInstance: handle => styledNodes.delete(handle),
-  finalizeInitialChildren: (handle, kind, props) => Boolean(inspectStyles) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.className || props.onKeyDown),
+  detachDeletedInstance: noop,
+  finalizeInitialChildren: (handle, kind, props) => Boolean(globalThis.__elateInspector) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.onKeyDown),
   commitMount(handle, kind, props) {
-    if (inspectStyles) applyStyle(handle, kind, props);
-    trackStyle(handle, kind, props);
     bindHandler(handle, kind, props);
   },
   commitUpdate(handle, kind, previous, next) {
     apply(handle, kind, next);
-    trackStyle(handle, kind, next);
     if (kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || previous.onKeyDown || next.onKeyDown) handlerUpdates.push([handle, kind, next]);
   },
   commitTextUpdate(handle, previous, next) { host.text(handle, next); },
@@ -1089,211 +926,6 @@ function Window({ title = 'Elate', decorations = 'custom', width, height, childr
     elt.window.configure(title, decorations, width, height);
   }, [title, decorations, width, height]);
   return children;
-}
-
-};}},
-function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
-__eltelem_bind("edgeProperty",()=>edgeProperty);
-__eltelem_bind("normalizeSpacing",()=>normalizeSpacing);
-__eltelem_bind("parseStyleSheet",()=>parseStyleSheet);
-__eltelem_bind("resolveDeclarations",()=>resolveDeclarations);
-yield;
-// Production CSS subset for the native renderer. No browser DOM is involved.
-const properties = {
-  width: ['width', 'dp'], height: ['height', 'dp'], 'flex-grow': ['grow', 'integer'],
-  padding: ['padding', 'spacing'], margin: ['margin', 'spacing'], gap: ['gap', 'dp'], 'grid-template-columns': ['columns', 'tracks'],
-  'background-color': ['backgroundColor', 'color'], color: ['color', 'color'],
-  'border-color': ['borderColor', 'color'], 'border-width': ['borderWidth', 'dp'],
-  'box-sizing': ['boxSizing', 'box'],
-  'border-radius': ['borderRadius', 'dp'], 'font-size': ['fontSize', 'dp'],
-  'font-family': ['fontFamily', 'family'], 'font-weight': ['fontWeight', 'weight'], 'text-align': ['textAlign', 'align'],
-  '-elate-hover-border-color': ['hoverBorderColor', 'color'],
-};
-const edgeNames=['Top','Right','Bottom','Left'];
-for (const group of ['padding','margin'])
-  for (const side of edgeNames) properties[group+'-'+side.toLowerCase()] = [group+side,'dp'];
-
-function spacingSides(value) {
-  if (typeof value!=='string' && typeof value!=='number') throw new TypeError('Expected 1–4 nonnegative integer edge lengths');
-  const tokens=String(value).trim().split(/\s+/);
-  if(tokens.length>4) throw new TypeError('Expected at most four edge lengths');
-  const nums=tokens.map(token=>{
-    const m=/^(\d+)(?:px|dp)?$/.exec(token);
-    if(!m || Number(m[1])>32767) throw new TypeError('Invalid edge length: '+token);
-    return Number(m[1]);
-  });
-  const [t,r=t,b=t,l=r]=nums;
-  return [t,r,b,l];
-}
-function compact(v){return v.every(x=>x===v[0]) ? v[0] : v.join(' ');}
-function normalizeSpacing(value){return compact(spacingSides(value));}
-function edgeProperty(name){
-  const match=/^(padding|margin)(Top|Right|Bottom|Left)?$/.exec(name);
-  return match && [match[1],edgeNames.indexOf(match[2])];
-}
-
-// Expand each authored declaration at its position in the cascade. Shorthands
-// remain a single inspectable/toggleable source even when one side is shadowed.
-function resolveDeclarations(rows, masked, winners) {
-  const values={}, spaces={};
-  for(const row of rows) {
-    if(masked?.has(row.key)) continue;
-    const {property,value}=row, edge=edgeProperty(property);
-    if(!edge){values[property]=value; winners?.set(property,row.key); continue;}
-    const [group,index]=edge, sides=spacingSides(value);
-    const target=spaces[group]??=[0,0,0,0];
-    for(let i=0;i<4;i++) if(index===-1 || index===i){
-      target[i]=index===-1?sides[i]:sides[0];
-      winners?.set(group+i,row.key);
-    }
-    if(index>=0 && String(value).trim().split(/\s+/).length!==1) throw new TypeError('Longhand needs one length');
-  }
-  for(const [name,v] of Object.entries(spaces)) values[name]=compact(v);
-  return values;
-}
-const variable = /^--[a-zA-Z_][\w-]*$/;
-const classSelector = /^\.[a-zA-Z_][\w-]*$/;
-const themeSelector = /^\[data-theme\s*=\s*["']([\w-]+)["']\]$/;
-const varRef = /^var\(\s*(--[\w-]+)(?:\s*,\s*([^()]*))?\s*\)$/;
-
-function valueOf(name, value) {
-  const [alias, type] = properties[name];
-  if (type === 'spacing') {
-    return [alias,normalizeSpacing(value)];
-  } else if (type === 'color') {
-    if (value === 'transparent' || /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return [alias, value];
-  } else if (type === 'box') {
-    if (value === 'border-box' || value === '-elate-overlay') return [alias, value];
-  } else if (type === 'weight') {
-    if (value === 'bold') return [alias, 700];
-    if (value === 'normal') return [alias, 400];
-    if (/^[4567]00$/.test(value)) return [alias, Number(value)];
-  } else if (type === 'family') {
-    const match = /^(["'])(.*)\1$/.exec(value);
-    const family = match ? match[2] : value;
-    if (['system-ui', 'Space Mono', 'Space Grotesk', 'Ubuntu'].includes(family)) return [alias, family];
-  } else if (type === 'align') {
-    if (['left', 'center', 'right'].includes(value)) return [alias, value];
-  } else if (type === 'tracks') {
-    const match = /^repeat\(\s*(\d+)\s*,\s*1fr\s*\)$/.exec(value);
-    if (match && Number(match[1]) >= 1 && Number(match[1]) <= 256) return [alias, Number(match[1])];
-  } else {
-    const match = (type === 'dp' ? /^(\d+)(?:px|dp)?$/ : /^(\d+)$/).exec(value);
-    if (match) {
-      const n = Number(match[1]);
-      if (n <= (['grow','borderWidth','borderRadius','fontSize'].includes(alias) ? 256 : 32767))
-        return [alias, n];
-    }
-  }
-  throw new TypeError(`Invalid Elate CSS declaration: ${name}: ${value}`);
-}
-
-function declarations(text, isVariables) {
-  const result = [];
-  for (const item of text.split(';')) {
-    if (!item.trim()) continue;
-    const separator = item.indexOf(':');
-    if (separator < 0) throw new SyntaxError(`Invalid Elate CSS declaration: ${item.trim()}`);
-    const name = item.slice(0, separator).trim(), value = item.slice(separator + 1).trim();
-    if (isVariables ? !variable.test(name) : !Object.hasOwn(properties, name))
-      throw new SyntaxError(`Unsupported Elate CSS property: ${name}`);
-    if (!value) throw new SyntaxError(`Empty Elate CSS property: ${name}`);
-    result.push([name, value]);
-  }
-  return result;
-}
-
-function resolveVariable(value, variables, visiting = new Set()) {
-  const match = varRef.exec(value);
-  if (!match) {
-    if (value.startsWith('var(')) throw new SyntaxError(`Unsupported Elate CSS variable: ${value}`);
-    return value;
-  }
-  const name = match[1];
-  if (visiting.has(name)) throw new SyntaxError(`Cyclic Elate CSS variable: ${name}`);
-  const raw = variables.get(name) ?? match[2];
-  if (!raw?.trim()) throw new SyntaxError(`Undefined Elate CSS variable: ${name}`);
-  visiting.add(name);
-  return resolveVariable(raw.trim(), variables, visiting);
-}
-
-// Allow theme variables as a whole shorthand or as individual lengths. Do not
-// flatten parentheses indiscriminately: "var(--p)3" is not two CSS lengths.
-function spacingVariables(value, variables) {
-  if (!value.includes('var(')) return value;
-  const result=[], visiting=new Set();
-  function append(text){
-    let rest=text.trim();
-    while (rest) {
-      const match=/^(var\([^()]*\)|[^()\s]+)(?=\s|$)/.exec(rest);
-      if (!match) throw new SyntaxError('Invalid spacing variable: '+rest);
-      const token=match[1], ref=varRef.exec(token);
-      if (ref) {
-        const name=ref[1], raw=variables.get(name)??ref[2];
-        if (!raw?.trim() || visiting.has(name) || visiting.size>=64) throw new SyntaxError('Undefined, cyclic or excessively nested spacing variable: '+name);
-        visiting.add(name);
-        append(raw);
-        visiting.delete(name);
-      } else {
-        if(result.length>=4) throw new TypeError('Expected at most four edge lengths');
-        result.push(token);
-      }
-      rest=rest.slice(token.length).trimStart();
-    }
-  }
-  append(value);
-  return result.join(' ');
-}
-
-function parseStyleSheet(source, filename = '') {
-  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
-  // Keep offsets intact so a rule location still names the original source line.
-  const clean = source.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, ' '));
-  const root = new Map(), themes = new Map(), rules = [];
-  const blocks = /([^{}]+)\{([^{}]*)\}/g;
-  let consumed = 0, previousOffset = 0, sourceLine = 1;
-  for (const match of clean.matchAll(blocks)) {
-    if (clean.slice(consumed, match.index).trim()) throw new SyntaxError('Malformed Elate CSS');
-    consumed = match.index + match[0].length;
-    const selectors = match[1].split(',').map(x => x.trim());
-    if (selectors.every(x => x === ':root' || themeSelector.test(x))) {
-      const decl = declarations(match[2], true);
-      for (const item of selectors) {
-        const name = themeSelector.exec(item)?.[1];
-        const destination = name ? (themes.get(name) ?? new Map()) : root;
-        for (const [key, value] of decl) destination.set(key, value);
-        if (name) themes.set(name, destination);
-      }
-    } else if (selectors.every(x => classSelector.test(x))) {
-      const start = match.index + match[1].search(/\S/);
-      for (; previousOffset < start; ++previousOffset) if (clean.charCodeAt(previousOffset) === 10) ++sourceLine;
-      const line = sourceLine;
-      rules.push([selectors.map(x => x.slice(1)), declarations(match[2], false), line]);
-    } else throw new SyntaxError(`Unsupported Elate CSS selector: ${match[1].trim()}`);
-  }
-  if (clean.slice(consumed).trim()) throw new SyntaxError('Malformed Elate CSS');
-  const compiled = new Map();
-  for (const name of new Set(['', ...themes.keys()])) {
-    const values = new Map([...root, ...(themes.get(name) ?? [])]);
-    compiled.set(name, rules.map(([classes, raw, line], rule) => [
-      classes, raw.map(([key, rawValue], declaration) => {
-        const [property, value] = valueOf(key, properties[key][1]==='spacing'?spacingVariables(rawValue,values):resolveVariable(rawValue, values));
-        return {key: 'css/' + rule + '/' + declaration, property, value, raw: rawValue, css: key,
-          kind: 'rule', origin: classes.map(x => '.' + x).join(', '), file: filename, line};
-      })]));
-  }
-  function matched(className, theme) {
-    if (className == null || className === '') return [];
-    if (typeof className !== 'string') throw new TypeError('className must be a string');
-    const words = new Set(className.trim().split(/\s+/));
-    return (compiled.get(theme) ?? compiled.get('')).filter(([classes]) => classes.some(x => words.has(x)));
-  }
-  return {
-    declarations(className, theme) { return matched(className, theme).flatMap(([, group]) => group); },
-    resolve(className, theme) {
-      return resolveDeclarations(matched(className,theme).flatMap(([, group]) => group));
-    },
-  };
 }
 
 };}},

@@ -1,20 +1,20 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import { parseStyleSheet } from '../style_sheet.js';
 import {canonical, format, parseColor, presets} from './picker-color.js';
 import {eyedropper, formatSwitch} from './picker-symbols.js';
 import css from './color-picker.css';
 
-const sheet=parseStyleSheet(css);
-const st=name=>sheet.resolve(name,'');
+// Component stylesheet is a protected built-in sheet: application setStyleSheet()
+// replacements do not discard it. Prefix every selector to keep it component-local.
+globalThis.__elateReactHost?.loadStyleSheet(css, 'renderer/color-picker.css', true);
 const space=h=><view style={{height:h}}/>;
 const modes=['HEX','RGB','HSL'];
 const hueStops='#FF0000 #FFFF00 #00FF00 #00FFFF #0000FF #FF00FF #FF0000';
 
 function Palette({choose}) {
-  return <column style={st('palette')}>
-    {[0,8,16].map(start=><row key={start} style={st('cell-row')}>
+  return <column className="ep-palette">
+    {[0,8,16].map(start=><row key={start} className="ep-cell-row">
       {presets.slice(start,start+8).map(c=><row key={c} style={{grow:1,height:16}}>
-        <button flat style={{...st('swatch'),backgroundColor:c}} onClick={()=>choose(c)}>{''}</button>
+        <button flat className="ep-swatch" style={{backgroundColor:c}} onClick={()=>choose(c)}>{''}</button>
         <view style={{grow:1,height:1}}/>
       </row>)}
     </row>)}
@@ -89,33 +89,33 @@ export function ColorPicker({initialColor='#000000',initialFormat='HEX',onFormat
   const fieldKey=e=>{if(e.key==='Enter'){finish();return true;}return false;};
   useImperativeHandle(ref,()=>({confirm:finish,cancel}));
   const pure=canonical({...color,s:1,v:1,a:1}), solid=canonical({...color,a:1});
-  return <column style={st('picker')} onKeyDown={onKey}>
-    <gradientField style={st('spectrum')} axes={2} x={color.s} y={1-color.v} stops={'#FFFFFF '+pure} bottomColor="#000000"
+  return <column className="ep-picker" onKeyDown={onKey}>
+    <gradientField className="ep-spectrum" axes={2} x={color.s} y={1-color.v} stops={'#FFFFFF '+pure} bottomColor="#000000"
       onKeyDown={fieldKey} onChange={({x,y})=>take({...color,s:x,v:1-y})}/>
-    <row style={st('controls')}><view style={st('control-side')}/><column style={{grow:1,height:72}}>{space(8)}
-      <row style={st('tools')}>
-        <column style={st('eye-box')}>{space(2)}{requestSample&&<iconButton outline={eyedropper} style={st('eye')} onClick={startSample}/>}</column>
-        <gradientField style={st('preview')} checkerSize={4} stops={canonical(color)}/>
-        <column style={st('tracks')}>{space(1)}
-          <gradientField style={st('hue')} axes={1} x={color.h} stops={hueStops} onKeyDown={fieldKey} onChange={({x})=>take({...color,h:x})}/>
+    <row className="ep-controls"><view className="ep-control-side"/><column style={{grow:1,height:72}}>{space(8)}
+      <row className="ep-tools">
+        <column className="ep-eye-box">{space(2)}{requestSample&&<iconButton outline={eyedropper} className="ep-eye" onClick={startSample}/>}</column>
+        <gradientField className="ep-preview" checkerSize={4} stops={canonical(color)}/>
+        <column className="ep-tracks">{space(1)}
+          <gradientField className="ep-hue" axes={1} x={color.h} stops={hueStops} onKeyDown={fieldKey} onChange={({x})=>take({...color,h:x})}/>
           {space(6)}
-          <gradientField style={st('alpha')} axes={1} x={color.a} checkerSize={4} stops={'transparent '+solid}
+          <gradientField className="ep-alpha" axes={1} x={color.a} checkerSize={4} stops={'transparent '+solid}
             onKeyDown={fieldKey} onChange={({x})=>take({...color,a:x})}/>
         </column>
       </row>
-      {space(8)}<row style={st('value-row')}>
-        <button flat style={st(valid?'value':'value invalid')} onClick={()=>{setEdit(true);setReplace(true);setMenu(false);}}>{label}</button>
-        <column style={st('format-box')}>{space(1)}<iconButton outline={formatSwitch} style={st('format')}
+      {space(8)}<row className="ep-value-row">
+        <button flat className={valid?'ep-value':'ep-value ep-invalid'} onClick={()=>{setEdit(true);setReplace(true);setMenu(false);}}>{label}</button>
+        <column className="ep-format-box">{space(1)}<iconButton outline={formatSwitch} className="ep-format"
           onClick={()=>{setEdit(false);setMenu(!menu);}}/></column>
       </row>
-    </column><view style={st('control-side')}/></row>
-    <stack style={st('bottom')}>
+    </column><view className="ep-control-side"/></row>
+    <stack className="ep-bottom">
       <column>
-        <text style={st('caption')}>{hint||(!valid?'颜色值格式不正确':mode)}</text>{space(8)}
-        <view style={st('divider')}/><Palette choose={c=>take(parseColor(c,color.h))}/>
+        <text className="ep-caption">{hint||(!valid?'颜色值格式不正确':mode)}</text>{space(8)}
+        <view className="ep-divider"/><Palette choose={c=>take(parseColor(c,color.h))}/>
       </column>
-      {menu&&<row style={st('menu-row')}><view style={{grow:1,height:1}}/>
-        <column focusable style={st('menu')}>{modes.map(m=><button key={m} flat style={st('option')} onClick={()=>changeMode(m)}>{'  '+m}</button>)}</column>
+      {menu&&<row className="ep-menu-row"><view style={{grow:1,height:1}}/>
+        <column focusable className="ep-menu">{modes.map(m=><button key={m} flat className="ep-option" onClick={()=>changeMode(m)}>{'  '+m}</button>)}</column>
         <view style={{width:8,height:1}}/>
       </row>}
     </stack>

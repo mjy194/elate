@@ -379,7 +379,8 @@ int elt::test::run_react_counter(std::string_view path) {
             var elateProbe = globalThis.__elateReactHost;
             if (typeof elateProbe.root !== 'object' || typeof setTimeout !== 'function'
                     || typeof performance.now !== 'function' || typeof elt.window.configure !== 'function'
-                    || typeof elateProbe.setProp !== 'function' || typeof elateProbe.setProps !== 'function')
+                    || typeof elateProbe.setProp !== 'function' || typeof elateProbe.setProps !== 'function'
+                    || typeof elateProbe.applyStyle !== 'function' || typeof elateProbe.style !== 'function')
                 throw Error('expected an opaque React bridge and independent host APIs');
 
             (() => {
@@ -387,7 +388,7 @@ int elt::test::run_react_counter(std::string_view path) {
                 const button = elateProbe.create('button');
                 elateProbe.setProp(column, 'padding', 12);
                 elateProbe.setProp(column, 'gap', 4);
-                // Pre-edge bundles send container padding via setProps followed by a style bag without padding.
+                // Pre-edge bundles send layout props followed by the legacy style bag.
                 elateProbe.setProps(column, {padding:12,gap:4});
                 elateProbe.style(column, {width:80});
                 for (const bad of [
@@ -423,7 +424,7 @@ int elt::test::run_react_counter(std::string_view path) {
         )");
         scene.layout({0, 0, 200, 120});
         check(scene.frame().size() == 3 && scene.frame()[2]._bounds._left == 10 && scene.frame()[2]._bounds._top == 10,
-              "failed setProps partially mutated column padding");
+              "legacy style bridge reset setProps padding/gap or failed setProps partially mutated padding");
         ui.evaluate(R"(
             let staleDuringReadRejected = false;
             try {

@@ -161,7 +161,7 @@ namespace elt::test::desktop {
                 elt.window.configure('Plain JS', 'none', 390, 300);
                 const host = globalThis.__elateReactHost;
                 const node = host.create('column');
-                host.style(node, { backgroundColor: '#183f4c', height: 250 });
+                host.applyStyle(node, '', { backgroundColor: '#183f4c', height: 250 }, {});
                 host.move(host.root, node);
             )");
             dpi_override dpi;

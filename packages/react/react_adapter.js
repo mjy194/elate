@@ -1,8 +1,6 @@
 import { useLayoutEffect } from 'react';
 import Reconciler from 'react-reconciler';
 import { sourceOf } from './inspect_source.js';
-import { parseStyleSheet, resolveDeclarations } from './style_sheet.js';
-import { inspectorStyles, authoredStyles } from './inspector_styles.js';
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-reconciler/constants';
 
 const host = globalThis.__elateReactHost;
@@ -19,58 +17,16 @@ function label(kind, props) {
   return String(value);
 }
 
-let sheet = parseStyleSheet('');
-let activeTheme = '';
-let themeQueued = false;
-let removedStyledNodes = false;
-const styledNodes = new Map();
-
-const inspectStyles = globalThis.__elateInspector?.cascade;
-function applyStyle(handle, kind, props, themeRefresh = false) {
-  const inspected = inspectStyles && host.isAttached(handle);
+function applyStyle(handle, kind, props) {
   const layoutNode = kind === 'column' || kind === 'row' || kind === 'grid';
-  // The Viewer shell itself mainly uses inline numeric styles. Avoid making
-  // Inspector source records for ordinary, uninspected native components.
-  let resolved;
-  if (!inspected && !props.className && !Object.keys(props.style??{}).some(k=>/^(?:margin|padding)(?:Left|Right|Top|Bottom)$/.test(k))) {
-    resolved={...props.style};
-    if(layoutNode) {
-      for(const name of kind==='grid'?['padding','gap','columns']:['padding','gap'])
-        if(props[name]!=null) resolved[name]=props[name];
-    }
-    for(const name of Object.keys(resolved)) if(resolved[name]==null) delete resolved[name];
-  } else {
-    const rows=authoredStyles(kind,props,sheet,activeTheme);
-    resolved=inspected ? inspectorStyles(handle, rows, inspectStyles, () => applyStyle(handle, kind, props, true)) : resolveDeclarations(rows);
-  }
-  const { gap, columns, ...style } = resolved;
+  let attrs;
   if (layoutNode) {
-    const authored={padding:style.padding,gap};
-    const layout={padding:style.padding??0,gap:gap??0};
-    delete style.padding;
-    if (kind === 'grid') {
-      authored.columns = columns;
-      layout.columns = authored.columns ?? 2;
-    }
-    host.setProps(handle, layout, themeRefresh, authored);
+    attrs = {};
+    if (props.padding != null) attrs.padding = props.padding;
+    if (props.gap != null) attrs.gap = props.gap;
+    if (kind === 'grid' && props.columns != null) attrs.columns = props.columns;
   }
-  host.style(handle, style, themeRefresh);
-}
-
-function scheduleThemeUpdate() {
-  if (themeQueued) return;
-  themeQueued = true;
-  Promise.resolve().then(() => {
-    themeQueued = false;
-    host.beginCommit();
-    try {
-      for (const [handle, [kind, props]] of styledNodes)
-        if (host.isAttached(handle)) applyStyle(handle, kind, props, true);
-        else styledNodes.delete(handle);
-    } finally {
-      host.endCommit();
-    }
-  }).catch(report);
+  host.applyStyle(handle, props.className ?? '', props.style, attrs);
 }
 
 const sources = new Map();
@@ -79,26 +35,23 @@ export function registerStyleSource(source, file) {
   sources.set(source, file);
   return source;
 }
+
+// Register one stylesheet into the native C++ style engine. Later rules are
+// appended; loading the same filename replaces that sheet instead of stacking it.
+export function loadStyleSheet(source, filename = sources.get(source) ?? '') {
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  if (typeof host.loadStyleSheet !== 'function') throw new Error('native stylesheet bridge missing');
+  host.loadStyleSheet(source, filename, false);
+}
+
+// Compatibility entry: old callers replace the active set with one sheet.
 export function setStyleSheet(source, filename = sources.get(source) ?? '') {
-  sheet = parseStyleSheet(source, filename);
-  scheduleThemeUpdate();
-}
-
-export function setTheme(name) {
-  if (typeof name !== 'string') throw new TypeError('theme name must be a string');
-  if (name === activeTheme) return;
-  activeTheme = name;
-  scheduleThemeUpdate();
-}
-
-function trackStyle(handle, kind, props) {
-  if (props.className) styledNodes.set(handle, [kind, props]);
-  else styledNodes.delete(handle);
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  host.replaceStyleSheets([[source, filename]]);
 }
 
 function removeChild(parent, child) {
   host.remove(parent, child);
-  removedStyledNodes = true;
 }
 
 function apply(handle, kind, props) {
@@ -157,11 +110,6 @@ const renderer = Reconciler({
     handlerUpdates = [];
     try {
       for (const [handle, kind, props] of updates) bindHandler(handle, kind, props);
-      if (removedStyledNodes) {
-        removedStyledNodes = false;
-        for (const handle of styledNodes.keys())
-          if (!host.isAttached(handle)) styledNodes.delete(handle);
-      }
     } finally {
       host.endCommit();
     }
@@ -186,16 +134,13 @@ const renderer = Reconciler({
   removeChildFromContainer: removeChild,
   // The host starts empty and persists across React mount/unmount.
   clearContainer: no,
-  detachDeletedInstance: handle => styledNodes.delete(handle),
-  finalizeInitialChildren: (handle, kind, props) => Boolean(inspectStyles) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.className || props.onKeyDown),
+  detachDeletedInstance: noop,
+  finalizeInitialChildren: (handle, kind, props) => Boolean(globalThis.__elateInspector) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.onKeyDown),
   commitMount(handle, kind, props) {
-    if (inspectStyles) applyStyle(handle, kind, props);
-    trackStyle(handle, kind, props);
     bindHandler(handle, kind, props);
   },
   commitUpdate(handle, kind, previous, next) {
     apply(handle, kind, next);
-    trackStyle(handle, kind, next);
     if (kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || previous.onKeyDown || next.onKeyDown) handlerUpdates.push([handle, kind, next]);
   },
   commitTextUpdate(handle, previous, next) { host.text(handle, next); },

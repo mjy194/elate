@@ -29,7 +29,6 @@ namespace elt::build {
 #include "asset_constants.inc"
 #include "asset_inspect_runtime.inc"
 #include "asset_inspect_source.inc"
-#include "asset_inspector_styles.inc"
 #include "asset_jsx_runtime.inc"
 #include "asset_picker_color.inc"
 #include "asset_picker_symbols.inc"
@@ -39,7 +38,6 @@ namespace elt::build {
 #include "asset_reconciler_license.inc"
 #include "asset_scheduler.inc"
 #include "asset_scheduler_license.inc"
-#include "asset_style_sheet.inc"
 
         constexpr std::size_t graph_limit = 4 * 1024 * 1024;
         constexpr std::size_t module_limit = 256;
@@ -102,8 +100,6 @@ namespace elt::build {
             {"elt:renderer/react_adapter.js", asset_adapter},
             {"elt:renderer/inspect_jsx_runtime.js", asset_inspect_runtime},
             {"elt:renderer/inspect_source.js", asset_inspect_source},
-            {"elt:renderer/inspector_styles.js", asset_inspector_styles},
-            {"elt:renderer/style_sheet.js", asset_style_sheet},
             {"elt:renderer/components/color-picker.jsx", asset_color_picker},
             {"elt:renderer/components/color-picker.css", asset_color_css, false, true},
             {"elt:renderer/components/picker-color.js", asset_picker_color},

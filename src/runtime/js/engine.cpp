@@ -179,12 +179,20 @@ namespace elt::js {
         return JS_IsUndefined(check(val));
     }
 
+    bool context::is_null(value_view val) const {
+        return JS_IsNull(check(val));
+    }
+
     bool context::is_object(value_view val) const {
         return JS_IsObject(check(val));
     }
 
     bool context::is_function(value_view val) const {
         return JS_IsFunction(_ptr, check(val));
+    }
+
+    bool context::is_bool(value_view val) const {
+        return JS_IsBool(check(val));
     }
 
     bool context::to_bool(value_view val) {

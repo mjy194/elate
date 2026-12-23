@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <elt/runtime/window_text_measurer.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/frame.hpp>
 
@@ -21,8 +22,6 @@ namespace elt::runtime {
             }
 
         private:
-            class measurer;
-
             elt::pt pixels(elt::ptf) const;
             elt::rect bounds() const;
             unsigned dpi() const;

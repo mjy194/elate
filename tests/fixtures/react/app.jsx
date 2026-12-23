@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, setStyleSheet, setTheme, Window } from 'elate/react';
+import { render, setStyleSheet, loadStyleSheet, Window } from 'elate/react';
 
 function Counter() {
   const [count, setCount] = useState(0);
@@ -56,12 +56,11 @@ globalThis.renderSliderReview = () => {
 globalThis.renderCssProbe = () => {
   setStyleSheet(`
     :root { --accent: #2468ac; --unit: 8px; }
-    [data-theme="dark"] { --accent: #e7ab12; --unit: 12px; }
     .header { gap: var(--unit); }
     .grow { flex-grow: 1; height: 24px; }
     .fixed { width: 78px; height: 24px; background-color: var(--accent); border-radius: 5px; border-width: 0px; }
   `);
-  globalThis.darkCssProbe = () => setTheme('dark');
+  globalThis.darkCssProbe = () => loadStyleSheet(':root { --accent: #e7ab12; --unit: 12px; }', 'css-probe-dark.css');
   render(<row className="header">
     <text className="grow">Flexible title</text>
     <button className="fixed">Mode</button>

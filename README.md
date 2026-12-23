@@ -69,7 +69,7 @@ import { ColorPicker } from 'elate/react/color-picker';
 
 Viewer 中点 Styles 的**色块**打开面板，点旁边的数值仍可直接编辑。也可用 **Ctrl+Shift+K** 打开所选元素的首个颜色。取色器位于样式声明之后、Box Model 之前。拖动二维色域、色相或透明度，或选择 3×8 色板，即时预览。输入有效颜色后按 Enter 或点面板外确认，Esc 撤销本次会话；高度不够时可滚动 Styles 区。**屏幕吸色**仅在用户激活后读取下一次选中的一个像素；Esc 或右键取消吸管。Win32 / 原生 X11 支持，XWayland 不提供跨桌面采样。工具 UI 与被检查的应用使用不同的 React/QuickJS 实例，普通 bundle 不获得桌面权限。内置面板由原生 `elt build` 生成；交叉构建资产刷新步骤见[编译器文档](docs/viewer-compiler.md)。
 
-**主题 CSS。** Viewer 打包器把 `.css` 导入为字符串；应用通过 `setStyleSheet(css)` 注册样式，再用 `className` 和 `setTheme(name)`。支持单类选择器、`:root` 和 `[data-theme="…"]` 变量块、`var()` 和按声明顺序覆盖；同名 JSX 内联样式优先。Inspector 可为实际原生节点添加或临时覆盖已支持的样式属性。切换主题会刷新原声明的值，但保留当前临时覆盖；可单项或全部还原到最新声明。没有 CSS 继承、浏览器 DOM、动画或整节点透明度合成。
+**样式表。** Viewer 打包器把 `.css` 导入为字符串；应用通过 `loadStyleSheet(css, filename)` 注册样式，可多次加载。规则按加载顺序合并，同名 `filename` 替换旧样式表；后加载声明参与覆盖。`setStyleSheet(css)` 保留为替换全部样式的兼容入口。支持单类选择器、`:root`、`var()` 和按声明顺序覆盖；同名 JSX 内联样式优先。样式切换通过加载另一份 CSS 覆盖变量或规则，不提供独立 theme API。没有 CSS 继承、浏览器 DOM、动画或整节点透明度合成。
 
 独立的智能家居核对页放在 `tests/fixtures/react/smart-home.jsx`，与 `smart-home.css` 一起打包。居家与离家模式切换 CSS 变量，保留控件节点和 Slider 状态。
 

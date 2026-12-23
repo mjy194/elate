@@ -3,6 +3,9 @@
 #include <elt/gfx/outline.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/style/css_value.hpp>
+#include <elt/ui/style/style_engine.hpp>
+#include <elt/ui/style/stylesheet.hpp>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -313,6 +316,153 @@ namespace {
               "explicit fontWeight overrides legacy bold; clearing restores the legacy style");
     }
 
+    void verify_canonical_style_impact() {
+        type_registry registry;
+        elt::ui::register_builtin_ctrls(registry);
+        uitree tree(registry);
+        const auto id = tree.create(*registry.find("button"));
+
+        auto check_change = [&](std::string_view name, prop_value value, bool layout, const char *message) {
+            const auto before = tree.revisions();
+            check(tree.set_prop(id, name, value), message);
+            const auto after = tree.revisions();
+            check(after._layout == before._layout + (layout ? 1 : 0) && after._paint == before._paint + 1, message);
+        };
+
+        check_change("backgroundColor", elt::color{20, 30, 40}, false, "background must be paint-only");
+        check_change("borderRadius", 5, false, "radius must be paint-only");
+        check_change("width", 120, true, "width must invalidate layout and paint");
+        check_change("borderWidth", 2, false, "overlay border width must remain paint-only");
+        check_change("boxSizing", std::string("border-box"), true,
+                     "switching an existing stroke to border-box must invalidate layout");
+        check_change("borderWidth", 3, true, "border-box border width must invalidate layout");
+    }
+
+    void verify_css_value_parser() {
+        using elt::ui::style::parse_css_value;
+        const auto value = [](std::string_view property, std::string_view raw) {
+            return parse_css_value(property, raw);
+        };
+        check(value("width", "120px") == elt::ui::style::css_value{"width", 120},
+              "CSS width did not normalize to the native property");
+        check(value("flex-grow", "3") == elt::ui::style::css_value{"grow", 3},
+              "flex-grow did not normalize to grow");
+        check(value("padding", "1 2 3 4") == elt::ui::style::css_value{"padding", elt::insets{1, 2, 3, 4}},
+              "CSS padding edges did not normalize");
+        check(value("padding-left", "7dp") == elt::ui::style::css_value{"paddingLeft", 7},
+              "padding-left did not normalize to the native longhand");
+        check(value("background-color", "#1234") == elt::ui::style::css_value{"backgroundColor", *parse_color("#1234")},
+              "CSS color did not normalize to a native color");
+        check(value("font-weight", "bold") == elt::ui::style::css_value{"fontWeight", 700},
+              "font-weight keyword did not normalize");
+        check(value("text-align", "right") == elt::ui::style::css_value{"textAlign", 2},
+              "text-align did not normalize");
+        check(value("grid-template-columns", "repeat(3, 1fr)") == elt::ui::style::css_value{"columns", 3},
+              "grid columns did not normalize");
+        for (const auto [property, raw] : {std::pair{"width", "-1px"}, std::pair{"font-weight", "450"},
+                                           std::pair{"text-align", "justify"},
+                                           std::pair{"grid-template-columns", "repeat(0, 1fr)"},
+                                           std::pair{"padding-left", "1 2"}})
+            check(!value(property, raw), "invalid CSS declaration value accepted by C++");
+    }
+
+    void verify_css_stylesheet_parser() {
+        using elt::ui::style::compile_stylesheet;
+        const auto compiled = compile_stylesheet(
+            ":root { --accent: #0037B0; --size: 3px; }\n"
+            ".card, .selected { padding: var(--size); background-color: var(--accent); text-align: right; }\n"
+            ".card { padding-left: 11px; }",
+            "theme.css");
+        check(compiled.find("\"classes\":[\"card\",\"selected\"]") != std::string::npos &&
+                  compiled.find("\"property\":\"padding\",\"value\":3") != std::string::npos &&
+                  compiled.find("\"property\":\"backgroundColor\",\"value\":\"#0037B0\"") != std::string::npos &&
+                  compiled.find("\"property\":\"textAlign\",\"value\":\"right\"") != std::string::npos &&
+                  compiled.find("\"property\":\"paddingLeft\",\"value\":11") != std::string::npos &&
+                  compiled.find("\"file\":\"theme.css\"") != std::string::npos,
+              "C++ stylesheet parser lost selectors, theme variables, canonical values or source metadata");
+        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { color: maize; }", "bad.css")); },
+                       "C++ stylesheet parser accepted invalid CSS value");
+        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { width: var(--missing); }", "bad.css")); },
+                       "C++ stylesheet parser accepted undefined variable");
+        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { color: #fff; } trailing", "bad.css")); },
+                       "C++ stylesheet parser accepted trailing malformed CSS");
+        expect_invalid([&] { static_cast<void>(compile_stylesheet("[data-theme=\"dark\"] { --x: #000; }", "bad.css")); },
+                       "legacy data-theme selector should not be accepted");
+        const auto merged = elt::ui::style::compile_stylesheets({
+            {":root { --accent: #111111; } .card { color: var(--accent); }", "base.css"},
+            {":root { --accent: #222222; }", "override.css"},
+        });
+        check(merged.find("#222222") != std::string::npos && merged.find("base.css") != std::string::npos &&
+                  merged.find("override.css") == std::string::npos,
+              "multiple stylesheet merge did not use the last variable value while preserving rule source");
+    }
+
+    void verify_style_engine() {
+        elt::ui::style::style_engine engine;
+        engine.load_stylesheet(
+            ":root { --pad: 4px; --accent: #112233; }\n"
+            ".card { padding: var(--pad); background-color: var(--accent); }\n"
+            ".extra { padding-left: 9px; }",
+            "base.css");
+        const auto node = node_id{1};
+        engine.set_node_styles(node, "card extra", {{"backgroundColor", "#445566", *parse_color("#445566")}},
+                               {{"padding", "12", 12}});
+        auto resolved = engine.resolve(node, true);
+        check(resolved._values.at("padding") == prop_value{12} &&
+                  resolved._values.at("backgroundColor") == prop_value{*parse_color("#445566")} &&
+                  resolved._trace_json.find("base.css") != std::string::npos &&
+                  resolved._trace_json.find("JSX property") != std::string::npos,
+              "style_engine did not apply rule < inline < attribute cascade");
+        check(engine.apply_command(node, "toggle:prop/padding"), "toggle JSX padding failed");
+        resolved = engine.resolve(node, true);
+        check(resolved._values.at("padding") == prop_value{elt::insets{4, 4, 4, 9}},
+              "toggling JSX padding did not fall back to rule shorthand + longhand");
+        engine.load_stylesheet(":root { --pad: 6px; }", "override.css");
+        resolved = engine.resolve(node, false);
+        check(resolved._values.at("padding") == prop_value{elt::insets{6, 6, 6, 9}},
+              "loading an override stylesheet did not re-resolve :root variables");
+        engine.load_stylesheet(":root { --pad: 8px; }", "override.css");
+        resolved = engine.resolve(node, false);
+        check(resolved._values.at("padding") == prop_value{elt::insets{8, 8, 8, 9}},
+              "reloading same filename did not replace previous override sheet");
+        expect_invalid([&] { engine.load_stylesheet(".bad { color: invalid; }", "broken.css"); },
+                       "broken stylesheet was not rejected");
+        resolved = engine.resolve(node, false);
+        check(resolved._values.at("padding") == prop_value{elt::insets{8, 8, 8, 9}},
+              "failed stylesheet load corrupted previously compiled rules");
+        check(engine.apply_command(node, "spacing:padding\n1 2 3 4"), "spacing override failed");
+        check(engine.resolve(node, false)._values.at("padding") == prop_value{elt::insets{1, 2, 3, 4}},
+              "spacing override did not win");
+        check(engine.apply_command(node, "reset"), "reset failed");
+        check(engine.resolve(node, false)._values.at("padding") == prop_value{12},
+              "reset did not restore authored priority");
+
+        const auto class_only = node_id{2};
+        engine.set_node_styles(class_only, "card", {}, {});
+        const auto class_resolved = engine.resolve(class_only, true);
+        if (!class_resolved._values.contains("padding") ||
+            class_resolved._values.at("padding") != prop_value{8})
+            throw std::runtime_error("class-only node did not receive CSS style: " + class_resolved._trace_json);
+        expect_invalid([&] {
+            engine.replace_stylesheets({{".bad { color: invalid; }", "replacement.css"}});
+        }, "invalid replacement stylesheet was accepted");
+        check(engine.resolve(class_only, false)._values.at("padding") == prop_value{8},
+              "invalid replace changed previous stylesheet or resolved controls");
+        engine.replace_stylesheets({{".card { padding: 10px; }", "new.css"}});
+        check(engine.resolve(class_only, false)._values.at("padding") == prop_value{10},
+              "atomic stylesheet replace did not update class-only control");
+        engine.clear_stylesheets();
+        check(engine.resolve(class_only, true)._values.empty() && engine.resolve(class_only, true)._trace_json == "[]",
+              "clear stylesheets left a stale resolved class style or trace");
+        const auto inline_only = node_id{3};
+        engine.set_node_styles(inline_only, {}, {{"backgroundColor", "#010203", *parse_color("#010203")}}, {});
+        const auto before_clear_trace = engine.resolve(inline_only, true)._trace_json;
+        engine.clear_stylesheets();
+        check(engine.resolve(inline_only, true)._trace_json == before_clear_trace &&
+                  engine.resolve(inline_only, true)._values.at("backgroundColor") == prop_value{*parse_color("#010203")},
+              "clearing stylesheets removed a pure inline style or trace");
+    }
+
     void verify_icon_outline() {
         type_registry registry;
         elt::ui::register_builtin_ctrls(registry);
@@ -386,6 +536,10 @@ int elt::test::run_prop_registry() {
         verify_dirty_split();
         verify_builtin_column_props();
         verify_font_props();
+        verify_canonical_style_impact();
+        verify_css_value_parser();
+        verify_css_stylesheet_parser();
+        verify_style_engine();
         verify_icon_strokes();
         verify_icon_outline();
     } catch (const std::exception &error) {

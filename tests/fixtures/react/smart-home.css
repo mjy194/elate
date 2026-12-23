@@ -2,10 +2,6 @@
   --ink: #1A1B23; --muted: #434655; --accent: #0037B0; --line: #C4C5D7;
   --card: #F3F2FE; --surface: #FFFFFF; --rail: #E2E1ED; --success: #15803D;
 }
-[data-theme="away"] {
-  --ink: #E4E8F7; --muted: #B8C3DA; --accent: #B4C6FF; --line: #5B6687;
-  --card: #272E45; --surface: #181E30; --rail: #43506B; --success: #8BD5A4;
-}
 .screen { padding: 16px; gap: 24px; height: 401px; background-color: var(--surface); }
 .header { gap: 8px; height: 54px; }
 .heading { flex-grow: 1; }

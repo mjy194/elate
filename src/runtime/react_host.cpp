@@ -1,13 +1,18 @@
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <elt/runtime/react_host.hpp>
+#include <elt/ui/style/css_value.hpp>
+#include <elt/ui/style/style_engine.hpp>
+#include <elt/ui/style/stylesheet.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl/slider.hpp>
 #include <limits>
 #include <map>
 #include <set>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 #include "js/engine.hpp"
@@ -104,7 +109,11 @@ namespace elt::runtime {
                 set_ui_scale,
                 set_prop,
                 set_props,
-                set_style,
+                legacy_style,
+                load_style_sheet,
+                replace_style_sheets,
+                clear_style_sheets,
+                apply_node_style,
                 is_attached,
                 on_click,
                 on_key_down,
@@ -116,7 +125,6 @@ namespace elt::runtime {
                 inspect_begin,
                 inspect_row,
                 inspect_end,
-                inspect_cascade,
                 mark_tool,
                 post_message,
                 receive_message
@@ -183,20 +191,15 @@ namespace elt::runtime {
             using live_props = std::map<std::string, live_prop, std::less<>>;
             std::map<node_id, live_props> _live_props;
 
-            struct source_entry {
-                    std::string _data;
-                    js::value _update;
-            };
-
-            std::map<node_id, source_entry> _style_sources;
             std::map<node_id, std::string> _tool_tags;
+            ui::style::style_engine _style_engine;
+            std::map<node_id, std::string> _native_traces;
 
             void enable_inspection() {
                 if (_inspecting)
                     return;
                 const auto global = _ctx.global();
                 auto bridge = _ctx.object();
-                register_fn(bridge.view(), "cascade", 3, inspect_cascade);
                 register_fn(bridge.view(), "begin", 0, inspect_begin);
                 register_fn(bridge.view(), "source", 2, inspect_source);
                 register_fn(bridge.view(), "row", 8, inspect_row);
@@ -248,6 +251,143 @@ namespace elt::runtime {
                     return nullptr;
                 const auto prop = node->second.find(name);
                 return prop == node->second.end() ? nullptr : &prop->second;
+            }
+
+            static bool is_spacing_edge_prop(std::string_view name) {
+                constexpr std::string_view edges[]{"paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+                                                   "marginTop",  "marginRight",  "marginBottom",  "marginLeft"};
+                return std::find(std::begin(edges), std::end(edges), name) != std::end(edges);
+            }
+
+            std::vector<ui::style::authored_decl> parse_authored_bag(node_id id, js::value_view bag, bool allow_layout) {
+                std::vector<ui::style::authored_decl> result;
+                if (_ctx.is_undefined(bag) || _ctx.is_null(bag))
+                    return result;
+                if (!_ctx.is_object(bag))
+                    throw std::invalid_argument("style requires an object");
+                const auto type = _uitree.type_of(id);
+                const auto props = _ctx.own_properties(bag);
+                result.reserve(props.size());
+                for (std::size_t i = 0; i < props.size(); ++i) {
+                    auto name = props.name(i);
+                    const auto raw_val = props.get(bag, i);
+                    if (_ctx.is_undefined(raw_val.view()) || _ctx.is_null(raw_val.view()))
+                        continue;
+                    if (is_spacing_edge_prop(name)) {
+                        const auto raw_str = _ctx.to_string(raw_val.view());
+                        const auto edges = parse_spacing(raw_str);
+                        if (!edges || *edges != insets::uniform(edges->_top))
+                            throw std::invalid_argument("spacing edge requires one nonnegative integer length");
+                        result.push_back({std::move(name), raw_str, edges->_top});
+                        continue;
+                    }
+                    const auto *prop = _types._registry.find_prop(type, name);
+                    if (!prop || (!prop->_style && !(allow_layout && (name == "padding" || name == "gap" || name == "columns"))))
+                        throw std::invalid_argument("unsupported Elate style: " + name);
+                    auto raw_str = _ctx.to_string(raw_val.view());
+                    if (name == "textAlign") {
+                        if (raw_str != "left" && raw_str != "center" && raw_str != "right")
+                            throw std::invalid_argument("textAlign must be left, center or right");
+                        const int align = raw_str == "left" ? 0 : raw_str == "center" ? 1 : 2;
+                        result.push_back({std::move(name), std::move(raw_str), align});
+                    } else {
+                        auto value = convert_prop(*prop, raw_val.view());
+                        result.push_back({std::move(name), std::move(raw_str), std::move(value)});
+                    }
+                }
+                return result;
+            }
+
+            void apply_resolved_node_style(node_id id, bool theme_refresh) {
+                const auto *descriptor = _types._registry.get(_uitree.type_of(id));
+                if (!_uitree.inspect(id) || !descriptor)
+                    throw std::invalid_argument("stale or foreign Elate control");
+                const bool with_trace = _inspecting && _uitree.attached(_root, id);
+                const auto resolved = _style_engine.resolve(id, with_trace);
+                const auto kind = _uitree.type_name(id);
+                const bool layout_node = kind == "column" || kind == "row" || kind == "grid";
+                if (layout_node) {
+                    for (const auto *name : {"padding", "gap", "columns"}) {
+                        if (std::string_view(name) == "columns" && kind != "grid")
+                            continue;
+                        const auto *prop = _types._registry.find_prop(_uitree.type_of(id), name);
+                        if (!prop || !prop->_default)
+                            continue;
+                        const auto it = resolved._values.find(name);
+                        const auto &val = it == resolved._values.end() ? *prop->_default : it->second;
+                        if (!apply_declared(id, name, val, theme_refresh, it != resolved._values.end()))
+                            throw std::invalid_argument("invalid Elate layout style");
+                    }
+                }
+                for (const auto &prop : descriptor->_props) {
+                    if (!prop._style)
+                        continue;
+                    const auto it = resolved._values.find(prop._name);
+                    const auto &val = it == resolved._values.end() ? *prop._default : it->second;
+                    if (!apply_declared(id, prop._name, val, theme_refresh, it != resolved._values.end()))
+                        throw std::invalid_argument("invalid Elate style");
+                }
+                if (with_trace) {
+                    const auto it = _native_traces.find(id);
+                    if (it == _native_traces.end() || it->second != resolved._trace_json) {
+                        _native_traces.insert_or_assign(id, resolved._trace_json);
+                        ++_inspection_revision;
+                    }
+                }
+            }
+
+            void apply_style_state(node_id id, bool theme_refresh) {
+                if (_style_engine.has_node(id))
+                    apply_resolved_node_style(id, theme_refresh);
+                else {
+                    _native_traces.erase(id);
+                    ++_inspection_revision;
+                }
+            }
+
+            void refresh_all_styled_nodes() {
+                for (const auto id : _style_engine.node_ids()) {
+                    if (_uitree.attached(_root, id))
+                        apply_style_state(id, true);
+                }
+            }
+
+            void apply_legacy_style(node_id id, js::value_view bag, bool theme_refresh) {
+                const auto *descriptor = _types._registry.get(_uitree.type_of(id));
+                if (!_uitree.inspect(id) || !descriptor)
+                    throw std::invalid_argument("stale or foreign Elate control");
+                std::map<std::string, prop_value, std::less<>> explicit_values;
+                if (!_ctx.is_undefined(bag) && !_ctx.is_null(bag)) {
+                    if (!_ctx.is_object(bag))
+                        throw std::invalid_argument("style requires an object");
+                    const auto props = _ctx.own_properties(bag);
+                    for (std::size_t i = 0; i < props.size(); ++i) {
+                        auto name = props.name(i);
+                        const auto *prop = _types._registry.find_prop(_uitree.type_of(id), name);
+                        if (!prop || !prop->_style)
+                            throw std::invalid_argument("unsupported Elate style: " + name);
+                        const auto raw = props.get(bag, i);
+                        if (_ctx.is_undefined(raw.view()))
+                            continue;
+                        if (name == "textAlign") {
+                            const auto value = _ctx.to_string(raw.view());
+                            if (value != "left" && value != "center" && value != "right")
+                                throw std::invalid_argument("textAlign must be left, center or right");
+                            explicit_values.emplace(std::move(name), value == "left"     ? 0
+                                                                             : value == "center" ? 1
+                                                                                                 : 2);
+                        } else
+                            explicit_values.emplace(std::move(name), convert_prop(*prop, raw.view()));
+                    }
+                }
+                for (const auto &prop : descriptor->_props) {
+                    if (!prop._style)
+                        continue;
+                    const auto it = explicit_values.find(prop._name);
+                    const auto &value = it == explicit_values.end() ? *prop._default : it->second;
+                    if (!apply_declared(id, prop._name, value, theme_refresh, it != explicit_values.end()))
+                        throw std::invalid_argument("invalid Elate style");
+                }
             }
 
             std::map<node_id, subscription> _clicks, _changes;
@@ -391,7 +531,11 @@ namespace elt::runtime {
                 register_fn(bridge.view(), "reportError", 1, report);
                 register_fn(bridge.view(), "setProp", 3, set_prop);
                 register_fn(bridge.view(), "setProps", 4, set_props);
-                register_fn(bridge.view(), "style", 3, set_style);
+                register_fn(bridge.view(), "style", 3, legacy_style);
+                register_fn(bridge.view(), "loadStyleSheet", 3, load_style_sheet);
+                register_fn(bridge.view(), "replaceStyleSheets", 1, replace_style_sheets);
+                register_fn(bridge.view(), "clearStyleSheets", 0, clear_style_sheets);
+                register_fn(bridge.view(), "applyStyle", 4, apply_node_style);
                 register_fn(bridge.view(), "isAttached", 1, is_attached);
                 register_fn(bridge.view(), "onKeyDown", 2, on_key_down);
                 register_fn(bridge.view(), "onClick", 2, on_click);
@@ -490,7 +634,8 @@ namespace elt::runtime {
                     _changes.erase(child);
                     _keys.erase(child);
                     _live_props.erase(child);
-                    _style_sources.erase(child);
+                    _style_engine.remove_node(child);
+                    _native_traces.erase(child);
                     _tool_tags.erase(child);
                 }
             }
@@ -529,6 +674,15 @@ namespace elt::runtime {
                         }
                         if (!_uitree.insert(parent, child, index))
                             throw std::invalid_argument("invalid child insertion");
+                        std::vector<node_id> pending{child};
+                        while (!pending.empty()) {
+                            const auto id = pending.back();
+                            pending.pop_back();
+                            if (_style_engine.has_node(id))
+                                apply_resolved_node_style(id, true);
+                            if (const auto *state = _uitree.inspect(id))
+                                pending.insert(pending.end(), state->_children.begin(), state->_children.end());
+                        }
                         return _ctx.undefined();
                     }
                     case remove: {
@@ -629,17 +783,6 @@ namespace elt::runtime {
                             _tool_tags.insert_or_assign(id, std::move(tag));
                         return _ctx.undefined();
                     }
-                    case inspect_cascade: {
-                        const auto id = read_control(arg[0]);
-                        auto data = _ctx.to_string(arg[1]);
-                        if (!_inspecting || !_ctx.is_function(arg[2]) || data.size() > 512 * 1024)
-                            throw std::invalid_argument("invalid style sources");
-                        const auto it = _style_sources.find(id);
-                        if (it == _style_sources.end() || it->second._data != data)
-                            ++_inspection_revision;
-                        _style_sources.insert_or_assign(id, source_entry{std::move(data), _ctx.dup(arg[2])});
-                        return _ctx.undefined();
-                    }
                     case inspect_begin:
                         _inspection_draft.clear();
                         _inspection_ids.clear();
@@ -707,46 +850,52 @@ namespace elt::runtime {
                         const auto node = control ? _uitree.id_of(*control) : std::nullopt;
                         return _ctx.integer(node && _uitree.attached(_root, *node));
                     }
-                    case set_style: {
-                        const auto id = read_control(arg[0]);
-                        const auto *descriptor = _types._registry.get(_uitree.type_of(id));
-                        const auto bag = arg[1];
-                        const bool theme_refresh = _inspecting && _ctx.to_bool(arg[2]);
-                        std::map<std::string, prop_value, std::less<>> explicit_values;
-                        if (!_ctx.is_undefined(bag)) {
-                            if (!_ctx.is_object(bag))
-                                throw std::invalid_argument("style requires an object");
-                            const auto props = _ctx.own_properties(bag);
-                            for (std::size_t i = 0; i < props.size(); ++i) {
-                                auto name = props.name(i);
-                                const auto *prop = _types._registry.find_prop(_uitree.type_of(id), name);
-                                if (!prop || !prop->_style)
-                                    throw std::invalid_argument("unsupported Elate style: " + name);
-                                const auto raw = props.get(bag, i);
-                                if (_ctx.is_undefined(raw.view()))
-                                    continue;
-                                if (name == "textAlign") {
-                                    const auto value = _ctx.to_string(raw.view());
-                                    if (value != "left" && value != "center" && value != "right")
-                                        throw std::invalid_argument("textAlign must be left, center or right");
-                                    explicit_values.emplace(std::move(name), value == "left"     ? 0
-                                                                             : value == "center" ? 1
-                                                                                                 : 2);
-                                } else {
-                                    auto value = convert_prop(*prop, raw.view());
-                                    explicit_values.emplace(std::move(name), std::move(value));
-                                }
-                            }
+                    case load_style_sheet: {
+                        const auto source = _ctx.to_string(arg[0]);
+                        const auto filename = _ctx.to_string(arg[1]);
+                        const bool built_in = !_ctx.is_undefined(arg[2]) && _ctx.to_bool(arg[2]);
+                        _style_engine.load_stylesheet(source, filename, built_in);
+                        refresh_all_styled_nodes();
+                        return _ctx.undefined();
+                    }
+                    case replace_style_sheets: {
+                        if (!_ctx.is_object(arg[0]))
+                            throw std::invalid_argument("replaceStyleSheets requires an array");
+                        std::vector<ui::style::stylesheet_input> sheets;
+                        const auto entries = _ctx.own_properties(arg[0]);
+                        sheets.reserve(entries.size());
+                        for (std::size_t i = 0; i < entries.size(); ++i) {
+                            const auto entry = entries.get(arg[0], i);
+                            const auto fields = _ctx.own_properties(entry.view());
+                            if (fields.size() < 2)
+                                throw std::invalid_argument("stylesheet entry requires source and filename");
+                            const auto source = fields.get(entry.view(), 0);
+                            const auto filename = fields.get(entry.view(), 1);
+                            sheets.push_back({_ctx.to_string(source.view()), _ctx.to_string(filename.view())});
                         }
-                        if (!_uitree.inspect(id) || !descriptor)
-                            throw std::invalid_argument("stale or foreign Elate control");
-                        for (const auto &prop : descriptor->_props)
-                            if (prop._style) {
-                                const auto it = explicit_values.find(prop._name);
-                                const auto &value = it == explicit_values.end() ? *prop._default : it->second;
-                                if (!apply_declared(id, prop._name, value, theme_refresh, it != explicit_values.end()))
-                                    throw std::invalid_argument("invalid Elate style");
-                            }
+                        _style_engine.replace_stylesheets(std::move(sheets));
+                        refresh_all_styled_nodes();
+                        return _ctx.undefined();
+                    }
+                    case clear_style_sheets:
+                        _style_engine.clear_stylesheets();
+                        refresh_all_styled_nodes();
+                        return _ctx.undefined();
+                    case legacy_style: {
+                        const auto id = read_control(arg[0]);
+                        const bool theme_refresh = _inspecting && _ctx.to_bool(arg[2]);
+                        apply_legacy_style(id, arg[1], theme_refresh);
+                        return _ctx.undefined();
+                    }
+                    case apply_node_style: {
+                        const auto id = read_control(arg[0]);
+                        const auto class_name =
+                            (_ctx.is_undefined(arg[1]) || _ctx.is_null(arg[1])) ? std::string{} : _ctx.to_string(arg[1]);
+                        auto inline_decls = parse_authored_bag(id, arg[2], true);
+                        auto attr_decls = parse_authored_bag(id, arg[3], true);
+                        _style_engine.set_node_styles(id, std::move(class_name), std::move(inline_decls),
+                                                      std::move(attr_decls));
+                        apply_resolved_node_style(id, false);
                         return _ctx.undefined();
                     }
                     case set_props: {
@@ -1021,6 +1170,10 @@ namespace elt::runtime {
         return _impl->_inspection_revision;
     }
 
+    std::uint64_t react_host::style_revision() const noexcept {
+        return _impl->_style_engine.revision();
+    }
+
     std::vector<live_property> react_host::live_properties(node_id id) const {
         std::vector<live_property> result;
         const auto *item = _impl->_uitree.inspect(id);
@@ -1050,21 +1203,23 @@ namespace elt::runtime {
     }
 
     std::string_view react_host::style_sources(node_id id) const noexcept {
-        const auto it = _impl->_style_sources.find(id);
-        return it == _impl->_style_sources.end() ? std::string_view{} : std::string_view(it->second._data);
+        if (const auto it = _impl->_native_traces.find(id); it != _impl->_native_traces.end())
+            return std::string_view(it->second);
+        return {};
     }
 
     bool react_host::change_style_source(node_id id, std::string_view command) {
         if (!_impl->_inspecting || _impl->_committing || !_impl->_uitree.attached(_impl->_root, id))
             return false;
-        const auto it = _impl->_style_sources.find(id);
-        if (it == _impl->_style_sources.end() || command.size() > 512)
+        if (command.size() > 512)
             return false;
-        const auto listener = _impl->_ctx.dup(it->second._update.view());
-        const auto arg = _impl->_ctx.string(command);
-        const auto result = _impl->_ctx.invoke(listener.view(), arg.view());
-        drain_ready_tasks();
-        return _impl->_ctx.to_bool(result.view());
+        if (_impl->_style_engine.has_node(id)) {
+            if (!_impl->_style_engine.apply_command(id, command))
+                return false;
+            _impl->apply_resolved_node_style(id, true);
+            return true;
+        }
+        return false;
     }
 
     bool react_host::live_prop_modified(node_id id, std::string_view name) const {

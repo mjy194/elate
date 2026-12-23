@@ -51,7 +51,7 @@ int elt::test::run_cascade(const char *path) {
                     host.inspection_revision() == inspection_rev && host.uitree().revisions() == revisions,
                 "equivalent spacing representations must not create a native override or invalidate layout");
         host.evaluate("testTheme()");
-        require(col->padding() == 5, "a no-op native override must not freeze the next theme");
+        require(col->padding() == 5, "stylesheet replacement did not update padding");
 
         require(host.set_live_prop(id, "padding", 20), "override");
         host.evaluate("edgeTheme()");
@@ -102,8 +102,13 @@ int elt::test::run_cascade(const char *path) {
         require(box(button)._content_box == rect{20, 14, 49, 28}, "side override changed other edges");
         host.evaluate("edgeTheme()");
         require(box(button)._content_box == rect{20, 28, 49, 35}, "editing right padding must not freeze theme's top");
-        require(host.change_style_source(button, "toggle:edge/paddingRight") && box(button)._content_box._right == 52,
-                "suppress only inspector side override");
+        const bool toggled_edge = host.change_style_source(button, "toggle:edge/paddingRight");
+        const auto after_toggle_box = box(button);
+        if (!toggled_edge || after_toggle_box._content_box._right != 52)
+            throw std::runtime_error("suppress only inspector side override: accepted=" +
+                                     std::to_string(toggled_edge) + " right=" +
+                                     std::to_string(after_toggle_box._content_box._right) + " trace=" +
+                                     std::string(host.style_sources(button)));
         require(host.change_style_source(button, "delete:edge/paddingRight") && box(button)._content_box._right == 52,
                 "removing inspector side override did not fall back to rule");
 

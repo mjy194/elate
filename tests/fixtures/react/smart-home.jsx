@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { render, setStyleSheet, setTheme, Window } from 'elate/react';
+import { render, loadStyleSheet, Window } from 'elate/react';
 import css from './smart-home.css';
 import { smartSymbols } from './smart-symbols.mjs';
 
-setStyleSheet(css);
+loadStyleSheet(css, 'smart-home.css');
+const awayCss = `:root { --ink: #E4E8F7; --muted: #B8C3DA; --accent: #B4C6FF; --line: #5B6687; --card: #272E45; --surface: #181E30; --rail: #43506B; --success: #8BD5A4; }`;
 
 function SymbolIcon({ name, className }) {
   return <icon className={className} outline={smartSymbols[name]} />;
@@ -88,7 +89,7 @@ function SmartHomeScreen() {
   const [purifier, setPurifier] = useState(true);
   const [away, setAway] = useState(false);
   const toggleAway = () => {
-    setTheme(away ? '' : 'away');
+    loadStyleSheet(away ? awayCss : ':root { --ink: #1A1B23; --muted: #434655; --accent: #0037B0; --line: #C4C5D7; --card: #F3F2FE; --surface: #FFFFFF; --rail: #E2E1ED; --success: #15803D; }', 'smart-home-theme.css');
     setAway(!away);
   };
   const arm = () => {

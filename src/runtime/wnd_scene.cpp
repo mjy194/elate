@@ -8,19 +8,6 @@ namespace elt::runtime {
     namespace wnd_ev = ui::event::wnd;
     using ui::ptr_phase;
 
-    class wnd_scene::measurer final : public gfx::text_measurer {
-        public:
-            measurer(const ui::wnd &window, float scale) noexcept : _wnd(window), _scale(scale) {}
-
-            gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font) const override {
-                return _wnd.measure_text(utf8, font, _scale);
-            }
-
-        private:
-            const ui::wnd &_wnd;
-            float _scale;
-    };
-
     wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
         : _wnd(window), _scene(scene), _decor(decor) {}
 
@@ -72,7 +59,7 @@ namespace elt::runtime {
         const std::uint64_t current_rev = _scene.uitree().revisions()._layout;
         if (_layout_area == viewport && _layout_scale == eff && _layout_rev == current_rev)
             return;
-        const measurer text_metrics(_wnd, eff);
+        const window_text_measurer text_metrics(_wnd, eff);
         _scene.layout(viewport, &text_metrics);
         _layout_area = viewport;
         _layout_scale = eff;

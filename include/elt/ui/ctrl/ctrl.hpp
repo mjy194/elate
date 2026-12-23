@@ -55,6 +55,17 @@ namespace elt::ui {
             gfx::text_align align() const noexcept {
                 return _align < 0 ? gfx::text_align::center : static_cast<gfx::text_align>(_align);
             }
+
+            // Canonical invalidation classification for a resolved style change.
+            // Layout-affecting fields also require repainting the newly arranged boxes.
+            core::dirty_flag impact_to(const ctrl_style &next) const noexcept {
+                if (*this == next)
+                    return core::dirty_flag::none;
+                const bool layout = _width != next._width || _height != next._height || _grow != next._grow ||
+                                    font() != next.font() || layout_border() != next.layout_border() ||
+                                    _padding != next._padding || _margin != next._margin;
+                return layout ? core::dirty_flag::layout | core::dirty_flag::paint : core::dirty_flag::paint;
+            }
     };
 
     // Visual control base: styling, logical-pixel (dp) sizing, painting, and input intent.
@@ -65,14 +76,11 @@ namespace elt::ui {
             }
 
             bool set_style(ctrl_style style) noexcept {
-                if (_style == style)
+                const auto impact = _style.impact_to(style);
+                if (impact == core::dirty_flag::none)
                     return false;
-                const bool layout = _style._width != style._width || _style._height != style._height ||
-                                    _style._grow != style._grow || _style.font() != style.font() ||
-                                    _style.layout_border() != style.layout_border() ||
-                                    _style._padding != style._padding || _style._margin != style._margin;
                 _style = style;
-                mark_dirty(layout ? core::dirty_flag::layout : core::dirty_flag::paint);
+                mark_dirty(impact);
                 return true;
             }
 

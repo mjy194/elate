@@ -6,6 +6,7 @@
 #include <cmath>
 #include <elt/runtime/desktop.hpp>
 #include <elt/runtime/react_host.hpp>
+#include <elt/runtime/window_text_measurer.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <elt/ui/layout/tiles.hpp>
 #include <elt/wnd.hpp>
@@ -19,10 +20,23 @@
 #include <utility>
 
 #include "color_tool.inc"
+#include "color_editor_state.hpp"
+#include "elements_controller.hpp"
+#include "elements_panel_model.hpp"
 #include "file_dialog.hpp"
+#include "inspection_tree.hpp"
 #include "jsx_builder.hpp"
+#include "preview_session.hpp"
+#include "preview_geometry.hpp"
+#include "panel_action.hpp"
+#include "panel_surface.hpp"
 #include "sample_guard.hpp"
 #include "source_text.hpp"
+#include "source_view_controller.hpp"
+#include "styles_controller.hpp"
+#include "styles_panel_model.hpp"
+#include "titlebar_state.hpp"
+#include "titlebar_command.hpp"
 #include "ui_root.hpp"
 
 namespace elt::viewer {
@@ -221,33 +235,6 @@ namespace elt::viewer {
             return std::to_string(width) + " x " + std::to_string(height);
         }
 
-        struct property_edit {
-                node_id _id;
-                std::string _name;
-                std::string _draft;
-                core::prop_kind _kind;
-                bool _replace{true};
-        };
-
-        struct color_label {
-                node_id _id;
-                std::string _name;
-                gfx::color _value;
-                std::string _text;
-        };
-
-        struct color_session {
-                node_id _id;
-                std::string _name;
-                gfx::color _original;
-                bool _was_modified;
-                std::unique_ptr<runtime::react_host> _tool;
-                std::optional<gfx::color> _written;
-                bool _sampling{}, _pressed{};
-                std::string _label;
-                sample_guard _sample{};
-        };
-
         std::string picker_script() {
             std::string script;
             for (const auto part : color_tool_parts)
@@ -255,131 +242,51 @@ namespace elt::viewer {
             return script;
         }
 
-        std::string prop_text(const runtime::live_property &prop) {
-            if (const auto *flag = std::get_if<bool>(&prop._value))
-                return *flag ? "true" : "false";
-            if (const auto *number = std::get_if<int>(&prop._value)) {
-                if (prop._name == "textAlign")
-                    return *number < 0 ? "auto" : *number == 0 ? "left" : *number == 1 ? "center" : "right";
-                return std::to_string(*number);
-            }
-            if (const auto *number = std::get_if<double>(&prop._value))
-                return std::to_string(*number);
-            if (const auto *str = std::get_if<std::string>(&prop._value))
-                return *str;
-            if (const auto *e = std::get_if<insets>(&prop._value))
-                return core::format_spacing(*e);
-            return core::format_color(std::get<gfx::color>(prop._value));
-        }
-
-        std::string load_bundle(const std::filesystem::path &path) {
-            std::ifstream input(path, std::ios::binary | std::ios::ate);
-            if (!input)
-                throw std::runtime_error("Cannot open bundle");
-            const auto n = input.tellg();
-            if (n < 0 || n > 16 * 1024 * 1024)
-                throw std::runtime_error("Invalid bundle size (limit: 16 MiB)");
-            std::string code(static_cast<std::size_t>(n), '\0');
-            input.seekg(0);
-            if (!input.read(code.data(), n))
-                throw std::runtime_error("Cannot read bundle");
-            return code;
-        }
-
         std::string_view kind_name(const core::uitree &tree, node_id id) {
             const auto name = tree.type_name(id);
             return name.empty() ? "control" : name;
         }
 
-        enum class inspect_id : std::uint64_t {};
-
-        struct inspect_node {
-                std::optional<inspect_id> _parent;
-                std::optional<node_id> _native;
-                std::string _name;
-                std::vector<inspect_id> _children;
-                std::vector<runtime::react_inspect_prop> _props;
-                std::optional<runtime::react_source_location> _source{};
-        };
-
-        struct tree_row {
-                inspect_id _id;
-                int _depth;
-                bool _closing{};
-        };
-
-        std::string fold(std::string_view text) {
-            std::string result(text);
-            for (auto &ch : result)
-                if (ch >= 'A' && ch <= 'Z')
-                    ch = static_cast<char>(ch + ('a' - 'A'));
-            return result;
-        }
-
-        class measurer final : public gfx::text_measurer {
-            public:
-                measurer(const wnd &window, float scale) : _window(window), _scale(scale) {}
-
-                gfx::text_metrics measure_text(std::string_view text, gfx::font_desc font) const override {
-                    return _window.measure_text(text, font, _scale);
-                }
-
-            private:
-                const wnd &_window;
-                float _scale;
-        };
-
-        class inspector {
+        class inspector : private color_editor_state, private preview_session {
             public:
                 inspector(wnd &window, titlebar_layout &header, const std::filesystem::path &bundle)
-                    : _window(window), _header(header), _input(bundle) {
+                    : preview_session(bundle), _window(window), _header(header), _title_surface(_title_ui),
+                      _elements_surface(_elements_ui), _styles_surface(_styles_ui) {
                     load();
                 }
 
                 void activate_preview(std::unique_ptr<runtime::react_host> fresh) {
                     auto accepted = _input;
                     static_cast<void>(fresh->take_window_decor());
-                    if (_elements_press)
-                        _elements_ui.pointer(ui::ptr_phase::cancel, {});
-                    _elements_press = false;
-                    _source_node.reset();
+                    if (_elements.pressed())
+                        _elements_surface.pointer(ui::ptr_phase::cancel, {});
+                    _elements.cancel_press();
+                    _source_view.close();
                     ++_elements_epoch;
                     close_color(false);
                     _bundle.swap(accepted);
                     _host = std::move(fresh);
                     ++_scene_epoch;
-                    _disabled_overrides.clear();
+                    _styles.disabled_overrides().clear();
                     _style_offset = 0;
                     _selected.reset();
                     _hover.reset();
                     _labels.clear();
-                    _branches.clear();
-                    _nodes.clear();
-                    _native_nodes.clear();
-                    _roots.clear();
-                    _search.clear();
+                    _elements.clear();
                     _search_focus = false;
                     _tree_pending = true;
                     _tree_focus = false;
                     _pick = false;
                     _scroll = 0;
-                    _style_error.clear();
-                    _style_focus = _style_capture = false;
+                    _styles.error().clear();
+                    _style_focus = false;
+                    _styles.clear_capture();
                     _wheel_rows = 0;
                     _failed = false;
                     _layout_area.reset();
                     _building = _status_error = false;
                     _status = is_jsx_source(_input) ? "JSX loaded" : "Bundle loaded";
                     _window.req_redraw();
-                }
-
-                std::unique_ptr<runtime::react_host> preview_candidate(std::string_view source) {
-                    auto fresh = std::make_unique<runtime::react_host>();
-                    fresh->enable_inspection();
-                    fresh->evaluate(source);
-                    if (fresh->committing())
-                        throw std::runtime_error("Bundle left a React commit open");
-                    return fresh;
                 }
 
                 void source_error(std::string message) {
@@ -397,19 +304,14 @@ namespace elt::viewer {
                     if (_input.empty())
                         return false;
                     try {
-                        if (is_jsx_source(_input)) {
-                            _jsx_pending.reset();
-                            if (_jsx && _jsx->active())
-                                _jsx->rebuild();
-                            else
-                                _jsx = std::make_unique<jsx_builder>(_input);
-                            _jsx_poll = clock::now();
+                        auto result = preview_session::load();
+                        if (result._building) {
                             _building = true;
                             _status_error = false;
                             _status = "Compiling JSX";
                             _window.req_redraw();
                         } else {
-                            activate_preview(preview_candidate(load_bundle(_input)));
+                            activate_preview(std::move(result._host));
                         }
                         return true;
                     } catch (const std::exception &e) {
@@ -442,53 +344,28 @@ namespace elt::viewer {
                     }
                 }
 
-                using clock = std::chrono::steady_clock;
-
                 void update_jsx() {
-                    if ((!_jsx || (!_jsx->needs_poll() && !_jsx_pending)) || clock::now() < _jsx_poll)
-                        return;
-                    using namespace std::chrono_literals;
-                    _jsx_poll = clock::now() + 50ms;
-                    try {
-                        if (auto result = _jsx->poll()) {
-                            _jsx_pending.reset();
-                            if (!result->_graph) {
-                                source_error("JSX build: " + result->_msg);
-                                return;
-                            }
-                            auto fresh = std::make_unique<runtime::react_host>();
-                            fresh->enable_inspection();
-                            fresh->evaluate_modules(std::move(*result->_graph));
-                            _jsx_pending = std::move(fresh);
-                            _jsx_mount_deadline = clock::now() + 2s;
-                        }
-                        if (!_jsx_pending)
-                            return;
-                        _jsx_pending->drain_ready_tasks();
-                        if (_jsx_pending->committing())
-                            throw std::runtime_error("Bundle left a React commit open");
-                        const auto *root = _jsx_pending->uitree().inspect(_jsx_pending->root());
-                        // A real React commit can deliberately have no native children.
-                        if (_jsx_pending->has_inspection_tree() || (root && !root->_children.empty())) {
-                            activate_preview(std::move(_jsx_pending));
-                        } else if (!_jsx_pending->next_task_delay() || clock::now() >= _jsx_mount_deadline) {
-                            throw std::runtime_error(
-                                "No Elate view mounted. Call render(...) from elate/react in the entry.");
-                        }
-                    } catch (const std::exception &e) {
-                        _jsx_pending.reset();
-                        source_error("JSX preview: " + std::string(e.what()));
-                    }
+                    auto result = preview_session::poll();
+                    if (!result._error.empty())
+                        source_error(std::move(result._error));
+                    else if (result._host)
+                        activate_preview(std::move(result._host));
                 }
 
                 std::optional<std::chrono::milliseconds> delay() const {
                     using namespace std::chrono;
                     auto delay = _host && !_failed ? _host->next_task_delay() : std::nullopt;
-                    if ((_jsx && _jsx->needs_poll()) || _jsx_pending) {
-                        const auto poll = std::max(milliseconds::zero(), ceil<milliseconds>(_jsx_poll - clock::now()));
-                        if (!delay || poll < *delay)
-                            delay = poll;
-                    }
+                    const auto include = [&](std::optional<milliseconds> next) {
+                        if (next && (!delay || *next < *delay))
+                            delay = next;
+                    };
+                    include(_title_ui.next_task_delay());
+                    include(_elements_surface.next_task_delay());
+                    include(_styles_surface.next_task_delay());
+                    if (_color)
+                        include(_color->_tool->next_task_delay());
+                    if (const auto poll = preview_session::next_poll(); poll && (!delay || *poll < *delay))
+                        delay = poll;
                     return delay;
                 }
 
@@ -637,7 +514,7 @@ namespace elt::viewer {
                     if (input._code == key_code::d && input._mods._ctrl && input._mods._shift) {
                         if (input._phase == core::input::key_phase::down && !input._repeat) {
                             cancel();
-                            _title_focus = true;
+                            _titlebar._focus = true;
                             _title_ui.focus(true);
                             title_event("open-dpi");
                         }
@@ -647,17 +524,17 @@ namespace elt::viewer {
                         if (input._phase == core::input::key_phase::down) {
                             if (!_open)
                                 toggle_elements();
-                            _source_node.reset();
+                            _source_view.close();
                             _search_focus = true;
                             blur_title();
                             _window.req_redraw();
                         }
                         return;
                     }
-                    if (_open && _style_focus && !_title_menu && !_title_focus && !_search_focus && !_tree_focus &&
+                    if (_open && _style_focus && !_titlebar._menu && !_titlebar._focus && !_search_focus && !_tree_focus &&
                         !input._mods._alt && !input._mods._super) {
                         _style_keyboard = true;
-                        _styles_ui.key(input);
+                        _styles_surface.key(input);
                         style_actions();
                         _window.req_redraw();
                         return;
@@ -732,13 +609,31 @@ namespace elt::viewer {
                     }
                     if (motion || event._phase == ev::ptr_phase::down || event._phase == ev::ptr_phase::up)
                         update_chrome_hover(pos);
-                    if (!_style_capture && !_elements_press && !_split_drag && !_panel_press && !_preview_press &&
+                    if (!_styles.capture() && !_elements.pressed() && !_split_drag && !_panel_press && !_preview_press &&
                         !_pan_start && title_pointer(event, pos))
                         return;
                     if (event._phase == ev::ptr_phase::down && !_details.contains(pos))
                         _style_focus = false;
-                    if (!_elements_press && !_pan_start && !_split_drag && styles_pointer(event, pos))
-                        return;
+                    if (!_elements.pressed() && !_pan_start && !_split_drag) {
+                        const auto style_phase = event._phase == ev::ptr_phase::down ? ui::ptr_phase::down
+                                               : event._phase == ev::ptr_phase::up ? ui::ptr_phase::up
+                                               : event._phase == ev::ptr_phase::cancel ? ui::ptr_phase::cancel
+                                                                                       : ui::ptr_phase::move;
+                        if (_styles_panel.pointer(
+                                style_phase, event._btn == ev::btn::none || event._btn == ev::btn::left,
+                                _open && _details.contains(pos), _split_drag, splitter().contains(pos),
+                                _preview_press, _panel_press.has_value(), pos, _styles_surface, _styles,
+                                [this] { return _style_indicators != declaration_indicators(); },
+                                [this] { _style_focus = false; },
+                                [this] {
+                                    _style_keyboard = false;
+                                    _style_focus = true;
+                                    _tree_focus = _search_focus = false;
+                                    _styles_surface.focus(true);
+                                },
+                                [this] { style_actions(); }, [this] { _window.req_redraw(); }))
+                            return;
+                    }
                     if (_pan_start || event._btn == ev::btn::middle) {
                         if (event._phase == ev::ptr_phase::down && _preview.contains(pos)) {
                             _pan_start = pos;
@@ -769,14 +664,30 @@ namespace elt::viewer {
                         return;
                     }
                     if (event._phase == ev::ptr_phase::down) {
-                        if (!_elements_press && !_style_capture && splitter().contains(pos)) {
+                        if (!_elements.pressed() && !_styles.capture() && splitter().contains(pos)) {
                             _split_drag = true;
                             preview_hover(std::nullopt);
                             return;
                         }
                     }
-                    if (elements_pointer(event, pos))
+                    const bool elements_inside = _open && _tree.contains(pos) && !_titlebar._menu &&
+                                                 !splitter().contains(pos);
+                    const auto elements_phase = event._phase == ev::ptr_phase::down ? ui::ptr_phase::down
+                                                : event._phase == ev::ptr_phase::up ? ui::ptr_phase::up
+                                                                                    : ui::ptr_phase::move;
+                    if (_elements.pointer(elements_phase, pos, elements_inside, _panel_press || _preview_press,
+                                          _elements_surface,
+                                          [this] {
+                                              _tree_focus = true;
+                                              _search_focus = false;
+                                              blur_title();
+                                              preview_hover(std::nullopt);
+                                          },
+                                          [this, pos] { update_hover(pos); },
+                                          [this] { elements_actions(); },
+                                          [this] { _window.req_redraw(); })) {
                         return;
+                    }
                     if (event._phase == ev::ptr_phase::down) {
                         if (_open && (_panel.contains(pos) || _pick))
                             _panel_press = pos;
@@ -819,11 +730,11 @@ namespace elt::viewer {
                     if (_open && _details.contains(pos) && style_view().contains(pos) &&
                         (!_color || (!_color->_sampling && !_color->_pressed))) {
                         _style_offset = std::clamp(_style_offset - static_cast<int>(event._steps * 40), 0,
-                                                   _styles_ui.scroll_limit());
+                                                   _styles_surface.scroll_limit());
                         _window.req_redraw();
                         return;
                     }
-                    if (_color || _title_menu)
+                    if (_color || _titlebar._menu)
                         return;
                     if (_preview.contains(pos) && !_preview_press && !_pick) {
                         _pan._y += static_cast<int>(std::lround(event._steps * 48));
@@ -844,8 +755,8 @@ namespace elt::viewer {
 
                 void pointer_leave() {
                     title_hover(std::nullopt);
-                    _styles_ui.hover(std::nullopt);
-                    const bool redraw = _elements_ui.hover(std::nullopt) || _pointer.has_value() || _hover.has_value();
+                    _styles_surface.hover(std::nullopt);
+                    const bool redraw = _elements_surface.hover(std::nullopt) || _pointer.has_value() || _hover.has_value();
                     _pointer.reset();
                     _hover.reset();
                     preview_hover(std::nullopt);
@@ -876,10 +787,10 @@ namespace elt::viewer {
                 }
 
                 void focus(bool active) {
-                    _styles_ui.focus(active);
+                    _styles_surface.focus(active);
                     if (!active && _color && !_color->_sampling)
                         close_color(false);
-                    _elements_ui.focus(active);
+                    _elements_surface.focus(active);
                     if (!active) {
                         cancel();
                         pointer_leave();
@@ -909,23 +820,18 @@ namespace elt::viewer {
                 }
 
                 void apply(ui::input_result result) {
-                    if (result._click)
-                        _host->click(*result._click);
-                    if (result._change) {
-                        _host->controls().dispatch_value(*result._change);
-                        _host->drain_ready_tasks();
-                    }
-                    if (result._handled || result._click || result._change)
+                    const bool handled = runtime::react_scene_adapter(*_host).dispatch(result);
+                    if (handled)
                         _window.req_redraw();
                 }
 
                 void cancel() {
-                    if (_style_capture)
-                        _styles_ui.pointer(ui::ptr_phase::cancel);
-                    _style_capture = false;
-                    if (_elements_press)
-                        _elements_ui.pointer(ui::ptr_phase::cancel, {});
-                    _elements_press = false;
+                    if (_styles.capture())
+                        _styles_surface.pointer(ui::ptr_phase::cancel);
+                    _styles.clear_capture();
+                    if (_elements.pressed())
+                        _elements_surface.pointer(ui::ptr_phase::cancel, {});
+                    _elements.cancel_press();
                     if (_host && !committing() && _preview_press)
                         apply(_host->controls().pointer(ui::ptr_phase::cancel));
                     _preview_press = false;
@@ -1069,9 +975,9 @@ namespace elt::viewer {
                     const auto old_viewport = _viewport;
                     const auto old_preview = _preview;
                     const int previous_source_rows = source_rows(), previous_source_width = _tree.width();
-                    const auto *source = _source_node ? selected_source() : nullptr;
-                    const bool anchor_visible = source && source->_line >= _source_first &&
-                                                source->_line < _source_first + previous_source_rows;
+                    const auto *source = _source_view.node() ? selected_source() : nullptr;
+                    const bool anchor_visible = source && source->_line >= _source_view.first() &&
+                                                source->_line < _source_view.first() + previous_source_rows;
                     const auto old_header_height = _device_header._height;
                     _footer = std::max(workbar, _full._bottom);
                     _stacked = _open && _full.width() < stack_width;
@@ -1106,14 +1012,15 @@ namespace elt::viewer {
                     // recenter after deliberate scrolling if the user was reading a different part.
                     if (anchor_visible &&
                         (source_rows() != previous_source_rows || _tree.width() != previous_source_width)) {
-                        if (source->_line < _source_first || source->_line >= _source_first + source_rows())
-                            _source_first = source->_line - source_rows() / 3;
+                        if (source->_line < _source_view.first() ||
+                            source->_line >= _source_view.first() + source_rows())
+                            _source_view.set_first(source->_line - source_rows() / 3);
                         const int next_columns = std::max(4, (_tree.width() - 55) / 7);
                         const int col = source->_column - 1;
-                        if (col >= _source_column &&
-                            col < _source_column + std::max(4, (previous_source_width - 55) / 7) &&
-                            col >= _source_column + next_columns)
-                            _source_column = std::max(0, col - next_columns / 3);
+                        if (col >= _source_view.column() &&
+                            col < _source_view.column() + std::max(4, (previous_source_width - 55) / 7) &&
+                            col >= _source_view.column() + next_columns)
+                            _source_view.set_column(std::max(0, col - next_columns / 3));
                         move_source(0, 0);
                     }
                     clamp_pan();
@@ -1126,69 +1033,42 @@ namespace elt::viewer {
                 }
 
                 float render_scale() const {
-                    return dpis[_dpi_index];
+                    return preview_geometry::render_scale(_dpi_index, dpis);
                 }
 
                 elt::sz render_extent() const {
-                    return {gfx::scale_coord(_viewport.width(), render_scale()),
-                            gfx::scale_coord(_viewport.height(), render_scale())};
+                    return preview_geometry::render_extent(_viewport, render_scale());
                 }
 
                 elt::pt origin_px() const {
-                    const auto size = render_extent();
-                    const int available = gfx::scale_coord(_preview.width(), _scale);
-                    const int border = std::max(1, gfx::scale_coord(1, _scale));
-                    const int left = available - size._w >= 2 * border ? (available - size._w) / 2
-                                                                       : gfx::scale_coord(card_gutter, _scale);
-                    return {left + gfx::scale_coord(_pan._x, _scale),
-                            gfx::scale_coord(workbar + card_gutter + _device_header._height + _pan._y, _scale)};
+                    return preview_geometry::origin_px(_preview, _viewport, render_scale(), _scale, _pan,
+                                                       _device_header._height, card_gutter);
                 }
 
                 void clamp_pan() {
-                    const auto size = render_extent();
-                    const int width = gfx::unscale_coord(size._w, _scale);
-                    const int height = gfx::unscale_coord(size._h, _scale);
-                    const int pan_x =
-                        width + 2 <= _preview.width() ? 0 : std::max(0, width - _preview.width() + card_gutter * 2);
-                    const int pan_y =
-                        std::max(0, height - _preview.height() + 2 * card_gutter + _device_header._height + 1);
-                    _pan._x = std::clamp(_pan._x, -pan_x, 0);
-                    _pan._y = std::clamp(_pan._y, -pan_y, 0);
+                    preview_geometry::clamp_pan(_preview, _viewport, render_scale(), _scale, _device_header._height,
+                                                card_gutter, _pan);
                 }
 
                 elt::rect viewport_px() const {
-                    const auto pos = origin_px();
-                    const auto size = render_extent();
-                    return {pos._x, pos._y, pos._x + size._w, pos._y + size._h};
+                    return preview_geometry::viewport_px(_preview, _viewport, render_scale(), _scale, _pan,
+                                                         _device_header._height, card_gutter);
                 }
 
                 elt::rect preview_card_px(elt::rect body) const {
-                    const int border = std::max(1, gfx::scale_coord(1, _scale));
-                    return {body._left - border, body._top - gfx::scale_coord(_device_header._height, _scale),
-                            body._right + border, body._bottom + border};
+                    return preview_geometry::preview_card_px(body, _scale, _device_header._height);
                 }
 
                 elt::pt view_pos(elt::ptf pos) const {
                     const auto body = viewport_px();
                     const elt::pt pixel = _window.to_physical(pos);
-                    if (body.contains(pixel)) {
-                        const int border = std::max(1, gfx::scale_coord(1, _scale));
-                        const auto inner = inset(preview_card_px(body), border, border);
-                        const int pad = round_inset(inner, gfx::scale_coord(card_radius, _scale) - border, pixel._y);
-                        if (pixel._x < inner._left + pad || pixel._x >= inner._right - pad)
-                            return {-1, -1};
-                    }
-                    return {gfx::unscale_coord(pixel._x, render_scale(), body._left),
-                            gfx::unscale_coord(pixel._y, render_scale(), body._top)};
+                    return preview_geometry::view_pos(pixel, body, render_scale(), _scale, _device_header._height,
+                                                      card_radius);
                 }
 
                 elt::rect workbench_rect(elt::rect area) const {
-                    const auto origin = origin_px();
-                    const auto convert = [&](int dp, int offset) {
-                        return gfx::unscale_coord(gfx::scale_coord(dp, render_scale(), offset), _scale);
-                    };
-                    return {convert(area._left, origin._x), convert(area._top, origin._y),
-                            convert(area._right, origin._x), convert(area._bottom, origin._y)};
+                    return preview_geometry::workbench_rect(area, _preview, _viewport, render_scale(), _scale, _pan,
+                                                            _device_header._height, card_gutter);
                 }
 
                 int tree_origin() const {
@@ -1202,134 +1082,31 @@ namespace elt::viewer {
                 }
 
                 void shift(int delta) {
-                    _scroll = std::clamp(_scroll + delta, 0, std::max(0, static_cast<int>(_rows.size()) - visible()));
+                    _scroll = std::clamp(_scroll + delta,
+                                         0, std::max(0, static_cast<int>(_elements.rows().size()) - visible()));
                 }
 
                 const inspect_node *inspect(inspect_id id) const {
-                    const auto it = _nodes.find(id);
-                    return it == _nodes.end() ? nullptr : &it->second;
+                    return _elements.tree().inspect(id);
                 }
 
                 std::optional<node_id> native_id(inspect_id id) const {
-                    const auto *item = inspect(id);
-                    return item ? item->_native : std::nullopt;
-                }
-
-                void add_node(inspect_id id, std::optional<inspect_id> parent, std::optional<node_id> native,
-                              std::string name, std::vector<runtime::react_inspect_prop> props = {},
-                              std::optional<runtime::react_source_location> source = {}) {
-                    _nodes.emplace(id, inspect_node{parent, native, std::move(name), {}, std::move(props), source});
-                    if (native)
-                        _native_nodes.emplace(*native, id);
-                    if (parent)
-                        _nodes.at(*parent)._children.push_back(id);
-                    else
-                        _roots.push_back(id);
+                    return _elements.tree().native_id(id);
                 }
 
                 void refresh_tree() {
-                    _roots.clear();
-                    _nodes.clear();
-                    _native_nodes.clear();
-                    const auto &tree = _host->uitree();
-                    const bool react = _host->has_inspection_tree();
-                    if (_react != react) {
+                    if (_elements.refresh(*_host)) {
                         _selected.reset();
                         _hover.reset();
-                        _branches.clear();
                     }
-                    _react = react;
-                    if (_react) {
-                        for (const auto &item : _host->inspection_tree()) {
-                            const auto id = static_cast<inspect_id>(item._id);
-                            const auto parent =
-                                item._parent ? std::optional{static_cast<inspect_id>(item._parent)} : std::nullopt;
-                            add_node(id, parent, item._native, item._name, item._props, item._source);
-                        }
-                    } else {
-                        // Existing bundles still render and can be inspected after an upgrade.
-                        std::vector<node_id> pending{_host->root()};
-                        while (!pending.empty()) {
-                            const auto id = pending.back();
-                            pending.pop_back();
-                            const auto *state = tree.inspect(id);
-                            if (!state)
-                                continue;
-                            const auto parent =
-                                state->_parent ? std::optional{static_cast<inspect_id>(*state->_parent)} : std::nullopt;
-                            add_node(static_cast<inspect_id>(id), parent, id,
-                                     parent ? std::string(kind_name(tree, id)) : "window");
-                            pending.insert(pending.end(), state->_children.rbegin(), state->_children.rend());
-                        }
-                    }
-                    std::erase_if(_branches, [&](const auto &entry) {
-                        return !inspect(entry.first);
-                    });
                     if (_selected && !inspect(*_selected)) {
-                        _source_node.reset();
+                        _source_view.close();
                         _selected.reset();
                     }
-                    if (_source_node) {
-                        const auto *source = selected_source();
-                        if (!source)
-                            _source_node.reset();
-                        else if (_source_site != std::array{source->_file, source->_line, source->_column})
-                            open_source(*_source_node);
-                    }
+                    _source_view.validate(_elements.tree(), *_host, _selected, _tree.width(), _tree.height());
                     if (_hover && !inspect(*_hover))
                         _hover.reset();
-                    rebuild_rows();
-                }
-
-                bool branch_expanded(inspect_id id, int depth) const {
-                    const auto state = _branches.find(id);
-                    // Show the app and its first component level, leaving deeper host wrappers expandable.
-                    return state != _branches.end() ? state->second : !_react || depth < 3;
-                }
-
-                bool matches(const inspect_node &item) const {
-                    const auto includes = [&](std::string_view value) {
-                        return fold(value).find(_search) != std::string::npos;
-                    };
-                    if (includes(item._name))
-                        return true;
-                    for (const auto &prop : item._props)
-                        if (includes(prop._name) || includes(prop._value))
-                            return true;
-                    const auto *state = item._native ? _host->uitree().inspect(*item._native) : nullptr;
-                    return state && includes(state->_text);
-                }
-
-                void rebuild_rows() {
-                    _rows.clear();
-                    if (!_host || committing())
-                        return;
-                    std::unordered_set<inspect_id> shown;
-                    if (!_search.empty()) {
-                        for (const auto &[id, item] : _nodes) {
-                            if (!matches(item))
-                                continue;
-                            for (auto current = std::optional{id}; current && shown.insert(*current).second;
-                                 current = inspect(*current)->_parent) {}
-                        }
-                    }
-                    std::vector<tree_row> pending;
-                    for (auto it = _roots.rbegin(); it != _roots.rend(); ++it)
-                        pending.push_back({*it, 0});
-                    while (!pending.empty()) {
-                        const auto entry = pending.back();
-                        pending.pop_back();
-                        if (!_search.empty() && !shown.contains(entry._id))
-                            continue;
-                        const auto &item = _nodes.at(entry._id);
-                        _rows.push_back(entry);
-                        if (entry._closing || (_search.empty() && !branch_expanded(entry._id, entry._depth)))
-                            continue;
-                        if (_react && _search.empty() && !item._children.empty())
-                            pending.push_back({entry._id, entry._depth, true});
-                        for (auto it = item._children.rbegin(); it != item._children.rend(); ++it)
-                            pending.push_back({*it, entry._depth + 1});
-                    }
+                    _elements.rebuild_rows(*_host, committing());
                     shift(0);
                 }
 
@@ -1348,7 +1125,7 @@ namespace elt::viewer {
                     const auto scale = render_scale();
                     if (_layout_area == _viewport && _render_scale == scale && _layout_rev == rev)
                         return;
-                    const measurer measure(_window, scale);
+                    const runtime::window_text_measurer measure(_window, scale);
                     const auto start = std::chrono::steady_clock::now();
                     _host->controls().layout(_viewport, &measure);
                     _layout_duration = std::chrono::steady_clock::now() - start;
@@ -1379,20 +1156,21 @@ namespace elt::viewer {
                 }
 
                 std::optional<int> row_at(elt::pt pos) const {
-                    if (_source_node || !_tree.contains(pos) || pos._y < tree_origin() ||
+                    if (_source_view.node() || !_tree.contains(pos) || pos._y < tree_origin() ||
                         pos._y >= tree_origin() + visible() * row_h)
                         return std::nullopt;
                     const int index = _scroll + (pos._y - tree_origin()) / row_h;
-                    if (index >= static_cast<int>(_rows.size()) || !row_rect(index).contains(pos))
+                    if (index >= static_cast<int>(_elements.rows().size()) || !row_rect(index).contains(pos))
                         return std::nullopt;
                     return index;
                 }
 
                 int row_of(inspect_id id) const {
-                    const auto it = std::find_if(_rows.begin(), _rows.end(), [id](const auto &row) {
+                    const auto &rows = _elements.rows();
+                    const auto it = std::find_if(rows.begin(), rows.end(), [id](const auto &row) {
                         return row._id == id && !row._closing;
                     });
-                    return it == _rows.end() ? -1 : static_cast<int>(it - _rows.begin());
+                    return it == rows.end() ? -1 : static_cast<int>(it - rows.begin());
                 }
 
                 std::optional<inspect_id> preview_hit(elt::pt pos, elt::pt view) const {
@@ -1402,8 +1180,8 @@ namespace elt::viewer {
                     for (auto it = frame.rbegin(); it != frame.rend(); ++it) {
                         if (!it->_bounds.contains(view))
                             continue;
-                        const auto found = _native_nodes.find(it->_id);
-                        if (found == _native_nodes.end())
+                        const auto found = _elements.tree().native_nodes().find(it->_id);
+                        if (found == _elements.tree().native_nodes().end())
                             continue;
                         const auto parent = inspect(found->second)->_parent;
                         return parent && !native_id(*parent) ? *parent : found->second;
@@ -1443,7 +1221,7 @@ namespace elt::viewer {
                     std::optional<inspect_id> next;
                     if (_open && !committing()) {
                         if (const auto row = row_at(pos))
-                            next = _rows[*row]._id;
+                            next = _elements.rows()[*row]._id;
                         else if (_pick)
                             next = preview_hit(pos, view);
                     }
@@ -1454,23 +1232,22 @@ namespace elt::viewer {
                 void select(inspect_id id, bool reveal = false) {
                     if (!_host || committing() || !inspect(id))
                         return;
-                    _elements_tab_focus = false;
+                    _elements.set_tab_focus(false);
                     _search_focus = false;
                     _tree_focus = true;
                     if (_selected != id) {
                         close_color(false);
                         _style_offset = 0;
-                        _style_error.clear();
+                        _styles.error().clear();
                         _style_focus = false;
-                        _source_node.reset();
+                        _source_view.close();
                     }
                     _selected = id;
                     if (reveal) {
                         if (row_of(id) < 0)
-                            _search.clear();
-                        for (auto parent = inspect(id)->_parent; parent; parent = inspect(*parent)->_parent)
-                            _branches.insert_or_assign(*parent, true);
-                        rebuild_rows();
+                            _elements.search().clear();
+                        _elements.expand_ancestors(id);
+                        _elements.rebuild_rows(*_host, committing());
                     }
                     const int index = row_of(id);
                     if (index >= 0 && visible() > 0) {
@@ -1484,15 +1261,15 @@ namespace elt::viewer {
 
                 void toggle_branch(inspect_id id) {
                     const auto *state = inspect(id);
-                    if (!state || state->_children.empty() || !_search.empty()) {
+                    if (!state || state->_children.empty() || !_elements.search().empty()) {
                         select(id);
                         return;
                     }
                     const auto row = row_of(id);
                     if (row < 0)
                         return;
-                    _branches.insert_or_assign(id, !branch_expanded(id, _rows[row]._depth));
-                    rebuild_rows();
+                    _elements.toggle(id, _elements.rows()[row]._depth);
+                    _elements.rebuild_rows(*_host, committing());
                     if (_selected && row_of(*_selected) < 0)
                         select(id);
                 }
@@ -1512,10 +1289,11 @@ namespace elt::viewer {
                         default:
                             return false;
                     }
-                    if (input._phase != core::input::key_phase::down || !_host || committing() || _rows.empty())
+                    const auto &rows = _elements.rows();
+                    if (input._phase != core::input::key_phase::down || !_host || committing() || rows.empty())
                         return true;
                     const int current = _selected ? row_of(*_selected) : -1;
-                    const int last = static_cast<int>(_rows.size()) - 1;
+                    const int last = static_cast<int>(rows.size()) - 1;
                     if (input._code == home || input._code == end || input._code == page_up ||
                         input._code == page_down || input._code == up || input._code == down) {
                         const int step = std::max(1, visible());
@@ -1529,27 +1307,28 @@ namespace elt::viewer {
                                       current +
                                           direction * (input._code == page_up || input._code == page_down ? step : 1),
                                       0, last);
-                        while (next >= 0 && next <= last && _rows[next]._closing)
+                        while (next >= 0 && next <= last && rows[next]._closing)
                             next += direction;
                         if (next < 0 || next > last) {
                             next = std::clamp(next, 0, last);
-                            while (_rows[next]._closing)
+                            while (rows[next]._closing)
                                 next -= direction;
                         }
-                        select(_rows[next]._id);
+                        select(rows[next]._id);
                     } else if (current >= 0) {
-                        const auto id = _rows[current]._id;
+                        const auto id = rows[current]._id;
                         if (const auto *state = inspect(id)) {
-                            const bool expanded = !_search.empty() || branch_expanded(id, _rows[current]._depth);
+                            const bool expanded = !_elements.search().empty() ||
+                                                  _elements.branch_expanded(id, rows[current]._depth);
                             if (input._code == left) {
-                                if (!state->_children.empty() && expanded && _search.empty())
+                                if (!state->_children.empty() && expanded && _elements.search().empty())
                                     toggle_branch(id);
                                 else if (state->_parent)
                                     select(*state->_parent);
                             } else if (!expanded && !state->_children.empty())
                                 toggle_branch(id);
-                            else if (current < last && _rows[current + 1]._depth > _rows[current]._depth)
-                                select(_rows[current + 1]._id);
+                            else if (current < last && rows[current + 1]._depth > rows[current]._depth)
+                                select(rows[current + 1]._id);
                         }
                     }
                     _hover.reset();
@@ -1577,93 +1356,42 @@ namespace elt::viewer {
                     return target;
                 }
 
-                static bool displayed_prop(const runtime::live_property &prop) {
-                    return prop._modified || prop._authored || !prop._is_default;
-                }
-
                 std::vector<runtime::live_property> properties(node_id id) const {
                     auto result = _host->live_properties(id);
                     std::erase_if(result, [](const auto &prop) {
-                        return !displayed_prop(prop);
+                        return !styles_controller::displayed_prop(prop);
                     });
                     return result;
                 }
 
                 void search_key(const core::input::key_event &input) {
                     using enum key_code;
+                    auto &query = _elements.search();
                     if (input._code == escape || input._code == enter || input._code == down) {
                         _search_focus = false;
                         if (input._code == escape)
-                            _search.clear();
+                            query.clear();
                         else {
-                            const auto match = std::find_if(_rows.begin(), _rows.end(), [&](const auto &row) {
-                                return !row._closing && matches(_nodes.at(row._id));
+                            const auto &rows = _elements.rows();
+                            const auto match = std::find_if(rows.begin(), rows.end(), [&](const auto &row) {
+                                return !row._closing &&
+                                       _elements.matches(*_host, _elements.tree().nodes().at(row._id));
                             });
-                            if (match != _rows.end())
+                            if (match != rows.end())
                                 select(match->_id, true);
                             _window.req_redraw();
                             return;
                         }
-                    } else if (input._code == backspace && !_search.empty())
-                        _search.pop_back();
+                    } else if (input._code == backspace && !query.empty())
+                        query.pop_back();
                     else if (input._code == del || (input._code == a && input._mods._ctrl))
-                        _search.clear();
-                    else if (_search.size() < 80 && !input._mods._ctrl && !input._mods._alt && !input._mods._super)
+                        query.clear();
+                    else if (query.size() < 80 && !input._mods._ctrl && !input._mods._alt && !input._mods._super)
                         if (const auto ascii = core::input::ascii_key(input._code))
-                            _search.push_back(*ascii);
+                            query.push_back(*ascii);
                     _scroll = 0;
-                    rebuild_rows();
+                    _elements.rebuild_rows(*_host, committing());
                     _window.req_redraw();
-                }
-
-                std::optional<core::prop_value> parse_property(const property_edit &edit) const {
-                    if (edit._kind == core::prop_kind::boolean) {
-                        if (edit._draft == "true" || edit._draft == "false")
-                            return edit._draft == "true";
-                        return std::nullopt;
-                    }
-                    if (edit._kind == core::prop_kind::spacing) {
-                        if (const auto e = core::parse_spacing(edit._draft)) {
-                            if (*e == insets::uniform(e->_top))
-                                return e->_top;
-                            return *e;
-                        }
-                        return std::nullopt;
-                    }
-                    if (edit._kind == core::prop_kind::text)
-                        return edit._draft;
-                    if (edit._kind == core::prop_kind::color) {
-                        auto color = core::parse_color(edit._draft);
-                        if (!color && (edit._draft.size() == 3 || edit._draft.size() == 6))
-                            color = core::parse_color("#" + edit._draft);
-                        if (color)
-                            return *color;
-                        return std::nullopt;
-                    }
-                    if (edit._name == "textAlign") {
-                        if (edit._draft == "auto")
-                            return -1;
-                        if (edit._draft == "left")
-                            return 0;
-                        if (edit._draft == "center")
-                            return 1;
-                        if (edit._draft == "right")
-                            return 2;
-                        return std::nullopt;
-                    }
-                    const auto *last = edit._draft.data() + edit._draft.size();
-                    if (edit._kind == core::prop_kind::integer) {
-                        int value{};
-                        const auto result = std::from_chars(edit._draft.data(), last, value);
-                        if (result.ec == std::errc{} && result.ptr == last)
-                            return value;
-                    } else if (edit._kind == core::prop_kind::number) {
-                        double value{};
-                        const auto result = std::from_chars(edit._draft.data(), last, value);
-                        if (result.ec == std::errc{} && result.ptr == last && std::isfinite(value))
-                            return value;
-                    }
-                    return std::nullopt;
                 }
 
                 std::string property_label(node_id id, const runtime::live_property &prop) const {
@@ -1676,7 +1404,7 @@ namespace elt::viewer {
                             if (label._id == id && label._name == prop._name && label._value == *value)
                                 return label._text;
                     }
-                    return prop_text(prop);
+                    return styles_controller::property_text(prop);
                 }
 
                 rect style_view() const {
@@ -1685,7 +1413,7 @@ namespace elt::viewer {
                 }
 
                 rect color_box() const {
-                    return _styles_ui.bounds("picker-anchor").value_or(rect{});
+                    return _styles_surface.bounds("picker-anchor").value_or(rect{});
                 }
 
                 rect visible_color_box() const {
@@ -1698,7 +1426,7 @@ namespace elt::viewer {
                     if (visible.empty())
                         return;
                     const gfx::clip_guard guard(p, visible);
-                    const measurer measure(_window, _scale);
+                    const runtime::window_text_measurer measure(_window, _scale);
                     auto &scene = _color->_tool->controls();
                     scene.layout(r, &measure);
                     if (std::exchange(_focus_picker, false))
@@ -1800,14 +1528,10 @@ namespace elt::viewer {
                 }
 
                 void tool_input(ui::input_result result) {
-                    auto &host = *_color->_tool;
-                    if (result._click)
-                        host.click(*result._click);
-                    if (result._change) {
-                        host.controls().dispatch_value(*result._change);
-                        host.drain_ready_tasks();
-                    }
+                    const bool handled = runtime::react_scene_adapter(*_color->_tool).dispatch(result);
                     flush_tool();
+                    if (handled)
+                        _window.req_redraw();
                 }
 
                 void color_pointer(const ev::ptr &event) {
@@ -1838,7 +1562,7 @@ namespace elt::viewer {
                 }
 
                 void toggle_elements() {
-                    _source_node.reset();
+                    _source_view.close();
                     _open = !_open;
                     _pick = false;
                     _hover.reset();
@@ -1876,48 +1600,60 @@ namespace elt::viewer {
                                            ",\"minimize\":" + truth(caps._minimize) +
                                           ",\"maximize\":" + truth(caps._maximize) +
                                           ",\"maximized\":" + truth(_window.state() == ui::wnd_state::maximized) + "}";
-                    const measurer measure(_window, _scale);
+                    const runtime::window_text_measurer measure(_window, _scale);
                     _title_ui.draw(
                         p,
                         {0, 0, _full.width(), std::min(_full.height(), workbar + 24 * static_cast<int>(dpis.size()))},
                         &measure, "titlebar", snapshot);
                     title_actions();
-                    _header = {_title_menu ? elt::rect{} : _title_ui.bounds("title-drag").value_or(elt::rect{}),
+                    _header = {_titlebar._menu ? elt::rect{} : _title_ui.bounds("title-drag").value_or(elt::rect{}),
                                _window.client_sz(), _window.ui_scale()};
                 }
 
                 void title_actions() {
                     for (const auto &[name, value] : _title_ui.actions()) {
-                        if (name == "menu") {
-                            _title_menu = value == "1";
-                            if (_title_menu)
+                        const auto command = parse_titlebar_command(name, value, dpis.size(), widths.size());
+                        if (!command)
+                            continue;
+                        switch (command->_kind) {
+                        case titlebar_command_kind::menu:
+                            _titlebar._menu = command->_menu_open;
+                            if (_titlebar._menu)
                                 _header._drag = {};
-                        } else if (name == "open") {
+                            break;
+                        case titlebar_command_kind::open:
                             open_bundle();
-                        } else if (name == "reload") {
+                            break;
+                        case titlebar_command_kind::reload:
                             load();
-                        } else if (name == "close") {
+                            break;
+                        case titlebar_command_kind::close:
                             _window.req_close();
-                        } else if (name == "minimize" && _window.caps()._minimize) {
+                            break;
+                        case titlebar_command_kind::minimize:
+                            if (_window.caps()._minimize)
                             static_cast<void>(_window.req_minimize());
-                        } else if (name == "maximize" && _window.caps()._maximize) {
+                            break;
+                        case titlebar_command_kind::maximize:
+                            if (_window.caps()._maximize) {
                             if (_window.state() == ui::wnd_state::maximized)
                                 static_cast<void>(_window.req_restore());
                             else
                                 static_cast<void>(_window.req_maximize());
-                        } else if (name == "dpi" || name == "width") {
-                            std::size_t i{};
-                            const auto last = value.data() + value.size();
-                            const auto [p, ec] = std::from_chars(value.data(), last, i);
-                            if (ec != std::errc{} || p != last || i >= (name == "dpi" ? dpis.size() : widths.size()))
-                                continue;
-                            if (name == "dpi")
-                                _dpi_index = i;
-                            else
-                                _width_index = i;
+                            }
+                            break;
+                        case titlebar_command_kind::dpi:
+                            _dpi_index = command->_index;
                             _pan = {};
                             geometry();
                             preview_hover(std::nullopt);
+                            break;
+                        case titlebar_command_kind::width:
+                            _width_index = command->_index;
+                            _pan = {};
+                            geometry();
+                            preview_hover(std::nullopt);
+                            break;
                         }
                     }
                 }
@@ -1931,8 +1667,8 @@ namespace elt::viewer {
 
                 void title_hover(std::optional<elt::pt> pos) {
                     const std::string tag = pos ? std::string(_title_ui.tag_at(*pos)) : std::string{};
-                    if (tag != _title_hot) {
-                        _title_hot = tag;
+                    if (tag != _titlebar._hot) {
+                        _titlebar._hot = tag;
                         title_event("hover", tag);
                     }
                     if (_title_ui.hover(pos))
@@ -1940,21 +1676,21 @@ namespace elt::viewer {
                 }
 
                 void blur_title() {
-                    if (_title_press) {
+                    if (_titlebar._press) {
                         _title_ui.pointer(ui::ptr_phase::cancel, {});
-                        _title_press = false;
+                        _titlebar._press = false;
                     }
-                    _title_swallow = false;
-                    if (_title_focus || _title_menu) {
+                    _titlebar._swallow = false;
+                    if (_titlebar._focus || _titlebar._menu) {
                         _title_ui.focus(false);
                         title_event("blur");
                     }
-                    _title_focus = false;
+                    _titlebar._focus = false;
                 }
 
                 bool title_pointer(const ev::ptr &event, elt::pt pos) {
                     const bool in_bar = pos._y >= 0 && pos._y < workbar && _full.contains(pos);
-                    const bool owns = in_bar || _title_menu || _title_press || _title_swallow;
+                    const bool owns = in_bar || _titlebar._menu || _titlebar._press || _titlebar._swallow;
                     title_hover(owns ? std::optional{pos} : std::nullopt);
                     if (!owns) {
                         if (event._phase == ev::ptr_phase::down)
@@ -1967,28 +1703,28 @@ namespace elt::viewer {
                     using phase = ev::ptr_phase;
                     if (event._phase == phase::down) {
                         // A click outside an open popup dismisses it without going through to the preview.
-                        if (_title_menu && !_title_ui.bounds("title-menu").value_or(elt::rect{}).contains(pos)) {
+                        if (_titlebar._menu && !_title_ui.bounds("title-menu").value_or(elt::rect{}).contains(pos)) {
                             title_event("outside");
-                            _title_swallow = true;
+                            _titlebar._swallow = true;
                             return true;
                         }
-                        _title_focus = true;
+                        _titlebar._focus = true;
                         _title_ui.focus(true);
-                        _title_press = true;
+                        _titlebar._press = true;
                         _search_focus = false;
                         _tree_focus = false;
                     }
-                    if (_title_swallow) {
+                    if (_titlebar._swallow) {
                         if (event._phase == phase::up)
-                            _title_swallow = false;
+                            _titlebar._swallow = false;
                         return true;
                     }
-                    if (_title_press) {
+                    if (_titlebar._press) {
                         const auto step = event._phase == phase::down ? ui::ptr_phase::down
                                           : event._phase == phase::up ? ui::ptr_phase::up
                                                                       : ui::ptr_phase::move;
                         if (step == ui::ptr_phase::up)
-                            _title_press = false;
+                            _titlebar._press = false;
                         _title_ui.pointer(step, pos);
                         title_actions();
                         _window.req_redraw();
@@ -1997,9 +1733,9 @@ namespace elt::viewer {
                 }
 
                 bool title_key(const core::input::key_event &input) {
-                    if (!_title_focus)
+                    if (!_titlebar._focus)
                         return false;
-                    if (_title_menu) {
+                    if (_titlebar._menu) {
                         // Also works when the keyboard shortcut opened the menu before any button was focused.
                         if (input._phase == core::input::key_phase::down) {
                             using enum key_code;
@@ -2036,7 +1772,7 @@ namespace elt::viewer {
                     while (!pending.empty()) {
                         const auto key = pending.back();
                         pending.pop_back();
-                        const auto &item = _nodes.at(key);
+                        const auto &item = _elements.tree().nodes().at(key);
                         if (item._native) {
                             const auto entry = _native_bounds.find(*item._native);
                             if (entry != _native_bounds.end() && !entry->second._bounds.empty()) {
@@ -2098,7 +1834,7 @@ namespace elt::viewer {
                         if (const auto *box = box_metrics(id);
                             box && !box->_content_box.empty() && box->_content_box != box->_bounds)
                             p.stroke_rect(workbench_rect(box->_content_box), amber);
-                    const auto name = std::string_view(_nodes.at(id)._name);
+                    const auto name = std::string_view(_elements.tree().nodes().at(id)._name);
                     const auto size = std::to_string(area->width()) + " × " + std::to_string(area->height());
                     const auto width = [&](std::string_view text) {
                         return _window.measure_text(text, code, _scale)._size._w;
@@ -2160,13 +1896,215 @@ namespace elt::viewer {
                     }
                 }
 
-#include "elements_members.inc"
+// Members of the Viewer controller. The inspected app and this React panel have separate
+// runtimes; only immutable presentation data and checked intents cross that boundary.
+const runtime::react_source_location *selected_source() const {
+    return _source_view.location(_elements.tree(), _selected);
+}
+
+int source_rows() const {
+    return _source_view.rows(_tree.height());
+}
+
+void move_source(int lines, int columns) {
+    _source_view.move(_elements.tree(), *_host, _selected, lines, columns, _tree.height());
+}
+
+void open_source(inspect_id id) {
+    if (!_host || !_source_view.open(_elements.tree(), *_host, id, _selected, _tree.width(), _tree.height()))
+        return;
+    _search_focus = false;
+    _tree_focus = true;
+    _hover.reset();
+}
+
+bool elements_key(const core::input::key_event &input) {
+    if (!_open || !_tree_focus || _search_focus)
+        return false;
+    using enum key_code;
+    const bool downstroke = input._phase == core::input::key_phase::down;
+    if (downstroke) {
+        if (input._code == tab)
+            _elements.set_tab_focus(true);
+        else if (input._code != space && input._code != enter)
+            _elements.set_tab_focus(false);
+    }
+    if (_source_view.node()) {
+        if (downstroke) {
+            switch (input._code) {
+                case escape:
+                case backspace:
+                    _source_view.close();
+                    break;
+                case up:
+                    move_source(-1, 0);
+                    break;
+                case down:
+                    move_source(1, 0);
+                    break;
+                case page_up:
+                    move_source(-source_rows(), 0);
+                    break;
+                case page_down:
+                    move_source(source_rows(), 0);
+                    break;
+                case left:
+                    move_source(0, -8);
+                    break;
+                case right:
+                    move_source(0, 8);
+                    break;
+                case home:
+                    move_source(-32768, -262144);
+                    break;
+                case end:
+                    move_source(32768, 0);
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (_source_view.node() && (input._code == tab || input._code == enter || input._code == space)) {
+            _elements_surface.key(input);
+            elements_actions();
+        }
+        _window.req_redraw();
+        return true;
+    }
+    if (input._code == enter && input._mods._ctrl && _selected) {
+        if (downstroke && !input._repeat)
+            open_source(*_selected);
+        _window.req_redraw();
+        return true;
+    }
+    if (input._code == tab || input._code == enter || input._code == space) {
+        // A previously clicked native button can still own focus. Once the tree cursor moves,
+        // Space/Enter must not revive its old node. Ctrl+Enter targets the current selection above.
+        if (input._code != tab && !_elements.tab_focus())
+            return true;
+        const bool handled = _elements_surface.key(input);
+        elements_actions();
+        if (handled)
+            _window.req_redraw();
+        return handled;
+    }
+    return false;
+}
+
+void elements_actions() {
+    _elements_panel.dispatch(_elements_surface.actions(), _elements_epoch, _elements, !_host || committing(),
+                             [this](const elements_action &action) {
+        if (action._kind == elements_action::kind::back) {
+            _source_view.close();
+        } else if (action._kind == elements_action::kind::search) {
+            _search_focus = true;
+        } else if (action._kind == elements_action::kind::pick) {
+            _pick = !_pick;
+            _hover.reset();
+        } else {
+            const auto id = static_cast<inspect_id>(action._id);
+            if (action._kind == elements_action::kind::select)
+                select(id);
+            else if (action._kind == elements_action::kind::branch)
+                toggle_branch(id);
+            else if (action._kind == elements_action::kind::source)
+                open_source(id);
+        }
+    });
+}
+
+std::string elements_model() const {
+    return _elements_model.build(
+        _elements, _source_view, _selected, _elements_epoch, _tree.width(), _tree.height(), _search_focus, _pick,
+        _scroll, committing(), _host.get(), _hover,
+        [this] { return selected_source(); },
+        [this] { return source_rows(); },
+        [this](const tree_row &row) { return indent(row); },
+        [this] { return visible(); },
+        [this](std::string_view text) { return _window.measure_text(text, code, _scale)._size._w; },
+        {});
+}
+
+void draw_elements(gfx::painter &p) {
+    if (!_tree.empty()) {
+        const runtime::window_text_measurer measure(_window, _scale);
+        _elements_surface.draw(p, _tree, &measure, "elements", elements_model());
+    }
+    draw_details(p);
+}
 
                 std::string node_label(node_id id) const {
                     return "#" + std::to_string(static_cast<std::uint64_t>(id));
                 }
 
-#include "styles_members.inc"
+// Included inside inspector. The model is read-only; mutations only accept current-selection tokens.
+std::string style_token() const {
+    return styles_panel_model::token(_scene_epoch, _selected);
+}
+
+std::pair<std::string, std::string> declaration_indicators() const {
+    return styles_panel_model::indicators(_open, _pointer, _color.has_value(), style_view(), _style_focus,
+                                          _style_keyboard, _pane == pane::styles, _styles_surface, _details);
+}
+
+std::string style_model() const {
+    return _styles_model.build(
+        _scene_epoch, _selected, committing(), _host.get(), _pane == pane::computed ? "Computed" : "Styles",
+        _styles.ack(), _styles.error(), _color.has_value(), _color ? _color->_name : std::string_view{},
+        _style_indicators.first, _style_indicators.second, _details.width(), _styles,
+        [this](inspect_id id) { return property_target(id); },
+        [this](inspect_id id) -> std::string_view { return inspect(id)->_name; },
+        [this](inspect_id id) { return box_json(id); },
+        [this](inspect_id id) { return computed_rows(id); },
+        [this](node_id id, const runtime::live_property &prop) { return property_label(id, prop); });
+}
+
+void style_actions() {
+    _styles_panel.dispatch(
+        _styles_surface.actions(), style_token(), _host.get(),
+        _selected ? property_target(*_selected) : std::nullopt, committing(), _styles,
+        [this](node_id target, const runtime::live_property &prop) { open_color(target, prop); },
+        [this](std::string_view tab) {
+            close_color(false);
+            _pane = tab == "Styles" ? pane::styles : pane::computed;
+            _style_offset = 0;
+            _styles.error().clear();
+        });
+}
+
+void draw_details(gfx::painter &p) {
+    if (_details.empty())
+        return;
+    p.fill(_details, paper);
+    p.fill({_details._left, _details._top, _details._left + 1, _details._bottom}, line);
+    auto area = _details;
+    ++area._left;
+    const runtime::window_text_measurer measure(_window, _scale);
+    _style_indicators = declaration_indicators();
+    _styles_surface.draw(p, area, &measure, "styles", style_model(), tabs_h, &_style_offset);
+    // Resizing, scrolling or replacing the selection may move the focused declaration without a pointer event.
+    if (_style_indicators != declaration_indicators())
+        _window.req_redraw();
+    if (_scroll_to_picker && _color) {
+        _scroll_to_picker = false;
+        if (const auto r = _styles_surface.bounds("picker-anchor")) {
+            const int movement = std::min(r->_top - style_view()._top, r->_bottom - style_view()._bottom);
+            _style_offset = std::clamp(_style_offset + std::max(0, movement), 0, _styles_surface.scroll_limit());
+            _window.req_redraw();
+        }
+    }
+}
+
+std::optional<elt::rect> box_model_hover_rect() const {
+    if (!_open || !_host || !_selected || _color || committing())
+        return std::nullopt;
+    if (auto r = _styles_surface.bounds("box-model")) {
+        *r = r->intersect(style_view());
+        if (!r->empty())
+            return r;
+    }
+    return std::nullopt;
+}
 
                 std::vector<std::pair<std::string_view, std::string>> computed_rows(inspect_id id) const {
                     std::vector<std::pair<std::string_view, std::string>> rows;
@@ -2217,57 +2155,44 @@ namespace elt::viewer {
 
                 wnd &_window;
                 titlebar_layout &_header;
-                std::string _title_metrics, _title_hot;
+                std::string _title_metrics;
                 device_header _device_header;
                 float _metrics_scale{};
                 std::filesystem::path _measured_bundle;
-                std::filesystem::path _input, _bundle;
-                std::unique_ptr<runtime::react_host> _host, _jsx_pending;
-                std::unique_ptr<jsx_builder> _jsx;
-                clock::time_point _jsx_poll{}, _jsx_mount_deadline{};
-                bool _building{};
-                std::map<std::pair<node_id, std::string>, core::prop_value> _disabled_overrides;
-                std::string _style_error;
-                std::uint64_t _style_ack{};
+                styles_controller _styles;
+                styles_panel_controller _styles_panel;
+                styles_panel_model _styles_model;
                 int _style_offset{};
                 std::pair<std::string, std::string> _style_indicators{{}, "null"};
-                bool _style_keyboard{}, _style_capture{}, _style_focus{}, _scroll_to_picker{}, _focus_picker{};
-                std::string _status;
+                bool _style_keyboard{}, _style_focus{}, _scroll_to_picker{}, _focus_picker{};
                 ui_root _title_ui, _elements_ui, _styles_ui;
-                std::vector<tree_row> _rows;
-                std::vector<inspect_id> _roots;
-                std::unordered_map<inspect_id, inspect_node> _nodes;
-                std::unordered_map<node_id, inspect_id> _native_nodes;
+                panel_surface _title_surface, _elements_surface, _styles_surface;
+                elements_controller _elements;
+                elements_panel_controller _elements_panel;
+                elements_panel_model _elements_model;
                 std::unordered_map<node_id, ui::arranged_ctrl> _native_bounds;
-                std::optional<inspect_id> _selected, _source_node;
+                std::optional<inspect_id> _selected;
                 std::uint64_t _elements_epoch{};
-                std::array<int, 3> _source_site{};
-                int _source_first{1}, _source_column{};
-                bool _elements_press{};
-                std::string _search;
+                source_view_controller _source_view;
                 std::optional<elt::rect> _layout_area;
                 elt::rect _full{}, _preview{}, _panel{}, _tree{}, _details{}, _viewport{};
-                std::unordered_map<inspect_id, bool> _branches;
                 std::optional<inspect_id> _hover;
-                std::optional<color_session> _color;
-                std::string _preferred_color_format{"HEX"};
-                std::vector<color_label> _labels;
-                std::vector<std::string> _tool_actions;
                 float _scale{1}, _render_scale{}, _wheel_rows{};
-                std::uint64_t _scene_epoch{}, _sample_serial{};
+                std::uint64_t _scene_epoch{};
                 std::uint64_t _layout_rev{}, _tree_rev{}, _inspect_rev{};
                 int _scroll{}, _details_top{}, _footer{}, _preferred_panel{600}, _preferred_stage_height{};
                 std::size_t _width_index{}, _dpi_index{};
                 std::chrono::steady_clock::duration _layout_duration{};
-                bool _title_menu{}, _title_focus{}, _title_press{}, _title_swallow{}, _stacked{};
+                titlebar_state _titlebar;
+                bool _stacked{};
                 std::optional<elt::pt> _pointer;
                 std::optional<int> _ui_scale_press;
                 elt::pt _pan{}, _pan_base{};
                 std::optional<elt::pt> _pan_start;
                 pane _pane{pane::styles};
                 std::optional<elt::pt> _panel_press;
-                bool _react{}, _tree_pending{true}, _search_focus{}, _open{true}, _pick{}, _preview_press{}, _failed{},
-                    _status_error{}, _tree_focus{}, _split_drag{};
+                bool _tree_pending{true}, _search_focus{}, _open{true}, _pick{}, _preview_press{},
+                    _tree_focus{}, _split_drag{};
         };
     }  // namespace
 

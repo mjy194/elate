@@ -162,8 +162,10 @@ namespace elt::js {
             void set(value_view object, const char *name, value input);  // Consumes input even on failure.
             properties own_properties(value_view object);
             bool is_undefined(value_view val) const;
+            bool is_null(value_view val) const;
             bool is_object(value_view val) const;
             bool is_function(value_view val) const;
+            bool is_bool(value_view val) const;
             bool to_bool(value_view val);
             double to_double(value_view val);
             std::int32_t to_int32(value_view val);

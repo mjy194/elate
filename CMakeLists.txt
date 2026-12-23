@@ -40,6 +40,9 @@ add_library(elt
     src/ui/layout/tiles.cpp
     src/ui/layout/ctrl_scene.cpp
     src/ui/style/paint_style.cpp
+    src/ui/style/css_value.cpp
+    src/ui/style/stylesheet.cpp
+    src/ui/style/style_engine.cpp
     src/runtime/uiloop.cpp)
 add_library(Elate::elt ALIAS elt)
 target_compile_features(elt PUBLIC cxx_std_20)
@@ -115,7 +118,7 @@ add_subdirectory(src/compiler)
 add_subdirectory(tools/elt)
 
 if(ELATE_ENABLE_REACT)
-    target_sources(elt PRIVATE src/runtime/react_host.cpp)
+    target_sources(elt PRIVATE src/runtime/react_host.cpp src/runtime/react_panel.cpp)
     if(elate_has_desktop)
         target_sources(elt PRIVATE src/runtime/react_desktop.cpp)
     endif()

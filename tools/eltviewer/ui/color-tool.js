@@ -15,30 +15,28 @@ r[9]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[10]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[11]={ns:Object.create(null),scope:Object.create(null),state:0};
 r[12]={ns:Object.create(null),scope:Object.create(null),state:0};
-r[13]={ns:Object.create(null),scope:Object.create(null),state:0};
-r[14]={ns:Object.create(null),scope:Object.create(null),state:0};
 bind(r[0].scope,"__elt_jsx",()=>r[5].ns["jsxDEV"]);
 bind(r[0].scope,"__elt_jsx_fragment",()=>r[5].ns["Fragment"]);
 bind(r[0].scope,"__elt_jsx_register",()=>r[6].ns["registerSource"]);
-bind(r[0].scope,"createRef",()=>r[11].ns["createRef"]);
-bind(r[0].scope,"render",()=>r[8].ns["render"]);
-bind(r[0].scope,"Window",()=>r[8].ns["Window"]);
+bind(r[0].scope,"createRef",()=>r[9].ns["createRef"]);
+bind(r[0].scope,"render",()=>r[7].ns["render"]);
+bind(r[0].scope,"Window",()=>r[7].ns["Window"]);
 bind(r[0].scope,"ColorPicker",()=>r[2].ns["ColorPicker"]);
 make=factories[0](r[0].scope,bind.bind(null,r[0].ns));
 g=make();g.next();r[0].body=g;
-r[0].deps=[5,6,11,8,2,];
-bind(r[1].scope,"registerStyleSource",()=>r[8].ns["registerStyleSource"]);
+r[0].deps=[5,6,9,7,2,];
+bind(r[1].scope,"registerStyleSource",()=>r[7].ns["registerStyleSource"]);
 make=factories[1](r[1].scope,bind.bind(null,r[1].ns));
 g=make();g.next();r[1].body=g;
-r[1].deps=[8,];
+r[1].deps=[7,];
 bind(r[2].scope,"__elt_jsx",()=>r[5].ns["jsxDEV"]);
 bind(r[2].scope,"__elt_jsx_fragment",()=>r[5].ns["Fragment"]);
 bind(r[2].scope,"__elt_jsx_register",()=>r[6].ns["registerSource"]);
-bind(r[2].scope,"useImperativeHandle",()=>r[11].ns["useImperativeHandle"]);
-bind(r[2].scope,"useLayoutEffect",()=>r[11].ns["useLayoutEffect"]);
-bind(r[2].scope,"useRef",()=>r[11].ns["useRef"]);
-bind(r[2].scope,"useState",()=>r[11].ns["useState"]);
-bind(r[2].scope,"parseStyleSheet",()=>r[9].ns["parseStyleSheet"]);
+bind(r[2].scope,"useImperativeHandle",()=>r[9].ns["useImperativeHandle"]);
+bind(r[2].scope,"useLayoutEffect",()=>r[9].ns["useLayoutEffect"]);
+bind(r[2].scope,"useRef",()=>r[9].ns["useRef"]);
+bind(r[2].scope,"useState",()=>r[9].ns["useState"]);
+bind(r[2].scope,"loadStyleSheet",()=>r[7].ns["loadStyleSheet"]);
 bind(r[2].scope,"canonical",()=>r[3].ns["canonical"]);
 bind(r[2].scope,"format",()=>r[3].ns["format"]);
 bind(r[2].scope,"parseColor",()=>r[3].ns["parseColor"]);
@@ -48,63 +46,50 @@ bind(r[2].scope,"formatSwitch",()=>r[4].ns["formatSwitch"]);
 bind(r[2].scope,"css",()=>r[1].ns["default"]);
 make=factories[2](r[2].scope,bind.bind(null,r[2].ns));
 g=make();g.next();r[2].body=g;
-r[2].deps=[5,6,11,9,3,4,1,];
+r[2].deps=[5,6,9,7,3,4,1,];
 make=factories[3](r[3].scope,bind.bind(null,r[3].ns));
 g=make();g.next();r[3].body=g;
 r[3].deps=[];
 make=factories[4](r[4].scope,bind.bind(null,r[4].ns));
 g=make();g.next();r[4].body=g;
 r[4].deps=[];
-bind(r[5].scope,"jsx",()=>r[10].ns["jsx"]);
-bind(r[5].scope,"jsxs",()=>r[10].ns["jsxs"]);
-bind(r[5].scope,"Fragment",()=>r[10].ns["Fragment"]);
+bind(r[5].scope,"jsx",()=>r[8].ns["jsx"]);
+bind(r[5].scope,"jsxs",()=>r[8].ns["jsxs"]);
+bind(r[5].scope,"Fragment",()=>r[8].ns["Fragment"]);
 bind(r[5].scope,"linkSource",()=>r[6].ns["linkSource"]);
 make=factories[5](r[5].scope,bind.bind(null,r[5].ns));
 g=make();g.next();r[5].body=g;
-r[5].deps=[10,6,];
+r[5].deps=[8,6,];
 make=factories[6](r[6].scope,bind.bind(null,r[6].ns));
 g=make();g.next();r[6].body=g;
 r[6].deps=[];
-bind(r[7].scope,"edgeProperty",()=>r[9].ns["edgeProperty"]);
-bind(r[7].scope,"normalizeSpacing",()=>r[9].ns["normalizeSpacing"]);
-bind(r[7].scope,"resolveDeclarations",()=>r[9].ns["resolveDeclarations"]);
+bind(r[7].scope,"useLayoutEffect",()=>r[9].ns["useLayoutEffect"]);
+bind(r[7].scope,"Reconciler",()=>r[10].ns["default"]);
+bind(r[7].scope,"sourceOf",()=>r[6].ns["sourceOf"]);
+bind(r[7].scope,"ConcurrentRoot",()=>r[11].ns["ConcurrentRoot"]);
+bind(r[7].scope,"DefaultEventPriority",()=>r[11].ns["DefaultEventPriority"]);
+bind(r[7].scope,"NoEventPriority",()=>r[11].ns["NoEventPriority"]);
 make=factories[7](r[7].scope,bind.bind(null,r[7].ns));
 g=make();g.next();r[7].body=g;
-r[7].deps=[9,];
-bind(r[8].scope,"useLayoutEffect",()=>r[11].ns["useLayoutEffect"]);
-bind(r[8].scope,"Reconciler",()=>r[12].ns["default"]);
-bind(r[8].scope,"sourceOf",()=>r[6].ns["sourceOf"]);
-bind(r[8].scope,"parseStyleSheet",()=>r[9].ns["parseStyleSheet"]);
-bind(r[8].scope,"resolveDeclarations",()=>r[9].ns["resolveDeclarations"]);
-bind(r[8].scope,"inspectorStyles",()=>r[7].ns["inspectorStyles"]);
-bind(r[8].scope,"authoredStyles",()=>r[7].ns["authoredStyles"]);
-bind(r[8].scope,"ConcurrentRoot",()=>r[13].ns["ConcurrentRoot"]);
-bind(r[8].scope,"DefaultEventPriority",()=>r[13].ns["DefaultEventPriority"]);
-bind(r[8].scope,"NoEventPriority",()=>r[13].ns["NoEventPriority"]);
+r[7].deps=[9,10,6,11,];
+bind(r[8].scope,"__react",()=>r[9].ns["default"]);
 make=factories[8](r[8].scope,bind.bind(null,r[8].ns));
 g=make();g.next();r[8].body=g;
-r[8].deps=[11,12,6,9,7,13,];
+r[8].deps=[9,];
 make=factories[9](r[9].scope,bind.bind(null,r[9].ns));
 g=make();g.next();r[9].body=g;
 r[9].deps=[];
-bind(r[10].scope,"__react",()=>r[11].ns["default"]);
+bind(r[10].scope,"__react",()=>r[9].ns["default"]);
+bind(r[10].scope,"__scheduler",()=>r[12].ns["default"]);
 make=factories[10](r[10].scope,bind.bind(null,r[10].ns));
 g=make();g.next();r[10].body=g;
-r[10].deps=[11,];
+r[10].deps=[9,12,];
 make=factories[11](r[11].scope,bind.bind(null,r[11].ns));
 g=make();g.next();r[11].body=g;
 r[11].deps=[];
-bind(r[12].scope,"__react",()=>r[11].ns["default"]);
-bind(r[12].scope,"__scheduler",()=>r[14].ns["default"]);
 make=factories[12](r[12].scope,bind.bind(null,r[12].ns));
 g=make();g.next();r[12].body=g;
-r[12].deps=[11,14,];
-make=factories[13](r[13].scope,bind.bind(null,r[13].ns));
-g=make();g.next();r[13].body=g;
-r[13].deps=[];
-make=factories[14](r[14].scope,bind.bind(null,r[14].ns));
-g=make();g.next();r[14].body=g;
-r[14].deps=[];
+r[12].deps=[];
 for(i=0;i<r.length;++i){Object.preventExtensions(r[i].scope);Object.preventExtensions(r[i].ns);}
 function run(i){var m=r[i];if(m.state)return;m.state=1;for(var j of m.deps)run(j);m.body.next();m.state=2;}
 run(0);
@@ -158,21 +143,20 @@ function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(
 __eltelem_bind("ColorPicker",()=>ColorPicker);
 yield;
 ;;
-(0,__elt_jsx_register)("renderer/components/color-picker.jsx","import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';\u000aimport { parseStyleSheet } from '../style_sheet.js';\u000aimport {canonical, format, parseColor, presets} from './picker-color.js';\u000aimport {eyedropper, formatSwitch} from './picker-symbols.js';\u000aimport css from './color-picker.css';\u000a\u000aconst sheet=parseStyleSheet(css);\u000aconst st=name=>sheet.resolve(name,'');\u000aconst space=h=><view style={{height:h}}/>;\u000aconst modes=['HEX','RGB','HSL'];\u000aconst hueStops='#FF0000 #FFFF00 #00FF00 #00FFFF #0000FF #FF00FF #FF0000';\u000a\u000afunction Palette({choose}) {\u000a  return <column style={st('palette')}>\u000a    {[0,8,16].map(start=><row key={start} style={st('cell-row')}>\u000a      {presets.slice(start,start+8).map(c=><row key={c} style={{grow:1,height:16}}>\u000a        <button flat style={{...st('swatch'),backgroundColor:c}} onClick={()=>choose(c)}>{''}</button>\u000a        <view style={{grow:1,height:1}}/>\u000a      </row>)}\u000a    </row>)}\u000a  </column>;\u000a}\u000a\u000a// Mount one keyed component per edit. Only the consumer can supply a sampling capability.\u000a// Preview/commit accept canonical #RRGGBB or #RRGGBBAA. Cancel leaves rollback to the caller.\u000aexport function ColorPicker({initialColor='#000000',initialFormat='HEX',onFormatChange=()=>{},onPresentation=()=>{},onPreview=()=>{},onCommit=()=>{},onCancel=()=>{},requestSample,ref}) {\u000a  const [color,setColor]=useState(()=>parseColor(initialColor)||parseColor('#000000'));\u000a  const [mode,setMode]=useState(()=>modes.includes(initialFormat)?initialFormat:'HEX'),[menu,setMenu]=useState(false);\u000a  const [draft,setDraft]=useState(null),[edit,setEdit]=useState(true),[replace,setReplace]=useState(true);\u000a  const [hint,setHint]=useState('');\u000a  const alive=useRef(true), sample=useRef(null);\u000a  useLayoutEffect(()=>{alive.current=true;return ()=>{alive.current=false;sample.current=null;};},[]);\u000a  const label=draft??format(color,mode);\u000a  const valid=draft===null?color:parseColor(draft,color.h,mode);\u000a  const presented=useRef(null);\u000a  function present(value,fmt){\u000a    const text=format(value,fmt);\u000a    if(presented.current!==text){presented.current=text;onPresentation(text);}\u000a  }\u000a  useLayoutEffect(()=>{present(color,mode);},[color,mode]);\u000a  const update=(next)=>{\u000a    setColor(next);setHint('');onPreview(canonical(next));\u000a  };\u000a  function take(next){\u000a    if(!next || !alive.current) return;\u000a    setMenu(false);setEdit(false);setReplace(true);setDraft(null);update(next);\u000a  }\u000a  function cancel(){\u000a    if(!alive.current) return;\u000a    alive.current=false;sample.current=null;onCancel();\u000a  }\u000a  function finish(){\u000a    if(!alive.current) return false;\u000a    if(!valid){setHint('颜色值格式不正确');return false;}\u000a    present(valid,mode);alive.current=false;sample.current=null;onCommit(canonical(valid));return true;\u000a  }\u000a  function changeDraft(next){\u000a    setDraft(next);setReplace(false);setHint('');\u000a    const parsed=parseColor(next,color.h,mode);if(parsed)update(parsed);\u000a  }\u000a  function changeMode(next){\u000a    setMenu(false);if(next!==mode)onFormatChange(next);setMode(next);setDraft(null);setReplace(true);setEdit(false);setHint('');\u000a  }\u000a  async function startSample(){\u000a    if(!requestSample||sample.current)return;\u000a    const token={};sample.current=token;setEdit(false);setMenu(false);setHint('单击取色 · Esc 取消');\u000a    try{\u000a      const result=await requestSample();\u000a      if(!alive.current||sample.current!==token)return;\u000a      const c=result&&parseColor(result,color.h);\u000a      if(c)take(c);else setHint('');\u000a    }catch{if(alive.current&&sample.current===token)setHint('屏幕取色不可用');}\u000a    finally{if(sample.current===token)sample.current=null;}\u000a  }\u000a  function onKey(e){\u000a    const k=e.key.toLowerCase();\u000a    if(k==='escape'){if(menu)setMenu(false);else cancel();return true;}\u000a    if(k==='tab'){setEdit(false);return false;}\u000a    if(!edit)return false;\u000a    if(e.ctrlKey&&k==='a'){setReplace(true);return true;}\u000a    if(e.ctrlKey||e.altKey||e.metaKey)return false;\u000a    if(k==='enter'){finish();return true;}\u000a    if(k==='backspace'||k==='delete'){changeDraft(replace||k==='delete'?'':label.slice(0,-1));return true;}\u000a    if(k.length===1 && (mode==='HEX'?/^[a-f0-9#]$/:/^[a-z0-9#(),.% /+-]$/).test(k)) {\u000a      const next=(replace?'':label)+k;if(next.length<=80)changeDraft(next);return true;\u000a    }\u000a    return false;\u000a  }\u000a  const fieldKey=e=>{if(e.key==='Enter'){finish();return true;}return false;};\u000a  useImperativeHandle(ref,()=>({confirm:finish,cancel}));\u000a  const pure=canonical({...color,s:1,v:1,a:1}), solid=canonical({...color,a:1});\u000a  return <column style={st('picker')} onKeyDown={onKey}>\u000a    <gradientField style={st('spectrum')} axes={2} x={color.s} y={1-color.v} stops={'#FFFFFF '+pure} bottomColor=\"#000000\"\u000a      onKeyDown={fieldKey} onChange={({x,y})=>take({...color,s:x,v:1-y})}/>\u000a    <row style={st('controls')}><view style={st('control-side')}/><column style={{grow:1,height:72}}>{space(8)}\u000a      <row style={st('tools')}>\u000a        <column style={st('eye-box')}>{space(2)}{requestSample&&<iconButton outline={eyedropper} style={st('eye')} onClick={startSample}/>}</column>\u000a        <gradientField style={st('preview')} checkerSize={4} stops={canonical(color)}/>\u000a        <column style={st('tracks')}>{space(1)}\u000a          <gradientField style={st('hue')} axes={1} x={color.h} stops={hueStops} onKeyDown={fieldKey} onChange={({x})=>take({...color,h:x})}/>\u000a          {space(6)}\u000a          <gradientField style={st('alpha')} axes={1} x={color.a} checkerSize={4} stops={'transparent '+solid}\u000a            onKeyDown={fieldKey} onChange={({x})=>take({...color,a:x})}/>\u000a        </column>\u000a      </row>\u000a      {space(8)}<row style={st('value-row')}>\u000a        <button flat style={st(valid?'value':'value invalid')} onClick={()=>{setEdit(true);setReplace(true);setMenu(false);}}>{label}</button>\u000a        <column style={st('format-box')}>{space(1)}<iconButton outline={formatSwitch} style={st('format')}\u000a          onClick={()=>{setEdit(false);setMenu(!menu);}}/></column>\u000a      </row>\u000a    </column><view style={st('control-side')}/></row>\u000a    <stack style={st('bottom')}>\u000a      <column>\u000a        <text style={st('caption')}>{hint||(!valid?'颜色值格式不正确':mode)}</text>{space(8)}\u000a        <view style={st('divider')}/><Palette choose={c=>take(parseColor(c,color.h))}/>\u000a      </column>\u000a      {menu&&<row style={st('menu-row')}><view style={{grow:1,height:1}}/>\u000a        <column focusable style={st('menu')}>{modes.map(m=><button key={m} flat style={st('option')} onClick={()=>changeMode(m)}>{'  '+m}</button>)}</column>\u000a        <view style={{width:8,height:1}}/>\u000a      </row>}\u000a    </stack>\u000a  </column>;\u000a}\u000a");
+(0,__elt_jsx_register)("renderer/components/color-picker.jsx","import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';\u000aimport { loadStyleSheet } from '../react_adapter.js';\u000aimport {canonical, format, parseColor, presets} from './picker-color.js';\u000aimport {eyedropper, formatSwitch} from './picker-symbols.js';\u000aimport css from './color-picker.css';\u000a\u000aloadStyleSheet(css, 'renderer/color-picker.css');\u000aconst space=h=><view style={{height:h}}/>;\u000aconst modes=['HEX','RGB','HSL'];\u000aconst hueStops='#FF0000 #FFFF00 #00FF00 #00FFFF #0000FF #FF00FF #FF0000';\u000a\u000afunction Palette({choose}) {\u000a  return <column className=\"palette\">\u000a    {[0,8,16].map(start=><row key={start} className=\"cell-row\">\u000a      {presets.slice(start,start+8).map(c=><row key={c} style={{grow:1,height:16}}>\u000a        <button flat className=\"swatch\" style={{backgroundColor:c}} onClick={()=>choose(c)}>{''}</button>\u000a        <view style={{grow:1,height:1}}/>\u000a      </row>)}\u000a    </row>)}\u000a  </column>;\u000a}\u000a\u000a// Mount one keyed component per edit. Only the consumer can supply a sampling capability.\u000a// Preview/commit accept canonical #RRGGBB or #RRGGBBAA. Cancel leaves rollback to the caller.\u000aexport function ColorPicker({initialColor='#000000',initialFormat='HEX',onFormatChange=()=>{},onPresentation=()=>{},onPreview=()=>{},onCommit=()=>{},onCancel=()=>{},requestSample,ref}) {\u000a  const [color,setColor]=useState(()=>parseColor(initialColor)||parseColor('#000000'));\u000a  const [mode,setMode]=useState(()=>modes.includes(initialFormat)?initialFormat:'HEX'),[menu,setMenu]=useState(false);\u000a  const [draft,setDraft]=useState(null),[edit,setEdit]=useState(true),[replace,setReplace]=useState(true);\u000a  const [hint,setHint]=useState('');\u000a  const alive=useRef(true), sample=useRef(null);\u000a  useLayoutEffect(()=>{alive.current=true;return ()=>{alive.current=false;sample.current=null;};},[]);\u000a  const label=draft??format(color,mode);\u000a  const valid=draft===null?color:parseColor(draft,color.h,mode);\u000a  const presented=useRef(null);\u000a  function present(value,fmt){\u000a    const text=format(value,fmt);\u000a    if(presented.current!==text){presented.current=text;onPresentation(text);}\u000a  }\u000a  useLayoutEffect(()=>{present(color,mode);},[color,mode]);\u000a  const update=(next)=>{\u000a    setColor(next);setHint('');onPreview(canonical(next));\u000a  };\u000a  function take(next){\u000a    if(!next || !alive.current) return;\u000a    setMenu(false);setEdit(false);setReplace(true);setDraft(null);update(next);\u000a  }\u000a  function cancel(){\u000a    if(!alive.current) return;\u000a    alive.current=false;sample.current=null;onCancel();\u000a  }\u000a  function finish(){\u000a    if(!alive.current) return false;\u000a    if(!valid){setHint('颜色值格式不正确');return false;}\u000a    present(valid,mode);alive.current=false;sample.current=null;onCommit(canonical(valid));return true;\u000a  }\u000a  function changeDraft(next){\u000a    setDraft(next);setReplace(false);setHint('');\u000a    const parsed=parseColor(next,color.h,mode);if(parsed)update(parsed);\u000a  }\u000a  function changeMode(next){\u000a    setMenu(false);if(next!==mode)onFormatChange(next);setMode(next);setDraft(null);setReplace(true);setEdit(false);setHint('');\u000a  }\u000a  async function startSample(){\u000a    if(!requestSample||sample.current)return;\u000a    const token={};sample.current=token;setEdit(false);setMenu(false);setHint('单击取色 · Esc 取消');\u000a    try{\u000a      const result=await requestSample();\u000a      if(!alive.current||sample.current!==token)return;\u000a      const c=result&&parseColor(result,color.h);\u000a      if(c)take(c);else setHint('');\u000a    }catch{if(alive.current&&sample.current===token)setHint('屏幕取色不可用');}\u000a    finally{if(sample.current===token)sample.current=null;}\u000a  }\u000a  function onKey(e){\u000a    const k=e.key.toLowerCase();\u000a    if(k==='escape'){if(menu)setMenu(false);else cancel();return true;}\u000a    if(k==='tab'){setEdit(false);return false;}\u000a    if(!edit)return false;\u000a    if(e.ctrlKey&&k==='a'){setReplace(true);return true;}\u000a    if(e.ctrlKey||e.altKey||e.metaKey)return false;\u000a    if(k==='enter'){finish();return true;}\u000a    if(k==='backspace'||k==='delete'){changeDraft(replace||k==='delete'?'':label.slice(0,-1));return true;}\u000a    if(k.length===1 && (mode==='HEX'?/^[a-f0-9#]$/:/^[a-z0-9#(),.% /+-]$/).test(k)) {\u000a      const next=(replace?'':label)+k;if(next.length<=80)changeDraft(next);return true;\u000a    }\u000a    return false;\u000a  }\u000a  const fieldKey=e=>{if(e.key==='Enter'){finish();return true;}return false;};\u000a  useImperativeHandle(ref,()=>({confirm:finish,cancel}));\u000a  const pure=canonical({...color,s:1,v:1,a:1}), solid=canonical({...color,a:1});\u000a  return <column className=\"picker\" onKeyDown={onKey}>\u000a    <gradientField className=\"spectrum\" axes={2} x={color.s} y={1-color.v} stops={'#FFFFFF '+pure} bottomColor=\"#000000\"\u000a      onKeyDown={fieldKey} onChange={({x,y})=>take({...color,s:x,v:1-y})}/>\u000a    <row className=\"controls\"><view className=\"control-side\"/><column style={{grow:1,height:72}}>{space(8)}\u000a      <row className=\"tools\">\u000a        <column className=\"eye-box\">{space(2)}{requestSample&&<iconButton outline={eyedropper} className=\"eye\" onClick={startSample}/>}</column>\u000a        <gradientField className=\"preview\" checkerSize={4} stops={canonical(color)}/>\u000a        <column className=\"tracks\">{space(1)}\u000a          <gradientField className=\"hue\" axes={1} x={color.h} stops={hueStops} onKeyDown={fieldKey} onChange={({x})=>take({...color,h:x})}/>\u000a          {space(6)}\u000a          <gradientField className=\"alpha\" axes={1} x={color.a} checkerSize={4} stops={'transparent '+solid}\u000a            onKeyDown={fieldKey} onChange={({x})=>take({...color,a:x})}/>\u000a        </column>\u000a      </row>\u000a      {space(8)}<row className=\"value-row\">\u000a        <button flat className={valid?'value':'value invalid'} onClick={()=>{setEdit(true);setReplace(true);setMenu(false);}}>{label}</button>\u000a        <column className=\"format-box\">{space(1)}<iconButton outline={formatSwitch} className=\"format\"\u000a          onClick={()=>{setEdit(false);setMenu(!menu);}}/></column>\u000a      </row>\u000a    </column><view className=\"control-side\"/></row>\u000a    <stack className=\"bottom\">\u000a      <column>\u000a        <text className=\"caption\">{hint||(!valid?'颜色值格式不正确':mode)}</text>{space(8)}\u000a        <view className=\"divider\"/><Palette choose={c=>take(parseColor(c,color.h))}/>\u000a      </column>\u000a      {menu&&<row className=\"menu-row\"><view style={{grow:1,height:1}}/>\u000a        <column focusable className=\"menu\">{modes.map(m=><button key={m} flat className=\"option\" onClick={()=>changeMode(m)}>{'  '+m}</button>)}</column>\u000a        <view style={{width:8,height:1}}/>\u000a      </row>}\u000a    </stack>\u000a  </column>;\u000a}\u000a");
 ;
 ;
 ;
 ;
 ;
 
-const sheet=(0,parseStyleSheet)(css);
-const st=name=>sheet.resolve(name,'');
-const space=h=>(0,__elt_jsx)("view",{["style"]:({height:h}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:9,columnNumber:16});
+(0,loadStyleSheet)(css, 'renderer/color-picker.css');
+const space=h=>(0,__elt_jsx)("view",{["style"]:({height:h}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:8,columnNumber:16});
 const modes=['HEX','RGB','HSL'];
 const hueStops='#FF0000 #FFFF00 #00FF00 #00FFFF #0000FF #FF00FF #FF0000';
 
 function Palette({choose}) {
-  return (0,__elt_jsx)("column",{["style"]:(st('palette')),children:([0,8,16].map(start=>(0,__elt_jsx)("row",{["key"]:(start),["style"]:(st('cell-row')),children:(presets.slice(start,start+8).map(c=>(0,__elt_jsx)("row",{["key"]:(c),["style"]:({grow:1,height:16}),children:[(0,__elt_jsx)("button",{["flat"]:true,["style"]:({...st('swatch'),backgroundColor:c}),["onClick"]:(()=>choose(c)),children:('')},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:17,columnNumber:9}),(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:18,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:16,columnNumber:44})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:15,columnNumber:26})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:14,columnNumber:10});
+  return (0,__elt_jsx)("column",{["className"]:"palette",children:([0,8,16].map(start=>(0,__elt_jsx)("row",{["key"]:(start),["className"]:"cell-row",children:(presets.slice(start,start+8).map(c=>(0,__elt_jsx)("row",{["key"]:(c),["style"]:({grow:1,height:16}),children:[(0,__elt_jsx)("button",{["flat"]:true,["className"]:"swatch",["style"]:({backgroundColor:c}),["onClick"]:(()=>choose(c)),children:('')},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:16,columnNumber:9}),(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:17,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:15,columnNumber:44})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:14,columnNumber:26})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:13,columnNumber:10});
 }
 
 // Mount one keyed component per edit. Only the consumer can supply a sampling capability.
@@ -243,7 +227,7 @@ function ColorPicker({initialColor='#000000',initialFormat='HEX',onFormatChange=
   const fieldKey=e=>{if(e.key==='Enter'){finish();return true;}return false;};
   (0,useImperativeHandle)(ref,()=>({confirm:finish,cancel}));
   const pure=(0,canonical)({...color,s:1,v:1,a:1}), solid=(0,canonical)({...color,a:1});
-  return (0,__elt_jsx)("column",{["style"]:(st('picker')),["onKeyDown"]:(onKey),children:[(0,__elt_jsx)("gradientField",{["style"]:(st('spectrum')),["axes"]:(2),["x"]:(color.s),["y"]:(1-color.v),["stops"]:('#FFFFFF '+pure),["bottomColor"]:"#000000",["onKeyDown"]:(fieldKey),["onChange"]:(({x,y})=>take({...color,s:x,v:1-y})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:93,columnNumber:5}),(0,__elt_jsx)("row",{["style"]:(st('controls')),children:[(0,__elt_jsx)("view",{["style"]:(st('control-side')),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:95,columnNumber:33}),(0,__elt_jsx)("column",{["style"]:({grow:1,height:72}),children:[(space(8)),(0,__elt_jsx)("row",{["style"]:(st('tools')),children:[(0,__elt_jsx)("column",{["style"]:(st('eye-box')),children:[(space(2)),(requestSample&&(0,__elt_jsx)("iconButton",{["outline"]:(eyedropper),["style"]:(st('eye')),["onClick"]:(startSample),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:97,columnNumber:65})),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:97,columnNumber:9}),(0,__elt_jsx)("gradientField",{["style"]:(st('preview')),["checkerSize"]:(4),["stops"]:((0,canonical)(color)),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:98,columnNumber:9}),(0,__elt_jsx)("column",{["style"]:(st('tracks')),children:[(space(1)),(0,__elt_jsx)("gradientField",{["style"]:(st('hue')),["axes"]:(1),["x"]:(color.h),["stops"]:(hueStops),["onKeyDown"]:(fieldKey),["onChange"]:(({x})=>take({...color,h:x})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:100,columnNumber:11}),(space(6)),(0,__elt_jsx)("gradientField",{["style"]:(st('alpha')),["axes"]:(1),["x"]:(color.a),["checkerSize"]:(4),["stops"]:('transparent '+solid),["onKeyDown"]:(fieldKey),["onChange"]:(({x})=>take({...color,a:x})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:102,columnNumber:11}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:99,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:96,columnNumber:7}),(space(8)),(0,__elt_jsx)("row",{["style"]:(st('value-row')),children:[(0,__elt_jsx)("button",{["flat"]:true,["style"]:(st(valid?'value':'value invalid')),["onClick"]:(()=>{setEdit(true);setReplace(true);setMenu(false);}),children:(label)},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:107,columnNumber:9}),(0,__elt_jsx)("column",{["style"]:(st('format-box')),children:[(space(1)),(0,__elt_jsx)("iconButton",{["outline"]:(formatSwitch),["style"]:(st('format')),["onClick"]:(()=>{setEdit(false);setMenu(!menu);}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:108,columnNumber:52}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:108,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:106,columnNumber:17}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:95,columnNumber:67}),(0,__elt_jsx)("view",{["style"]:(st('control-side')),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:111,columnNumber:14}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:95,columnNumber:5}),(0,__elt_jsx)("stack",{["style"]:(st('bottom')),children:[(0,__elt_jsx)("column",{children:[(0,__elt_jsx)("text",{["style"]:(st('caption')),children:(hint||(!valid?'颜色值格式不正确':mode))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:114,columnNumber:9}),(space(8)),(0,__elt_jsx)("view",{["style"]:(st('divider')),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:115,columnNumber:9}),(0,__elt_jsx)(Palette,{["choose"]:(c=>take((0,parseColor)(c,color.h))),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:115,columnNumber:38}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:113,columnNumber:7}),(menu&&(0,__elt_jsx)("row",{["style"]:(st('menu-row')),children:[(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:117,columnNumber:42}),(0,__elt_jsx)("column",{["focusable"]:true,["style"]:(st('menu')),children:(modes.map(m=>(0,__elt_jsx)("button",{["key"]:(m),["flat"]:true,["style"]:(st('option')),["onClick"]:(()=>changeMode(m)),children:('  '+m)},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:118,columnNumber:60})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:118,columnNumber:9}),(0,__elt_jsx)("view",{["style"]:({width:8,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:119,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:117,columnNumber:14})),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:112,columnNumber:5}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:92,columnNumber:10});
+  return (0,__elt_jsx)("column",{["className"]:"picker",["onKeyDown"]:(onKey),children:[(0,__elt_jsx)("gradientField",{["className"]:"spectrum",["axes"]:(2),["x"]:(color.s),["y"]:(1-color.v),["stops"]:('#FFFFFF '+pure),["bottomColor"]:"#000000",["onKeyDown"]:(fieldKey),["onChange"]:(({x,y})=>take({...color,s:x,v:1-y})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:92,columnNumber:5}),(0,__elt_jsx)("row",{["className"]:"controls",children:[(0,__elt_jsx)("view",{["className"]:"control-side",},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:94,columnNumber:31}),(0,__elt_jsx)("column",{["style"]:({grow:1,height:72}),children:[(space(8)),(0,__elt_jsx)("row",{["className"]:"tools",children:[(0,__elt_jsx)("column",{["className"]:"eye-box",children:[(space(2)),(requestSample&&(0,__elt_jsx)("iconButton",{["outline"]:(eyedropper),["className"]:"eye",["onClick"]:(startSample),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:96,columnNumber:63})),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:96,columnNumber:9}),(0,__elt_jsx)("gradientField",{["className"]:"preview",["checkerSize"]:(4),["stops"]:((0,canonical)(color)),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:97,columnNumber:9}),(0,__elt_jsx)("column",{["className"]:"tracks",children:[(space(1)),(0,__elt_jsx)("gradientField",{["className"]:"hue",["axes"]:(1),["x"]:(color.h),["stops"]:(hueStops),["onKeyDown"]:(fieldKey),["onChange"]:(({x})=>take({...color,h:x})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:99,columnNumber:11}),(space(6)),(0,__elt_jsx)("gradientField",{["className"]:"alpha",["axes"]:(1),["x"]:(color.a),["checkerSize"]:(4),["stops"]:('transparent '+solid),["onKeyDown"]:(fieldKey),["onChange"]:(({x})=>take({...color,a:x})),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:101,columnNumber:11}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:98,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:95,columnNumber:7}),(space(8)),(0,__elt_jsx)("row",{["className"]:"value-row",children:[(0,__elt_jsx)("button",{["flat"]:true,["className"]:(valid?'value':'value invalid'),["onClick"]:(()=>{setEdit(true);setReplace(true);setMenu(false);}),children:(label)},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:106,columnNumber:9}),(0,__elt_jsx)("column",{["className"]:"format-box",children:[(space(1)),(0,__elt_jsx)("iconButton",{["outline"]:(formatSwitch),["className"]:"format",["onClick"]:(()=>{setEdit(false);setMenu(!menu);}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:107,columnNumber:50}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:107,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:105,columnNumber:17}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:94,columnNumber:63}),(0,__elt_jsx)("view",{["className"]:"control-side",},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:110,columnNumber:14}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:94,columnNumber:5}),(0,__elt_jsx)("stack",{["className"]:"bottom",children:[(0,__elt_jsx)("column",{children:[(0,__elt_jsx)("text",{["className"]:"caption",children:(hint||(!valid?'颜色值格式不正确':mode))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:113,columnNumber:9}),(space(8)),(0,__elt_jsx)("view",{["className"]:"divider",},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:114,columnNumber:9}),(0,__elt_jsx)(Palette,{["choose"]:(c=>take((0,parseColor)(c,color.h))),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:114,columnNumber:36}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:112,columnNumber:7}),(menu&&(0,__elt_jsx)("row",{["className"]:"menu-row",children:[(0,__elt_jsx)("view",{["style"]:({grow:1,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:116,columnNumber:40}),(0,__elt_jsx)("column",{["focusable"]:true,["className"]:"menu",children:(modes.map(m=>(0,__elt_jsx)("button",{["key"]:(m),["flat"]:true,["className"]:"option",["onClick"]:(()=>changeMode(m)),children:('  '+m)},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:117,columnNumber:58})))},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:117,columnNumber:9}),(0,__elt_jsx)("view",{["style"]:({width:8,height:1}),},void 0,false,{fileName:"renderer/components/color-picker.jsx",lineNumber:118,columnNumber:9}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:116,columnNumber:14})),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:111,columnNumber:5}),]},void 0,true,{fileName:"renderer/components/color-picker.jsx",lineNumber:91,columnNumber:10});
 }
 
 };}},
@@ -386,106 +370,12 @@ function sourceOf(props) { return locations?.get(props); }
 
 };}},
 function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
-__eltelem_bind("authoredStyles",()=>authoredStyles);
-__eltelem_bind("inspectorStyles",()=>inspectorStyles);
-yield;
-// Style source records and temporary masks are scoped to a mounted host node. No source is rewritten.
-// The same authored var() is re-resolved on theme changes; changed JSX values invalidate their old masks.
-;
-
-const masks = new WeakMap(), overrides=new WeakMap();
-function authoredStyles(kind, props, sheet, theme) {
-  const rows = [...sheet.declarations(props.className, theme)];
-  const inline = (property, value, attr) => {
-    if (value === undefined || value === null) return;
-    rows.push({key:(attr?'prop/':'inline/')+property, kind:attr?'attribute':'inline',
-      origin:attr?'JSX property':'JSX style',property,raw:String(value),value});
-  };
-  for(const [name,value] of Object.entries(props.style ?? {})) inline(name,value,false);
-  const container = kind === 'column' || kind === 'row' || kind === 'grid';
-  if(container) {
-    inline('padding',props.padding,true); inline('gap',props.gap,true);
-    if(kind === 'grid') inline('columns',props.columns,true);
-  }
-  return rows;
-}
-function inspectorStyles(handle, rows, publish, refresh) {
-  const state = masks.get(handle) ?? new Map();
-  const signature = row => JSON.stringify([row.property,row.origin,row.file,row.raw]);
-  const live = new Map(rows.map(row => [row.key,row]));
-  const authored = [...rows];
-  const groupSignature = name => JSON.stringify(authored.filter(row => (0,edgeProperty)(row.property)?.[0]===name)
-    .map(row => [row.key,signature(row)]));
-  const edited=overrides.get(handle)??new Map();
-  for(const [key,entry] of edited){
-    const base=entry.from===undefined?undefined:live.get(entry.from);
-    const current=entry.from===undefined?groupSignature(entry.property):base&&signature(base);
-    if(current!==entry.signature){edited.delete(key);continue;}
-    const row={...base,key,property:entry.property,kind:'spacingOverride',origin:'Inspector overrides',
-      raw:String(entry.value),value:entry.value};
-    live.set(key,row);rows.push(row);
-  }
-  for (const [key,mask] of state) {
-    const row=live.get(key);
-    if(!row || signature(row)!==mask.signature) state.delete(key);
-  }
-  const winner=new Map(), values=(0,resolveDeclarations)(rows,state,winner);
-  const trace=rows.map(row=>{
-    const edge=(0,edgeProperty)(row.property);
-    const keys=!edge?[row.property]:edge[1]===-1?[0,1,2,3].map(i=>edge[0]+i):[edge[0]+edge[1]];
-    const active=keys.filter(k=>winner.get(k)===row.key).length;
-    return {...row,...(edge?{group:edge[0],side:edge[1]}:{}),
-      state:state.get(row.key)?.mode??(active===keys.length?'active':active?'partial':'overridden')};
-  });
-  // Report only data. Native passes even malicious metadata as an escaped string to the tools UI.
-  publish(handle, JSON.stringify(trace), command => {
-    function override(key,entry){
-      // Both forms are Inspector declarations. An edit takes the latest position,
-      // but toggling it off must still reveal the previous declaration.
-      edited.delete(key);edited.set(key,entry);state.delete(key);
-    }
-    if(command==='reset'){
-      if(!state.size&&!edited.size)return false;state.clear();edited.clear();
-    } else if(command.startsWith('spacing:')){
-      const split=command.indexOf('\n',8);
-      if(split<0)return false;
-      const property=command.slice(8,split);
-      if(property!=='padding' && property!=='margin')return false;
-      let value;
-      try{value=(0,normalizeSpacing)(command.slice(split+1));}catch{return false;}
-      override('spacing/'+property,{property,signature:groupSignature(property),value});
-    } else if(command.startsWith('edge:')){
-      const split=command.indexOf('\n',5);
-      if(split<0)return false;
-      const key=command.slice(5,split), row=live.get(key), raw=command.slice(split+1).trim();
-      if(!row || !((0,edgeProperty)(row.property)?.[1]>=0) || !/^\d+(?:px|dp)?$/.test(raw))return false;
-      const value=Number.parseInt(raw,10);if(value>32767)return false;
-      const from=edited.get(key)?.from??key;
-      override('edge/'+row.property,{property:row.property,from,signature:signature(live.get(from)),value});
-    } else {
-      const separator=command.indexOf(':');
-      if(separator<0)return false;
-      const op=command.slice(0,separator), key=command.slice(separator+1), row=live.get(key);
-      if(!row || (op!=='toggle' && op!=='delete'))return false;
-      if(op==='delete'&&edited.has(key)) {edited.delete(key);state.delete(key);}
-      else if(op==='toggle' && state.has(key)) state.delete(key);
-      else state.set(key,{mode:op==='delete'?'deleted':'disabled',signature:signature(row)});
-    }
-    masks.set(handle,state);overrides.set(handle,edited);refresh();return true;
-  });
-  return values;
-}
-
-};}},
-function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
 __eltelem_bind("Window",()=>Window);
+__eltelem_bind("loadStyleSheet",()=>loadStyleSheet);
 __eltelem_bind("registerStyleSource",()=>registerStyleSource);
 __eltelem_bind("render",()=>render);
 __eltelem_bind("setStyleSheet",()=>setStyleSheet);
-__eltelem_bind("setTheme",()=>setTheme);
 yield;
-;
-;
 ;
 ;
 ;
@@ -505,58 +395,16 @@ function label(kind, props) {
   return String(value);
 }
 
-let sheet = (0,parseStyleSheet)('');
-let activeTheme = '';
-let themeQueued = false;
-let removedStyledNodes = false;
-const styledNodes = new Map();
-
-const inspectStyles = globalThis.__elateInspector?.cascade;
-function applyStyle(handle, kind, props, themeRefresh = false) {
-  const inspected = inspectStyles && host.isAttached(handle);
+function applyStyle(handle, kind, props) {
   const layoutNode = kind === 'column' || kind === 'row' || kind === 'grid';
-  // The Viewer shell itself mainly uses inline numeric styles. Avoid making
-  // Inspector source records for ordinary, uninspected native components.
-  let resolved;
-  if (!inspected && !props.className && !Object.keys(props.style??{}).some(k=>/^(?:margin|padding)(?:Left|Right|Top|Bottom)$/.test(k))) {
-    resolved={...props.style};
-    if(layoutNode) {
-      for(const name of kind==='grid'?['padding','gap','columns']:['padding','gap'])
-        if(props[name]!=null) resolved[name]=props[name];
-    }
-    for(const name of Object.keys(resolved)) if(resolved[name]==null) delete resolved[name];
-  } else {
-    const rows=(0,authoredStyles)(kind,props,sheet,activeTheme);
-    resolved=inspected ? (0,inspectorStyles)(handle, rows, inspectStyles, () => applyStyle(handle, kind, props, true)) : (0,resolveDeclarations)(rows);
-  }
-  const { gap, columns, ...style } = resolved;
+  let attrs;
   if (layoutNode) {
-    const authored={padding:style.padding,gap};
-    const layout={padding:style.padding??0,gap:gap??0};
-    delete style.padding;
-    if (kind === 'grid') {
-      authored.columns = columns;
-      layout.columns = authored.columns ?? 2;
-    }
-    host.setProps(handle, layout, themeRefresh, authored);
+    attrs = {};
+    if (props.padding != null) attrs.padding = props.padding;
+    if (props.gap != null) attrs.gap = props.gap;
+    if (kind === 'grid' && props.columns != null) attrs.columns = props.columns;
   }
-  host.style(handle, style, themeRefresh);
-}
-
-function scheduleThemeUpdate() {
-  if (themeQueued) return;
-  themeQueued = true;
-  Promise.resolve().then(() => {
-    themeQueued = false;
-    host.beginCommit();
-    try {
-      for (const [handle, [kind, props]] of styledNodes)
-        if (host.isAttached(handle)) applyStyle(handle, kind, props, true);
-        else styledNodes.delete(handle);
-    } finally {
-      host.endCommit();
-    }
-  }).catch(report);
+  host.applyStyle(handle, props.className ?? '', props.style, attrs);
 }
 
 const sources = new Map();
@@ -565,26 +413,24 @@ function registerStyleSource(source, file) {
   sources.set(source, file);
   return source;
 }
+
+// Register one stylesheet into the native C++ style engine. Later rules are
+// appended; loading the same filename replaces that sheet instead of stacking it.
+function loadStyleSheet(source, filename = sources.get(source) ?? '') {
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  if (typeof host.loadStyleSheet !== 'function') throw new Error('native stylesheet bridge missing');
+  host.loadStyleSheet(source, filename);
+}
+
+// Compatibility entry: old callers replace the active set with one sheet.
 function setStyleSheet(source, filename = sources.get(source) ?? '') {
-  sheet = (0,parseStyleSheet)(source, filename);
-  scheduleThemeUpdate();
-}
-
-function setTheme(name) {
-  if (typeof name !== 'string') throw new TypeError('theme name must be a string');
-  if (name === activeTheme) return;
-  activeTheme = name;
-  scheduleThemeUpdate();
-}
-
-function trackStyle(handle, kind, props) {
-  if (props.className) styledNodes.set(handle, [kind, props]);
-  else styledNodes.delete(handle);
+  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
+  host.clearStyleSheets();
+  loadStyleSheet(source, filename);
 }
 
 function removeChild(parent, child) {
   host.remove(parent, child);
-  removedStyledNodes = true;
 }
 
 function apply(handle, kind, props) {
@@ -643,11 +489,6 @@ const renderer = (0,Reconciler)({
     handlerUpdates = [];
     try {
       for (const [handle, kind, props] of updates) bindHandler(handle, kind, props);
-      if (removedStyledNodes) {
-        removedStyledNodes = false;
-        for (const handle of styledNodes.keys())
-          if (!host.isAttached(handle)) styledNodes.delete(handle);
-      }
     } finally {
       host.endCommit();
     }
@@ -672,16 +513,13 @@ const renderer = (0,Reconciler)({
   removeChildFromContainer: removeChild,
   // The host starts empty and persists across React mount/unmount.
   clearContainer: no,
-  detachDeletedInstance: handle => styledNodes.delete(handle),
-  finalizeInitialChildren: (handle, kind, props) => Boolean(inspectStyles) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.className || props.onKeyDown),
+  detachDeletedInstance: noop,
+  finalizeInitialChildren: (handle, kind, props) => Boolean(globalThis.__elateInspector) || kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || Boolean(props.onKeyDown),
   commitMount(handle, kind, props) {
-    if (inspectStyles) applyStyle(handle, kind, props);
-    trackStyle(handle, kind, props);
     bindHandler(handle, kind, props);
   },
   commitUpdate(handle, kind, previous, next) {
     apply(handle, kind, next);
-    trackStyle(handle, kind, next);
     if (kind === 'button' || kind === 'slider' || kind === 'iconButton' || kind === 'gradientField' || previous.onKeyDown || next.onKeyDown) handlerUpdates.push([handle, kind, next]);
   },
   commitTextUpdate(handle, previous, next) { host.text(handle, next); },
@@ -781,211 +619,6 @@ function Window({ title = 'Elate', decorations = 'custom', width, height, childr
     elt.window.configure(title, decorations, width, height);
   }, [title, decorations, width, height]);
   return children;
-}
-
-};}},
-function(__eltelem_scope,__eltelem_bind){with(__eltelem_scope){return function*(){'use strict';
-__eltelem_bind("edgeProperty",()=>edgeProperty);
-__eltelem_bind("normalizeSpacing",()=>normalizeSpacing);
-__eltelem_bind("parseStyleSheet",()=>parseStyleSheet);
-__eltelem_bind("resolveDeclarations",()=>resolveDeclarations);
-yield;
-// Production CSS subset for the native renderer. No browser DOM is involved.
-const properties = {
-  width: ['width', 'dp'], height: ['height', 'dp'], 'flex-grow': ['grow', 'integer'],
-  padding: ['padding', 'spacing'], margin: ['margin', 'spacing'], gap: ['gap', 'dp'], 'grid-template-columns': ['columns', 'tracks'],
-  'background-color': ['backgroundColor', 'color'], color: ['color', 'color'],
-  'border-color': ['borderColor', 'color'], 'border-width': ['borderWidth', 'dp'],
-  'box-sizing': ['boxSizing', 'box'],
-  'border-radius': ['borderRadius', 'dp'], 'font-size': ['fontSize', 'dp'],
-  'font-family': ['fontFamily', 'family'], 'font-weight': ['fontWeight', 'weight'], 'text-align': ['textAlign', 'align'],
-  '-elate-hover-border-color': ['hoverBorderColor', 'color'],
-};
-const edgeNames=['Top','Right','Bottom','Left'];
-for (const group of ['padding','margin'])
-  for (const side of edgeNames) properties[group+'-'+side.toLowerCase()] = [group+side,'dp'];
-
-function spacingSides(value) {
-  if (typeof value!=='string' && typeof value!=='number') throw new TypeError('Expected 1–4 nonnegative integer edge lengths');
-  const tokens=String(value).trim().split(/\s+/);
-  if(tokens.length>4) throw new TypeError('Expected at most four edge lengths');
-  const nums=tokens.map(token=>{
-    const m=/^(\d+)(?:px|dp)?$/.exec(token);
-    if(!m || Number(m[1])>32767) throw new TypeError('Invalid edge length: '+token);
-    return Number(m[1]);
-  });
-  const [t,r=t,b=t,l=r]=nums;
-  return [t,r,b,l];
-}
-function compact(v){return v.every(x=>x===v[0]) ? v[0] : v.join(' ');}
-function normalizeSpacing(value){return compact(spacingSides(value));}
-function edgeProperty(name){
-  const match=/^(padding|margin)(Top|Right|Bottom|Left)?$/.exec(name);
-  return match && [match[1],edgeNames.indexOf(match[2])];
-}
-
-// Expand each authored declaration at its position in the cascade. Shorthands
-// remain a single inspectable/toggleable source even when one side is shadowed.
-function resolveDeclarations(rows, masked, winners) {
-  const values={}, spaces={};
-  for(const row of rows) {
-    if(masked?.has(row.key)) continue;
-    const {property,value}=row, edge=edgeProperty(property);
-    if(!edge){values[property]=value; winners?.set(property,row.key); continue;}
-    const [group,index]=edge, sides=spacingSides(value);
-    const target=spaces[group]??=[0,0,0,0];
-    for(let i=0;i<4;i++) if(index===-1 || index===i){
-      target[i]=index===-1?sides[i]:sides[0];
-      winners?.set(group+i,row.key);
-    }
-    if(index>=0 && String(value).trim().split(/\s+/).length!==1) throw new TypeError('Longhand needs one length');
-  }
-  for(const [name,v] of Object.entries(spaces)) values[name]=compact(v);
-  return values;
-}
-const variable = /^--[a-zA-Z_][\w-]*$/;
-const classSelector = /^\.[a-zA-Z_][\w-]*$/;
-const themeSelector = /^\[data-theme\s*=\s*["']([\w-]+)["']\]$/;
-const varRef = /^var\(\s*(--[\w-]+)(?:\s*,\s*([^()]*))?\s*\)$/;
-
-function valueOf(name, value) {
-  const [alias, type] = properties[name];
-  if (type === 'spacing') {
-    return [alias,normalizeSpacing(value)];
-  } else if (type === 'color') {
-    if (value === 'transparent' || /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)) return [alias, value];
-  } else if (type === 'box') {
-    if (value === 'border-box' || value === '-elate-overlay') return [alias, value];
-  } else if (type === 'weight') {
-    if (value === 'bold') return [alias, 700];
-    if (value === 'normal') return [alias, 400];
-    if (/^[4567]00$/.test(value)) return [alias, Number(value)];
-  } else if (type === 'family') {
-    const match = /^(["'])(.*)\1$/.exec(value);
-    const family = match ? match[2] : value;
-    if (['system-ui', 'Space Mono', 'Space Grotesk', 'Ubuntu'].includes(family)) return [alias, family];
-  } else if (type === 'align') {
-    if (['left', 'center', 'right'].includes(value)) return [alias, value];
-  } else if (type === 'tracks') {
-    const match = /^repeat\(\s*(\d+)\s*,\s*1fr\s*\)$/.exec(value);
-    if (match && Number(match[1]) >= 1 && Number(match[1]) <= 256) return [alias, Number(match[1])];
-  } else {
-    const match = (type === 'dp' ? /^(\d+)(?:px|dp)?$/ : /^(\d+)$/).exec(value);
-    if (match) {
-      const n = Number(match[1]);
-      if (n <= (['grow','borderWidth','borderRadius','fontSize'].includes(alias) ? 256 : 32767))
-        return [alias, n];
-    }
-  }
-  throw new TypeError(`Invalid Elate CSS declaration: ${name}: ${value}`);
-}
-
-function declarations(text, isVariables) {
-  const result = [];
-  for (const item of text.split(';')) {
-    if (!item.trim()) continue;
-    const separator = item.indexOf(':');
-    if (separator < 0) throw new SyntaxError(`Invalid Elate CSS declaration: ${item.trim()}`);
-    const name = item.slice(0, separator).trim(), value = item.slice(separator + 1).trim();
-    if (isVariables ? !variable.test(name) : !Object.hasOwn(properties, name))
-      throw new SyntaxError(`Unsupported Elate CSS property: ${name}`);
-    if (!value) throw new SyntaxError(`Empty Elate CSS property: ${name}`);
-    result.push([name, value]);
-  }
-  return result;
-}
-
-function resolveVariable(value, variables, visiting = new Set()) {
-  const match = varRef.exec(value);
-  if (!match) {
-    if (value.startsWith('var(')) throw new SyntaxError(`Unsupported Elate CSS variable: ${value}`);
-    return value;
-  }
-  const name = match[1];
-  if (visiting.has(name)) throw new SyntaxError(`Cyclic Elate CSS variable: ${name}`);
-  const raw = variables.get(name) ?? match[2];
-  if (!raw?.trim()) throw new SyntaxError(`Undefined Elate CSS variable: ${name}`);
-  visiting.add(name);
-  return resolveVariable(raw.trim(), variables, visiting);
-}
-
-// Allow theme variables as a whole shorthand or as individual lengths. Do not
-// flatten parentheses indiscriminately: "var(--p)3" is not two CSS lengths.
-function spacingVariables(value, variables) {
-  if (!value.includes('var(')) return value;
-  const result=[], visiting=new Set();
-  function append(text){
-    let rest=text.trim();
-    while (rest) {
-      const match=/^(var\([^()]*\)|[^()\s]+)(?=\s|$)/.exec(rest);
-      if (!match) throw new SyntaxError('Invalid spacing variable: '+rest);
-      const token=match[1], ref=varRef.exec(token);
-      if (ref) {
-        const name=ref[1], raw=variables.get(name)??ref[2];
-        if (!raw?.trim() || visiting.has(name) || visiting.size>=64) throw new SyntaxError('Undefined, cyclic or excessively nested spacing variable: '+name);
-        visiting.add(name);
-        append(raw);
-        visiting.delete(name);
-      } else {
-        if(result.length>=4) throw new TypeError('Expected at most four edge lengths');
-        result.push(token);
-      }
-      rest=rest.slice(token.length).trimStart();
-    }
-  }
-  append(value);
-  return result.join(' ');
-}
-
-function parseStyleSheet(source, filename = '') {
-  if (typeof source !== 'string') throw new TypeError('Elate CSS expects a style sheet string');
-  // Keep offsets intact so a rule location still names the original source line.
-  const clean = source.replace(/\/\*[\s\S]*?\*\//g, comment => comment.replace(/[^\n]/g, ' '));
-  const root = new Map(), themes = new Map(), rules = [];
-  const blocks = /([^{}]+)\{([^{}]*)\}/g;
-  let consumed = 0, previousOffset = 0, sourceLine = 1;
-  for (const match of clean.matchAll(blocks)) {
-    if (clean.slice(consumed, match.index).trim()) throw new SyntaxError('Malformed Elate CSS');
-    consumed = match.index + match[0].length;
-    const selectors = match[1].split(',').map(x => x.trim());
-    if (selectors.every(x => x === ':root' || themeSelector.test(x))) {
-      const decl = declarations(match[2], true);
-      for (const item of selectors) {
-        const name = themeSelector.exec(item)?.[1];
-        const destination = name ? (themes.get(name) ?? new Map()) : root;
-        for (const [key, value] of decl) destination.set(key, value);
-        if (name) themes.set(name, destination);
-      }
-    } else if (selectors.every(x => classSelector.test(x))) {
-      const start = match.index + match[1].search(/\S/);
-      for (; previousOffset < start; ++previousOffset) if (clean.charCodeAt(previousOffset) === 10) ++sourceLine;
-      const line = sourceLine;
-      rules.push([selectors.map(x => x.slice(1)), declarations(match[2], false), line]);
-    } else throw new SyntaxError(`Unsupported Elate CSS selector: ${match[1].trim()}`);
-  }
-  if (clean.slice(consumed).trim()) throw new SyntaxError('Malformed Elate CSS');
-  const compiled = new Map();
-  for (const name of new Set(['', ...themes.keys()])) {
-    const values = new Map([...root, ...(themes.get(name) ?? [])]);
-    compiled.set(name, rules.map(([classes, raw, line], rule) => [
-      classes, raw.map(([key, rawValue], declaration) => {
-        const [property, value] = valueOf(key, properties[key][1]==='spacing'?spacingVariables(rawValue,values):resolveVariable(rawValue, values));
-        return {key: 'css/' + rule + '/' + declaration, property, value, raw: rawValue, css: key,
-          kind: 'rule', origin: classes.map(x => '.' + x).join(', '), file: filename, line};
-      })]));
-  }
-  function matched(className, theme) {
-    if (className == null || className === '') return [];
-    if (typeof className !== 'string') throw new TypeError('className must be a string');
-    const words = new Set(className.trim().split(/\s+/));
-    return (compiled.get(theme) ?? compiled.get('')).filter(([classes]) => classes.some(x => words.has(x)));
-  }
-  return {
-    declarations(className, theme) { return matched(className, theme).flatMap(([, group]) => group); },
-    resolve(className, theme) {
-      return resolveDeclarations(matched(className,theme).flatMap(([, group]) => group));
-    },
-  };
 }
 
 };}},

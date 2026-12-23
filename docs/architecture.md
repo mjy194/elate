@@ -71,6 +71,14 @@ Win32 使用每窗口 DPI；X11 使用桌面级 `Xft.dpi`，两端都通过 `met
 - `ui/layout` 定义布局约束与子项接口；`column` 决定子控件的可用尺寸和位置。
   `btn` 只测量期望大小，服从布局的最终矩形，不知道父容器的类型。
   `ctrl_scene` 生成用于绘制与命中的同一份布局结果，不建立第二棵控件树。
+  Style 属性通过 C++ `prop_desc` 校验并应用；`ui::ctrl_style::impact_to()` 根据最终解析后的样式变化
+  决定 paint/layout 脏标记，避免 CSS 属性的静态 descriptor impact 与 border-box 等动态布局效应不一致。
+  C++ UI Style 层由 `<elt/ui/style/css_value.hpp>`、`<elt/ui/style/stylesheet.hpp>` 与
+  `<elt/ui/style/style_engine.hpp>` 组成：`style_engine` 持有已加载的多个 stylesheet（按加载顺序合并、
+  同名 filename 替换）、节点级 `className` / inline / JSX layout 声明以及 Inspector 掩码与间距覆盖，
+  负责 class 匹配、`:root` 变量展开、source-order cascade 和来源 trace 生成。React adapter 通过
+  `loadStyleSheet(source, filename)` 与 `host.applyStyle(...)` 提交声明，不再在 JS 侧执行运行时样式计算或保存
+  样式状态；样式切换通过加载另一份 CSS 覆盖变量或规则完成，不引入独立 theme API。
 - `btn` 自己处理按下、移出、释放和取消。场景在控件方法返回后才把点击交回宿主，
   允许 React 的 `onClick` 改动甚至删除该节点。Win32/X11 将原生键归一为
   `event::wnd::key`，`ctrl_scene` 按已布局的可见顺序遍历焦点，
@@ -151,3 +159,8 @@ Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器�
   移动保留身份，删除解除树归属。树内 ID 不跨 React 桥接，React 持有控件的弱句柄。
 - `type_registry` 按类型共享属性描述；节点用具体字段存常用值。清除本地属性后，由 `ui/style` 决定生效值。Core 只收集变更影响并合并更新，批次不是回滚事务。
 - Core 提供类型化事件和派发基础。命中、焦点和捕获需要在接入层明确分工，不为它们提前引入通用管理器；销毁时清理节点关联。布局与样式算法属于 UI，窗口、绘制后端、JS 运行时都不进入 Core 的依赖。
+
+Runtime 还提供 `react_scene_adapter` 和 `react_panel`。前者统一把 `ctrl_scene` 的输入意图提交回
+`react_host` 并处理到期任务，后者封装工具面板所需的 Host、消息、布局、滚动和命中桥接。Viewer
+仍然拥有 Elements、Styles 和预览的业务模型；被审查应用与 Viewer 面板使用独立的 React Host，
+避免把 Inspector 能力暴露给应用 bundle。

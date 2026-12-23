@@ -70,6 +70,7 @@ namespace elt::runtime {
             bool has_inspection_tree() const noexcept;
             std::span<const react_inspect_node> inspection_tree() const noexcept;
             std::uint64_t inspection_revision() const noexcept;
+            std::uint64_t style_revision() const noexcept;
             const react_source_file *inspection_source(int file) const noexcept;
             std::vector<live_property> live_properties(core::node_id id) const;
             // Read-only source trace and transient, per-node cascade controls; no file writes.
