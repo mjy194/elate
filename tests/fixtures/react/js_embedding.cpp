@@ -6,6 +6,7 @@
 #include <type_traits>
 
 #include "js/engine.hpp"
+#include "js/api_bridge.hpp"
 #include "suite.hpp"
 
 namespace {
@@ -41,6 +42,174 @@ namespace {
                 return _ctx.undefined();
             }
     };
+
+    struct sample_api final : js::api_object {
+            int _base{};
+
+            js::value get(js::context &ctx, js::args input) {
+                static_cast<void>(input);
+                return ctx.integer(_base + 7);
+            }
+
+            js::value label(js::context &ctx) {
+                return ctx.string("sample");
+            }
+
+    };
+
+    void verify_api_bridge_lifetime() {
+        js::runtime rt;
+        js::context ctx(rt);
+        js::api_bridge bridge(ctx);
+        js::api_bridge::registration api_registration;
+        sample_api api;
+        api._base = 35;
+        auto app_binding = bridge.bind("app", api);
+        app_binding.method("getValue", &sample_api::get).var("label", &sample_api::label);
+        api_registration = app_binding.release();
+        sample_api token_api;
+        token_api._base = 35;
+        auto os_binding = bridge.bind("os", token_api);
+        os_binding.method("getValue", &sample_api::get);
+        auto token_registration = os_binding.release();
+        bridge.install();
+        ctx.evaluate("if (os.getValue() !== 42 || app.label !== 'sample') throw Error('registered API result mismatch'); globalThis.savedApiMethod = app.getValue; globalThis.savedTokenMethod = os.getValue;");
+        token_registration = {};
+        api_registration = {};
+        bool unavailable = false;
+        bool token_unavailable = false;
+        try {
+            ctx.evaluate("savedApiMethod();");
+        } catch (const std::runtime_error &error) {
+            unavailable = std::string_view(error.what()).find("api_unavailable") != std::string_view::npos;
+        }
+        try {
+            ctx.evaluate("savedTokenMethod();");
+        } catch (const std::runtime_error &error) {
+            token_unavailable = std::string_view(error.what()).find("api_unavailable") != std::string_view::npos;
+        }
+        require(unavailable && token_unavailable, "expired API object or registration did not fail safely");
+    }
+
+    struct file_opened {
+            std::string _path;
+    };
+
+    js::value to_js(js::context &ctx, const file_opened &event) {
+        auto payload = ctx.object();
+        ctx.set(payload.view(), "path", ctx.string(event._path));
+        return payload;
+    }
+
+    struct event_api final : js::api_object {
+            core::event_scope _events;
+
+            js::value close(js::context &ctx, js::args) {
+                _events.close();
+                return ctx.undefined();
+            }
+
+            js::value open(js::context &ctx, js::args input) {
+                return ctx.integer(static_cast<int>(_events.emit(file_opened{ctx.to_string(input[0])})));
+            }
+    };
+
+    void verify_bridge_events() {
+        js::runtime rt;
+        js::context ctx(rt);
+        core::event_queue queue;
+        event_api api;
+        js::api_bridge bridge(ctx, queue);
+        auto token = bridge.bind("app", api)
+                         .method("open", &event_api::open, 1)
+                         .event<file_opened>("fileOpened", api._events.target())
+                         .release();
+        bridge.install();
+        ctx.evaluate(R"(
+            const seen = []
+            const channel = app.fileOpened
+            const first = channel.subscribe(({path}) => {
+                seen.push(path)
+                if (path === 'first') {
+                    second.unsubscribe()
+                    second.unsubscribe()
+                    channel.subscribe(e => seen.push('late:' + e.path))
+                    app.open('next')
+                }
+            })
+            const second = channel.subscribe(() => { throw Error('cancelled listener ran') })
+            if (app.open('first') !== 1 || seen.length) throw Error('native listener count or reentry')
+        )");
+        rt.collect();
+        require(queue.dispatch_one() && queue.pending() == 1, "nested event was not deferred");
+        ctx.evaluate("if (seen.join() !== 'first') throw Error('listener snapshot changed')");
+        require(queue.dispatch_one(), "missing nested event");
+        ctx.evaluate(R"(
+            if (seen.join() !== 'first,next,late:next') throw Error('unexpected event delivery')
+            first.unsubscribe()
+        )");
+        require(api._events.emit(file_opened{"third"}) == 1 && queue.dispatch_one(), "native emission failed");
+        ctx.evaluate("if (seen.join() !== 'first,next,late:next,late:third') throw Error('unsubscribe failed')");
+        api._events.emit(file_opened{"stale"});
+        token = {};
+        require(api._events.emit(file_opened{"ignored"}) == 0 && queue.dispatch_one(), "registration leaked");
+        ctx.evaluate(R"(
+            if (seen.length !== 4) throw Error('revoked event delivered')
+            try { channel.subscribe(() => {}); throw Error('stale channel accepted') }
+            catch (e) { if (!String(e).includes('api_unavailable')) throw e }
+        )");
+    }
+
+    void verify_event_teardown() {
+        for (int drop = 0; drop < 3; ++drop) {
+            js::runtime rt;
+            js::context ctx(rt);
+            core::event_queue queue;
+            core::event_scope source;
+            auto api = std::make_unique<sample_api>();
+            auto bridge = std::make_unique<js::api_bridge>(ctx, queue);
+            auto token = bridge->bind("app", *api)
+                             .event<int>("changed", source.target(), [](js::context &ctx, int n) { return ctx.integer(n); })
+                             .release();
+            bridge->install();
+            ctx.evaluate("let last = 0; app.changed.subscribe(n => last = n)");
+            require(source.emit(1) == 1 && queue.dispatch_one(), "missing event");
+            source.emit(2);
+            if (drop == 0)
+                api.reset();
+            else if (drop == 1)
+                bridge.reset();
+            else
+                source.close();
+            require(source.emit(3) == 0 && queue.dispatch_one(), "event source still connected");
+            ctx.evaluate("if (last !== 1) throw Error('stale delivery')");
+        }
+    }
+
+    void verify_event_close_during_dispatch() {
+        js::runtime rt;
+        js::context ctx(rt);
+        core::event_queue queue;
+        event_api api;
+        js::api_bridge bridge(ctx, queue);
+        struct ready {};
+        auto app = bridge.bind("app", api);
+        app.method("close", &event_api::close).event<ready>("ready", api._events.target());
+        bool duplicate = false;
+        try {
+            app.method("ready", &event_api::open);
+        } catch (const std::invalid_argument &) {
+            duplicate = true;
+        }
+        require(duplicate, "method shadowed event");
+        bridge.install();
+        ctx.evaluate(R"(
+            app.ready.subscribe(app.close)
+            app.ready.subscribe(() => { throw Error('closed event still dispatching') })
+        )");
+        require(api._events.emit(ready{}) == 1 && queue.dispatch_one() && api._events.target().expired(),
+                "closing the source from JS did not stop dispatch");
+    }
 
     void verify_failed_candidate() {
         int finalized = 0, called = 0;
@@ -307,6 +476,10 @@ namespace {
 int elt::test::run_js_embedding() {
     try {
         verify_failed_candidate();
+        verify_api_bridge_lifetime();
+        verify_bridge_events();
+        verify_event_teardown();
+        verify_event_close_during_dispatch();
         verify_multi_context_isolation();
         verify_old_host();
         verify_platform_primitives();

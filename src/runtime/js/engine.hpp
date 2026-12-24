@@ -8,10 +8,12 @@
 #include <elt/build/bundle.hpp>
 #include <map>
 #include <memory>
+#include <functional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace elt::js {
     class context;
@@ -144,6 +146,7 @@ namespace elt::js {
 
     class context {
         public:
+            using native_callback = std::function<value(args)>;
             explicit context(runtime &owner);
             ~context();
             context(const context &) = delete;
@@ -159,6 +162,7 @@ namespace elt::js {
             value string(std::string_view text);
 
             value dup(value_view val);
+            value get(value_view object, const char *name);
             void set(value_view object, const char *name, value input);  // Consumes input even on failure.
             properties own_properties(value_view object);
             bool is_undefined(value_view val) const;
@@ -172,6 +176,7 @@ namespace elt::js {
             std::string to_string(value_view val);
 
             void evaluate(std::string_view source);
+            value evaluate_value(std::string_view source);
             void evaluate_modules(build::mod_graph graph);
             // Parse and compile without executing user code. The module resolver only sees graph contents.
             void check_script(std::string_view source);
@@ -190,6 +195,8 @@ namespace elt::js {
             }
 
             void define(value_view object, const char *name, int arity, int op);
+            void define(value_view object, const char *name, int arity, native_callback callback);
+            void define_getter(value_view object, const char *name, native_callback callback);
 
         private:
             friend class properties;
@@ -208,6 +215,7 @@ namespace elt::js {
             JSContext *_ptr;
             void *_host{};
             value (*_dispatch)(void *, args, int){};
+            std::vector<native_callback> _callbacks;
             unsigned _native_depth{};
             std::map<std::string, std::string, std::less<>> _mods;
     };

@@ -44,6 +44,7 @@ add_library(elt
     src/ui/style/stylesheet.cpp
     src/ui/style/style_engine.cpp
     src/runtime/uiloop.cpp)
+target_sources(elt PRIVATE src/runtime/js/engine.cpp src/runtime/js/api_bridge.cpp)
 add_library(Elate::elt ALIAS elt)
 target_compile_features(elt PUBLIC cxx_std_20)
 target_include_directories(elt
@@ -112,7 +113,6 @@ endif()
 
 # The bundler validates JS with the vendored compiler only; the React host is optional.
 add_subdirectory(3rdparty/quickjs)
-target_sources(elt PRIVATE src/runtime/js/engine.cpp)
 target_link_libraries(elt PRIVATE elate_quickjs)
 add_subdirectory(src/compiler)
 add_subdirectory(tools/elt)

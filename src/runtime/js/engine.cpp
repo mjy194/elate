@@ -1,5 +1,6 @@
 #include "engine.hpp"
 
+#include <limits>
 #include <optional>
 
 namespace elt::js {
@@ -168,6 +169,10 @@ namespace elt::js {
         return {_ptr, JS_DupValue(_ptr, check(val))};
     }
 
+    value context::get(value_view object, const char *name) {
+        return adopt(JS_GetPropertyStr(_ptr, check(object), name));
+    }
+
     void context::set(value_view object, const char *name, value input) {
         const auto target = check(object);
         static_cast<void>(check(input.view()));
@@ -224,11 +229,15 @@ namespace elt::js {
     }
 
     void context::evaluate(std::string_view source) {
+        evaluate_value(source);
+    }
+
+    value context::evaluate_value(std::string_view source) {
         _runtime.enter_top_level();
         const call_guard active(_runtime._active_calls);
         // QuickJS requires the byte after the source to be NUL even with an explicit length.
         const std::string terminated(source);
-        auto result = adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "elate.js", JS_EVAL_TYPE_GLOBAL));
+        return adopt(JS_Eval(_ptr, terminated.c_str(), terminated.size(), "elate.js", JS_EVAL_TYPE_GLOBAL));
     }
 
     void context::check_script(std::string_view source) {
@@ -306,14 +315,58 @@ namespace elt::js {
         set(object, name, adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, arity, JS_CFUNC_generic_magic, op)));
     }
 
+    void context::define(value_view object, const char *name, int arity, native_callback callback) {
+        if (!callback)
+            throw std::invalid_argument("native JS callback cannot be empty");
+        if (_callbacks.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
+            throw std::length_error("too many native JS callbacks");
+        const auto op = -static_cast<int>(_callbacks.size()) - 1;
+        _callbacks.push_back(std::move(callback));
+        try {
+            set(object, name, adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, arity, JS_CFUNC_generic_magic, op)));
+        } catch (...) {
+            _callbacks.pop_back();
+            throw;
+        }
+    }
+
+    void context::define_getter(value_view object, const char *name, native_callback callback) {
+        if (!callback)
+            throw std::invalid_argument("native JS getter cannot be empty");
+        if (_callbacks.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
+            throw std::length_error("too many native JS callbacks");
+        const auto op = -static_cast<int>(_callbacks.size()) - 1;
+        _callbacks.push_back(std::move(callback));
+        try {
+            auto getter = adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, 0, JS_CFUNC_generic_magic, op));
+            const auto atom = JS_NewAtom(_ptr, name);
+            const auto result = JS_DefinePropertyGetSet(_ptr, check(object), atom, getter.release(), JS_UNDEFINED,
+                                                        JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE);
+            JS_FreeAtom(_ptr, atom);
+            if (result < 0)
+                fail();
+        } catch (...) {
+            _callbacks.pop_back();
+            throw;
+        }
+    }
+
     JSValue context::trampoline(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) noexcept {
         auto &self = *static_cast<context *>(JS_GetContextOpaque(ctx));
         const call_guard native(self._native_depth);
         const call_guard active(self._runtime._active_calls);
         try {
-            if (!self._dispatch)
-                throw std::logic_error("missing Elate JS dispatcher");
-            auto result = self._dispatch(self._host, args(ctx, argc, argv), op);
+            value result = [&] {
+                if (op < 0) {
+                    const auto index = static_cast<std::size_t>(-op - 1);
+                    if (index >= self._callbacks.size())
+                        throw std::runtime_error("native JS callback is no longer available");
+                    return self._callbacks[index](args(ctx, argc, argv));
+                }
+                if (!self._dispatch)
+                    throw std::logic_error("missing Elate JS dispatcher");
+                return self._dispatch(self._host, args(ctx, argc, argv), op);
+            }();
             static_cast<void>(self.check(result.view()));
             return result.release();
         } catch (const pending_exception &) {
