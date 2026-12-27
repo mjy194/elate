@@ -26,6 +26,8 @@ namespace elt::runtime::win32 {
                 return _handle;
             }
 
+            void set_owner(HWND);
+
             void rethrow_callback_error() const;
 
             static RECT client(HWND hwnd);

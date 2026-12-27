@@ -11,12 +11,10 @@
 
 namespace elt::runtime {
 
-    // Shared input/result wiring for a React-backed native control scene.
-    // It keeps callbacks outside ctrl_scene virtual methods and drains JS work
-    // after a native intent has been committed.
+    // Routes through the host's input_router and drains JS work after semantic events.
     class react_scene_adapter final {
         public:
-            explicit react_scene_adapter(react_host &host) noexcept : _host(host) {}
+            explicit react_scene_adapter(react_host &host) noexcept : _host(host), _input(host.input()) {}
 
             bool pointer(ui::ptr_phase phase, elt::pt position = {});
             bool hover(std::optional<elt::pt> position);
@@ -27,6 +25,7 @@ namespace elt::runtime {
 
         private:
             react_host &_host;
+            ui::input_router &_input;
     };
 
     // A reusable React panel surface. The panel owns a host, model framing,

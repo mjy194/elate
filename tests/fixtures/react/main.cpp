@@ -110,6 +110,7 @@ int elt::test::run_react_counter(std::string_view path) {
             const auto *thumb = dynamic_cast<const elt::ui::slider *>(test_tree.control(ids[2]));
             check(thumb && thumb->value() == 0.6, "slider initial React value not applied");
             auto &native = preview.controls();
+            auto &input = preview.input();
             auto bounds = [&](node_id id) {
                 const auto &frame = native.frame();
                 const auto it = std::find_if(frame.begin(), frame.end(), [&](const auto &entry) {
@@ -139,27 +140,27 @@ int elt::test::run_react_counter(std::string_view path) {
             const auto emit = [&](elt::ui::input_result result) {
                 if (!result._change)
                     return false;
-                check(native.dispatch_value(*result._change), "slider intent did not reach the React handler");
+                check(input.dispatch_value(*result._change), "slider intent did not reach the React handler");
                 preview.drain_ready_tasks();
                 return true;
             };
-            check(emit(native.pointer(ptr_phase::down, {track._left, y})) && test_tree.inspect(ids[3])->_text == "0",
+            check(emit(input.pointer(ptr_phase::down, {track._left, y})) && test_tree.inspect(ids[3])->_text == "0",
                   "press at left did not deliver zero");
-            check(emit(native.pointer(ptr_phase::move, {track._right + 100, y})) &&
+            check(emit(input.pointer(ptr_phase::move, {track._right + 100, y})) &&
                       test_tree.inspect(ids[3])->_text == "100",
                   "captured drag did not clamp to one");
-            check(!emit(native.pointer(ptr_phase::up, {track._right + 100, y})),
+            check(!emit(input.pointer(ptr_phase::up, {track._right + 100, y})),
                   "slider fired duplicate change on release");
             using namespace elt::core::input;
-            check(emit(native.key({key_code::left, key_phase::down})) && test_tree.inspect(ids[3])->_text == "95",
+            check(emit(input.key({key_code::left, key_phase::down})) && test_tree.inspect(ids[3])->_text == "95",
                   "focused slider did not respond to arrow key");
-            check(emit(native.pointer(ptr_phase::down, {track._left, y})), "slider did not begin second drag");
-            native.pointer(ptr_phase::cancel);
-            check(!emit(native.pointer(ptr_phase::move, {track._right + 100, y})),
+            check(emit(input.pointer(ptr_phase::down, {track._left, y})), "slider did not begin second drag");
+            input.pointer(ptr_phase::cancel);
+            check(!emit(input.pointer(ptr_phase::move, {track._right + 100, y})),
                   "cancelled drag still published value changes");
             check(preview.set_live_prop(ids[2], "enabled", false), "could not disable slider");
             native.layout(viewport);
-            check(!native.pointer(ptr_phase::down, {track._left, y})._handled, "disabled slider accepted input");
+            check(!input.pointer(ptr_phase::down, {track._left, y})._handled, "disabled slider accepted input");
             preview.evaluate("if (sliderChanges !== 4) throw Error('unexpected slider event count')");
         }
         {
@@ -173,22 +174,23 @@ int elt::test::run_react_counter(std::string_view path) {
             const auto *thumb = dynamic_cast<const elt::ui::slider *>(tree.control(ids[0]));
             check(thumb && thumb->value() == 0.6, "bad initial controlled value");
             auto &scene = preview.controls();
+            auto &input = preview.input();
             const elt::rect area{0, 0, 113, 90};
             scene.layout(area);
             const auto dispatch = [&](elt::ui::input_result result, double expected) {
                 check(result._change && result._change->_value == expected, "bad slider proposal");
-                check(scene.dispatch_value(*result._change), "did not deliver slider proposal to React");
+                check(input.dispatch_value(*result._change), "did not deliver slider proposal to React");
                 preview.drain_ready_tasks();
             };
-            dispatch(scene.pointer(ptr_phase::down, {6, 12}), 0);
-            check(!scene.pointer(ptr_phase::up, {6, 12})._change && thumb->value() == 0.6 &&
+            dispatch(input.pointer(ptr_phase::down, {6, 12}), 0);
+            check(!input.pointer(ptr_phase::up, {6, 12})._change && thumb->value() == 0.6 &&
                       tree.inspect(ids[1])->_text == "60",
                   "rejected controlled proposal moved the thumb or repeated on release");
             preview.evaluate("sliderReviewMode('clamp')");
-            dispatch(scene.pointer(ptr_phase::down, {106, 12}), 1);
+            dispatch(input.pointer(ptr_phase::down, {106, 12}), 1);
             check(thumb->value() == 0.7 && tree.inspect(ids[1])->_text == "70",
                   "React clamped value did not match the visible slider");
-            check(!scene.pointer(ptr_phase::up, {106, 12})._change && thumb->value() == 0.7,
+            check(!input.pointer(ptr_phase::up, {106, 12})._change && thumb->value() == 0.7,
                   "same-position release repeated the clamped proposal");
             preview.evaluate("if (sliderReviewEvents.join(',') !== '0,1') throw Error('duplicate slider proposal')");
             preview.evaluate("sliderReviewValue(0.2)");
@@ -200,15 +202,16 @@ int elt::test::run_react_counter(std::string_view path) {
             // Keep the existing arranged frame deliberately: a keyboard event can arrive before redraw/layout.
             preview.evaluate("sliderReviewDisabled(true)");
             using namespace elt::core::input;
-            check(!scene.focused() && !scene.key({key_code::right, key_phase::down})._change && thumb->value() == 0.2,
+            check(!input.focused() && !input.key({key_code::right, key_phase::down})._change && thumb->value() == 0.2,
                   "disabled ancestor allowed keyboard input through a stale arranged frame");
-            scene.key({key_code::tab, key_phase::down});
-            check(!scene.focused() && !scene.hit({30, 12}), "disabled slider remained in focus traversal or hit test");
+            input.key({key_code::tab, key_phase::down});
+            check(!input.focused() && !input.pointer(ptr_phase::down, {30, 12})._handled,
+                  "disabled slider remained in focus traversal or hit test");
 
             preview.evaluate("sliderReviewMode('native'); sliderReviewDisabled(false)");
             scene.layout(area);
-            dispatch(scene.pointer(ptr_phase::down, {56, 12}), 0.5);
-            check(!scene.pointer(ptr_phase::up, {56, 12})._change && thumb->value() == 0.5,
+            dispatch(input.pointer(ptr_phase::down, {56, 12}), 0.5);
+            check(!input.pointer(ptr_phase::up, {56, 12})._change && thumb->value() == 0.5,
                   "removed value prop did not return to native-owned input");
         }
         {
@@ -264,8 +267,7 @@ int elt::test::run_react_counter(std::string_view path) {
                       tree.revisions()._layout == layout && preview.live_prop_modified(right, "backgroundColor") &&
                       preview.live_prop_modified(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 10,
                   "theme refresh erased overrides, remounted or churned layout");
-            check(preview.reset_live_prop(right, "backgroundColor") &&
-                      right_ctrl->style()._background == dark &&
+            check(preview.reset_live_prop(right, "backgroundColor") && right_ctrl->style()._background == dark &&
                       !preview.live_prop_modified(right, "backgroundColor"),
                   "Inspector reset did not restore the latest CSS theme value");
             check(preview.reset_live_prop(row, "gap") && std::get<int>(live(preview, row, "gap")._value) == 12 &&
@@ -345,13 +347,16 @@ int elt::test::run_react_counter(std::string_view path) {
         const auto *object = dynamic_cast<const elt::ui::btn *>(tree.control(button));
         check(object, "React button was not backed by a native ctrl");
         auto &scene = ui.controls();
+        auto &input = ui.input();
         for (int count = 1; count <= 2; ++count) {
             scene.layout({0, 0, 120, 180});
             const int y = count == 1 ? 68 : 22;
-            check(scene.hit({99, y}) == button && !scene.hit({100, y}), "expected an 80 px slot");
-            check(scene.pointer(ptr_phase::down, {99, y})._handled, "button refused pointer down");
-            const auto result = scene.pointer(ptr_phase::up, {99, y});
-            check(result._click == button && ui.click(*result._click), "C++ click was not dispatched");
+            check(input.hit_target({99, y}) == button && !input.hit_target({100, y}), "expected an 80 px slot");
+            input.reconcile();
+            check(input.pointer(ptr_phase::down, {99, y})._handled, "button refused pointer down");
+            const auto result = input.pointer(ptr_phase::up, {99, y});
+            check(result._click == button && input.dispatch_click(button), "C++ click was not dispatched");
+            ui.drain_ready_tasks();
             const auto state = tree.read(text);
             check(state && state->_text == std::to_string(count), "React did not update the original C++ text node");
             const auto order = count % 2 ? std::vector{button, text} : nodes;
@@ -453,6 +458,77 @@ int elt::test::run_react_counter(std::string_view path) {
             if (!staleRejected) throw Error('old QuickJS handle survived removal');
         )");
         check(tree.size() == 1, "weak JS handle kept a removed control alive");
+        {
+            elt::runtime::react_host nested;
+            nested.evaluate(script);
+            nested.evaluate("renderNestedWindows()");
+            const auto nested_root = nested.uitree().inspect(nested.root())->_children.at(0);
+            const auto nested_children = nested.uitree().inspect(nested_root)->_children;
+            check(nested_children.size() == 2 && nested.uitree().type_name(nested_children[0]) == "window" &&
+                      nested.uitree().type_name(nested_children[1]) == "window",
+                  "nested Window declarations did not create window controls");
+            const auto records = nested.window_records();
+            check(records.size() == 2 && records[0]._title == "Inner" && records[0]._mode == "embedded" &&
+                      records[1]._title == "Floating" && records[1]._mode == "owned",
+                  "nested Window metadata was not committed natively");
+            auto &parent_scene = nested.controls();
+            parent_scene.layout({0, 0, 400, 300});
+            check(std::none_of(parent_scene.frame().begin(), parent_scene.frame().end(),
+                               [&](const auto &entry) {
+                                   return nested.uitree().type_name(entry._id) == "text";
+                               }),
+                  "parent scene laid out a nested Window subtree");
+            auto guest = nested.create_window_scene(records[0]._node);
+            auto guest_input = nested.create_window_input(*guest);
+            guest->layout({0, 0, 200, 100});
+            check(std::any_of(guest->frame().begin(), guest->frame().end(),
+                              [&](const auto &entry) {
+                                  return nested.uitree().type_name(entry._id) == "text";
+                              }),
+                  "separate Window scene did not lay out its children");
+            using namespace elt::core::input;
+            guest_input->key({key_code::tab, key_phase::down});
+            check(guest_input->focused() == guest->frame().back()._id && !nested.input().focused(),
+                  "nested Window focus leaked into its parent");
+            const auto enter = guest_input->key({key_code::enter, key_phase::down});
+            check(enter._handled && !enter._click, "nested onKeyDown did not suppress the default click");
+            nested.evaluate("if (globalThis.nestedKey !== 'Enter') throw Error('missing nested key')");
+            const auto original_node = records[0]._node;
+            const auto original_generation = records[0]._generation;
+            nested.evaluate("updateNestedWindow('Renamed', 'owned')");
+            const auto updated = nested.window_records();
+            check(updated.size() == 2 && updated[0]._node == original_node && updated[0]._title == "Renamed" &&
+                      updated[0]._mode == "owned" && updated[0]._generation > original_generation,
+                  "nested Window update replaced its native record or lost metadata");
+            check(nested.close_window(original_node), "native close did not find its declaration");
+            nested.evaluate("updateNestedWindow('Still closed', 'owned')");
+            check(nested.window_records()[0]._closed && !nested.window_records()[1]._closed,
+                  "a title change reopened a closed window or affected its sibling");
+            nested.evaluate("updateNestedWindow('Restored', 'embedded')");
+            check(!nested.window_records()[0]._closed, "a new mode did not restore a closed declaration");
+            nested.evaluate("unmountCounter()");
+            check(nested.window_records().empty(), "unmount retained nested Window records");
+            guest->layout({0, 0, 200, 100});
+            guest_input->reconcile();
+            check(guest->frame().empty() && !guest_input->focused(), "detached Window retained removed controls");
+            const auto initial_window_records = nested.window_records().size();
+            nested.evaluate(R"(
+                const host = globalThis.__elateReactHost;
+                const outerA = host.create('window');
+                const outerB = host.create('window');
+                const panel = host.create('column');
+                const inner = host.create('window');
+                host.move(host.root, outerA);
+                host.move(host.root, outerB);
+                host.move(outerA, panel);
+                host.move(panel, inner);
+                host.move(outerB, panel);
+            )");
+            const auto moved_records = nested.window_records();
+            check(moved_records.size() == initial_window_records + 3 &&
+                      moved_records.back()._parent_window == moved_records[initial_window_records + 1]._node,
+                  "moving an ancestor did not refresh nested Window parent relationships");
+        }
         std::cout << "QuickJS + React: 0 -> 1 -> 2; keyed native nodes reused; unmount passed\n";
     } catch (const std::exception &e) {
         std::cerr << e.what() << '\n';

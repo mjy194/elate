@@ -1,5 +1,8 @@
 # wnd：公共窗口接口
 
+本文描述 C++ 顶层、内嵌和 Owned 窗口。用户拖动策略及 JSX `<Window>` 嵌套仍是
+[窗口生命周期设计](app-window-view.md)中的后续目标。
+
 React 应用开启 `ELATE_ENABLE_REACT` 后链接 `Elate::elt`，包含 `<elt/wnd.hpp>`。
 `elt::wnd` 是同一个 `elt::ui::wnd`，不是另一层窗口对象：
 
@@ -25,13 +28,78 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
 `create(bundle)` 执行受信任的 JS、读取 JSX `<Window>` 的标题、装饰模式及可选初始宽高（默认 640×480 逻辑单位）并创建隐藏窗口；
 窗口持有 QuickJS 与控件场景的绑定。窗口打开后 `<Window>` 仍可动态更新 `title`（同步更新原生与自绘标题栏），但装饰模式与初始尺寸仅在创建时生效。
 `show()` 不启动事件循环；`elt::run(wnd)`
-借用主窗口，在实际关闭后返回。没有全局注册，不支持多窗口会话。
+借用主窗口，在实际关闭后返回。没有全局注册。
 窗口事件定义于 `<elt/ui/event/wnd.hpp>`。保留 `on<T>()` 的返回值才能持续接收，
 销毁订阅即退订。每个窗口独立派发。输入仍由库路由到控件；事件订阅不替换这个过程。
 `event::wnd::key` 不承载字符或 IME 文本。
 
 原生嵌入同样链接 `Elate::elt`，用低层 `wnd(decor, hooks, client_sz)` 和
 `runtime::run_desktop(wnd, hooks)` 自行提供内容及调度；无需 React 时可在构建时关闭 `ELATE_ENABLE_REACT`。
+
+## 多个顶层窗口共用 UI 循环
+
+```cpp
+#include <elt/app.hpp>
+
+int run_pair(std::string_view first_bundle, std::string_view second_bundle) {
+    elt::app app;
+    auto first = elt::wnd::create(app, first_bundle);
+    auto second = elt::wnd::create(app, second_bundle);
+    first.show();
+    second.show();
+    return app.run();
+}
+```
+
+`elt::wnd window(app)` 创建原生窗口，`elt::wnd::create(app, bundle)` 创建带独立 React 宿主的窗口。两者都在构造完成时自动登记，无需 `add()`，也不创建第二个循环。当前仍不是同一 JSX 树中的多个 `<Window>`。自定义原生内容用 `elt::wnd window(app, tasks)` 传入 `runtime::wnd_tasks`；`_next_task` 和 `_commit_pending` 是只读查询，前者须与 `_run_tasks` 成对提供。App 按最近截止时间等待，每轮运行到期任务并处理各窗口的待绘帧。
+
+App 和窗口在同一 UI 线程创建和使用。App 不接管窗口内存，先构造 App，再构造窗口。`app.run()` 可以在开始前或运行中接收新窗口；在回调中创建的窗口应由应用保存，而非随局部变量返回而销毁。关闭或析构后不再调度，地址复用不会继承旧任务。当前正在回调的窗口只能 `close()`，不要直接析构。最后一个顶层窗口关闭后循环返回；若其 `closed` 回调创建了新窗口，循环继续。空 App 立即返回。异常退出后仍存活的窗口保留登记，可再次运行。禁止嵌套运行，也不能用 `elt::run(wnd)` 或 `run_desktop` 单独驱动已归属 App 的窗口。
+
+默认由 App 创建 `core::event_queue`，通过 `app.events()` 取得。也可以用 `elt::app app(queue)` 借用一个比 App 更长寿的队列。各窗口的 `_events` 应留空或指向同一队列。队列只绑定一次唤醒源，不随第一个窗口关闭而停止。
+
+## 内嵌窗口
+
+```cpp
+#include <elt/app.hpp>
+
+int run_embedded(std::string_view bundle) {
+    elt::app app;
+    elt::wnd parent(app);
+    elt::wnd slot(parent, {16, 48, 616, 448});
+    auto document = elt::wnd::create(slot, {0, 0, 600, 400}, bundle);
+    document.show();
+    slot.show();
+    parent.show();
+    return app.run();
+}
+```
+
+- `mode()` 返回 `ui::wnd_mode::top_level` 或 `embedded`。传入父窗口即内嵌，不创建 HWND、X11 窗口、独立表面或事件循环。`wnd(parent, bounds, tasks, hooks)` 可提供原生绘制；不依赖 React。子窗口自动继承 App 队列，`tasks._events` 留空。不要对其单独调用 `elt::run`。
+- `bounds` 为父客户区逻辑坐标的左、上、右、下边界，右下不含。允许部分超出父区域，宽高须为 1–16383。`set_bounds()` 只用于内嵌窗口；移动会使旧位置和新位置失效，大小变化通知 `metrics_changed`。父级负责在布局改变时更新子窗口矩形。设备 DPI 继承自顶层窗口，内容 `ui_scale` 独立于外框位置。
+- 隐藏或移动内嵌窗口会释放其捕获/焦点并向当前 hover 子窗口发送 `ptr_leave`，避免重新显示时留下过期 hover 样式。
+- 每级嵌套都裁剪到父客户区，在父内容之后按创建顺序合成。后创建的同级窗口在上，按相反顺序命中。指针和滚轮使用目标窗口的局部坐标。按下后键盘焦点交给目标，移出后仍向该目标派发释放或取消。
+- `wnd::create(parent, bounds, bundle)` 使用独立 React 宿主，但忽略来宾的初始尺寸和原生装饰，由父级提供显示区域。标题属于子窗口本身。第一版不提供内嵌窗口的系统装饰、最大化、最小化或屏幕取色。
+- React `<Window mode="top_level|embedded|owned">` 已做参数校验。最外层配置 native host。嵌套 `mode="embedded"` 在 safe point 创建 C++ embedded `wnd`，由独立的 `ctrl_scene` 布局和绘制子树，配套的 `input_router` 路由输入。切换到 `owned` 时在 safe point 复用同一 `wnd` 做 `detach()`，切回 embedded 做 `attach()`。Fiber root/QuickJS Context 仍共享父 host。
+- `req_close()` 异步发起，允许独立拒绝。父窗口确认关闭后，子孙从内到外先收到 `closed`，不再单独询问；只关闭子窗口不会结束 App。父对象直接析构时静默撤销子树，不触发回调。回调中不要析构正在分发或绘制的窗口及其祖先。
+
+嵌套 React `Window` 收到原生关闭请求时，宿主将该声明标记为已关闭，在根窗口任务阶段移除它和后代的呈现。React 子树和布局占位保留。普通重绘、标题变化和重复设置相同 `mode` 都不会重开窗口。显式切换 `mode` 或卸载后重新挂载可恢复呈现。子窗口的输入转发与关闭订阅独立。
+
+## Owned 呈现切换
+
+```cpp
+pane.detach(owner); // embedded → owned native window
+pane.attach(owner, {20, 40, 420, 300});
+```
+
+`attach()` 和 `detach()` 都会在变更前检查目标的父链。目标为自身或后代时抛出 `std::invalid_argument`，原有层级保持不变。App 单独调度每个 owned 窗口及其内嵌后代。绘制回调只标记同步请求，根窗口在任务阶段统一创建、切换和移除子窗口。关闭时先撤销原生事件源的有效期，等消息派发返回后再回收后端。
+
+`detach()` 只支持活着的内嵌窗口；创建 owned 原生呈现并成为 owner 的逻辑子窗口。`attach()` 只支持 owned 窗口；释放原生呈现并放入目标父窗口。两者保留同一个逻辑对象、React root、任务绑定、标题和订阅，不是 close/new。attach 后该窗口进入同级顺序顶层。用户从系统窗口拖回的策略尚未实现，应用需显式调用 attach。
+
+平台映射由 private `wnd_backend::set_owner()` 统一调用：Win32 设 HWND owner，X11 设 `WM_TRANSIENT_FOR`（窗口管理器提示，不保证等价的 stacking/minimize 行为）。应用可依赖 Elate 的逻辑 owner 生命周期，不可依赖平台的关闭级联。macOS backend 仍不在 V1 范围；未来应在此 private boundary 映射 `NSWindow` child-window，而不是改变 JS/C++ 的 owned 语义。
+
+转换只可在 UI 事件或任务安全点进行，不能从同步命中、React commit 或 paint 回调中调用。React 父 Window 需要切换或重挂载时，先在 safe point 将 owned 后代临时 attach 到其逻辑父窗口，再调整父窗口，之后按声明恢复后代的 owned 模式。暂时没有几何 bounds 的窗口记录与呈现对象会保留到布局恢复。先创建候选呈现，失败保留原模式。转换前取消按压/捕获，不把已按下输入移交给新目标；之后的新输入路由到新目标。DPI/客户区变化会发送 `metrics_changed`。Owned 窗口有独立原生表面与裁剪，但仍共享 App 的唯一循环；释放呈现不会发送 `closed`，逻辑关闭只通知一次。现在 React nested `Window` 的 `mode` 更新由 `react_desktop` 在根窗口任务 safe point 应用，并继续递归同步 nested records。
+
+## 通用窗口行为
 
 - **窗口请求不是窗口状态。** `req_maximize()` 返回 true 表示已请求，不表示已最大化。
   窗口管理器的通知更新 `state()`；能力变化也发 `event::wnd::state_changed`，让 UI 重新读取

@@ -3,11 +3,11 @@
 #include <chrono>
 #include <cmath>
 #include <elt/runtime/react_host.hpp>
+#include <elt/ui/ctrl/factory.hpp>
+#include <elt/ui/ctrl/slider.hpp>
 #include <elt/ui/style/css_value.hpp>
 #include <elt/ui/style/style_engine.hpp>
 #include <elt/ui/style/stylesheet.hpp>
-#include <elt/ui/ctrl/factory.hpp>
-#include <elt/ui/ctrl/slider.hpp>
 #include <limits>
 #include <map>
 #include <set>
@@ -82,6 +82,7 @@ namespace elt::runtime {
             core::uitree _uitree{_types._registry};
             node_id _root = _uitree.create(*_types._registry.find("view"));
             ui::ctrl_scene _controls{_uitree, _root};
+            ui::input_router _input{_controls};
             std::map<int, timer> _timers;
             std::set<std::pair<clock::time_point, int>> _schedule;
             int _timer_id = 0;
@@ -136,6 +137,7 @@ namespace elt::runtime {
             bool _inspecting{}, _has_inspection_tree{};
             std::uint64_t _inspection_revision{};
             std::vector<react_inspect_node> _inspection_tree;
+            std::vector<react_window_record> _window_records;
             std::vector<react_inspect_node> _inspection_draft;
             std::set<int> _inspection_ids;
             std::vector<react_source_file> _sources;
@@ -259,7 +261,8 @@ namespace elt::runtime {
                 return std::find(std::begin(edges), std::end(edges), name) != std::end(edges);
             }
 
-            std::vector<ui::style::authored_decl> parse_authored_bag(node_id id, js::value_view bag, bool allow_layout) {
+            std::vector<ui::style::authored_decl> parse_authored_bag(node_id id, js::value_view bag,
+                                                                     bool allow_layout) {
                 std::vector<ui::style::authored_decl> result;
                 if (_ctx.is_undefined(bag) || _ctx.is_null(bag))
                     return result;
@@ -282,7 +285,8 @@ namespace elt::runtime {
                         continue;
                     }
                     const auto *prop = _types._registry.find_prop(type, name);
-                    if (!prop || (!prop->_style && !(allow_layout && (name == "padding" || name == "gap" || name == "columns"))))
+                    if (!prop ||
+                        (!prop->_style && !(allow_layout && (name == "padding" || name == "gap" || name == "columns"))))
                         throw std::invalid_argument("unsupported Elate style: " + name);
                     auto raw_str = _ctx.to_string(raw_val.view());
                     if (name == "textAlign") {
@@ -373,9 +377,7 @@ namespace elt::runtime {
                             const auto value = _ctx.to_string(raw.view());
                             if (value != "left" && value != "center" && value != "right")
                                 throw std::invalid_argument("textAlign must be left, center or right");
-                            explicit_values.emplace(std::move(name), value == "left"     ? 0
-                                                                             : value == "center" ? 1
-                                                                                                 : 2);
+                            explicit_values.emplace(std::move(name), value == "left" ? 0 : value == "center" ? 1 : 2);
                         } else
                             explicit_values.emplace(std::move(name), convert_prop(*prop, raw.view()));
                     }
@@ -493,10 +495,14 @@ namespace elt::runtime {
                 return false;
             }
 
-            impl() {
-                _controls.on_key_down([this](node_id id, const input::key_event &key) {
+            void bind_input(ui::input_router &router) {
+                router.on_key_down([this](node_id id, const input::key_event &key) {
                     return dispatch_key(id, key);
                 });
+            }
+
+            impl() {
+                bind_input(_input);
                 _ctx.bind<&impl::bridge_call>(*this);
                 const auto global = _ctx.global();
                 install_timers(global.view());
@@ -515,7 +521,7 @@ namespace elt::runtime {
             void install_elt_api(js::value_view global) {
                 auto api = _ctx.object();
                 auto window = _ctx.object();
-                register_fn(window.view(), "configure", 4, configure_window);
+                register_fn(window.view(), "configure", 5, configure_window);
                 register_fn(window.view(), "setUiScale", 1, set_ui_scale);
                 _ctx.set(api.view(), "window", std::move(window));
                 _ctx.set(global, "elt", std::move(api));
@@ -637,6 +643,33 @@ namespace elt::runtime {
                     _style_engine.remove_node(child);
                     _native_traces.erase(child);
                     _tool_tags.erase(child);
+                    std::erase_if(_window_records, [child](const auto &item) {
+                        return item._node == child;
+                    });
+                }
+            }
+
+            void refresh_window_parents(node_id moved) {
+                for (auto &record : _window_records) {
+                    std::optional<node_id> parent;
+                    const auto *state = _uitree.inspect(record._node);
+                    auto current = state ? state->_parent : std::nullopt;
+                    while (current) {
+                        const auto ancestor =
+                            std::find_if(_window_records.begin(), _window_records.end(), [&](const auto &item) {
+                                return item._node == *current;
+                            });
+                        if (ancestor != _window_records.end()) {
+                            parent = ancestor->_node;
+                            break;
+                        }
+                        const auto *node = _uitree.inspect(*current);
+                        current = node ? node->_parent : std::nullopt;
+                    }
+                    if (record._node == moved || record._parent_window != parent) {
+                        record._parent_window = parent;
+                        ++record._generation;
+                    }
                 }
             }
 
@@ -649,8 +682,13 @@ namespace elt::runtime {
                             throw std::invalid_argument("unsupported Elate control: " + name);
                         const auto id = _uitree.create(*type);
                         try {
+                            if (name == "window")
+                                _window_records.push_back({id, {}, {}, "embedded", 1});
                             return wrap(id);
                         } catch (...) {
+                            std::erase_if(_window_records, [id](const auto &record) {
+                                return record._node == id;
+                            });
                             _uitree.remove(id);
                             throw;
                         }
@@ -674,6 +712,7 @@ namespace elt::runtime {
                         }
                         if (!_uitree.insert(parent, child, index))
                             throw std::invalid_argument("invalid child insertion");
+                        refresh_window_parents(child);
                         std::vector<node_id> pending{child};
                         while (!pending.empty()) {
                             const auto id = pending.back();
@@ -889,8 +928,9 @@ namespace elt::runtime {
                     }
                     case apply_node_style: {
                         const auto id = read_control(arg[0]);
-                        const auto class_name =
-                            (_ctx.is_undefined(arg[1]) || _ctx.is_null(arg[1])) ? std::string{} : _ctx.to_string(arg[1]);
+                        const auto class_name = (_ctx.is_undefined(arg[1]) || _ctx.is_null(arg[1]))
+                                                    ? std::string{}
+                                                    : _ctx.to_string(arg[1]);
                         auto inline_decls = parse_authored_bag(id, arg[2], true);
                         auto attr_decls = parse_authored_bag(id, arg[3], true);
                         _style_engine.set_node_styles(id, std::move(class_name), std::move(inline_decls),
@@ -921,6 +961,29 @@ namespace elt::runtime {
                         pending.reserve(props.size());
                         for (std::size_t i = 0; i < props.size(); ++i) {
                             auto prop_name = props.name(i);
+                            if (_uitree.type_name(id) == "window" &&
+                                (prop_name == "windowTitle" || prop_name == "windowMode")) {
+                                const auto it = std::find_if(_window_records.begin(), _window_records.end(),
+                                                             [id](const auto &item) {
+                                                                 return item._node == id;
+                                                             });
+                                if (it == _window_records.end())
+                                    throw std::logic_error("nested Window record is missing");
+                                auto &record = *it;
+                                auto raw = props.get(bag, i);
+                                const auto value = _ctx.to_string(raw.view());
+                                if (prop_name == "windowTitle")
+                                    record._title = value;
+                                else if (value != "embedded" && value != "owned")
+                                    throw std::invalid_argument("invalid nested Window mode");
+                                else {
+                                    if (record._mode != value)
+                                        record._closed = false;
+                                    record._mode = value;
+                                }
+                                ++record._generation;
+                                continue;
+                            }
                             const auto *prop = _types._registry.find_prop(type, prop_name);
                             if (!prop)
                                 throw std::invalid_argument("unsupported Elate property: " + prop_name);
@@ -985,6 +1048,12 @@ namespace elt::runtime {
                             mode = ui::wnd_decor::none;
                         else if (name != "system")
                             throw std::invalid_argument("invalid window decorations");
+                        const auto mode_name =
+                            _ctx.is_undefined(arg[4]) ? std::string{"top_level"} : _ctx.to_string(arg[4]);
+                        if (mode_name != "top_level" && mode_name != "embedded" && mode_name != "owned")
+                            throw std::invalid_argument("invalid window mode");
+                        if (mode_name != "top_level")
+                            throw std::logic_error("nested Window mode requires a window host");
                         auto title = _ctx.to_string(arg[0]);
                         if (title.find('\0') != std::string::npos)
                             throw std::invalid_argument("window title contains a NUL");
@@ -1081,6 +1150,10 @@ namespace elt::runtime {
         return _impl->_controls;
     }
 
+    ui::input_router &react_host::input() {
+        return _impl->_input;
+    }
+
     void react_host::evaluate(std::string_view trusted_script) {
         _impl->_ctx.evaluate(trusted_script);
         drain_ready_tasks();
@@ -1116,8 +1189,28 @@ namespace elt::runtime {
         _impl->_on_ui_scale = std::move(callback);
     }
 
+    std::unique_ptr<ui::input_router> react_host::create_window_input(const ui::ctrl_scene &scene) {
+        auto router = std::make_unique<ui::input_router>(scene);
+        _impl->bind_input(*router);
+        return router;
+    }
+
+    bool react_host::close_window(node_id node) {
+        const auto found =
+            std::find_if(_impl->_window_records.begin(), _impl->_window_records.end(), [node](const auto &record) {
+                return record._node == node;
+            });
+        if (found == _impl->_window_records.end())
+            return false;
+        if (!found->_closed) {
+            found->_closed = true;
+            ++found->_generation;
+        }
+        return true;
+    }
+
     bool react_host::click(node_id id) {
-        const auto invoked = _impl->_controls.dispatch_click(id);
+        const auto invoked = input().dispatch_click(id);
         drain_ready_tasks();
         return invoked;
     }
@@ -1164,6 +1257,20 @@ namespace elt::runtime {
 
     std::span<const react_inspect_node> react_host::inspection_tree() const noexcept {
         return _impl->_inspection_tree;
+    }
+
+    std::span<const react_window_record> react_host::window_records() const noexcept {
+        return _impl->_window_records;
+    }
+
+    std::unique_ptr<ui::ctrl_scene> react_host::create_window_scene(core::node_id node) const {
+        const auto found =
+            std::find_if(_impl->_window_records.begin(), _impl->_window_records.end(), [node](const auto &record) {
+                return record._node == node;
+            });
+        if (found == _impl->_window_records.end() || !_impl->_uitree.inspect(node))
+            throw std::invalid_argument("nested Window record is stale or foreign");
+        return std::make_unique<ui::ctrl_scene>(const_cast<core::uitree &>(_impl->_uitree), node, true);
     }
 
     std::uint64_t react_host::inspection_revision() const noexcept {

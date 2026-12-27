@@ -1,5 +1,7 @@
 #include <chrono>
+#include <elt/gfx/display_list.hpp>
 #include <elt/runtime/react_host.hpp>
+#include <elt/runtime/react_view.hpp>
 #include <iostream>
 #include <stdexcept>
 #include <string_view>
@@ -429,6 +431,61 @@ namespace {
         second.evaluate("globalThis.okSecond = 2;");
     }
 
+    void verify_embedded_view() {
+        runtime::react_view view;
+        require(!view.ready() && view.frame().empty() && !view.next_task_delay(), "new view is not empty");
+        const auto make_host = [] {
+            auto host = std::make_unique<runtime::react_host>();
+            host->evaluate(R"(
+                if (globalThis.__eltMessages) throw Error('unexpected panel channel');
+                const h = globalThis.__elateReactHost;
+                const button = h.create('button');
+                h.move(h.root, button);
+                h.text(button, 'before');
+                h.onClick(button, () => h.text(button, 'after'));
+            )");
+            return host;
+        };
+        view.mount(make_host());
+        const auto text = [&] {
+            const auto &tree = view.host()->uitree();
+            return tree.inspect(tree.inspect(view.host()->root())->_children.at(0))->_text;
+        };
+        require(view.layout({180, 90}, 1) && !view.layout({180, 90}, 1), "view layout cache missed");
+        require(view.layout({180, 90}, 1.5f) && view.layout({200, 90}, 1.5f), "view metrics not invalidated");
+        gfx::display_list commands;
+        view.paint(commands, {50, 30});
+        view.paint(commands, {-10, 5});
+        require(!view.layout({200, 90}, 1.5f), "moving view triggered layout");
+        auto bad = make_host();
+        bad->evaluate("h.beginCommit()");
+        bool rejected = false;
+        try {
+            view.mount(std::move(bad));
+        } catch (const std::invalid_argument &) {
+            rejected = true;
+        }
+        require(rejected && view.ready() && !view.frame().empty(), "bad candidate replaced live view");
+        const auto bounds = view.frame().back()._bounds;
+        const pt center{bounds._left + bounds.width() / 2, bounds._top + bounds.height() / 2};
+        view.pointer(ui::ptr_phase::down, center);
+        view.pointer(ui::ptr_phase::cancel);
+        view.pointer(ui::ptr_phase::up, center);
+        require(text() == "before", "cancelled view click dispatched");
+        view.pointer(ui::ptr_phase::down, center);
+        view.pointer(ui::ptr_phase::up, center);
+        require(text() == "after", "embedded input did not reach JS");
+        // evaluate() and host.click() drain immediately. Dispatch a native intent to leave a pending JS job.
+        view.host()->evaluate("h.onClick(button, () => Promise.resolve().then(() => h.text(button, 'task')))");
+        view.host()->input().dispatch_click(view.frame().back()._id);
+        require(view.next_task_delay() && view.drain_ready_tasks() && text() == "task", "view task not delivered");
+        view.mount(make_host());
+        require(view.frame().empty() && view.layout({200, 90}, 1.5f) && text() == "before", "stale mounted scene");
+        view.clear();
+        require(!view.ready() && view.frame().empty() && !view.pointer(ui::ptr_phase::down, center),
+                "unmounted view accepted input");
+    }
+
     void verify_old_host() {
         runtime::react_host live;
         live.evaluate(R"(
@@ -481,6 +538,7 @@ int elt::test::run_js_embedding() {
         verify_event_teardown();
         verify_event_close_during_dispatch();
         verify_multi_context_isolation();
+        verify_embedded_view();
         verify_old_host();
         verify_platform_primitives();
         verify_instance_messages();

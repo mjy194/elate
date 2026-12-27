@@ -4,7 +4,7 @@
 #include <array>
 #include <charconv>
 #include <cmath>
-#include <elt/runtime/desktop.hpp>
+#include <elt/app.hpp>
 #include <elt/runtime/react_host.hpp>
 #include <elt/runtime/window_text_measurer.hpp>
 #include <elt/ui/layout/column.hpp>
@@ -44,10 +44,10 @@ namespace elt::viewer {
         namespace ev = ui::event::wnd;
         using core::node_id;
         using core::input::key_code;
-        constexpr int workbar = 44, bar = 31, row_h = 24, footer_h = 24, crumbs_h = 0, tabs_h = 35, style_row_h = 24;
+        constexpr int workbar = 44, bar = 31, row_h = 24, crumbs_h = 0, tabs_h = 35, style_row_h = 24;
         constexpr gfx::color chrome{243, 242, 254}, panel{255, 255, 255}, raised{237, 237, 249}, line{196, 197, 215},
-            ink{26, 27, 35}, muted{67, 70, 85}, cyan{0, 101, 145}, accent{0, 55, 176}, choice{201, 230, 255},
-            paper{255, 255, 255}, lilac{92, 25, 0}, green{21, 128, 61}, amber{180, 83, 9}, error{186, 26, 26},
+            ink{26, 27, 35}, muted{67, 70, 85}, cyan{0, 101, 145}, accent{0, 55, 176},
+            paper{255, 255, 255}, lilac{92, 25, 0}, amber{180, 83, 9},
             dot{196, 197, 215}, changed{255, 241, 212}, margin_box{249, 204, 157}, padding_box{195, 208, 139},
             content_box{140, 182, 192}, outline{116, 118, 134}, on_choice{0, 70, 102};
         constexpr std::array<int, 4> widths{390, 540, 720, 0};
@@ -55,7 +55,7 @@ namespace elt::viewer {
         constexpr std::array<float, 5> dpis{1, 1.25f, 1.5f, 2, 3};
         constexpr std::array<std::string_view, 5> dpi_labels{"1x (96)", "1.25x (120)", "1.5x (144)", "2x (192)",
                                                              "3x (288)"};
-        constexpr gfx::font_desc small{11}, regular{12}, label{12, gfx::font_weight::bold},
+        constexpr gfx::font_desc regular{12}, label{12, gfx::font_weight::bold},
             title{15, gfx::font_weight::bold}, code{11, gfx::font_weight::normal, gfx::font_family::code};
         constexpr int card_gutter = 24, card_radius = 6, tree_indent = 13, stack_width = 1024;
         constexpr int device_padding = 12, device_code_line = 16, device_code_advance = 7;
@@ -257,7 +257,6 @@ namespace elt::viewer {
 
                 void activate_preview(std::unique_ptr<runtime::react_host> fresh) {
                     auto accepted = _input;
-                    static_cast<void>(fresh->take_window_decor());
                     if (_elements.pressed())
                         _elements_surface.pointer(ui::ptr_phase::cancel, {});
                     _elements.cancel_press();
@@ -265,7 +264,9 @@ namespace elt::viewer {
                     ++_elements_epoch;
                     close_color(false);
                     _bundle.swap(accepted);
-                    _host = std::move(fresh);
+                    _view.mount(std::move(fresh));
+                    _preview_press = false;
+                    _native_bounds.clear();
                     ++_scene_epoch;
                     _styles.disabled_overrides().clear();
                     _style_offset = 0;
@@ -283,7 +284,6 @@ namespace elt::viewer {
                     _styles.clear_capture();
                     _wheel_rows = 0;
                     _failed = false;
-                    _layout_area.reset();
                     _building = _status_error = false;
                     _status = is_jsx_source(_input) ? "JSX loaded" : "Bundle loaded";
                     _window.req_redraw();
@@ -354,7 +354,7 @@ namespace elt::viewer {
 
                 std::optional<std::chrono::milliseconds> delay() const {
                     using namespace std::chrono;
-                    auto delay = _host && !_failed ? _host->next_task_delay() : std::nullopt;
+                    auto delay = !_failed ? _view.next_task_delay() : std::nullopt;
                     const auto include = [&](std::optional<milliseconds> next) {
                         if (next && (!delay || *next < *delay))
                             delay = next;
@@ -370,20 +370,17 @@ namespace elt::viewer {
                 }
 
                 bool committing() const {
-                    return _host && _host->committing();
+                    return _view.host() && _view.host()->committing();
                 }
 
                 void tasks() {
                     update_jsx();
-                    if (!_host || _failed)
+                    if (!_view.host() || _failed)
                         return;
-                    const auto before = _host->uitree().revision();
-                    const auto inspection = _host->inspection_revision();
                     guarded([&] {
-                        _host->drain_ready_tasks();
+                        if (_view.drain_ready_tasks())
+                            _window.req_redraw();
                     });
-                    if (_host->uitree().revision() != before || _host->inspection_revision() != inspection)
-                        _window.req_redraw();
                 }
 
                 void draw(gfx::painter &target, elt::rect px) {
@@ -412,8 +409,8 @@ namespace elt::viewer {
                         round_bands(card_px, radius, [&](elt::rect band) {
                             target.fill(band, line);
                         });
-                        gfx::scaled_painter viewport_painter(target, render_scale(), origin_px());
-                        const bool ready = _host && !committing();
+                        const auto origin = origin_px();
+                        const bool ready = _view.ready();
                         round_bands(inner_px, std::max(0, radius - border), [&](elt::rect band) {
                             if (const auto part = band.intersect(head_px); !part.empty())
                                 target.fill(part, raised);
@@ -421,7 +418,7 @@ namespace elt::viewer {
                                 target.fill(part, paper);
                                 if (ready) {
                                     const gfx::clip_guard content_clip(target, part);
-                                    _host->controls().paint(viewport_painter);
+                                    _view.paint(target, origin);
                                 }
                             }
                         });
@@ -429,21 +426,18 @@ namespace elt::viewer {
                         draw_device_header(p, head);
                         if (!ready) {
                             caption(p, inset(frame, 18, 12),
-                                    _host ? "React commit incomplete. Press F5 to reload."
+                                    _view.host() ? "React commit incomplete. Press F5 to reload."
                                           : "Open a trusted JSX source or JS bundle (Ctrl+O)",
                                     ink);
                         }
-                        if (_host && _open && !committing())
+                        if (_view.ready() && _open)
                             draw_overlay(p);
                     }
-                    draw_ui_scale(p);
                     if (_open)
                         draw_elements(p);
-                    draw_titlebar(p);
-                    if (_status_error || _building)
-                        draw_status(p);
+                    draw_chrome(p);
                     if (_color && !committing()) {
-                        if (!_host || !_selected || property_target(*_selected) != _color->_id)
+                        if (!_view.host() || !_selected || property_target(*_selected) != _color->_id)
                             close_color(false);
                         else
                             draw_color(p);
@@ -466,11 +460,11 @@ namespace elt::viewer {
                     }
                     if (_color) {
                         if (!_color->_sampling)
-                            tool_input(_color->_tool->controls().key(input));
+                            tool_input(_color->_tool->input().key(input));
                         return;
                     }
                     if (input._code == key_code::k && input._mods._ctrl && input._mods._shift) {
-                        if (input._phase == core::input::key_phase::down && !input._repeat && _host && _selected &&
+                        if (input._phase == core::input::key_phase::down && !input._repeat && _view.host() && _selected &&
                             _open && !committing() && _pane == pane::styles) {
                             if (const auto native = property_target(*_selected)) {
                                 auto list = properties(*native);
@@ -556,9 +550,10 @@ namespace elt::viewer {
                         return;
                     if (_open && _tree_focus && tree_key(input))
                         return;
-                    if (_host && !_failed)
+                    if (_view.host() && !_failed)
                         guarded([&] {
-                            apply(_host->controls().key(input));
+                            if (_view.key(input))
+                                _window.req_redraw();
                         });
                 }
 
@@ -586,27 +581,6 @@ namespace elt::viewer {
                     const auto pos = logical_pos(event._pos);
                     const auto view = view_pos(event._pos);
                     const bool motion = event._phase == ev::ptr_phase::move;
-                    if (event._phase == ev::ptr_phase::down && event._btn == ev::btn::left) {
-                        if (const auto action = ui_scale_button_at(pos)) {
-                            _ui_scale_press = *action;
-                            _window.req_redraw();
-                            return;
-                        }
-                    }
-                    if (_ui_scale_press) {
-                        if (event._phase == ev::ptr_phase::up) {
-                            const auto action = ui_scale_button_at(pos);
-                            if (action && *action == *_ui_scale_press) {
-                                if (*_ui_scale_press == 1)
-                                    _window.set_ui_scale(1.0f);
-                                else
-                                    _window.set_ui_scale(_window.ui_scale() + (*_ui_scale_press == 0 ? -0.25f : 0.25f));
-                            }
-                            _ui_scale_press.reset();
-                            _window.req_redraw();
-                        }
-                        return;
-                    }
                     if (motion || event._phase == ev::ptr_phase::down || event._phase == ev::ptr_phase::up)
                         update_chrome_hover(pos);
                     if (!_styles.capture() && !_elements.pressed() && !_split_drag && !_panel_press && !_preview_press &&
@@ -712,7 +686,7 @@ namespace elt::viewer {
                         }
                         return;
                     }
-                    if (!_host || !_preview_press || _failed)
+                    if (!_view.host() || !_preview_press || _failed)
                         return;
                     using ui::ptr_phase;
                     const auto phase = event._phase == ev::ptr_phase::down ? ptr_phase::down
@@ -721,7 +695,8 @@ namespace elt::viewer {
                     if (phase == ptr_phase::up)
                         _preview_press = false;
                     guarded([&] {
-                        apply(_host->controls().pointer(phase, view));
+                        if (_view.pointer(phase, view))
+                            _window.req_redraw();
                     });
                 }
 
@@ -765,11 +740,11 @@ namespace elt::viewer {
                 }
 
                 void sample_result(const ev::screen_pick &event) {
-                    if (!_host || !_selected || !_color ||
+                    if (!_view.host() || !_selected || !_color ||
                         !_color->_sample.matches(event._request, _scene_epoch, property_target(*_selected)) ||
                         !std::exchange(_color->_sampling, false))
                         return;
-                    const auto props = _host->live_properties(_color->_id);
+                    const auto props = _view.host()->live_properties(_color->_id);
                     const auto expected = _color->_written.value_or(_color->_original);
                     if (std::none_of(props.begin(), props.end(), [&](const auto &p) {
                             return p._name == _color->_name && p._value == core::prop_value{expected};
@@ -796,7 +771,7 @@ namespace elt::viewer {
                         pointer_leave();
                         _window.req_redraw();
                     }
-                    if (_host && !committing() && _host->controls().window_focus(active))
+                    if (_view.focus(active))
                         _window.req_redraw();
                 }
 
@@ -819,12 +794,6 @@ namespace elt::viewer {
                     }
                 }
 
-                void apply(ui::input_result result) {
-                    const bool handled = runtime::react_scene_adapter(*_host).dispatch(result);
-                    if (handled)
-                        _window.req_redraw();
-                }
-
                 void cancel() {
                     if (_styles.capture())
                         _styles_surface.pointer(ui::ptr_phase::cancel);
@@ -832,13 +801,12 @@ namespace elt::viewer {
                     if (_elements.pressed())
                         _elements_surface.pointer(ui::ptr_phase::cancel, {});
                     _elements.cancel_press();
-                    if (_host && !committing() && _preview_press)
-                        apply(_host->controls().pointer(ui::ptr_phase::cancel));
+                    if (_preview_press && _view.pointer(ui::ptr_phase::cancel))
+                        _window.req_redraw();
                     _preview_press = false;
                     _panel_press.reset();
                     _split_drag = false;
                     _pan_start.reset();
-                    _ui_scale_press.reset();
                     blur_title();
                     preview_hover(std::nullopt);
                 }
@@ -884,7 +852,7 @@ namespace elt::viewer {
                 }
 
                 void arrange_device_header() {
-                    const auto title = _host ? _host->window_title() : std::string_view{"Preview"};
+                    const auto title = _view.host() ? _view.host()->window_title() : std::string_view{"Preview"};
                     const int width = gfx::unscale_coord(render_extent()._w, _scale);
                     auto &heading = _device_header;
                     if (heading._width == width && heading._dpi == _dpi_index && heading._scale == _scale &&
@@ -985,7 +953,7 @@ namespace elt::viewer {
                         _open ? (_stacked ? _full.width() : std::min(_preferred_panel, _full.width() * 3 / 5)) : 0;
                     const int preview_width = _stacked ? _full.width() : _full._right - width;
                     const int desired = widths[_width_index];
-                    const int height = _host ? static_cast<int>(std::lround(_host->window_client_sz()._h)) : 480;
+                    const int height = _view.host() ? static_cast<int>(std::lround(_view.host()->window_client_sz()._h)) : 480;
                     const int width_inside_border = desired ? desired - 2 : preview_width - card_gutter * 2 - 2;
                     _viewport = {0, 0, std::max(1, width_inside_border), height};
                     arrange_device_header();
@@ -1095,7 +1063,7 @@ namespace elt::viewer {
                 }
 
                 void refresh_tree() {
-                    if (_elements.refresh(*_host)) {
+                    if (_elements.refresh(*_view.host())) {
                         _selected.reset();
                         _hover.reset();
                     }
@@ -1103,19 +1071,18 @@ namespace elt::viewer {
                         _source_view.close();
                         _selected.reset();
                     }
-                    _source_view.validate(_elements.tree(), *_host, _selected, _tree.width(), _tree.height());
+                    _source_view.validate(_elements.tree(), *_view.host(), _selected, _tree.width(), _tree.height());
                     if (_hover && !inspect(*_hover))
                         _hover.reset();
-                    _elements.rebuild_rows(*_host, committing());
+                    _elements.rebuild_rows(*_view.host(), committing());
                     shift(0);
                 }
 
                 void layout() {
-                    if (!_host || committing())
+                    if (!_view.ready())
                         return;
-                    const auto &tree = _host->uitree();
-                    const auto rev = tree.revisions()._layout;
-                    const auto inspect_rev = _host->inspection_revision();
+                    const auto &tree = _view.host()->uitree();
+                    const auto inspect_rev = _view.host()->inspection_revision();
                     if (_tree_pending || _tree_rev != tree.revision() || _inspect_rev != inspect_rev) {
                         refresh_tree();
                         _tree_rev = tree.revision();
@@ -1123,18 +1090,14 @@ namespace elt::viewer {
                         _tree_pending = false;
                     }
                     const auto scale = render_scale();
-                    if (_layout_area == _viewport && _render_scale == scale && _layout_rev == rev)
-                        return;
                     const runtime::window_text_measurer measure(_window, scale);
                     const auto start = std::chrono::steady_clock::now();
-                    _host->controls().layout(_viewport, &measure);
+                    if (!_view.layout({_viewport.width(), _viewport.height()}, scale, &measure))
+                        return;
                     _layout_duration = std::chrono::steady_clock::now() - start;
                     _native_bounds.clear();
-                    for (const auto &entry : _host->controls().frame())
+                    for (const auto &entry : _view.frame())
                         _native_bounds.emplace(entry._id, entry);
-                    _layout_area = _viewport;
-                    _layout_rev = rev;
-                    _render_scale = scale;
                 }
 
                 elt::rect splitter() const {
@@ -1174,9 +1137,9 @@ namespace elt::viewer {
                 }
 
                 std::optional<inspect_id> preview_hit(elt::pt pos, elt::pt view) const {
-                    if (!_host || committing() || !_preview.contains(pos) || !_viewport.contains(view))
+                    if (!_view.ready() || !_preview.contains(pos) || !_viewport.contains(view))
                         return std::nullopt;
-                    const auto &frame = _host->controls().frame();
+                    const auto frame = _view.frame();
                     for (auto it = frame.rbegin(); it != frame.rend(); ++it) {
                         if (!it->_bounds.contains(view))
                             continue;
@@ -1190,7 +1153,7 @@ namespace elt::viewer {
                 }
 
                 void preview_hover(std::optional<elt::pt> view) {
-                    if (_host && !_failed && !committing() && _host->controls().hover(view))
+                    if (!_failed && _view.hover(view))
                         _window.req_redraw();
                 }
 
@@ -1230,7 +1193,7 @@ namespace elt::viewer {
                 }
 
                 void select(inspect_id id, bool reveal = false) {
-                    if (!_host || committing() || !inspect(id))
+                    if (!_view.ready() || !inspect(id))
                         return;
                     _elements.set_tab_focus(false);
                     _search_focus = false;
@@ -1247,7 +1210,7 @@ namespace elt::viewer {
                         if (row_of(id) < 0)
                             _elements.search().clear();
                         _elements.expand_ancestors(id);
-                        _elements.rebuild_rows(*_host, committing());
+                        _elements.rebuild_rows(*_view.host(), committing());
                     }
                     const int index = row_of(id);
                     if (index >= 0 && visible() > 0) {
@@ -1269,7 +1232,7 @@ namespace elt::viewer {
                     if (row < 0)
                         return;
                     _elements.toggle(id, _elements.rows()[row]._depth);
-                    _elements.rebuild_rows(*_host, committing());
+                    _elements.rebuild_rows(*_view.host(), committing());
                     if (_selected && row_of(*_selected) < 0)
                         select(id);
                 }
@@ -1290,7 +1253,7 @@ namespace elt::viewer {
                             return false;
                     }
                     const auto &rows = _elements.rows();
-                    if (input._phase != core::input::key_phase::down || !_host || committing() || rows.empty())
+                    if (input._phase != core::input::key_phase::down || !_view.ready() || rows.empty())
                         return true;
                     const int current = _selected ? row_of(*_selected) : -1;
                     const int last = static_cast<int>(rows.size()) - 1;
@@ -1357,7 +1320,7 @@ namespace elt::viewer {
                 }
 
                 std::vector<runtime::live_property> properties(node_id id) const {
-                    auto result = _host->live_properties(id);
+                    auto result = _view.host()->live_properties(id);
                     std::erase_if(result, [](const auto &prop) {
                         return !styles_controller::displayed_prop(prop);
                     });
@@ -1375,7 +1338,7 @@ namespace elt::viewer {
                             const auto &rows = _elements.rows();
                             const auto match = std::find_if(rows.begin(), rows.end(), [&](const auto &row) {
                                 return !row._closing &&
-                                       _elements.matches(*_host, _elements.tree().nodes().at(row._id));
+                                       _elements.matches(*_view.host(), _elements.tree().nodes().at(row._id));
                             });
                             if (match != rows.end())
                                 select(match->_id, true);
@@ -1390,7 +1353,7 @@ namespace elt::viewer {
                         if (const auto ascii = core::input::ascii_key(input._code))
                             query.push_back(*ascii);
                     _scroll = 0;
-                    _elements.rebuild_rows(*_host, committing());
+                    _elements.rebuild_rows(*_view.host(), committing());
                     _window.req_redraw();
                 }
 
@@ -1429,9 +1392,10 @@ namespace elt::viewer {
                     const runtime::window_text_measurer measure(_window, _scale);
                     auto &scene = _color->_tool->controls();
                     scene.layout(r, &measure);
+                    _color->_tool->input().reconcile();
                     if (std::exchange(_focus_picker, false))
-                        scene.key({key_code::tab, core::input::key_phase::down});
-                    scene.paint(p);
+                        _color->_tool->input().key({key_code::tab, core::input::key_phase::down});
+                    scene.paint(p, _color->_tool->input().visuals());
                 }
 
                 void open_color(node_id id, const runtime::live_property &prop) {
@@ -1473,16 +1437,16 @@ namespace elt::viewer {
                                                std::move(session._label)});
                         }
                     }
-                    if (!commit && session._written && _host && !committing()) {
+                    if (!commit && session._written && _view.ready()) {
                         // External JSX can replace a declaration while a popup is open. Only roll back
                         // our own last preview. Without a prior override, reset resolves the current theme.
-                        for (const auto &prop : _host->live_properties(session._id)) {
+                        for (const auto &prop : _view.host()->live_properties(session._id)) {
                             if (prop._name != session._name || prop._value != core::prop_value{*session._written})
                                 continue;
                             if (session._was_modified)
-                                _host->set_live_prop(session._id, session._name, session._original);
+                                _view.host()->set_live_prop(session._id, session._name, session._original);
                             else if (prop._modified)
-                                _host->reset_live_prop(session._id, session._name);
+                                _view.host()->reset_live_prop(session._id, session._name);
                             break;
                         }
                     }
@@ -1506,8 +1470,8 @@ namespace elt::viewer {
                             session._label = command.substr(6);
                         } else if (command.starts_with("preview:")) {
                             const auto value = core::parse_color(std::string_view(command).substr(8));
-                            if (value && _host && !committing() &&
-                                _host->set_live_prop(session._id, session._name, *value))
+                            if (value && _view.ready() &&
+                                _view.host()->set_live_prop(session._id, session._name, *value))
                                 session._written = *value;
                         } else if (command == "sample" && !session._sampling) {
                             session._sampling = true;
@@ -1536,12 +1500,12 @@ namespace elt::viewer {
 
                 void color_pointer(const ev::ptr &event) {
                     auto &s = *_color;
-                    auto &scene = s._tool->controls();
+                    auto &router = s._tool->input();
                     const auto pos = logical_pos(event._pos);
                     using phase = ev::ptr_phase;
                     if (event._phase == phase::cancel) {
                         s._pressed = false;
-                        tool_input(scene.pointer(ui::ptr_phase::cancel));
+                        tool_input(router.pointer(ui::ptr_phase::cancel));
                         return;
                     }
                     if (event._btn != ev::btn::none && event._btn != ev::btn::left)
@@ -1549,7 +1513,7 @@ namespace elt::viewer {
                     const bool inside = visible_color_box().contains(pos);
                     if (event._phase == phase::down)
                         s._pressed = true;
-                    if (scene.hover(inside ? std::optional{pos} : std::nullopt))
+                    if (router.hover(inside ? std::optional{pos} : std::nullopt))
                         _window.req_redraw();
                     if (!s._pressed)
                         return;
@@ -1558,7 +1522,7 @@ namespace elt::viewer {
                                                                : ui::ptr_phase::move;
                     if (p == ui::ptr_phase::up)
                         s._pressed = false;
-                    tool_input(scene.pointer(p, pos));
+                    tool_input(router.pointer(p, pos));
                 }
 
                 void toggle_elements() {
@@ -1568,7 +1532,7 @@ namespace elt::viewer {
                     _hover.reset();
                     _search_focus = false;
                     _tree_focus = false;
-                    _layout_area.reset();
+                    _view.invalidate_layout();
                     geometry();
                     _window.req_redraw();
                 }
@@ -1577,7 +1541,7 @@ namespace elt::viewer {
                     const auto hit = [start, pos](elt::rect box) {
                         return box.contains(start) && box.contains(pos);
                     };
-                    if (!_open || !_host || committing())
+                    if (!_open || !_view.ready())
                         return;
                     if (_pick && hit(_preview)) {
                         _pick = false;
@@ -1588,23 +1552,31 @@ namespace elt::viewer {
                     }
                 }
 
-                void draw_titlebar(gfx::painter &p) {
+                void draw_chrome(gfx::painter &p) {
                     measure_title();
                     const auto caps = _window.caps();
                     const auto truth = [](bool b) {
                         return b ? "true" : "false";
                     };
+                    const auto card = workbench_rect(_viewport);
+                    const auto stage = _preview.empty() ? std::string{"null"} :
+                        "{\"left\":" + std::to_string(card._left) + ",\"right\":" + std::to_string(card._right) +
+                        ",\"top\":" + std::to_string(card._top) + ",\"width\":" + std::to_string(_preview.width()) +
+                        ",\"bottom\":" + std::to_string(_preview._bottom) + "}";
                     const auto snapshot = "{" + _title_metrics + ",\"windowWidth\":" + std::to_string(_full.width()) +
+                                           ",\"windowHeight\":" + std::to_string(_full.height()) +
+                                           ",\"stage\":" + stage + ",\"panelLeft\":" + std::to_string(_panel._left) +
+                                           ",\"uiPercent\":" + std::to_string(std::lround(_window.ui_scale() * 100)) +
+                                           ",\"building\":" + truth(_building) + ",\"error\":" + truth(_status_error) +
+                                           ",\"loaded\":" + truth(_view.host() != nullptr) + ",\"pick\":" + truth(_pick) +
+                                           ",\"status\":" + json_string(_status) +
                                            ",\"widthIndex\":" + std::to_string(_width_index) +
                                            ",\"dpiIndex\":" + std::to_string(_dpi_index) +
                                            ",\"minimize\":" + truth(caps._minimize) +
                                           ",\"maximize\":" + truth(caps._maximize) +
                                           ",\"maximized\":" + truth(_window.state() == ui::wnd_state::maximized) + "}";
                     const runtime::window_text_measurer measure(_window, _scale);
-                    _title_ui.draw(
-                        p,
-                        {0, 0, _full.width(), std::min(_full.height(), workbar + 24 * static_cast<int>(dpis.size()))},
-                        &measure, "titlebar", snapshot);
+                    _title_ui.draw(p, _full, &measure, "titlebar", snapshot);
                     title_actions();
                     _header = {_titlebar._menu ? elt::rect{} : _title_ui.bounds("title-drag").value_or(elt::rect{}),
                                _window.client_sz(), _window.ui_scale()};
@@ -1616,6 +1588,9 @@ namespace elt::viewer {
                         if (!command)
                             continue;
                         switch (command->_kind) {
+                        case titlebar_command_kind::ui_scale:
+                            _window.set_ui_scale(command->_percent / 100.0f);
+                            break;
                         case titlebar_command_kind::menu:
                             _titlebar._menu = command->_menu_open;
                             if (_titlebar._menu)
@@ -1690,7 +1665,8 @@ namespace elt::viewer {
 
                 bool title_pointer(const ev::ptr &event, elt::pt pos) {
                     const bool in_bar = pos._y >= 0 && pos._y < workbar && _full.contains(pos);
-                    const bool owns = in_bar || _titlebar._menu || _titlebar._press || _titlebar._swallow;
+                    const bool owns = in_bar || _titlebar._menu || _titlebar._press || _titlebar._swallow ||
+                                      !_title_ui.region_at(pos, "scale-").empty();
                     title_hover(owns ? std::optional{pos} : std::nullopt);
                     if (!owns) {
                         if (event._phase == ev::ptr_phase::down)
@@ -1826,7 +1802,7 @@ namespace elt::viewer {
                     const auto r = workbench_rect(*area);
                     int radius = 0;
                     if (const auto node = property_target(id))
-                        if (const auto *control = ui::as_ui_ctrl(_host->uitree().control(*node)))
+                        if (const auto *control = ui::as_ui_ctrl(_view.host()->uitree().control(*node)))
                             radius =
                                 gfx::unscale_coord(gfx::scale_coord(control->style()._radius, render_scale()), _scale);
                     outline_box(p, r, radius, accent);
@@ -1855,47 +1831,6 @@ namespace elt::viewer {
                             gfx::text_align::right);
                 }
 
-                std::array<elt::rect, 3> ui_scale_buttons() const {
-                    const auto card = workbench_rect(_viewport);
-                    constexpr int width = 32, height = 26, gap = 4, margin = 12;
-                    int left = card._right + margin;
-                    if (left + width > _preview._right - margin)
-                        left = card._left - margin - width;
-                    if (left < _preview._left + margin)
-                        return {};
-                    const int top = card._top + 12;
-                    return {elt::rect{left, top, left + width, top + height},
-                            elt::rect{left, top + height + gap, left + width, top + 2 * height + gap},
-                            elt::rect{left, top + 2 * (height + gap), left + width, top + 3 * height + 2 * gap}};
-                }
-
-                std::optional<int> ui_scale_button_at(elt::pt pos) const {
-                    const auto buttons = ui_scale_buttons();
-                    for (int i = 0; i < static_cast<int>(buttons.size()); ++i)
-                        if (buttons[static_cast<std::size_t>(i)].contains(pos))
-                            return i;
-                    return {};
-                }
-
-                void draw_ui_scale(gfx::painter &p) const {
-                    if (_preview.empty())
-                        return;
-                    const auto buttons = ui_scale_buttons();
-                    if (buttons[0].empty())
-                        return;
-                    const auto value = std::to_string(static_cast<int>(std::lround(_window.ui_scale() * 100.0f))) + "%";
-                    for (int i = 0; i < static_cast<int>(buttons.size()); ++i) {
-                        const auto &button = buttons[static_cast<std::size_t>(i)];
-                        const bool pressed = _ui_scale_press && *_ui_scale_press == i;
-                        round_bands(button, 4, [&](elt::rect band) {
-                            p.fill(band, pressed ? choice : panel);
-                        });
-                        p.stroke_rect(button, line, 1);
-                        caption(p, button, i == 0 ? "−" : i == 1 ? value : "+", ink, code,
-                                gfx::text_align::center);
-                    }
-                }
-
 // Members of the Viewer controller. The inspected app and this React panel have separate
 // runtimes; only immutable presentation data and checked intents cross that boundary.
 const runtime::react_source_location *selected_source() const {
@@ -1907,11 +1842,11 @@ int source_rows() const {
 }
 
 void move_source(int lines, int columns) {
-    _source_view.move(_elements.tree(), *_host, _selected, lines, columns, _tree.height());
+    _source_view.move(_elements.tree(), *_view.host(), _selected, lines, columns, _tree.height());
 }
 
 void open_source(inspect_id id) {
-    if (!_host || !_source_view.open(_elements.tree(), *_host, id, _selected, _tree.width(), _tree.height()))
+    if (!_view.host() || !_source_view.open(_elements.tree(), *_view.host(), id, _selected, _tree.width(), _tree.height()))
         return;
     _search_focus = false;
     _tree_focus = true;
@@ -1992,7 +1927,7 @@ bool elements_key(const core::input::key_event &input) {
 }
 
 void elements_actions() {
-    _elements_panel.dispatch(_elements_surface.actions(), _elements_epoch, _elements, !_host || committing(),
+    _elements_panel.dispatch(_elements_surface.actions(), _elements_epoch, _elements, !_view.ready(),
                              [this](const elements_action &action) {
         if (action._kind == elements_action::kind::back) {
             _source_view.close();
@@ -2016,7 +1951,7 @@ void elements_actions() {
 std::string elements_model() const {
     return _elements_model.build(
         _elements, _source_view, _selected, _elements_epoch, _tree.width(), _tree.height(), _search_focus, _pick,
-        _scroll, committing(), _host.get(), _hover,
+        _scroll, committing(), _view.host(), _hover,
         [this] { return selected_source(); },
         [this] { return source_rows(); },
         [this](const tree_row &row) { return indent(row); },
@@ -2049,7 +1984,7 @@ std::pair<std::string, std::string> declaration_indicators() const {
 
 std::string style_model() const {
     return _styles_model.build(
-        _scene_epoch, _selected, committing(), _host.get(), _pane == pane::computed ? "Computed" : "Styles",
+        _scene_epoch, _selected, committing(), _view.host(), _pane == pane::computed ? "Computed" : "Styles",
         _styles.ack(), _styles.error(), _color.has_value(), _color ? _color->_name : std::string_view{},
         _style_indicators.first, _style_indicators.second, _details.width(), _styles,
         [this](inspect_id id) { return property_target(id); },
@@ -2061,7 +1996,7 @@ std::string style_model() const {
 
 void style_actions() {
     _styles_panel.dispatch(
-        _styles_surface.actions(), style_token(), _host.get(),
+        _styles_surface.actions(), style_token(), _view.host(),
         _selected ? property_target(*_selected) : std::nullopt, committing(), _styles,
         [this](node_id target, const runtime::live_property &prop) { open_color(target, prop); },
         [this](std::string_view tab) {
@@ -2096,7 +2031,7 @@ void draw_details(gfx::painter &p) {
 }
 
 std::optional<elt::rect> box_model_hover_rect() const {
-    if (!_open || !_host || !_selected || _color || committing())
+    if (!_open || !_view.ready() || !_selected || _color)
         return std::nullopt;
     if (auto r = _styles_surface.bounds("box-model")) {
         *r = r->intersect(style_view());
@@ -2111,14 +2046,14 @@ std::optional<elt::rect> box_model_hover_rect() const {
                     const auto area = bounds(id);
                     const auto native = property_target(id);
                     if (native) {
-                        const auto &tree = _host->uitree();
+                        const auto &tree = _view.host()->uitree();
                         if (tree.inspect(*native)) {
                             const auto kind = kind_name(tree, *native);
                             if (kind == "column" || kind == "row")
                                 rows.emplace_back("flexDirection", std::string(kind));
-                            if (const auto *grid = dynamic_cast<const ui::grid *>(_host->uitree().control(*native)))
+                            if (const auto *grid = dynamic_cast<const ui::grid *>(_view.host()->uitree().control(*native)))
                                 rows.emplace_back("columns", std::to_string(grid->columns()));
-                            if (const auto *object = ui::as_ui_ctrl(_host->uitree().control(*native)))
+                            if (const auto *object = ui::as_ui_ctrl(_view.host()->uitree().control(*native)))
                                 rows.emplace_back("borderWidth", std::to_string(object->style()._border_width) + " dp");
                             rows.emplace_back("C++ Render Node", std::string(kind) + " (" + node_label(*native) + ")");
                         }
@@ -2136,21 +2071,6 @@ std::optional<elt::rect> box_model_hover_rect() const {
                     const auto us = std::chrono::duration_cast<std::chrono::microseconds>(_layout_duration).count();
                     rows.emplace_back("Layout Pass", std::to_string(us) + " us");
                     return rows;
-                }
-
-                void draw_status(gfx::painter &p) const {
-                    const int x = _panel._left;
-                    const int top = std::max(workbar, _full._bottom - footer_h);
-                    p.fill({x, top, _full._right, _full._bottom}, panel);
-                    p.fill({x, top, _full._right, top + 1}, line);
-                    const auto pigment = _status_error ? error : _host ? green : muted;
-                    p.fill({x + 10, top + 10, x + 15, top + 15}, pigment);
-                    const auto hint = _pick ? "Click a control   Esc Cancel" : "F12 Elements";
-                    const auto status =
-                        _status.empty() ? std::string_view{"Waiting for React bundle"} : std::string_view{_status};
-                    caption(p, {x + 22, top, _full._right - 152, _full._bottom}, status, pigment, small);
-                    caption(p, {_full._right - 180, top, _full._right - 14, _full._bottom}, hint, muted, small,
-                            gfx::text_align::right);
                 }
 
                 wnd &_window;
@@ -2174,19 +2094,17 @@ std::optional<elt::rect> box_model_hover_rect() const {
                 std::optional<inspect_id> _selected;
                 std::uint64_t _elements_epoch{};
                 source_view_controller _source_view;
-                std::optional<elt::rect> _layout_area;
                 elt::rect _full{}, _preview{}, _panel{}, _tree{}, _details{}, _viewport{};
                 std::optional<inspect_id> _hover;
-                float _scale{1}, _render_scale{}, _wheel_rows{};
+                float _scale{1}, _wheel_rows{};
                 std::uint64_t _scene_epoch{};
-                std::uint64_t _layout_rev{}, _tree_rev{}, _inspect_rev{};
+                std::uint64_t _tree_rev{}, _inspect_rev{};
                 int _scroll{}, _details_top{}, _footer{}, _preferred_panel{600}, _preferred_stage_height{};
                 std::size_t _width_index{}, _dpi_index{};
                 std::chrono::steady_clock::duration _layout_duration{};
                 titlebar_state _titlebar;
                 bool _stacked{};
                 std::optional<elt::pt> _pointer;
-                std::optional<int> _ui_scale_press;
                 elt::pt _pan{}, _pan_base{};
                 std::optional<elt::pt> _pan_start;
                 pane _pane{pane::styles};
@@ -2197,9 +2115,16 @@ std::optional<elt::rect> box_model_hover_rect() const {
     }  // namespace
 
     int run(const std::filesystem::path &bundle) {
+        elt::app app;
         titlebar_layout header;
         wnd *current = nullptr;
-        wnd window(ui::wnd_decor::custom,
+        // Task callbacks start only in app.run(), after the controller has been constructed.
+        inspector *controller = nullptr;
+        runtime::wnd_tasks tasks;
+        tasks._next_task = [&] { return controller->delay(); };
+        tasks._run_tasks = [&] { controller->tasks(); };
+        tasks._paint = [&](auto &p, auto area) { controller->draw(p, area); };
+        wnd window(app, std::move(tasks), ui::wnd_decor::custom,
                    {{},
                     [&](elt::ptf pos) {
                         if (!current)
@@ -2210,6 +2135,7 @@ std::optional<elt::rect> box_model_hover_rect() const {
         current = &window;
         window.set_title("Elate Viewer");
         inspector viewer(window, header, bundle);
+        controller = &viewer;
         auto pointer = window.on<ev::ptr>([&](const auto &e) {
             viewer.pointer(e);
         });
@@ -2229,14 +2155,6 @@ std::optional<elt::rect> box_model_hover_rect() const {
             viewer.focus(e._focused);
         });
         window.show();
-        return runtime::run_desktop(window, {[&] {
-                                                 return viewer.delay();
-                                             },
-                                             [&] {
-                                                 viewer.tasks();
-                                             },
-                                             [&](auto &p, auto area) {
-                                                 viewer.draw(p, area);
-                                             }});
+        return app.run();
     }
 }  // namespace elt::viewer

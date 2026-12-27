@@ -9,7 +9,8 @@ else()
 endif()
 
 set(tool_ui "${CMAKE_CURRENT_SOURCE_DIR}/ui")
-file(GLOB ui_sources CONFIGURE_DEPENDS "${tool_ui}/*.jsx" "${tool_ui}/*-symbols.js" "${tool_ui}/titlebar-layout.js")
+file(GLOB ui_sources CONFIGURE_DEPENDS "${tool_ui}/*.jsx" "${tool_ui}/*.css"
+    "${tool_ui}/*-symbols.js" "${tool_ui}/titlebar-layout.js")
 function(elate_viewer_ui entry symbol output)
     set(bundle "${CMAKE_CURRENT_BINARY_DIR}/${entry}.js")
     if(NOT CMAKE_CROSSCOMPILING)

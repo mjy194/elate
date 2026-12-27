@@ -39,8 +39,10 @@ namespace elt::runtime::win32 {
             rethrow_callback_error();
             throw std::runtime_error("CreateWindowExW failed");
         }
+        // Creation can add WS_CAPTION to an overlapped window. Remove it before recalculating the client area.
         if (_decorations == wnd_decor::custom &&
-            (!SetWindowPos(_handle, nullptr, 0, 0, 0, 0,
+            (!SetWindowLongPtrW(_handle, GWL_STYLE, GetWindowLongPtrW(_handle, GWL_STYLE) & ~WS_CAPTION) ||
+             !SetWindowPos(_handle, nullptr, 0, 0, 0, 0,
                            SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED) ||
              _error)) {
             DestroyWindow(_handle);
@@ -57,6 +59,15 @@ namespace elt::runtime::win32 {
     void native_wnd::rethrow_callback_error() const {
         if (_error)
             std::rethrow_exception(_error);
+    }
+
+    void native_wnd::set_owner(HWND owner) {
+        if (!_handle)
+            return;
+        SetLastError(ERROR_SUCCESS);
+        if (!SetWindowLongPtrW(_handle, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(owner)) &&
+            GetLastError() != ERROR_SUCCESS)
+            throw std::runtime_error("could not set Win32 owned window owner");
     }
 
     LRESULT CALLBACK native_wnd::procedure(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) noexcept {

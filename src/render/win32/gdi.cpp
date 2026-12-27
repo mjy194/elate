@@ -86,9 +86,10 @@ namespace elt::render::gdi {
                     weight = FW_BOLD;
                     break;
             }
+            const auto pitch =
+                font._family == gfx::font_family::code ? FIXED_PITCH | FF_MODERN : DEFAULT_PITCH | FF_DONTCARE;
             return CreateFontW(-height, 0, 0, 0, weight, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                               CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-                               font_face(dc, font._family));
+                               CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, pitch, font_face(dc, font._family));
         }
     }  // namespace
 

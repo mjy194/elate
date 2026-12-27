@@ -7,6 +7,8 @@
 
 int elt::test::run_desktop_counter(std::string_view mode) {
     try {
+        if (mode == "multi")
+            return test_multi_window();
         std::string bundle;
         for (const auto part : counter_bundle_parts)
             bundle += part;

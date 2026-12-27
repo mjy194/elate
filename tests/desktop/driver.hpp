@@ -14,6 +14,7 @@ namespace elt::test::desktop {
     void damage(std::string_view title);
     void resize(std::string_view title, int width, int height);
     void close(std::string_view title);
+    bool viewable(std::string_view title);
     bool pixel(std::string_view title, int x, int y, gfx::color expected);
 
     class dpi_override {

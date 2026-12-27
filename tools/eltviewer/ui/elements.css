@@ -1,0 +1,70 @@
+.tree-panel { background-color: var(--paper); }
+.tree-code { font-family: "Space Mono"; font-size: 11px; text-align: left; }
+.tree-divider { height: 1px; background-color: var(--line); }
+.tree-fill { flex-grow: 1; height: 1px; }
+.tree-list-top { height: 8px; }
+.tree-empty { height: 38px; color: var(--muted); }
+.tree-track { width: 4px; background-color: var(--chrome); }
+.tree-thumb { background-color: var(--muted); }
+.tree-track-end { width: 2px; height: 1px; }
+
+.tree-row { height: 24px; }
+.tree-inset { width: 10px; height: 1px; }
+.tree-item { flex-grow: 1; height: 24px; background-color: var(--paper); }
+.tree-hot { background-color: var(--raised); }
+.tree-rail { width: 13px; height: 24px; }
+.tree-rail-before { width: 9px; height: 1px; }
+.tree-guide { width: 1px; height: 24px; background-color: var(--line); }
+.tree-rail-after { width: 3px; height: 1px; }
+.tree-branch-before { width: 7px; height: 1px; }
+.tree-branch { width: 14px; height: 24px; color: var(--muted); }
+.tree-selected-branch { color: var(--on-choice); }
+.tree-leaf { width: 14px; height: 1px; }
+.tree-branch-after { width: 1px; height: 1px; }
+.tree-tokens { flex-grow: 1; height: 24px; }
+.tree-marker { height: 24px; color: var(--accent); text-align: right; }
+.tree-row-end { width: 4px; height: 1px; }
+
+.tree-token { height: 24px; }
+.tree-punctuation { color: var(--muted); }
+.tree-text-node { color: var(--green); }
+.tree-selected-name { color: var(--on-choice); }
+.tree-native { color: var(--cyan); }
+.tree-component { color: var(--ink); }
+.tree-property { color: var(--cyan); }
+.tree-string { color: var(--string); }
+.tree-expression { color: var(--accent); }
+.tree-content { color: var(--ink); }
+
+.tree-toolbar { height: 31px; background-color: var(--chrome); }
+.tree-tools { height: 30px; }
+.tree-tools-start { width: 6px; height: 1px; }
+.tree-picker-box { width: 27px; height: 30px; }
+.tree-picker-top { height: 3px; }
+.tree-picker { height: 24px; background-color: var(--chrome); }
+.tree-icon-gap { width: 5px; height: 1px; }
+.tree-picker-icon { width: 17px; height: 24px; color: var(--accent); }
+.tree-title { flex-grow: 1; height: 30px; font-family: Ubuntu; font-size: 12px; font-weight: 700; text-align: left; color: var(--ink); }
+.tree-search-box { height: 30px; }
+.tree-search-top { height: 4px; }
+.tree-search { height: 22px; background-color: var(--paper); border-width: 1px; border-color: var(--line); }
+.tree-focused { border-color: var(--accent); }
+.tree-search-row { height: 22px; }
+.tree-search-icon { width: 14px; height: 22px; color: var(--muted); }
+.tree-search-gap { width: 4px; height: 1px; }
+.tree-query { flex-grow: 1; height: 22px; font-family: Ubuntu; font-size: 11px; text-align: left; color: var(--ink); }
+.tree-placeholder { color: var(--muted); }
+.tree-tools-end { width: 12px; height: 1px; }
+
+.tree-footer { height: 24px; background-color: var(--chrome); }
+.tree-link { height: 23px; color: var(--accent); }
+.tree-disabled { color: var(--muted); }
+.tree-back { width: 56px; height: 31px; font-family: Ubuntu; font-size: 11px; text-align: center; color: var(--accent); }
+.tree-filename { height: 31px; flex-grow: 1; font-weight: 700; color: var(--ink); }
+.tree-line { height: 20px; background-color: var(--paper); }
+.tree-number { height: 20px; width: 42px; text-align: right; color: var(--muted); }
+.tree-current-number { color: var(--accent); }
+.tree-line-gap { width: 7px; height: 1px; }
+.tree-source { height: 20px; flex-grow: 1; color: var(--ink); }
+.tree-current-source { color: var(--on-choice); }
+.tree-selected { background-color: var(--choice); }

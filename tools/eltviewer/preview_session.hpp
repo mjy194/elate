@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <elt/runtime/react_host.hpp>
+#include <elt/runtime/react_view.hpp>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -106,7 +107,8 @@ namespace elt::viewer {
             using clock = std::chrono::steady_clock;
 
             std::filesystem::path _input, _bundle;
-            std::unique_ptr<runtime::react_host> _host, _jsx_pending;
+            runtime::react_view _view;
+            std::unique_ptr<runtime::react_host> _jsx_pending;
             std::unique_ptr<jsx_builder> _jsx;
             clock::time_point _jsx_poll{}, _jsx_mount_deadline{};
             bool _building{}, _failed{}, _status_error{};

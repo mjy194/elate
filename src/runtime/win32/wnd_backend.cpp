@@ -7,6 +7,7 @@
 #include <windowsx.h>
 
 #include <cmath>
+#include <elt/core/event/scope.hpp>
 #include <stdexcept>
 #include <utility>
 
@@ -149,6 +150,24 @@ namespace elt::runtime {
                     check();
                 }
 
+                void release() override {
+                    const auto w = handle();
+                    if (!w)
+                        return;
+                    _release = true;
+                    _closing = true;
+                    cancel_screen_pick();
+                    cancel(w);
+                    if (!DestroyWindow(w))
+                        throw std::runtime_error("could not release Win32 window presentation");
+                    check();
+                }
+
+                void set_owner(wnd_backend *owner) override {
+                    auto *native_owner = dynamic_cast<win32_wnd_backend *>(owner);
+                    _native->set_owner(native_owner ? native_owner->handle() : nullptr);
+                }
+
                 void title(std::string_view title) override {
                     const auto w = handle();
                     if (!w)
@@ -233,10 +252,6 @@ namespace elt::runtime {
 
                 gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) const override {
                     return render::gdi::measure_text(utf8, font, scale);
-                }
-
-                std::unique_ptr<uiloop_backend> make_uiloop() override {
-                    return std::make_unique<win32::uiloop>();
                 }
 
                 void check_events() const override {
@@ -375,7 +390,8 @@ namespace elt::runtime {
                         _closing = true;
                         cancel_screen_pick();
                         cancel(w);
-                        _hooks._event(wnd_ev::closed{});
+                        if (!_release)
+                            _hooks._event(wnd_ev::closed{});
                         return 0;
                     }
                     if (_closing)
@@ -486,6 +502,7 @@ namespace elt::runtime {
                 wnd_state _state{wnd_state::normal};
                 float _scale{1};
                 bool _ready{}, _closing{};
+                bool _release{};
                 elt::ptf _last_pos{};
                 unsigned _buttons{};
                 bool _tracking_pointer{};
@@ -495,6 +512,14 @@ namespace elt::runtime {
         };
 
     }  // namespace
+
+    std::unique_ptr<uiloop_backend> make_app_loop() {
+        return std::make_unique<win32::uiloop>();
+    }
+
+    void attach_window(uiloop_backend &, wnd_backend &, core::event_target) {
+        // PeekMessageW(nullptr) already covers every HWND on this UI thread.
+    }
 
     std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks) {
         return std::make_unique<win32_wnd_backend>(decor, client_sz, std::move(hooks));

@@ -152,6 +152,21 @@ namespace elt::runtime {
                     _hooks._event(wnd_ev::closed{});
                 }
 
+                void release() override {
+                    if (!_native.alive() || _closing)
+                        return;
+                    _closing = true;
+                    cancel_screen_pick();
+                    cancel();
+                    _painter.reset();
+                    _native.close();
+                }
+
+                void set_owner(wnd_backend *owner) override {
+                    auto *native_owner = dynamic_cast<x11_wnd_backend *>(owner);
+                    _native.set_owner(native_owner ? native_owner->_native.handle() : None);
+                }
+
                 void title(std::string_view title) override {
                     if (_native.alive())
                         _native.set_title(title);
@@ -261,13 +276,10 @@ namespace elt::runtime {
                     return _painter->measure_text(utf8, font, scale);
                 }
 
-                std::unique_ptr<uiloop_backend> make_uiloop() override {
-                    return std::make_unique<x11::uiloop>(_native.display(), [this](const XEvent &event) {
-                        _native.dispatch(event, [this](const XEvent &routed) {
-                            dispatch(routed);
-                        });
-                        return _native.alive();
-                    });
+                x11::uiloop::source event_source(core::event_target lifetime) {
+                    return {std::move(lifetime), _native, [this](const XEvent &event) {
+                                dispatch(event);
+                            }};
                 }
 
             private:
@@ -559,5 +571,16 @@ namespace elt::runtime {
 
     std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks) {
         return std::make_unique<x11_wnd_backend>(decor, client_sz, std::move(hooks));
+    }
+
+    std::unique_ptr<uiloop_backend> make_app_loop() {
+        return std::make_unique<x11::uiloop>();
+    }
+
+    void attach_window(uiloop_backend &loop, wnd_backend &window, core::event_target lifetime) {
+        if (lifetime.expired())
+            return;
+        auto &backend = static_cast<x11_wnd_backend &>(window);
+        static_cast<x11::uiloop &>(loop).attach(backend.event_source(std::move(lifetime)));
     }
 }  // namespace elt::runtime

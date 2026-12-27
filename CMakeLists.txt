@@ -39,6 +39,7 @@ add_library(elt
     src/ui/layout/column.cpp
     src/ui/layout/tiles.cpp
     src/ui/layout/ctrl_scene.cpp
+    src/ui/layout/input_router.cpp
     src/ui/style/paint_style.cpp
     src/ui/style/css_value.cpp
     src/ui/style/stylesheet.cpp
@@ -108,7 +109,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 if(elate_has_desktop)
-    target_sources(elt PRIVATE src/runtime/desktop.cpp src/runtime/wnd_scene.cpp)
+    target_sources(elt PRIVATE src/runtime/desktop.cpp src/runtime/embedded_wnd.cpp src/runtime/wnd_scene.cpp)
 endif()
 
 # The bundler validates JS with the vendored compiler only; the React host is optional.
@@ -118,7 +119,7 @@ add_subdirectory(src/compiler)
 add_subdirectory(tools/elt)
 
 if(ELATE_ENABLE_REACT)
-    target_sources(elt PRIVATE src/runtime/react_host.cpp src/runtime/react_panel.cpp)
+    target_sources(elt PRIVATE src/runtime/react_host.cpp src/runtime/react_panel.cpp src/runtime/react_view.cpp)
     if(elate_has_desktop)
         target_sources(elt PRIVATE src/runtime/react_desktop.cpp)
     endif()

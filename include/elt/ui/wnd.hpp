@@ -3,6 +3,7 @@
 #include <elt/core/event/scope.hpp>
 #include <elt/core/geom.hpp>
 #include <elt/gfx/font.hpp>
+#include <elt/runtime/wnd_tasks.hpp>
 #include <elt/ui/event/wnd.hpp>
 #include <functional>
 #include <memory>
@@ -14,17 +15,19 @@ namespace elt::ui {
 }
 
 namespace elt {
+    class app;
     int run(ui::wnd &);
-}
+}  // namespace elt
 
 namespace elt::runtime {
-    struct desktop_hooks;
     class react_window;
     class wnd_scene;
-    int run_desktop(ui::wnd &, const desktop_hooks &);
+    int run_desktop(ui::wnd &, const wnd_tasks &);
 }  // namespace elt::runtime
 
 namespace elt::ui {
+
+    enum class wnd_mode { top_level, owned, embedded };
 
     enum class wnd_state { normal, minimized, maximized };
 
@@ -45,14 +48,28 @@ namespace elt::ui {
                 _hit_test;  // Logical client coordinates; synchronous, no window mutations.
     };
 
-    // One top-level native window; create and use on its UI thread.
-    // Drive notifications with runtime::run_desktop(). Native handles stay in the backend.
+    // One logical window; create and use on its UI thread.
+    // App-bound windows share their owner's loop. Native handles stay in the backend.
     class wnd final {
         public:
             // Starts hidden; size is in logical units. No callbacks during construction.
             explicit wnd(wnd_decor decor = wnd_decor::custom, wnd_hooks hooks = {}, elt::szf client_sz = {640, 480});
+            explicit wnd(elt::app &owner, wnd_decor decor = wnd_decor::custom, wnd_hooks hooks = {},
+                         elt::szf client_sz = {640, 480});
+            wnd(elt::app &owner, runtime::wnd_tasks tasks, wnd_decor decor = wnd_decor::custom, wnd_hooks hooks = {},
+                elt::szf client_sz = {640, 480});
+            // Embedded windows share their parent's surface. Bounds are in parent client units.
+            wnd(wnd &parent, elt::rect bounds, runtime::wnd_tasks tasks = {}, wnd_hooks hooks = {});
+            [[nodiscard]] wnd_mode mode() const noexcept;
+            [[nodiscard]] elt::rect bounds() const noexcept; // Embedded coordinates in the logical parent.
+            void set_bounds(elt::rect bounds);  // Embedded only; does not resize the native parent.
+            // Reparents the same logical window; the host handle and mode change, not its content.
+            void detach(wnd &owner, wnd_decor decor = wnd_decor::custom);
+            void attach(wnd &parent, elt::rect bounds);
             // Creates a hidden React-backed window (requires ELATE_ENABLE_REACT).
             [[nodiscard]] static wnd create(std::string_view bundle);
+            [[nodiscard]] static wnd create(elt::app &owner, std::string_view bundle);
+            [[nodiscard]] static wnd create(wnd &parent, elt::rect bounds, std::string_view bundle);
 
             template <class event_t, class handler_t>
             [[nodiscard]] core::subscription on(handler_t &&handler) {
@@ -70,6 +87,7 @@ namespace elt::ui {
             wnd &operator=(const wnd &) = delete;
 
             void show();
+            void hide();  // Embedded windows only. Releases capture and removes the surface from composition.
             void req_close();  // Queues the same request as the native close button.
             void close();      // Idempotent; closes without asking again.
 
@@ -108,13 +126,18 @@ namespace elt::ui {
             void req_redraw();  // Queues/coalesces a new frame and its event::wnd::redraw notice.
 
         private:
+            friend class elt::app;
             friend int elt::run(wnd &);
             friend class runtime::wnd_scene;
-            wnd(std::shared_ptr<runtime::react_window>, wnd_decor, elt::szf);
-            void bind_desktop(runtime::desktop_hooks, std::function<void(const wnd_event &)>);
+            friend class runtime::react_window;
+            static wnd create_react(elt::app *, std::string_view);
+            wnd(elt::app *, std::shared_ptr<runtime::react_window>, wnd_decor, elt::szf);
+            wnd(std::shared_ptr<runtime::react_window>, wnd &, elt::rect);
+            void bind_react(std::shared_ptr<runtime::react_window>, wnd_decor);
+            void attach(elt::app &owner);
+            void bind_tasks(runtime::wnd_tasks, std::function<void(const wnd_event &)>);
             core::event_target event_target() const noexcept;
 
-            friend int runtime::run_desktop(wnd &, const runtime::desktop_hooks &);
             struct impl;
             std::unique_ptr<impl> _impl;
     };

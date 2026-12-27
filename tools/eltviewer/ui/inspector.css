@@ -1,0 +1,96 @@
+:root {
+  --insp-disabled-name: #bf9280;
+  --insp-disabled-value: #8d8d91;
+}
+
+.insp-label { height: 24px; font-family: "Space Mono"; font-size: 11px; color: var(--ink); text-align: left; }
+.insp-button { height: 24px; font-family: "Space Mono"; font-size: 11px; color: var(--ink); text-align: center; background-color: var(--paper); }
+.insp-heading { font-family: "Space Grotesk"; font-weight: 600; font-size: 12px; color: var(--muted); }
+.insp-left { text-align: left; }
+.insp-right { text-align: right; }
+.insp-dim { color: #747686; }
+.insp-muted { color: var(--muted); }
+.insp-active { color: var(--accent); }
+.insp-rule { color: var(--string); }
+.insp-error { color: var(--error); }
+.insp-paper { background-color: var(--paper); }
+.insp-panel { background-color: var(--chrome); }
+.insp-choice { background-color: var(--choice); }
+.insp-divider { height: 1px; background-color: var(--line); }
+.insp-grow { flex-grow: 1; }
+.insp-fill { flex-grow: 1; height: 1px; }
+.insp-gutter { width: 12px; height: 1px; }
+.insp-scroll-end { height: 3px; }
+
+.insp-tabs { height: 35px; background-color: var(--chrome); }
+.insp-tab-bar { height: 34px; background-color: var(--chrome); }
+.insp-styles-tab { width: 66px; }
+.insp-computed-tab { width: 90px; }
+.insp-tab { height: 32px; background-color: var(--chrome); }
+.insp-indicator { height: 2px; background-color: var(--chrome); }
+.insp-selected { background-color: var(--accent); }
+
+.insp-box-title { height: 25px; }
+.insp-band { padding: 5px; }
+.insp-band-header { height: 19px; }
+.insp-band-text { flex-grow: 1; height: 18px; font-size: 10px; }
+.insp-margin { background-color: #f9cc9d; }
+.insp-border { background-color: #f7e5aa; }
+.insp-padding { background-color: #c3d08b; }
+.insp-content { text-align: center; background-color: #8cb6c0; }
+.insp-computed-start { height: 7px; }
+.insp-computed-end { height: 10px; }
+.insp-computed-row { height: 23px; }
+.insp-cell { flex-grow: 1; height: 23px; }
+.insp-pass { color: var(--green); }
+.insp-computed-divider { height: 1px; background-color: var(--raised); }
+
+.insp-section-gap { height: 6px; }
+.insp-toolbar { height: 26px; }
+.insp-action { height: 22px; border-width: 1px; border-color: var(--line); border-radius: 3px; font-family: Ubuntu; }
+.insp-add { width: 48px; }
+.insp-reset { width: 39px; }
+.insp-option { height: 22px; text-align: left; }
+.insp-origin { height: 19px; font-size: 10px; }
+.insp-group { gap: 4px; }
+.insp-picker-anchor { height: 303px; }
+
+/* Fixed tracks match declarationLayout; only the two text widths vary. */
+.insp-row { height: 20px; }
+.insp-declaration { flex-grow: 1; height: 20px; border-radius: 2px; }
+.insp-indent { width: 8px; height: 1px; }
+.insp-pad { width: 4px; height: 1px; }
+.insp-gap { width: 6px; height: 1px; }
+.insp-placeholder { width: 14px; height: 1px; }
+.insp-control-slot { width: 14px; height: 20px; }
+.insp-control-inset { height: 3px; }
+.insp-colon-slot { width: 7px; height: 20px; }
+.insp-colon { width: 7px; height: 16px; }
+.insp-text-inset { height: 2px; }
+.insp-field { height: 16px; }
+.insp-strike-inset { height: 8px; }
+.insp-swatch { width: 14px; height: 14px; border-width: 1px; border-color: var(--line); border-radius: 2px; }
+.insp-hover { background-color: var(--chrome); }
+.insp-disabled-hover { background-color: #f9f8ff; }
+.insp-name { color: #7f2500; }
+.insp-disabled-name { color: var(--insp-disabled-name); }
+.insp-disabled-value { color: var(--insp-disabled-value); }
+.insp-disabled-colon { color: #a1a2aa; }
+.insp-name-strike { height: 1px; background-color: var(--insp-disabled-name); }
+.insp-value-strike { height: 1px; background-color: var(--insp-disabled-value); }
+.insp-modified { color: #984a04; }
+.insp-changed { background-color: #fff1d4; }
+
+.insp-square { width: 14px; height: 14px; }
+.insp-tick { border-radius: 2px; color: var(--paper); background-color: var(--paper); border-width: 1px; border-color: #e1e2eb; }
+.insp-checked { border-width: 0px; background-color: var(--accent); }
+.insp-checked-disabled { border-width: 0px; background-color: #809bd8; }
+.insp-focus-column { width: 22px; }
+.insp-focus-box { width: 22px; height: 22px; }
+.insp-focus-ring { border-radius: 6px; border-width: 2px; border-color: #92b1f5; }
+.insp-focus-checked { border-color: #2563eb; }
+.insp-focus-offset { height: 1px; }
+.insp-focus-gap { width: 2px; height: 1px; }
+.insp-focus-inner { width: 18px; }
+.insp-focus-inset { height: 2px; }
+.insp-focus-cutout { width: 18px; height: 18px; border-radius: 4px; border-width: 2px; border-color: var(--paper); }

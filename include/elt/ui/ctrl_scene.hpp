@@ -4,7 +4,6 @@
 #include <elt/core/uitree.hpp>
 #include <elt/gfx/font.hpp>
 #include <elt/ui/ctrl/ctrl.hpp>
-#include <functional>
 
 namespace elt::ui {
 
@@ -18,41 +17,29 @@ namespace elt::ui {
             elt::rect _margin_box{};
     };
 
-    struct input_result {
-            bool _handled{};
-            std::optional<core::node_id> _click;
-            std::optional<core::event::ctrl::value_change> _change{};
+    struct scene_visuals {
+            std::optional<core::node_id> _focused;
+            std::optional<elt::pt> _hover;
     };
 
-    using pointer_result = input_result;
-
-    // Presentation and input for one tree root in logical pixels (dp). No native window or script dependency.
+    // Layout and painting for one tree root in logical pixels (dp).
     // Run layout after a tree/metrics change and before hit testing or painting.
     class ctrl_scene {
         public:
-            ctrl_scene(core::uitree &tree, core::node_id root) : _uitree(tree), _root(root) {}
+            ctrl_scene(core::uitree &tree, core::node_id root, bool include_root_boundary = false)
+                : _uitree(tree), _root(root), _include_root_boundary(include_root_boundary) {}
 
             ctrl_scene(const ctrl_scene &) = delete;
             ctrl_scene &operator=(const ctrl_scene &) = delete;
 
             void layout(elt::rect viewport, const gfx::text_measurer *measurer = nullptr);
-            void paint(gfx::painter &) const;
-            std::optional<core::node_id> hit(elt::pt pos) const;
-            // Update hover appearance without changing capture, focus, or selection.
-            // Return true only when a hovered style changes; nullopt means outside the scene.
-            bool hover(std::optional<elt::pt>);
-            pointer_result pointer(ptr_phase phase, elt::pt pos = {});
-            bool dispatch_click(core::node_id);
-            bool dispatch_value(core::event::ctrl::value_change);
+            void paint(gfx::painter &, scene_visuals = {}) const;
+            // Geometry only. Input eligibility, capture and hover are owned by input_router.
+            std::optional<core::node_id> hit_test(elt::pt pos) const;
 
-            // Observes only eligible, focused input in this scene, before the control's native default.
-            void on_key_down(std::function<bool(core::node_id, const core::input::key_event &)> callback) {
-                _key_down = std::move(callback);
+            core::node_id root() const noexcept {
+                return _root;
             }
-
-            input_result key(const core::input::key_event &);
-            std::optional<core::node_id> focused() const;
-            bool window_focus(bool active);
 
             const core::uitree &uitree() const noexcept {
                 return _uitree;
@@ -63,17 +50,10 @@ namespace elt::ui {
             }
 
         private:
-            bool eligible(core::node_id) const;
-            void set_focus(std::optional<core::node_id>);
-            void advance_focus(bool reverse);
             core::uitree &_uitree;
             core::node_id _root;
             std::vector<arranged_ctrl> _frame;
-            std::optional<core::node_id> _pressed, _focused;
-            std::function<bool(core::node_id, const core::input::key_event &)> _key_down;
-            bool _window_focused{true};
-            elt::pt _ptr_pos{};
-            std::optional<elt::pt> _hover_pos;
+            bool _include_root_boundary{};
     };
 
 }  // namespace elt::ui

@@ -2,6 +2,7 @@
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/input_router.hpp>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -119,6 +120,7 @@ namespace {
         const auto b = tree.create(elt::ui::make_ctrl(ctrl_kind::button));
         check(tree.insert(root, a) && tree.insert(root, b), "attach buttons");
         elt::ui::ctrl_scene scene(tree, root);
+        elt::ui::input_router input(scene);
         const auto target_a = tree.control(a)->events();
         const auto target_b = tree.control(b)->events();
         auto wrong = target_b.on<event::ctrl::click>([](const auto &) {
@@ -133,8 +135,8 @@ namespace {
         });
         event_queue queue;
         check(queue.post(target_a, event::ctrl::click{a}), "enqueue for control");
-        check(scene.dispatch_click(a) && !right && !later && target_a.expired(), "control scope lifetime");
-        check(queue.dispatch_one() && !scene.dispatch_click(a), "dead control dropped queued event");
+        check(input.dispatch_click(a) && !right && !later && target_a.expired(), "control scope lifetime");
+        check(queue.dispatch_one() && !input.dispatch_click(a), "dead control dropped queued event");
     }
 }  // namespace
 

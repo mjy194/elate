@@ -9,7 +9,7 @@ namespace elt::ui::event::wnd {
 
     struct close_req {};  // The application calls wnd::close() to accept.
 
-    struct closed {};  // Native window is gone.
+    struct closed {};  // Logical window closed, including embedded windows.
 
     struct metrics_changed {};  // Query logical client_sz() and scale(); either may have changed.
 

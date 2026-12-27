@@ -1,7 +1,7 @@
 #include <cstdlib>
 #include <elt/core/uitree.hpp>
 #include <elt/ui/ctrl/factory.hpp>
-#include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/input_router.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -124,17 +124,18 @@ void counter() {
     CHECK(tree.set_text(text, "0") && tree.set_text(button, "+1"));
     const auto before = tree.read(text);
     elt::ui::ctrl_scene scene(tree, root);
+    elt::ui::input_router input(scene);
     auto token = tree.control(button)->on<event::ctrl::click>([&tree, text, count = 0](const auto &) mutable {
         CHECK(tree.set_text(text, std::to_string(++count)));
     });
-    CHECK(scene.dispatch_click(button) && scene.dispatch_click(button));
+    CHECK(input.dispatch_click(button) && input.dispatch_click(button));
     CHECK(tree.read(text)->_text == "2" && before->_text == "0");
     CHECK(tree.set_enabled(root, false));
-    CHECK(!scene.dispatch_click(button));
+    CHECK(!input.dispatch_click(button));
     CHECK(tree.set_enabled(root, true));
-    CHECK(scene.dispatch_click(button) && tree.read(text)->_text == "3");
+    CHECK(input.dispatch_click(button) && tree.read(text)->_text == "3");
     CHECK(tree.remove(root));
-    CHECK(!tree.read(text) && !scene.dispatch_click(button) && !token);
+    CHECK(!tree.read(text) && !input.dispatch_click(button) && !token);
 }
 
 void event_lifetime() {
@@ -151,6 +152,7 @@ void event_lifetime() {
     CHECK(!foreign.id_of(*weak.lock()));
     CHECK(tree.insert(root, parent) && tree.insert(parent, button) && tree.insert(root, sibling));
     elt::ui::ctrl_scene scene(tree, root);
+    elt::ui::input_router input(scene);
     int count{};
     auto other = tree.control(sibling)->on<event::ctrl::click>([&](const auto &) {
         ++count;
@@ -159,12 +161,12 @@ void event_lifetime() {
         CHECK(tree.remove(parent));
         const auto still_alive = weak.lock();
         CHECK(still_alive && !tree.id_of(*still_alive));
-        CHECK(!scene.dispatch_click(button) && scene.dispatch_click(sibling));
+        CHECK(!input.dispatch_click(button) && input.dispatch_click(sibling));
     });
     auto second = tree.control(button)->on<event::ctrl::click>([](const auto &) {
         CHECK(false);
     });
-    CHECK(scene.dispatch_click(button));
+    CHECK(input.dispatch_click(button));
     CHECK(weak.expired() && count == 1 && !first && !second && other);
 }
 

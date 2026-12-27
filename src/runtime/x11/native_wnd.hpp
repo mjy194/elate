@@ -38,6 +38,7 @@ namespace elt::runtime::x11 {
             bool is_dpi_changed(const XEvent &) const noexcept;
             wnd_caps capabilities() const;
             void set_title(std::string_view);
+            void set_owner(::Window);
             void req_close();
             void close();
             bool is_close_req(const XEvent &) const;

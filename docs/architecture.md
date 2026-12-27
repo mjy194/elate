@@ -1,5 +1,8 @@
 # 目录与边界
 
+`elt::app` 使用一条 UI 循环调度多个顶层窗口，窗口构造时自动登记，运行期间可创建和关闭，见 [窗口用法](wnd.md)。
+C++ 内嵌窗口在父表面裁剪合成，共用顶层窗口的输入和任务调度。后续归属和停靠设计见 [App、Window 与 View：职责和生命周期](app-window-view.md)。
+
 | 目录 | 职责 |
 | --- | --- |
 | `include/elt` | 公共 C++ 头文件 |
@@ -24,9 +27,9 @@ Core 可以独立于脚本构建。节点以仅限当前树使用的 ID 标识�
 QuickJS 任务，并处理待提交的一帧。没有工作时，通过平台 pump 等待系统消息、
 唤醒信号或任务截止时间。Core 不接触平台 pump；Render 不驱动事件循环。两端的 `uiloop.cpp` 后端只实现等待、消息泵和唤醒。控件树、输入分发、QuickJS、布局及渲染共享同一 UI 线程。后台工作只投递数据，由 UI 线程消费。
 
-Win32 只创建一个顶层 HWND。`src/runtime/win32/` 管窗口生命周期、DPI 和消息循环，
+Win32 的多个 HWND 共用线程消息队列。`src/runtime/win32/` 管窗口生命周期、DPI 和消息循环，
 通过回调交付消息；`src/render/win32/` 只管 GDI 缓冲及呈现。
-Linux 只创建一个顶层 X11 窗口，`src/runtime/x11/` 管窗口生命周期和事件循环，
+Linux 目前每个窗口保留独立的 X11 连接，`src/runtime/x11/` 轮转处理活跃连接，一次等待所有连接和共享唤醒源，
 `src/render/x11/` 管 Xlib 绘制和双缓冲呈现。不依赖 Wayland 原生协议，
 可由桌面上的 XWayland 提供 X11。两端的原生窗口适配与渲染后端都不依赖控件树、
 React、QuickJS 或示例。
@@ -70,7 +73,10 @@ Win32 使用每窗口 DPI；X11 使用桌面级 `Xft.dpi`，两端都通过 `met
   移动不重建控件；删除先撤销树归属和控件事件，正在执行的回调可以持有临时强引用，退出后才析构。具体控件由 UI 工厂创建，场景通过 `ui::as_ui_ctrl()` 安全识别视觉控件。
 - `ui/layout` 定义布局约束与子项接口；`column` 决定子控件的可用尺寸和位置。
   `btn` 只测量期望大小，服从布局的最终矩形，不知道父容器的类型。
-  `ctrl_scene` 生成用于绘制与命中的同一份布局结果，不建立第二棵控件树。
+  `ctrl_scene` 生成用于绘制与命中的同一份布局结果。`hit_test(pos)` 返回最上层的几何命中，包含文字和禁用控件。
+  每个交互场景配一个 `ui::input_router`，借用场景并保存焦点、悬停和指针捕获状态。
+  `hit_target(pos)` 按绘制逆序跳过不接收指针、已移除或被禁用的节点，并检查祖先是否可用。
+  每次 `scene.layout(...)` 后调用 `input.reconcile()` 清理失效焦点和按压，再用 `scene.paint(painter, input.visuals())` 绘制。
   Style 属性通过 C++ `prop_desc` 校验并应用；`ui::ctrl_style::impact_to()` 根据最终解析后的样式变化
   决定 paint/layout 脏标记，避免 CSS 属性的静态 descriptor impact 与 border-box 等动态布局效应不一致。
   C++ UI Style 层由 `<elt/ui/style/css_value.hpp>`、`<elt/ui/style/stylesheet.hpp>` 与
@@ -79,9 +85,9 @@ Win32 使用每窗口 DPI；X11 使用桌面级 `Xft.dpi`，两端都通过 `met
   负责 class 匹配、`:root` 变量展开、source-order cascade 和来源 trace 生成。React adapter 通过
   `loadStyleSheet(source, filename)` 与 `host.applyStyle(...)` 提交声明，不再在 JS 侧执行运行时样式计算或保存
   样式状态；样式切换通过加载另一份 CSS 覆盖变量或规则完成，不引入独立 theme API。
-- `btn` 自己处理按下、移出、释放和取消。场景在控件方法返回后才把点击交回宿主，
-  允许 React 的 `onClick` 改动甚至删除该节点。Win32/X11 将原生键归一为
-  `event::wnd::key`，`ctrl_scene` 按已布局的可见顺序遍历焦点，
+- `btn` 自己处理按下、移出、释放和取消。宿主将 `pointer()` 或 `key()` 的结果交给 `input_router::dispatch()`，
+  在控件方法返回后派发 `click` 和 `value_change`。派发期间持有控件强引用，允许回调删除节点。Win32/X11 将原生键归一为
+  `event::wnd::key`，`input_router` 按已布局的可见顺序遍历焦点，
   只把普通按键送给当前焦点控件。按钮的鼠标、Enter 和 Space 共用同一个
   `core::event::ctrl::click`。文本输入、IME 和通用快捷键尚未接入。
 - React 的 `<button>` 创建 `btn`，`<column padding={20} gap={8}>` 创建列容器。
@@ -123,7 +129,7 @@ Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器�
 ## 公共窗口接口
 
 见 [wnd 接口与验收边界](wnd.md)。`ui::wnd` 暴露窗口生命周期、状态、能力和带逻辑坐标的
-事件；`runtime::run_desktop()` 驱动窗口和帧准备。Windows 的同步非客户区查询留在窗口过程。
+事件；`elt::app` 统一驱动窗口和帧准备，`runtime::run_desktop()` 保留为单窗口兼容入口。Windows 的同步非客户区查询留在窗口过程。
 
 ## 帧准备与呈现
 
@@ -160,7 +166,7 @@ Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器�
 - `type_registry` 按类型共享属性描述；节点用具体字段存常用值。清除本地属性后，由 `ui/style` 决定生效值。Core 只收集变更影响并合并更新，批次不是回滚事务。
 - Core 提供类型化事件和派发基础。命中、焦点和捕获需要在接入层明确分工，不为它们提前引入通用管理器；销毁时清理节点关联。布局与样式算法属于 UI，窗口、绘制后端、JS 运行时都不进入 Core 的依赖。
 
-Runtime 还提供 `react_scene_adapter` 和 `react_panel`。前者统一把 `ctrl_scene` 的输入意图提交回
-`react_host` 并处理到期任务，后者封装工具面板所需的 Host、消息、布局、滚动和命中桥接。Viewer
+Runtime 还提供 `react_scene_adapter` 和 `react_panel`。前者通过 `react_host::input()` 路由输入，
+在语义事件派发后处理到期的 JS 任务，后者封装工具面板所需的 Host、消息、布局、滚动和命中桥接。Viewer
 仍然拥有 Elements、Styles 和预览的业务模型；被审查应用与 Viewer 面板使用独立的 React Host，
 避免把 Inspector 能力暴露给应用 bundle。

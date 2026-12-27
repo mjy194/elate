@@ -2,6 +2,7 @@
 #include <elt/ui/ctrl/btn.hpp>
 #include <elt/ui/ctrl/factory.hpp>
 #include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/input_router.hpp>
 #include <elt/ui/layout/column.hpp>
 #include <elt/ui/layout/tiles.hpp>
 #include <iostream>
@@ -107,44 +108,48 @@ namespace {
               "long button label adapts width to measured text");
 
         ctrl_scene scene(storage, root);
+        input_router scene_input(scene);
         scene.layout({10, 5, 90, 150}, &measurer);
         recording_painter painter;
-        scene.paint(painter);
+        scene.paint(painter, scene_input.visuals());
         check(painter._fill && painter._fill->_left == 10 && painter._fill->width() == 80, "paint uses arranged width");
         check(!painter._stroke, "unfocused button has no focus ring");
         check(painter._text && painter._text->width() == 56, "12 dp of padding per side");
-        check(scene.hit({89, 10}) == id && !scene.hit({90, 10}), "right edge must be half-open");
+        check(scene.hit_test({89, 10}) == id && !scene.hit_test({90, 10}), "right edge must be half-open");
 
-        check(scene.pointer(ptr_phase::down, {89, 10})._handled, "pointer down");
-        scene.paint(painter);
+        check(scene_input.pointer(ptr_phase::down, {89, 10})._handled, "pointer down");
+        scene.paint(painter, scene_input.visuals());
         check(painter._color._blue != btn::normal_fill._blue, "native button tracks press");
         check(painter._stroke && *painter._stroke == *painter._fill && painter._stroke_width == 2,
               "focused button strokes focus ring");
-        scene.pointer(ptr_phase::move, {90, 10});
-        scene.paint(painter);
+        scene_input.pointer(ptr_phase::move, {90, 10});
+        scene.paint(painter, scene_input.visuals());
         check(painter._color._blue == btn::normal_fill._blue, "moving outside clears visual press");
-        check(!scene.pointer(ptr_phase::up, {90, 10})._click, "outside release clicked");
-        scene.pointer(ptr_phase::down, {89, 10});
-        scene.pointer(ptr_phase::cancel);
-        check(!scene.pointer(ptr_phase::up, {89, 10})._click, "cancelled click fired");
-        scene.pointer(ptr_phase::down, {89, 10});
-        check(scene.pointer(ptr_phase::up, {89, 10})._click == id, "inside release did not click");
+        check(!scene_input.pointer(ptr_phase::up, {90, 10})._click, "outside release clicked");
+        scene_input.pointer(ptr_phase::down, {89, 10});
+        scene_input.pointer(ptr_phase::cancel);
+        check(!scene_input.pointer(ptr_phase::up, {89, 10})._click, "cancelled click fired");
+        scene_input.pointer(ptr_phase::down, {89, 10});
+        check(scene_input.pointer(ptr_phase::up, {89, 10})._click == id, "inside release did not click");
 
-        scene.pointer(ptr_phase::down, {89, 10});
+        scene_input.pointer(ptr_phase::down, {89, 10});
         storage.set_enabled(root, false);
         scene.layout({10, 5, 90, 150});
-        check(!scene.hit({89, 10}) && !scene.pointer(ptr_phase::up, {89, 10})._click,
+        scene_input.reconcile();
+        check(scene.hit_test({89, 10}) == id && !scene_input.hit_target({89, 10}) &&
+                  !scene_input.pointer(ptr_phase::up, {89, 10})._click,
               "disabling parent did not cancel child input");
         storage.set_enabled(root, true);
         scene.layout({10, 5, 26, 150});
         painter._text.reset();
-        scene.paint(painter);
+        scene.paint(painter, scene_input.visuals());
         check(painter._fill->width() == 16 && !painter._text, "no text should be drawn in a 16 dp slot");
 
-        scene.pointer(ptr_phase::down, {20, 10});
+        scene_input.pointer(ptr_phase::down, {20, 10});
         check(storage.remove(id), "remove pressed control");
         scene.layout({10, 5, 26, 150});
-        check(!scene.pointer(ptr_phase::up, {20, 10})._click, "removed control clicked");
+        scene_input.reconcile();
+        check(!scene_input.pointer(ptr_phase::up, {20, 10})._click, "removed control clicked");
     }
 
     void column_layout() {
@@ -158,11 +163,14 @@ namespace {
         check(storage.insert(root, first) && storage.insert(root, second), "append");
         const auto *object = storage.control(second);
         ctrl_scene scene(storage, root);
+        input_router scene_input(scene);
         scene.layout({0, 0, 200, 140});
         check(scene.frame().size() == 3 && scene.frame()[2]._bounds._top == 66, "vertical layout and gap");
         check(storage.insert(root, second, 0), "reorder");
         scene.layout({0, 0, 200, 140});
-        check(scene.hit({21, 21}) == second && !scene.hit({21, 66}), "reordered geometry");
+        check(scene.hit_test({21, 21}) == second && scene.hit_test({21, 66}) == first &&
+                  !scene_input.hit_target({21, 66}),
+              "reordered geometry");
         check(storage.control(second) == object, "reorder recreated ctrl");
     }
 
@@ -231,6 +239,7 @@ namespace {
             auto *native = as_ui_ctrl(tree.control(pane));
             check(native != nullptr, "expected ui::ctrl pane");
             ctrl_scene scene(tree, root);
+            input_router scene_input(scene);
             constexpr rect viewport{20, 30, 220, 230};
             const auto pad = std::max(0, implicit);
             scene.layout(viewport);
@@ -238,7 +247,7 @@ namespace {
                       scene.frame().at(1)._content_box == rect{20 + pad, 30 + pad, 80 + pad, 60 + pad} &&
                       scene.frame().at(2)._bounds == scene.frame().at(1)._content_box,
                   "virtual native padding ignored or applied twice");
-            check(scene.hit({20 + pad, 30 + pad}) == button && (scene.hit({20, 30}) == button) == (pad == 0),
+            check(scene.hit_test({20 + pad, 30 + pad}) == button && (scene.hit_test({20, 30}) == button) == (pad == 0),
                   "native padding/hit ignored or negative padding expanded the box");
             auto style = native->style();
             style._padding = insets{3, 7, 11, 13};
@@ -248,15 +257,15 @@ namespace {
             check(scene.frame().at(1)._margin_box == rect{20, 30, 112, 82} &&
                       scene.frame().at(1)._bounds == rect{28, 32, 108, 76} &&
                       scene.frame().at(1)._content_box == rect{41, 35, 101, 65} &&
-                      scene.frame().at(2)._bounds == scene.frame().at(1)._content_box && !scene.hit({28, 32}) &&
-                      scene.hit({41, 35}) == button,
+                      scene.frame().at(2)._bounds == scene.frame().at(1)._content_box &&
+                      !scene_input.hit_target({28, 32}) && scene_input.hit_target({41, 35}) == button,
                   "styled native edges must override virtual padding and agree with the child bounds");
             style._padding = insets{};
             style._margin = {};
             check(native->set_style(style), "explicit zero must override native padding");
             scene.layout(viewport);
             check(scene.frame().at(1)._bounds == rect{20, 30, 80, 60} &&
-                      scene.frame().at(2)._bounds == scene.frame().at(1)._bounds && scene.hit({20, 30}) == button,
+                      scene.frame().at(2)._bounds == scene.frame().at(1)._bounds && scene.hit_test({20, 30}) == button,
                   "explicit zero used virtual padding");
             style._padding.reset();
             check(native->set_style(style), "removing padding does not restore native behavior");
@@ -279,6 +288,7 @@ namespace {
         tree.set_prop(card, "focusable", true);
         tree.set_prop(action, "flat", true);
         ctrl_scene scene(tree, root);
+        input_router scene_input(scene);
         constexpr rect room{10, 20, 210, 220};
         const auto layout_before = tree.revisions()._layout;
         tree.set_prop(card, "borderWidth", 2);
@@ -295,14 +305,14 @@ namespace {
         for (const auto scale : {1.0f, 1.5f}) {
             recording_painter recorder;
             gfx::scaled_painter device(recorder, scale);
-            scene.paint(device);
+            scene.paint(device, scene_input.visuals());
             const auto expected = scale == 1.0f ? rect{17, 27, 137, 65} : rect{26, 41, 206, 98};
             check(recorder._text == expected && recorder._text_clip == expected && recorder._clips.empty(),
                   "child paint/clip did not track the same logical box at 96/144 DPI");
-            check(scene.hit({gfx::unscale_coord(expected._left, scale), gfx::unscale_coord(expected._top, scale)}) ==
-                          action &&
-                      scene.hit({gfx::unscale_coord(expected._right, scale),
-                                 gfx::unscale_coord(expected._top, scale)}) == card,
+            check(scene.hit_test({gfx::unscale_coord(expected._left, scale),
+                                  gfx::unscale_coord(expected._top, scale)}) == action &&
+                      scene.hit_test({gfx::unscale_coord(expected._right, scale),
+                                      gfx::unscale_coord(expected._top, scale)}) == card,
                   "scaled half-open hit disagrees with child geometry");
         }
         tree.set_prop(card, "width", 40);
@@ -320,10 +330,11 @@ namespace {
         const auto &thin = scene.frame().at(1);
         check(scene.frame().size() == 2 && thin._bounds == rect{10, 20, 13, 27} &&
                   thin._padding_box == rect{12, 22, 12, 25} && thin._content_box.empty() &&
-                  scene.hit({12, 26}) == card && !scene.hit({13, 26}),
+                  scene.hit_test({12, 26}) == card && scene.hit_test({13, 26}) == root &&
+                  !scene_input.hit_target({13, 26}),
               "an oversized border inverted its content or left a phantom child on an odd pixel");
         recording_painter clipped;
-        scene.paint(clipped);
+        scene.paint(clipped, scene_input.visuals());
         check(clipped._fill == thin._bounds && clipped._color == stroke && !clipped._text,
               "a collapsed border left a hole or painted its child");
     }
@@ -365,6 +376,8 @@ namespace {
         const auto card = tree.create(*registry.find("column"));
         const auto action = tree.create(*registry.find("button"));
         check(tree.insert(root, card) && tree.insert(card, action), "attach card and action");
+        const auto label = tree.create(*registry.find("text"));
+        check(tree.insert(card, label) && tree.set_text(label, "Caption"), "attach passive label");
         tree.set_prop(card, "height", 90);
         tree.set_prop(card, "padding", 12);
         tree.set_prop(card, "borderWidth", 1);
@@ -376,38 +389,48 @@ namespace {
         tree.set_prop(action, "height", 18);
 
         ctrl_scene scene(tree, root);
+        input_router scene_input(scene);
         const elt::rect viewport{0, 0, 200, 150};
         scene.layout(viewport);
         recording_painter p;
-        scene.paint(p);
-        check(p._stroke_color == idle && !scene.focused(), "card initially has only a normal border");
-        check(scene.hover(elt::pt{100, 80}) && !scene.hover(elt::pt{20, 17}),
+        scene.paint(p, scene_input.visuals());
+        const auto label_box = scene.frame().at(3)._bounds;
+        const elt::pt caption{label_box._left, label_box._top};
+        check(scene.hit_test(caption) == label && scene_input.hit_target(caption) == card,
+              "passive text must not block its focusable parent");
+        check(p._stroke_color == idle && !scene_input.focused(), "card initially has only a normal border");
+        check(scene_input.hover(elt::pt{100, 80}) && !scene_input.hover(elt::pt{20, 17}),
               "enter must repaint, moving within a descendant must not reschedule hover paint");
-        scene.paint(p);
-        check(p._stroke_color == accent && scene.hit({20, 17}) == action, "child must be hovered and still hit first");
-        check(scene.hover(std::nullopt) && !scene.hover(std::nullopt), "leaving clears only changed hover");
-        scene.paint(p);
+        scene.paint(p, scene_input.visuals());
+        check(p._stroke_color == accent && scene.hit_test({20, 17}) == action,
+              "child must be hovered and still hit first");
+        check(scene_input.hover(std::nullopt) && !scene_input.hover(std::nullopt), "leaving clears only changed hover");
+        scene.paint(p, scene_input.visuals());
         check(p._stroke_color == idle, "outline sticks after pointer leaves");
 
         const key_event tab{key_code::tab, key_phase::down};
         const key_event enter{key_code::enter, key_phase::down};
-        check(scene.key(tab)._handled && scene.focused() == card, "Tab focuses the card");
-        scene.paint(p);
-        check(p._stroke_color == accent && !scene.key(enter)._click, "focused card has a ring but no action");
-        check(scene.key(tab)._handled && scene.focused() == action && scene.key(enter)._click == action,
-              "Tab and Enter still activate the actual child button");
+        check(scene_input.key(tab)._handled && scene_input.focused() == card, "Tab focuses the card");
+        scene.paint(p, scene_input.visuals());
+        check(p._stroke_color == accent && !scene_input.key(enter)._click, "focused card has a ring but no action");
+        check(
+            scene_input.key(tab)._handled && scene_input.focused() == action && scene_input.key(enter)._click == action,
+            "Tab and Enter still activate the actual child button");
 
-        scene.pointer(ptr_phase::down, {20, 17});
-        scene.hover(std::nullopt);
-        check(scene.pointer(ptr_phase::up, {20, 17})._click == action, "hover does not cancel a child press");
-        check(scene.pointer(ptr_phase::down, {100, 80})._handled && scene.focused() == card &&
-                  !scene.pointer(ptr_phase::up, {100, 80})._click,
+        scene_input.pointer(ptr_phase::down, {20, 17});
+        scene_input.hover(std::nullopt);
+        check(scene_input.pointer(ptr_phase::up, {20, 17})._click == action, "hover does not cancel a child press");
+        check(scene_input.pointer(ptr_phase::down, {100, 80})._handled && scene_input.focused() == card &&
+                  !scene_input.pointer(ptr_phase::up, {100, 80})._click,
               "the whole card focuses without toggling its child");
-        scene.hover(elt::pt{100, 80});
+        scene_input.hover(elt::pt{100, 80});
         tree.set_enabled(root, false);
         scene.layout(viewport);
-        scene.paint(p);
-        check(p._stroke_color == idle && !scene.focused() && !scene.hit({100, 80}), "disabled card is inert");
+        scene_input.reconcile();
+        scene.paint(p, scene_input.visuals());
+        check(p._stroke_color == idle && !scene_input.focused() &&
+                  !scene_input.pointer(ptr_phase::down, {100, 80})._handled,
+              "disabled card is inert");
     }
 
     class non_visual_probe final : public core::ctrl {
@@ -427,10 +450,12 @@ namespace {
         check(storage.insert(root, pure_core) && storage.insert(pure_core, hidden_child) &&
                   storage.insert(root, visible_button) && storage.set_text(visible_button, "OK"),
               "attach mixed core/ui subtree");
-        check(as_ui_ctrl(storage.control(pure_core)) == nullptr && as_ui_ctrl(storage.control(visible_button)) != nullptr,
-              "as_ui_ctrl must distinguish pure core::ctrl from ui::ctrl");
+        check(
+            as_ui_ctrl(storage.control(pure_core)) == nullptr && as_ui_ctrl(storage.control(visible_button)) != nullptr,
+            "as_ui_ctrl must distinguish pure core::ctrl from ui::ctrl");
 
         ctrl_scene scene(storage, root);
+        input_router scene_input(scene);
         auto *col = static_cast<column *>(storage.control(root));
         col->set_gap(12);
         const auto trailing_core = storage.create(std::make_unique<non_visual_probe>());
@@ -443,12 +468,12 @@ namespace {
                   scene.frame()[2]._bounds == rect{0, 50, 160, 88},
               "non-visual core::ctrl must not add extra column gap or occupy layout space");
         recording_painter painter;
-        scene.paint(painter);
-        check(scene.hit({10, 10}) == visible_button && scene.key({key_code::tab, key_phase::down})._handled &&
-                  scene.focused() == visible_button,
+        scene.paint(painter, scene_input.visuals());
+        check(scene.hit_test({10, 10}) == visible_button &&
+                  scene_input.key({key_code::tab, key_phase::down})._handled && scene_input.focused() == visible_button,
               "hit testing and focus traversal must ignore non-visual core::ctrl nodes");
-        check(scene.pointer(ptr_phase::down, {10, 10})._handled &&
-                  scene.pointer(ptr_phase::up, {10, 10})._click == visible_button,
+        check(scene_input.pointer(ptr_phase::down, {10, 10})._handled &&
+                  scene_input.pointer(ptr_phase::up, {10, 10})._click == visible_button,
               "pointer interaction on visual sibling must remain intact");
 
         for (const auto kind : {ctrl_kind::row, ctrl_kind::grid}) {
@@ -473,11 +498,13 @@ namespace {
 
         const auto detached_core_root = storage.create(std::make_unique<non_visual_probe>());
         ctrl_scene empty_scene(storage, detached_core_root);
+        input_router empty_scene_input(empty_scene);
         empty_scene.layout({0, 0, 100, 100});
-        empty_scene.paint(painter);
-        check(empty_scene.frame().empty() && !empty_scene.hit({10, 10}) && !empty_scene.hover(elt::pt{10, 10}) &&
-                  !empty_scene.pointer(ptr_phase::down, {10, 10})._handled &&
-                  empty_scene.key({key_code::tab, key_phase::down})._handled && !empty_scene.focused(),
+        empty_scene.paint(painter, empty_scene_input.visuals());
+        check(empty_scene.frame().empty() && !empty_scene.hit_test({10, 10}) &&
+                  !empty_scene_input.hover(elt::pt{10, 10}) &&
+                  !empty_scene_input.pointer(ptr_phase::down, {10, 10})._handled &&
+                  empty_scene_input.key({key_code::tab, key_phase::down})._handled && !empty_scene_input.focused(),
               "scene rooted at a pure core::ctrl must stay inert");
     }
 
@@ -492,6 +519,7 @@ namespace {
               "attach focus targets");
         storage.set_enabled(disabled, false);
         ctrl_scene scene(storage, root);
+        input_router scene_input(scene);
         const elt::rect viewport{0, 0, 160, 150};
         scene.layout(viewport);
         const key_event tab{key_code::tab, key_phase::down};
@@ -501,28 +529,32 @@ namespace {
         const key_event space_down{key_code::space, key_phase::down};
         const key_event space_up{key_code::space, key_phase::up};
 
-        check(!scene.key(enter)._click, "no focused target");
-        check(scene.key(tab)._handled && scene.focused() == first, "first Tab");
-        check(scene.key(tab)._handled && scene.focused() == last, "Tab skips disabled");
-        check(scene.key(tab)._handled && scene.focused() == first, "Tab wraps");
-        check(scene.key(back_tab)._handled && scene.focused() == last, "reverse Tab wraps");
-        check(scene.key(enter)._click == last && !scene.key(repeated)._click, "Enter fires once");
-        check(!scene.key({key_code::enter, key_phase::down, {._ctrl = true}})._click, "Ctrl+Enter is not activation");
-        check(!scene.key(space_down)._click && scene.key(space_up)._click == last, "Space release activates");
+        check(!scene_input.key(enter)._click, "no focused target");
+        check(scene_input.key(tab)._handled && scene_input.focused() == first, "first Tab");
+        check(scene_input.key(tab)._handled && scene_input.focused() == last, "Tab skips disabled");
+        check(scene_input.key(tab)._handled && scene_input.focused() == first, "Tab wraps");
+        check(scene_input.key(back_tab)._handled && scene_input.focused() == last, "reverse Tab wraps");
+        check(scene_input.key(enter)._click == last && !scene_input.key(repeated)._click, "Enter fires once");
+        check(!scene_input.key({key_code::enter, key_phase::down, {._ctrl = true}})._click,
+              "Ctrl+Enter is not activation");
+        check(!scene_input.key(space_down)._click && scene_input.key(space_up)._click == last,
+              "Space release activates");
 
-        scene.key(space_down);
-        check(scene.window_focus(false) && !scene.focused() && !scene.key(enter)._click,
+        scene_input.key(space_down);
+        check(scene_input.focus(false) && !scene_input.focused() && !scene_input.key(enter)._click,
               "window blur clears active focus");
-        check(scene.window_focus(true) && scene.focused() == last && !scene.key(space_up)._click,
+        check(scene_input.focus(true) && scene_input.focused() == last && !scene_input.key(space_up)._click,
               "focus restoration drops unfinished activation");
         check(storage.remove(last), "remove focused control");
         scene.layout(viewport);
-        check(!scene.focused() && !scene.key(enter)._click, "removed focus target");
-        scene.pointer(ptr_phase::down, {10, 10});
-        check(scene.focused() == first, "mouse press assigns focus");
+        scene_input.reconcile();
+        check(!scene_input.focused() && !scene_input.key(enter)._click, "removed focus target");
+        scene_input.pointer(ptr_phase::down, {10, 10});
+        check(scene_input.focused() == first, "mouse press assigns focus");
         storage.set_enabled(root, false);
         scene.layout(viewport);
-        check(!scene.focused() && !scene.key(enter)._click, "disabled ancestor clears focus");
+        scene_input.reconcile();
+        check(!scene_input.focused() && !scene_input.key(enter)._click, "disabled ancestor clears focus");
     }
 
 }  // namespace

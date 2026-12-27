@@ -195,6 +195,17 @@ namespace elt::test::desktop {
         window.sync();
     }
 
+    bool viewable(std::string_view title) {
+        try {
+            target window(title);
+            XWindowAttributes attributes{};
+            return XGetWindowAttributes(window.display(), window.wnd(), &attributes) &&
+                   attributes.map_state == IsViewable;
+        } catch (const std::runtime_error &) {
+            return false;
+        }
+    }
+
     bool pixel(std::string_view title, int x, int y, gfx::color expected) {
         target window(title);
         auto *image = XGetImage(window.display(), window.wnd(), x, y, 1, 1, AllPlanes, ZPixmap);

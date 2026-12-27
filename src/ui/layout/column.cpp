@@ -1,6 +1,13 @@
 #include <elt/ui/layout/column.hpp>
 
 namespace elt::ui {
+    bool column::set_scene_boundary(bool value) noexcept {
+        if (_scene_boundary == value)
+            return false;
+        _scene_boundary = value;
+        mark_dirty(core::dirty_flag::layout);
+        return true;
+    }
 
     bool column::set_focusable(bool focusable) noexcept {
         if (_focusable == focusable)

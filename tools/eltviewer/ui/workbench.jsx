@@ -1,11 +1,17 @@
-import {render} from 'elate/react';
-import {Titlebar} from './titlebar.jsx';
+import {loadStyleSheet, render} from 'elate/react';
+import theme from './workbench.css';
+import titlebar from './titlebar.css';
+import elements from './elements.css';
+import inspector from './inspector.css';
+import {WorkbenchChrome} from './chrome.jsx';
 import {Elements} from './elements.jsx';
 import {Inspector} from './inspector.jsx';
 
+for (const sheet of [theme, titlebar, elements, inspector]) loadStyleSheet(sheet);
+
 // Each root has its own input focus and retained scene. The inspected application has no channel.
 const channel=globalThis.__eltMessages;
-const components={titlebar:Titlebar,elements:Elements,styles:Inspector};
+const components={titlebar:WorkbenchChrome,elements:Elements,styles:Inspector};
 const action=(name,value='')=>{
   if(typeof name==='string'&&/^[a-zA-Z][\w-]{0,40}$/.test(name))channel.post(name+'\n'+String(value));
 };

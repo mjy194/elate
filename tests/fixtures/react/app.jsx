@@ -32,6 +32,28 @@ globalThis.renderLayoutControls = () => {
   render(<Window><LayoutControls /></Window>);
 };
 
+globalThis.renderNestedWindows = () => render(
+  <Window title="Outer" mode="top_level">
+    <column>
+      <Window title="Inner" mode="embedded">
+        <column>
+          <text>Nested</text>
+          <button onKeyDown={event => { globalThis.nestedKey = event.key; return true; }}>Action</button>
+        </column>
+      </Window>
+      <Window title="Floating" mode="owned"><text>Owned declaration</text></Window>
+    </column>
+  </Window>
+);
+globalThis.updateNestedWindow = (title, mode) => render(
+  <Window title="Outer" mode="top_level">
+    <column>
+      <Window title={title} mode={mode}><text>Nested</text></Window>
+      <Window title="Floating" mode="owned"><text>Owned declaration</text></Window>
+    </column>
+  </Window>
+);
+
 function SliderReview() {
   const [value, setValue] = useState(0.6);
   const [mode, setMode] = useState('reject');

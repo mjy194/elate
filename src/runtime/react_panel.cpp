@@ -25,29 +25,26 @@ namespace elt::runtime {
     }  // namespace
 
     bool react_scene_adapter::dispatch(ui::input_result result) {
-        if (result._click)
-            static_cast<void>(_host.click(*result._click));
-        if (result._change) {
-            _host.controls().dispatch_value(*result._change);
+        const bool handled = _input.dispatch(result);
+        if (result._click || result._change)
             _host.drain_ready_tasks();
-        }
-        return result._handled || result._click.has_value() || result._change.has_value();
+        return handled;
     }
 
     bool react_scene_adapter::pointer(ui::ptr_phase phase, elt::pt position) {
-        return dispatch(_host.controls().pointer(phase, position));
+        return dispatch(_input.pointer(phase, position));
     }
 
     bool react_scene_adapter::hover(std::optional<elt::pt> position) {
-        return _host.controls().hover(position);
+        return _input.hover(position);
     }
 
     bool react_scene_adapter::key(const core::input::key_event &event) {
-        return dispatch(_host.controls().key(event));
+        return dispatch(_input.key(event));
     }
 
     bool react_scene_adapter::focus(bool active) {
-        return _host.controls().window_focus(active);
+        return _input.focus(active);
     }
 
     react_panel::react_panel(script_factory script) : _script(script) {}
@@ -84,9 +81,11 @@ namespace elt::runtime {
         _pin = area._top + pinned;
         _scroll = 0;
         scene.layout(scroll ? elt::rect{area._left, area._top, area._right, area._top + 32767} : area, measure);
+        _host->input().reconcile();
+        const auto visuals = _host->input().visuals();
         const gfx::clip_guard clip(painter, area);
         if (!scroll) {
-            scene.paint(painter);
+            scene.paint(painter, visuals);
             return;
         }
         const auto end = bounds("scroll-end");
@@ -94,11 +93,11 @@ namespace elt::runtime {
         _scroll = *scroll = std::clamp(*scroll, 0, _limit);
         if (pinned > 0) {
             const gfx::clip_guard header(painter, {area._left, area._top, area._right, _pin});
-            scene.paint(painter);
+            scene.paint(painter, visuals);
         }
         const gfx::clip_guard body(painter, {area._left, _pin, area._right, area._bottom});
         gfx::scaled_painter shifted(painter, 1, {0, -_scroll});
-        scene.paint(shifted);
+        scene.paint(shifted, visuals);
     }
 
     int react_panel::scroll_limit() const noexcept {
@@ -176,7 +175,7 @@ namespace elt::runtime {
     std::optional<std::pair<std::string, elt::rect>> react_panel::focused_region(std::string_view prefix) const {
         if (!_host)
             return std::nullopt;
-        const auto id = _host->controls().focused();
+        const auto id = _host->input().focused();
         if (!id)
             return std::nullopt;
         const auto tag = _host->tool_tag(*id);
@@ -190,7 +189,7 @@ namespace elt::runtime {
 
     std::string react_panel::tag_at(elt::pt position) const {
         if (_host) {
-            auto id = _host->controls().hit(logical(position));
+            auto id = _host->input().hit_target(logical(position));
             while (id) {
                 const auto tag = _host->tool_tag(*id);
                 if (!tag.empty())

@@ -2,6 +2,7 @@
 #include <cmath>
 #include <elt/core/event/queue.hpp>
 #include <elt/runtime/desktop.hpp>
+#include <elt/runtime/react_panel.hpp>
 #include <elt/ui/frame.hpp>
 #include <iostream>
 #include <stdexcept>
@@ -197,7 +198,7 @@ namespace {
         require(result == 0 && task_stage == 3, "commit frame probe did not finish");
     }
 
-    struct app {
+    struct counter_app {
             runtime::react_host _ui;
             std::optional<wnd_action> _frame_armed;
             std::string _title;
@@ -238,6 +239,7 @@ namespace {
                 const int logical_h =
                     static_cast<int>(std::floor(static_cast<double>(std::max(0, area.height() - top_px)) / scale));
                 _ui.controls().layout({0, 0, logical_w, logical_h});
+                _ui.input().reconcile();
             }
 
             void paint(gfx::painter &painter, elt::rect area) {
@@ -249,7 +251,7 @@ namespace {
                 {
                     const gfx::clip_guard clip(painter, {area._left, area._top + top_px, area._right, area._bottom});
                     gfx::scaled_painter scaled(painter, _wnd->scale(), {area._left, area._top + top_px});
-                    _ui.controls().paint(scaled);
+                    _ui.controls().paint(scaled, _ui.input().visuals());
                 }
                 if (custom())
                     make_frame().paint(painter, _title, _frame_armed);
@@ -262,7 +264,7 @@ namespace {
                 if (event._phase == wnd_ev::ptr_phase::cancel) {
                     const bool had_frame_action = _frame_armed.has_value();
                     _frame_armed.reset();
-                    if (_ui.controls().pointer(ptr_phase::cancel)._handled || had_frame_action)
+                    if (_ui.input().dispatch(_ui.input().pointer(ptr_phase::cancel)) || had_frame_action)
                         _wnd->req_redraw();
                     return;
                 }
@@ -304,9 +306,8 @@ namespace {
                 const int top_px = content_top();
                 const float scale = _wnd->scale();
                 const elt::pt logical_pos{gfx::unscale_coord(x, scale), gfx::unscale_coord(y, scale, top_px)};
-                const auto result = _ui.controls().pointer(phase, logical_pos);
-                if (result._click)
-                    _ui.click(*result._click);
+                const auto result = _ui.input().pointer(phase, logical_pos);
+                runtime::react_scene_adapter(_ui).dispatch(result);
                 if (result._handled)
                     _wnd->req_redraw();
                 if (_test && event._phase == wnd_ev::ptr_phase::up)
@@ -330,23 +331,22 @@ namespace {
 
             void keyboard(const input::key_event &event) {
                 layout(bounds());
-                const auto result = _ui.controls().key(event);
-                if (result._click)
-                    _ui.click(*result._click);
+                const auto result = _ui.input().key(event);
+                runtime::react_scene_adapter(_ui).dispatch(result);
                 if (result._handled)
                     _wnd->req_redraw();
                 if (!_test)
                     return;
 
                 if (_stage == 1 && event._code == input::key_code::tab && event._phase == input::key_phase::down) {
-                    require(_ui.controls().focused() == _first_button._id, "Tab did not focus the native button");
+                    require(_ui.input().focused() == _first_button._id, "Tab did not focus the native button");
                     _tab_seen = true;
                 }
                 if (_stage == 9 && event._code == input::key_code::enter && event._phase == input::key_phase::up) {
                     layout(bounds());
                     const auto rows = observe(_ui);
                     require(rows.size() == 2 && rows[0]._id == _first_label._id && rows[0]._text == "2" &&
-                                rows[1]._id == _first_button._id && _ui.controls().focused() == _first_button._id,
+                                rows[1]._id == _first_button._id && _ui.input().focused() == _first_button._id,
                             "Enter did not trigger the same React handler exactly once");
                     _stage = 4;
                     const auto area = bounds();
@@ -364,7 +364,7 @@ namespace {
                     return;
                 }
                 if (const auto *focus = std::get_if<wnd_ev::focus>(&event)) {
-                    if (_ui.controls().window_focus(focus->_focused))
+                    if (_ui.input().focus(focus->_focused))
                         _wnd->req_redraw();
                     return;
                 }
@@ -532,5 +532,5 @@ namespace {
 }  // namespace
 
 int test_counter_backend(std::string_view bundle, std::string_view mode) {
-    return app{}.run(true, mode, bundle);
+    return counter_app{}.run(true, mode, bundle);
 }

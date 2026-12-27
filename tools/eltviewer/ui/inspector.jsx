@@ -1,44 +1,41 @@
 import {DeclarationToggle,DeclarationFocus} from './declaration-toggle.jsx';
 import {useEffect,useRef,useState} from 'react';
 
-const ink='#1A1B23', muted='#434655', dim='#747686', accent='#0037B0', rule='#5C1900', line='#C4C5D7', faint='#EDEDF9',
-  chrome='#F3F2FE', paper='#FFFFFF', changed='#FFF1D4', amber='#984A04', select='#C9E6FF';
-const mono={fontFamily:'Space Mono',fontSize:11,color:ink,textAlign:'left'};
-const font={fontFamily:'Space Grotesk',fontWeight:600,fontSize:12,color:muted};
-const txt=(more={})=>({...mono,height:24,...more});
-function Label({children,style}){return <text style={txt(style)}>{String(children??'')}</text>;}
-function Btn({children,onClick,style,tag}){return <button flat uiTag={tag} style={txt({textAlign:'center',backgroundColor:paper,...style})} onClick={onClick}>{String(children??'')}</button>;}
-const pad=(width)=> <view style={{width,height:1}}/>;
-const space=height=><view style={{height}}/>;
-const divider= <view style={{height:1,backgroundColor:line}}/>;
+function Label({children,className=''}){
+  return <text className={'insp-label '+className}>{String(children??'')}</text>;
+}
+function Btn({children,onClick,className='',width,tag}){
+  return <button flat uiTag={tag} className={'insp-button '+className} style={width===undefined?undefined:{width}} onClick={onClick}>{String(children??'')}</button>;
+}
+const divider=<view className="insp-divider"/>;
 
 export function InspectorTabs({tab,onTab}){
-  return <column style={{height:35,backgroundColor:chrome}}>
-    <row style={{height:34,backgroundColor:chrome}}>{['Styles','Computed'].map((name,i)=>
-      <column key={name} style={{width:i?90:66,height:34,backgroundColor:chrome}}>
-        <Btn tag={'tab-'+name} onClick={()=>onTab(name)} style={{...font,color:tab===name?accent:muted,height:32,backgroundColor:chrome}}>{name}</Btn>
-        <view style={{height:2,backgroundColor:tab===name?accent:chrome}}/>
-      </column>)}<view style={{grow:1,height:1}}/></row>{divider}
+  return <column className="insp-tabs">
+    <row className="insp-tab-bar">{['Styles','Computed'].map(name=>
+      <column key={name} className={name==='Styles'?'insp-tab-bar insp-styles-tab':'insp-tab-bar insp-computed-tab'}>
+        <Btn tag={'tab-'+name} onClick={()=>onTab(name)} className={tab===name?'insp-heading insp-tab insp-active':'insp-heading insp-tab'}>{name}</Btn>
+        <view className={tab===name?'insp-indicator insp-selected':'insp-indicator'}/>
+      </column>)}<view className="insp-fill"/></row>{divider}
   </column>;
 }
 
 const side=(outer,inner)=>[inner[1]-outer[1],outer[2]-inner[2],outer[3]-inner[3],inner[0]-outer[0]];
 const sides=v=>v.every(x=>x===v[0])?String(v[0]):v.join(' / ');
 const extent=rect=>(rect[2]-rect[0])+' × '+(rect[3]-rect[1]);
-function Band({label,number,color,children}){
-  return <column padding={5} style={{backgroundColor:color}}>
-    <row style={{height:19}}><Label style={{grow:1,height:18,fontSize:10}}>{label}</Label>
-      <Label style={{grow:1,height:18,textAlign:'right',fontSize:10}}>{number}</Label></row>{children}
+function Band({label,number,children}){
+  return <column className={'insp-band insp-'+label}>
+    <row className="insp-band-header"><Label className="insp-band-text">{label}</Label>
+      <Label className="insp-band-text insp-right">{number}</Label></row>{children}
   </column>;
 }
 export function BoxModel({box}){
   return <column uiTag="box-model">
-    <Label style={{...font,height:25}}>Box Model</Label>
-    {!box?<Label style={{color:dim}}>No single native layout box.</Label>:
-    <Band label="margin" number={box.marginBox?sides(side(box.marginBox,box.outer)):'n/a'} color="#F9CC9D">
-      <Band label="border" number={sides(side(box.outer,box.paddingBox))} color="#F7E5AA">
-        <Band label="padding" number={sides(side(box.paddingBox,box.content))} color="#C3D08B">
-          <Label style={{height:24,textAlign:'center',backgroundColor:'#8CB6C0'}}>{extent(box.content)}</Label>
+    <Label className="insp-heading insp-box-title">Box Model</Label>
+    {!box?<Label className="insp-dim">No single native layout box.</Label>:
+    <Band label="margin" number={box.marginBox?sides(side(box.marginBox,box.outer)):'n/a'}>
+      <Band label="border" number={sides(side(box.outer,box.paddingBox))}>
+        <Band label="padding" number={sides(side(box.paddingBox,box.content))}>
+          <Label className="insp-content">{extent(box.content)}</Label>
         </Band>
       </Band>
     </Band>}
@@ -46,10 +43,10 @@ export function BoxModel({box}){
 }
 
 export function Computed({model}){
-  return <column>{space(7)}{model.computed.map(([name,value])=><column key={name}>
-    <row style={{height:23}}><Label style={{grow:1,height:23,color:muted}}>{name}</Label>
-      <Label style={{grow:1,height:23,textAlign:'right',color:name==='Layout Pass'?'#15803D':name==='C++ Render Node'?accent:ink}}>{value}</Label></row>
-    <view style={{height:1,backgroundColor:faint}}/></column>)}{space(10)}<BoxModel box={model.box}/></column>;
+  return <column><view className="insp-computed-start"/>{model.computed.map(([name,value])=><column key={name}>
+    <row className="insp-computed-row"><Label className="insp-cell insp-muted">{name}</Label>
+      <Label className={'insp-cell insp-right '+(name==='Layout Pass'?'insp-pass':name==='C++ Render Node'?'insp-active':'')}>{value}</Label></row>
+    <view className="insp-computed-divider"/></column>)}<view className="insp-computed-end"/><BoxModel box={model.box}/></column>;
 }
 
 function sourceList(model) {
@@ -80,56 +77,58 @@ export function declarationLayout(width, name, value, hasSwatch) {
 
 // Row content is boxed on the 16dp type line (at y=2) or the 14dp control
 // line (at y=3). Both share the centerline of the 20dp visual row.
-function DeclarationSlot({width, inset, children}) {
-  return width>0 && <column style={{width,height:20}}>{space(inset)}{children}</column>;
+function ControlSlot({children}) {
+  return <column className="insp-control-slot"><view className="insp-control-inset"/>{children}</column>;
 }
-function DeclarationField({width,tag,style,label,strike,onClick}) {
-  if (width<=0) return null;
-  return <DeclarationSlot width={width} inset={2}>
-    <stack style={{width,height:16}}>
-      <Btn tag={tag} style={{...style,width,height:16}} onClick={onClick}>{label}</Btn>
-      {strike&&<column style={{width,height:16}}>{space(8)}<view style={{height:1,backgroundColor:style.color}}/></column>}
+function DeclarationField({width,tag,className,label,strike,onClick}) {
+  if (width<=0)
+    return null;
+  return <column className="insp-row" style={{width}}>
+    <view className="insp-text-inset"/>
+    <stack className="insp-field" style={{width}}>
+      <Btn tag={tag} className={'insp-field '+className} width={width} onClick={onClick}>{label}</Btn>
+      {strike&&<column className="insp-field" style={{width}}><view className="insp-strike-inset"/><view className={strike}/></column>}
     </stack>
-  </DeclarationSlot>;
+  </column>;
 }
 
 export function Declaration({row,width,hovered,editing,onEdit,onPick,onToggle,onDelete}){
   const [details,show]=useState(false);
-  const p=row.prop, hidden=row.state==='disabled', loses=hidden||row.state==='overridden';
-  const fg=hidden?'#8D8D91':row.changed?amber:loses?muted:ink;
-  const labelFg=hidden?'#BF9280':loses?dim:'#7F2500';
+  const p=row.prop, hidden=row.state==='disabled', loses=row.state==='overridden';
   const value=String(editing??(row.changed||row.effective?p.label:row.raw));
   const color=p.kind==='color' ? row.effective?p.value:typeof row.resolved==='string'?row.resolved:null : null;
   const {nameWidth,valueWidth}=declarationLayout(width,row.name,value,Boolean(color));
-  const bg=hovered?(hidden?'#F9F8FF':chrome):paper;
+  const backdrop=hovered?(hidden?'insp-disabled-hover':'insp-hover'):'insp-paper';
+  const nameState=hidden?'insp-disabled-name':loses?'insp-dim':'insp-name';
+  const valueState=hidden?'insp-disabled-value':row.changed?'insp-modified':loses?'insp-muted':'';
+  const valueBackdrop=editing!==undefined?'insp-choice':row.changed?'insp-changed':backdrop;
   return <column>
-    <row style={{height:20}}>{pad(8)}<row uiTag={'declaration-'+row.key} style={{grow:1,height:20,backgroundColor:bg,borderRadius:2}}>
-      {pad(4)}
-      {row.toggle?<DeclarationSlot width={14} inset={3}>
-        <DeclarationToggle backdrop={bg} checked={!hidden} tag={'toggle-'+row.key} onChange={onToggle}/>
-      </DeclarationSlot>:pad(14)}
-      {pad(6)}
-      <DeclarationField width={nameWidth} tag={'name-'+row.key} label={row.name} strike={hidden}
-        onClick={()=>show(!details)} style={{textAlign:'left',backgroundColor:bg,color:labelFg}}/>
-      {pad(6)}<DeclarationSlot width={7} inset={2}>
-        <Label style={{width:7,height:16,color:hidden?'#A1A2AA':muted}}>:</Label>
-      </DeclarationSlot>
-      {pad(4)}<view style={{grow:1,height:1}}/>
-      {color&&<><DeclarationSlot width={14} inset={3}><button flat uiTag={'swatch-'+row.key}
-        style={{height:14,width:14,borderWidth:1,borderColor:line,borderRadius:2,backgroundColor:color}} onClick={onPick}>{''}</button></DeclarationSlot>{pad(6)}</>}
-      <DeclarationField width={valueWidth} tag={'value-'+row.key} label={value} strike={hidden&&editing===undefined}
-        onClick={onEdit} style={{textAlign:'right',color:fg,backgroundColor:editing!==undefined?select:row.changed?changed:bg}}/>
-      {pad(6)}
-      {row.remove?<DeclarationSlot width={14} inset={3}><Btn tag={'delete-'+row.key} style={{width:14,height:14,color:dim,backgroundColor:bg}} onClick={onDelete}>×</Btn></DeclarationSlot>:pad(14)}
-      {pad(4)}
+    <row className="insp-row"><view className="insp-indent"/><row uiTag={'declaration-'+row.key} className={'insp-declaration '+backdrop}>
+      <view className="insp-pad"/>
+      {row.toggle?<ControlSlot>
+        <DeclarationToggle backdropClass={backdrop} checked={!hidden} tag={'toggle-'+row.key} onChange={onToggle}/>
+      </ControlSlot>:<view className="insp-placeholder"/>}
+      <view className="insp-gap"/>
+      <DeclarationField width={nameWidth} tag={'name-'+row.key} label={row.name} strike={hidden&&'insp-name-strike'}
+        onClick={()=>show(!details)} className={'insp-left '+backdrop+' '+nameState}/>
+      <view className="insp-gap"/><column className="insp-colon-slot"><view className="insp-text-inset"/>
+        <Label className={hidden?'insp-colon insp-disabled-colon':'insp-colon insp-muted'}>:</Label>
+      </column>
+      <view className="insp-pad"/><view className="insp-fill"/>
+      {color&&<><ControlSlot><button flat uiTag={'swatch-'+row.key} className="insp-swatch"
+        style={{backgroundColor:color}} onClick={onPick}>{''}</button></ControlSlot><view className="insp-gap"/></>}
+      <DeclarationField width={valueWidth} tag={'value-'+row.key} label={value} strike={hidden&&editing===undefined&&'insp-value-strike'}
+        onClick={onEdit} className={'insp-right '+valueState+' '+valueBackdrop}/>
+      <view className="insp-gap"/>
+      {row.remove?<ControlSlot><Btn tag={'delete-'+row.key} className={'insp-square insp-dim '+backdrop} onClick={onDelete}>×</Btn></ControlSlot>:<view className="insp-placeholder"/>}
+      <view className="insp-pad"/>
     </row></row>
-    {details&&<column style={{backgroundColor:chrome}}>
-      <Label style={{height:20,color:accent}}>{row.state+' · '+(row.file?row.file+':'+row.line:row.key)}</Label>
-      <Label style={{height:20,color:rule}}>{String(row.raw??row.prop.value)+' → '+(row.effective?row.prop.value:String(row.resolved??row.raw))}</Label>
+    {details&&<column className="insp-panel">
+      <Label className="insp-row insp-active">{row.state+' · '+(row.file?row.file+':'+row.line:row.key)}</Label>
+      <Label className="insp-row insp-rule">{String(row.raw??row.prop.value)+' → '+(row.effective?row.prop.value:String(row.resolved??row.raw))}</Label>
     </column>}
   </column>;
 }
-
 
 function typeKey(e,text,replace){
   if(e.ctrlKey||e.altKey||e.metaKey)return;
@@ -191,31 +190,31 @@ export function Styles({model,send}){
     }
     return false;
   }
-  return <column onKeyDown={keys}>{space(6)}
-    <row style={{height:26}}><Label style={{grow:1,...font,color:rule,height:26}}>{'element.style {'}</Label>
-      {model.editable&&<Btn tag="add" style={{width:48,height:22,color:accent,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}} onClick={()=>{setEdit(null);setForm(form?null:{query:'',index:0,replace:true});}}>+ 添加</Btn>}
-      {pad(4)}{model.editable&&<Btn tag="reset" style={{width:39,height:22,color:muted,backgroundColor:paper,borderWidth:1,borderColor:line,borderRadius:3,fontFamily:'Ubuntu'}} onClick={()=>{setEdit(null);setForm(null);send('reset');}}>重置</Btn>}
+  return <column onKeyDown={keys}><view className="insp-section-gap"/>
+    <row className="insp-toolbar"><Label className="insp-heading insp-toolbar insp-grow insp-rule">{'element.style {'}</Label>
+      {model.editable&&<Btn tag="add" className="insp-action insp-add insp-active" onClick={()=>{setEdit(null);setForm(form?null:{query:'',index:0,replace:true});}}>+ 添加</Btn>}
+      <view className="insp-pad"/>{model.editable&&<Btn tag="reset" className="insp-action insp-reset insp-muted" onClick={()=>{setEdit(null);setForm(null);send('reset');}}>重置</Btn>}
     </row>
-    {form&&<column style={{backgroundColor:chrome}}>
-      <Btn onClick={()=>setForm({...form,replace:true})} style={{textAlign:'left',color:accent,backgroundColor:select}}>
+    {form&&<column className="insp-panel">
+      <Btn onClick={()=>setForm({...form,replace:true})} className="insp-left insp-active insp-choice">
         {form.selected?form.selected+': '+form.value:(form.query||'Filter available properties…')}</Btn>
       {!form.selected&&names.slice(Math.max(0,form.index-2),Math.max(0,form.index-2)+4).map(p=>
-        <Btn key={p.name} tag={'add-'+p.name} onClick={()=>choose(p)} style={{height:22,textAlign:'left',backgroundColor:names[form.index]===p?select:paper}}>{p.name}</Btn>)}
-      {form.selected&&<Btn style={{textAlign:'right',color:accent}} onClick={()=>send('set',form.selected+'\n'+form.value)}>Apply</Btn>}
+        <Btn key={p.name} tag={'add-'+p.name} onClick={()=>choose(p)} className={names[form.index]===p?'insp-option insp-choice':'insp-option'}>{p.name}</Btn>)}
+      {form.selected&&<Btn className="insp-right insp-active" onClick={()=>send('set',form.selected+'\n'+form.value)}>Apply</Btn>}
     </column>}
-    {model.error&&<Label style={{color:'#BA1A1A'}}>{model.error}</Label>}
+    {model.error&&<Label className="insp-error">{model.error}</Label>}
     {[...groups.entries()].map(([group,{origin,rows}])=><column key={group}>
-      <Label style={{height:19,fontSize:10,color:dim}}>{origin}</Label>
-      <column gap={4}>{rows.map(r=><Declaration key={r.key} row={r} width={model.declarationWidth} hovered={model.hoverRow==='declaration-'+r.key} editing={edit?.key===r.key?edit.value:undefined}
+      <Label className="insp-origin insp-dim">{origin}</Label>
+      <column className="insp-group">{rows.map(r=><Declaration key={r.key} row={r} width={model.declarationWidth} hovered={model.hoverRow==='declaration-'+r.key} editing={edit?.key===r.key?edit.value:undefined}
         onToggle={()=>send(r.override?'overrideToggle':'toggle',r.override?r.prop.name:r.key)}
         onDelete={()=>send(r.override?'overrideDelete':'delete',r.override?r.prop.name:r.key)}
         onPick={()=>send('color',r.prop.name)}
         onEdit={()=>{setForm(null);setEdit({key:r.key,prop:r.prop.name,side:r.side,value:r.prop.value,replace:true});}}/>)}</column>
     </column>)}
-    {!model.editable&&<Label style={{color:dim}}>Select a single native child to edit styles.</Label>}
-    <Label style={{height:20,color:muted}}>{'}'}</Label>
-    {model.color&&<view uiTag="picker-anchor" style={{height:303}}/>}
-    {space(6)}{divider}<BoxModel box={model.box}/>
+    {!model.editable&&<Label className="insp-dim">Select a single native child to edit styles.</Label>}
+    <Label className="insp-row insp-muted">{'}'}</Label>
+    {model.color&&<view uiTag="picker-anchor" className="insp-picker-anchor"/>}
+    <view className="insp-section-gap"/>{divider}<BoxModel box={model.box}/>
   </column>;
 }
 export function Inspector({model,action}){
@@ -223,12 +222,12 @@ export function Inspector({model,action}){
   const key=model.focusBox?.[2];
   const checked=key?.startsWith('override/')?model.props.some(p=>p.name===key.slice(9)&&p.modified):
     !key||!sourceList(model).some(r=>r.key===key&&r.state==='disabled');
-  return <stack><column style={{backgroundColor:paper}}>
+  return <stack><column className="insp-paper">
     <InspectorTabs tab={model.tab} onTab={name=>send('tab',name)}/>
-    <row><view style={{width:12,height:1}}/><column style={{grow:1}}>
-      {!model.selected?<Label style={{color:muted}}>No element selected</Label>:
+    <row><view className="insp-gutter"/><column className="insp-grow">
+      {!model.selected?<Label className="insp-muted">No element selected</Label>:
         model.tab==='Computed'?<Computed model={model}/>:<Styles key={model.token} model={model} send={send}/>}
-    </column><view style={{width:12,height:1}}/></row>
-    <view uiTag="scroll-end" style={{height:3}}/>
+    </column><view className="insp-gutter"/></row>
+    <view uiTag="scroll-end" className="insp-scroll-end"/>
   </column>{model.focusBox&&<DeclarationFocus box={model.focusBox} checked={checked}/>}</stack>;
 }

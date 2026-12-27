@@ -206,6 +206,16 @@ namespace elt::runtime::x11 {
         XFlush(_display);
     }
 
+    void native_wnd::set_owner(::Window owner) {
+        if (!alive())
+            return;
+        if (owner == None)
+            XDeleteProperty(_display, _handle, XInternAtom(_display, "WM_TRANSIENT_FOR", False));
+        else
+            XSetTransientForHint(_display, _handle, owner);
+        XFlush(_display);
+    }
+
     void native_wnd::set_title(std::string_view title) {
         std::string name(title);
         XStoreName(_display, _handle, name.c_str());

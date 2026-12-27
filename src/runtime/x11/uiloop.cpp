@@ -11,8 +11,7 @@
 #include <utility>
 
 namespace elt::runtime::x11 {
-    uiloop::uiloop(Display *display, handler dispatch)
-        : _display(display), _dispatch(std::move(dispatch)), _wakeup(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)) {
+    uiloop::uiloop() : _wakeup(eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC)) {
         if (_wakeup < 0)
             throw std::runtime_error("could not create X11 pump wake fd");
     }
@@ -21,32 +20,59 @@ namespace elt::runtime::x11 {
         close(_wakeup);
     }
 
+    void uiloop::attach(source entry) {
+        _sources.push_back(std::move(entry));
+    }
+
     pump_result uiloop::pump(std::size_t budget) {
-        for (std::size_t i = 0; i < budget; ++i) {
-            if (!XPending(_display))
-                return {};
+        std::size_t idle = 0;
+        while (budget && idle < _sources.size()) {
+            const auto &entry = _sources.front();
+            if (!entry.active()) {
+                _sources.pop_front();
+                continue;
+            }
+            // Rotate before dispatch: callbacks may append sources without moving the running handler.
+            _sources.splice(_sources.end(), _sources, _sources.begin());
+            auto *display = entry._window.display();
+            if (!XPending(display)) {
+                ++idle;
+                continue;
+            }
+            idle = 0;
             XEvent event{};
-            XNextEvent(_display, &event);
-            if (!_dispatch(event))
-                return {};
+            XNextEvent(display, &event);
+            entry._window.dispatch(event, entry._dispatch);
+            --budget;
         }
-        return {true, std::nullopt};
+        return {budget == 0, std::nullopt};
     }
 
     void uiloop::wait(wait_delay delay) {
-        // Xlib can already hold events even when the server fd is no longer readable.
-        if (XPending(_display))
-            return;
+        _sources.remove_if([](const source &entry) {
+            return !entry.active();
+        });
+        _fds.resize(_sources.size() + 1);
+        std::size_t count = 0;
+        _fds[count++] = {_wakeup, POLLIN, 0};
+        for (const auto &entry : _sources) {
+            auto *display = entry._window.display();
+            // Xlib can already hold events even when the server fd is no longer readable.
+            if (XPending(display))
+                return;
+            _fds[count++] = {ConnectionNumber(display), POLLIN, 0};
+        }
         const auto timeout = delay ? static_cast<int>(std::clamp<long long>(delay->count(), 0, INT_MAX)) : -1;
-        pollfd fds[]{{ConnectionNumber(_display), POLLIN, 0}, {_wakeup, POLLIN, 0}};
-        if (poll(fds, 2, timeout) < 0) {
+        if (poll(_fds.data(), count, timeout) < 0) {
             if (errno == EINTR)
                 return;
             throw std::runtime_error("X11 event wait failed");
         }
-        if ((fds[0].revents | fds[1].revents) & (POLLERR | POLLHUP | POLLNVAL))
-            throw std::runtime_error("X11 event source disconnected");
-        if (fds[1].revents & POLLIN) {
+        for (std::size_t i = 0; i < count; ++i) {
+            if (_fds[i].revents & (POLLERR | POLLHUP | POLLNVAL))
+                throw std::runtime_error("X11 event source disconnected");
+        }
+        if (_fds[0].revents & POLLIN) {
             eventfd_t value{};
             if (eventfd_read(_wakeup, &value) < 0 && errno != EINTR && errno != EAGAIN)
                 throw std::runtime_error("X11 pump wake read failed");

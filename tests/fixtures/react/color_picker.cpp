@@ -16,28 +16,27 @@ namespace elt::test {
             runtime::react_host host;
             host.evaluate(std::string{std::istreambuf_iterator<char>(source), std::istreambuf_iterator<char>()});
             auto &scene = host.controls();
+            auto &input = host.input();
             const auto refresh = [&] {
                 host.drain_ready_tasks();
                 scene.layout({0, 0, 255, 303});
+                input.reconcile();
             };
             const auto mount = [&](const char *args) {
                 host.evaluate(std::string("mountPicker(") + args + ");");
                 refresh();
             };
             const auto deliver = [&](const ui::input_result &r) {
-                if (r._click)
-                    host.click(*r._click);
-                if (r._change)
-                    scene.dispatch_value(*r._change);
+                input.dispatch(r);
                 refresh();
             };
             const auto key = [&](core::input::key_code code, core::input::key_mods mods = {}) {
-                auto r = scene.key({code, core::input::key_phase::down, mods});
+                auto r = input.key({code, core::input::key_phase::down, mods});
                 deliver(r);
                 return r._handled;
             };
             const auto ptr = [&](ui::ptr_phase phase, elt::pt pos) {
-                deliver(scene.pointer(phase, pos));
+                deliver(input.pointer(phase, pos));
             };
             const auto click = [&](int x, int y) {
                 ptr(ui::ptr_phase::down, {x, y});

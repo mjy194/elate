@@ -388,8 +388,7 @@ namespace elt::ui {
 
         template <auto member>
         core::prop_desc spacing_prop(std::string_view name) {
-            constexpr bool has_native_fallback =
-                std::is_same_v<decltype(member), std::optional<insets> ctrl_style::*>;
+            constexpr bool has_native_fallback = std::is_same_v<decltype(member), std::optional<insets> ctrl_style::*>;
             void (*unset)(core::ctrl &) = nullptr;
             if constexpr (has_native_fallback)
                 unset = [](core::ctrl &object) {
@@ -600,6 +599,14 @@ namespace elt::ui {
             "view",
             []() -> std::unique_ptr<core::ctrl> {
                 return std::make_unique<column>();
+            },
+            std::span(&focusable_column, 1));
+        add(
+            "window",
+            []() -> std::unique_ptr<core::ctrl> {
+                auto result = std::make_unique<column>();
+                result->set_scene_boundary(true);
+                return result;
             },
             std::span(&focusable_column, 1));
         add("text", []() -> std::unique_ptr<core::ctrl> {

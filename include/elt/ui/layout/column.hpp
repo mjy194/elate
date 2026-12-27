@@ -11,6 +11,10 @@ namespace elt::ui {
                 return true;
             }
 
+            bool scene_boundary() const noexcept override {
+                return _scene_boundary;
+            }
+
             bool focusable() const noexcept override {
                 return _focusable;
             }
@@ -22,6 +26,7 @@ namespace elt::ui {
             bool set_focusable(bool) noexcept;
             bool set_gap(int gap) noexcept;
             bool set_spacing(int padding, int gap) noexcept;
+            bool set_scene_boundary(bool) noexcept;
 
             int gap() const noexcept {
                 return _gap;
@@ -33,6 +38,7 @@ namespace elt::ui {
         private:
             int _gap{};
             bool _focusable{};
+            bool _scene_boundary{};
     };
 
 }  // namespace elt::ui

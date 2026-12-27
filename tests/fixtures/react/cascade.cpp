@@ -83,8 +83,8 @@ int elt::test::run_cascade(const char *path) {
         require(before._margin_box == rect{11, 11, 59, 35} && before._bounds == rect{17, 12, 57, 32} &&
                     before._content_box == rect{20, 14, 52, 28} && box(nodes.at(1))._bounds._left == 59,
                 "four side layout or fixed row track includes incorrect slack");
-        require(scene.hit({16, 12}) != button && scene.hit({17, 12}) == button && scene.hit({56, 31}) == button &&
-                    scene.hit({57, 31}) != button,
+        require(scene.hit_test({16, 12}) != button && scene.hit_test({17, 12}) == button &&
+                    scene.hit_test({56, 31}) == button && scene.hit_test({57, 31}) != button,
                 "margin consumed input or padding failed hit");
         require(host.change_style_source(button, "toggle:css/2/1") && box(button)._bounds._left == 15,
                 "disabling longhand should reveal shorthand's left margin");

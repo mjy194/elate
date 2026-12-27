@@ -483,7 +483,7 @@ namespace elt::render::x11 {
 #else
         static_cast<void>(font);
 #endif
-        const auto *core = core_font_for(font._size_dp);
+        auto *const core = core_font_for(font._size_dp);
         if (!core)
             return;
         XSetForeground(_display, _gc, pixel(rgb));
@@ -521,7 +521,7 @@ namespace elt::render::x11 {
 #else
         static_cast<void>(font);
 #endif
-        const auto *core = core_font_for(font._size_dp);
+        auto *const core = core_font_for(font._size_dp);
         if (!core)
             return {};
         const int phys_w = std::max(0, XTextWidth(core, utf8.data(), count));

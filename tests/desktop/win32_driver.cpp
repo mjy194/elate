@@ -76,6 +76,14 @@ namespace elt::test::desktop {
             throw std::runtime_error("failed to request native Win32 close");
     }
 
+    bool viewable(std::string_view title) {
+        try {
+            return IsWindowVisible(find(title)) != FALSE;
+        } catch (const std::runtime_error &) {
+            return false;
+        }
+    }
+
     bool pixel(std::string_view title, int x, int y, gfx::color expected) {
         const auto window = find(title);
         RECT area{};

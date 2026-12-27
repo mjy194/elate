@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { createContext, createElement, useContext, useLayoutEffect } from 'react';
 import Reconciler from 'react-reconciler';
 import { sourceOf } from './inspect_source.js';
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from 'react-reconciler/constants';
@@ -58,8 +58,10 @@ function apply(handle, kind, props) {
   globalThis.__eltMessages?.mark?.(handle, props.uiTag ?? '');
   if (kind === 'text' || kind === 'button') host.text(handle, label(kind, props));
   applyStyle(handle, kind, props);
-  if (kind === 'view' || kind === 'column')
+  if (kind === 'view' || kind === 'column' || kind === 'window')
     host.setProps(handle, { focusable: props.focusable ?? false }, false, { focusable: props.focusable });
+  if (kind === 'window')
+    host.setProps(handle, {windowTitle: props.windowTitle ?? '', windowMode: props.windowMode ?? 'embedded'});
   if (kind === 'button') host.setProps(handle, { flat: props.flat ?? false });
   if (kind === 'slider') {
     host.setProps(handle, { trackOnly: props.trackOnly ?? false });
@@ -234,10 +236,22 @@ const container = renderer.createContainer(host.root, ConcurrentRoot, null, fals
                                            report, report, report, noop);
 export function render(element) { renderer.updateContainer(element, container, null, null); }
 
-// One top-level native window per host in V1. Apply options only after the render commits.
-export function Window({ title = 'Elate', decorations = 'custom', width, height, children }) {
+const windowContext = createContext(false);
+
+// The outer Window configures the native host. Nested Windows are structural declarations
+// for the next Window-host phase and must not overwrite the enclosing host options.
+export function Window({ title = 'Elate', decorations = 'custom', width, height, mode = 'top_level', className, style,
+  uiTag, children }) {
+  if (mode !== 'top_level' && mode !== 'embedded' && mode !== 'owned')
+    throw new TypeError('Window mode must be top_level, embedded, or owned');
+  const nested = useContext(windowContext);
   useLayoutEffect(() => {
-    elt.window.configure(title, decorations, width, height);
-  }, [title, decorations, width, height]);
-  return children;
+    if (!nested)
+      elt.window.configure(title, decorations, width, height, mode);
+  }, [nested, title, decorations, width, height, mode]);
+  const content = createElement(windowContext.Provider, {value: true}, children);
+  return nested ? createElement('window', {
+    className: [className, `window-${mode}`].filter(Boolean).join(' '), style, uiTag,
+    windowTitle: title, windowMode: mode,
+  }, content) : content;
 }

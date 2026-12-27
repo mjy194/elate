@@ -31,7 +31,7 @@ workspace.emit(doc_saved{17});
 
 ## 异步投递
 
-`core::event_queue` 由 UI 线程持有，可通过 `desktop_hooks::_events`
+`core::event_queue` 由 UI 线程持有，可通过 `runtime::wnd_tasks::_events`
 接入窗口循环。后台线程只持有 `event_poster` 和目标的弱事件句柄：
 
 ```cpp

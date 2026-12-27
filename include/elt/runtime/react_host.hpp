@@ -5,6 +5,7 @@
 #include <elt/core/uitree.hpp>
 #include <elt/runtime/react_source.hpp>
 #include <elt/ui/ctrl_scene.hpp>
+#include <elt/ui/input_router.hpp>
 #include <elt/ui/wnd.hpp>
 #include <functional>
 #include <memory>
@@ -29,6 +30,15 @@ namespace elt::runtime {
             std::optional<react_source_location> _source{};
     };
 
+    struct react_window_record {
+            core::node_id _node;
+            std::optional<core::node_id> _parent_window;
+            std::string _title;
+            std::string _mode{"embedded"};
+            std::uint64_t _generation{};
+            bool _closed{};
+    };
+
     struct live_property {
             std::string_view _name;
             core::prop_kind _kind;
@@ -50,6 +60,7 @@ namespace elt::runtime {
             const core::uitree &uitree() const;
             core::node_id root() const;
             ui::ctrl_scene &controls();
+            ui::input_router &input();
             void evaluate(std::string_view trusted_script);
             void evaluate_modules(build::mod_graph trusted_modules);
             // The V1 host has one native window; creation-only options then become immutable.
@@ -69,6 +80,12 @@ namespace elt::runtime {
             void enable_inspection();
             bool has_inspection_tree() const noexcept;
             std::span<const react_inspect_node> inspection_tree() const noexcept;
+            std::span<const react_window_record> window_records() const noexcept;
+            std::unique_ptr<ui::ctrl_scene> create_window_scene(core::node_id node) const;
+            // The host and its nested scene must outlive the router, including its JS key callback.
+            std::unique_ptr<ui::input_router> create_window_input(const ui::ctrl_scene &scene);
+            // Accepts a native close request and suppresses this declared Window until its mode changes.
+            bool close_window(core::node_id node);
             std::uint64_t inspection_revision() const noexcept;
             std::uint64_t style_revision() const noexcept;
             const react_source_file *inspection_source(int file) const noexcept;

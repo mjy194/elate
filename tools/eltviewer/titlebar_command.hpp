@@ -7,12 +7,13 @@
 
 namespace elt::viewer {
 
-    enum class titlebar_command_kind { menu, open, reload, close, minimize, maximize, dpi, width };
+    enum class titlebar_command_kind { menu, open, reload, close, minimize, maximize, dpi, width, ui_scale };
 
     struct titlebar_command {
             titlebar_command_kind _kind;
             std::size_t _index{};
             bool _menu_open{};
+            int _percent{};
     };
 
     inline std::optional<titlebar_command> parse_titlebar_command(std::string_view name, std::string_view value,
@@ -29,6 +30,14 @@ namespace elt::viewer {
             return titlebar_command{titlebar_command_kind::minimize};
         if (name == "maximize")
             return titlebar_command{titlebar_command_kind::maximize};
+        if (name == "uiScale") {
+            int percent{};
+            const auto last = value.data() + value.size();
+            const auto [end, error] = std::from_chars(value.data(), last, percent);
+            if (error != std::errc{} || end != last || percent < 50 || percent > 300)
+                return std::nullopt;
+            return titlebar_command{titlebar_command_kind::ui_scale, 0, false, percent};
+        }
         const auto kind = name == "dpi" ? titlebar_command_kind::dpi
                           : name == "width" ? titlebar_command_kind::width
                                              : titlebar_command_kind::menu;

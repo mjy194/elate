@@ -13,12 +13,7 @@ namespace elt::ui {
             public:
                 child_pass(const core::uitree &tree, const node_state &state, std::vector<arranged_ctrl> &frame,
                            layout::measure_ctx ctx, elt::rect parent = {}, bool enabled = true, bool bounded = false)
-                    : _uitree(tree),
-                      _frame(frame),
-                      _ctx(ctx),
-                      _parent(parent),
-                      _enabled(enabled),
-                      _bounded(bounded) {
+                    : _uitree(tree), _frame(frame), _ctx(ctx), _parent(parent), _enabled(enabled), _bounded(bounded) {
                     _visual.reserve(state._children.size());
                     for (const auto id : state._children)
                         if (as_ui_ctrl(_uitree.control(id)))
@@ -68,7 +63,8 @@ namespace elt::ui {
                 }
 
                 static void place(const core::uitree &tree, node_id id, std::vector<arranged_ctrl> &frame,
-                                  layout::measure_ctx ctx, elt::rect bounds, bool enabled, bool bounded = false) {
+                                  layout::measure_ctx ctx, elt::rect bounds, bool enabled, bool bounded = false,
+                                  bool allow_boundary_children = false) {
                     const auto *state = tree.inspect(id);
                     const auto *object = as_ui_ctrl(tree.control(id));
                     if (!state || !object || bounds.empty())
@@ -86,7 +82,7 @@ namespace elt::ui {
                     const auto content = layout::inset_box(padding_box, edges);
                     bounded = bounded || border > 0 || (style._padding && edges != insets{});
                     frame.push_back({id, bounds, enabled, padding_box, content, bounded, outer});
-                    if (!content.empty()) {
+                    if (!content.empty() && (!object->scene_boundary() || allow_boundary_children)) {
                         child_pass pass(tree, *state, frame, ctx, content, enabled, bounded);
                         object->arrange(style._padding ? content : padding_box, pass);
                     }
@@ -128,35 +124,20 @@ namespace elt::ui {
     void ctrl_scene::layout(elt::rect viewport, const gfx::text_measurer *measurer) {
         std::vector<arranged_ctrl> next;
         next.reserve(_frame.size());
-        child_pass::place(_uitree, _root, next, {measurer}, viewport, true);
+        child_pass::place(_uitree, _root, next, {measurer}, viewport, true, false, _include_root_boundary);
         _frame.swap(next);
-        if (_focused && !eligible(*_focused))
-            set_focus(std::nullopt);
-        if (_pressed) {
-            const auto it = std::find_if(_frame.begin(), _frame.end(), [&](const arranged_ctrl &entry) {
-                return entry._id == *_pressed && entry._enabled;
-            });
-            auto *object = as_ui_ctrl(_uitree.control(*_pressed));
-            if (it == _frame.end() || !object) {
-                if (object)
-                    object->on_pointer(ptr_phase::cancel, false);
-                _pressed.reset();
-            } else {
-                object->on_pointer(ptr_phase::move, hit(_ptr_pos) == _pressed);
-            }
-        }
     }
 
-    void ctrl_scene::paint(gfx::painter &painter) const {
+    void ctrl_scene::paint(gfx::painter &painter, scene_visuals visuals) const {
         for (const auto &entry : _frame) {
             const auto *state = _uitree.inspect(entry._id);
             if (const auto *object = as_ui_ctrl(_uitree.control(entry._id)); state && object) {
                 auto style = object->style();
-                const bool focused = _window_focused && _focused == entry._id;
+                const bool is_focused = visuals._focused == entry._id;
                 if (style._hover_border && entry._enabled &&
-                    (focused || (_hover_pos && entry._bounds.contains(*_hover_pos))))
+                    (is_focused || (visuals._hover && entry._bounds.contains(*visuals._hover))))
                     style._border = *style._hover_border;
-                const ctrl_props props{state->_text, entry._enabled, focused};
+                const ctrl_props props{state->_text, entry._enabled, is_focused};
                 if (!style._background)
                     style._background = object->default_background(props);
                 paint_style(painter, entry._bounds, style);
@@ -174,188 +155,12 @@ namespace elt::ui {
         }
     }
 
-    std::optional<node_id> ctrl_scene::hit(elt::pt pos) const {
+    std::optional<node_id> ctrl_scene::hit_test(elt::pt pos) const {
         for (auto it = _frame.rbegin(); it != _frame.rend(); ++it) {
-            if (!it->_enabled || !it->_bounds.contains(pos))
-                continue;
-            if (const auto *object = as_ui_ctrl(_uitree.control(it->_id)); object && object->accepts_pointer())
-                if (_uitree.accepts_input(_root, it->_id))
-                    return it->_id;
+            if (it->_bounds.contains(pos))
+                return it->_id;
         }
         return std::nullopt;
-    }
-
-    bool ctrl_scene::hover(std::optional<elt::pt> pos) {
-        if (pos == _hover_pos)
-            return false;
-        const auto previous = std::exchange(_hover_pos, pos);
-        return std::any_of(_frame.begin(), _frame.end(), [&](const arranged_ctrl &entry) {
-            const bool was_hovered = previous && entry._bounds.contains(*previous);
-            const bool is_hovered = pos && entry._bounds.contains(*pos);
-            if (was_hovered == is_hovered || !entry._enabled || (_window_focused && _focused == entry._id))
-                return false;
-            const auto *object = as_ui_ctrl(_uitree.control(entry._id));
-            return object && object->style()._border_width > 0 && object->style()._hover_border &&
-                   object->style()._hover_border != object->style()._border;
-        });
-    }
-
-    pointer_result ctrl_scene::pointer(ptr_phase phase, elt::pt pos) {
-        _ptr_pos = pos;
-        if (phase == ptr_phase::down) {
-            if (_pressed)
-                pointer(ptr_phase::cancel);
-            _ptr_pos = pos;
-            _pressed = hit(pos);
-            if (_pressed && eligible(*_pressed))
-                set_focus(_pressed);
-        }
-        if (!_pressed)
-            return {};
-        const auto id = *_pressed;
-        const bool inside = phase != ptr_phase::cancel && hit(pos) == id;
-        if (phase == ptr_phase::up || phase == ptr_phase::cancel)
-            _pressed.reset();
-        const auto holder = _uitree.weak_control(id).lock();
-        auto *object = as_ui_ctrl(holder.get());
-        if (!object) {
-            _pressed.reset();
-            return {};
-        }
-        const auto occupied = std::find_if(_frame.begin(), _frame.end(), [id](const auto &item) {
-            return item._id == id && item._enabled;
-        });
-        const auto bounds = occupied == _frame.end() ? elt::rect{} : occupied->_bounds;
-        if (phase != ptr_phase::cancel && (!_uitree.accepts_input(_root, id) || bounds.empty())) {
-            _pressed.reset();
-            object->on_pointer(ptr_phase::cancel, false);
-            return {};
-        }
-        const auto input_box = occupied == _frame.end()   ? elt::rect{}
-                               : object->style()._padding ? occupied->_content_box
-                                                          : occupied->_padding_box;
-        const auto result = object->on_pointer_input(phase, inside, pos, input_box);
-        return {true, result._click ? std::optional{id} : std::nullopt,
-                result._value ? std::optional{core::event::ctrl::value_change{id, *result._value, result._y}}
-                              : std::nullopt};
-    }
-
-    bool ctrl_scene::eligible(node_id id) const {
-        const auto *object = as_ui_ctrl(_uitree.control(id));
-        return object && object->focusable() && _uitree.accepts_input(_root, id) &&
-               std::any_of(_frame.begin(), _frame.end(), [id](const arranged_ctrl &entry) {
-                   return entry._id == id && entry._enabled;
-               });
-    }
-
-    void ctrl_scene::set_focus(std::optional<node_id> id) {
-        if (_focused == id)
-            return;
-        const auto old = std::exchange(_focused, id);
-        if (!_window_focused)
-            return;
-        if (old) {
-            const auto holder = _uitree.weak_control(*old).lock();
-            if (auto *object = as_ui_ctrl(holder.get()))
-                object->on_focus(false);
-        }
-        if (id) {
-            const auto holder = _uitree.weak_control(*id).lock();
-            if (auto *object = as_ui_ctrl(holder.get()))
-                object->on_focus(true);
-        }
-    }
-
-    std::optional<node_id> ctrl_scene::focused() const {
-        return _window_focused && _focused && eligible(*_focused) ? _focused : std::nullopt;
-    }
-
-    bool ctrl_scene::window_focus(bool active) {
-        if (_window_focused == active)
-            return false;
-        _window_focused = active;
-        if (_focused) {
-            if (auto *object = as_ui_ctrl(_uitree.control(*_focused)); object && (!active || eligible(*_focused)))
-                object->on_focus(active);
-            if (active && !eligible(*_focused))
-                _focused.reset();
-        }
-        const bool cancelled = !active && pointer(ptr_phase::cancel)._handled;
-        const bool hover_changed = !active && hover(std::nullopt);
-        return cancelled || hover_changed || _focused.has_value();
-    }
-
-    void ctrl_scene::advance_focus(bool reverse) {
-        std::optional<node_id> first;
-        bool found = false;
-        const auto candidate = [&](const arranged_ctrl &entry) {
-            const auto *object = as_ui_ctrl(_uitree.control(entry._id));
-            if (!entry._enabled || !object || !object->focusable() || !_uitree.accepts_input(_root, entry._id))
-                return false;
-            if (!first)
-                first = entry._id;
-            if (found) {
-                set_focus(entry._id);
-                return true;
-            }
-            if (_focused == entry._id)
-                found = true;
-            return false;
-        };
-        // Reverse traversal uses the same paint-tree order, not creation-time IDs.
-        if (reverse) {
-            for (auto it = _frame.rbegin(); it != _frame.rend(); ++it)
-                if (candidate(*it))
-                    return;
-        } else {
-            for (const auto &entry : _frame)
-                if (candidate(entry))
-                    return;
-        }
-        set_focus(first);
-    }
-
-    bool ctrl_scene::dispatch_click(node_id id) {
-        if (!_uitree.accepts_input(_root, id))
-            return false;
-        const auto control = _uitree.weak_control(id).lock();
-        return control && control->emit(core::event::ctrl::click{id}) != 0;
-    }
-
-    bool ctrl_scene::dispatch_value(core::event::ctrl::value_change change) {
-        if (!_uitree.accepts_input(_root, change._source))
-            return false;
-        const auto control = _uitree.weak_control(change._source).lock();
-        return control && control->emit(change) != 0;
-    }
-
-    input_result ctrl_scene::key(const core::input::key_event &event) {
-        using namespace core::input;
-        if (!_window_focused)
-            return {};
-        if (_focused && !eligible(*_focused))
-            set_focus(std::nullopt);
-        if (_focused && event._phase == key_phase::down && _key_down) {
-            const auto target = *_focused;
-            if (_key_down(target, event) || !_focused || *_focused != target || !eligible(target))
-                return {true, std::nullopt};
-        }
-        if (event._code == key_code::tab && !event._mods._ctrl && !event._mods._alt && !event._mods._super) {
-            if (event._phase == key_phase::down)
-                advance_focus(event._mods._shift);
-            return {true, std::nullopt};
-        }
-        if (!_focused)
-            return {};
-        const auto id = *_focused;
-        const auto holder = _uitree.weak_control(id).lock();
-        auto *object = as_ui_ctrl(holder.get());
-        if (!object)
-            return {};
-        const auto result = object->on_key(event);
-        return {result._handled, result._click ? std::optional{id} : std::nullopt,
-                result._value ? std::optional{core::event::ctrl::value_change{id, *result._value, result._y}}
-                              : std::nullopt};
     }
 
 }  // namespace elt::ui

@@ -8,11 +8,31 @@ namespace elt::runtime {
     namespace wnd_ev = ui::event::wnd;
     using ui::ptr_phase;
 
-    wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::wnd_decor decor)
-        : _wnd(window), _scene(scene), _decor(decor) {}
+    wnd_scene::wnd_scene(ui::wnd &window, ui::ctrl_scene &scene, ui::input_router &input, ui::wnd_decor decor)
+        : _wnd(window), _scene(scene), _input(input), _decor(decor) {}
 
     void wnd_scene::set_ui_scale(float scale) {
         _wnd.set_ui_scale(scale);
+    }
+
+    std::optional<elt::rect> wnd_scene::control_bounds(core::node_id id) const {
+        const auto area = bounds();
+        const int top_px = content_top_px(area);
+        const float eff = effective_scale();
+        const float device = _wnd.scale();
+        const auto x = [&](int value) {
+            return gfx::unscale_coord(area._left + gfx::scale_coord(value, eff), device);
+        };
+        const auto y = [&](int value) {
+            return gfx::unscale_coord(area._top + top_px + gfx::scale_coord(value, eff), device);
+        };
+        for (const auto &item : _scene.frame())
+            if (item._id == id) {
+                const elt::rect result{x(item._bounds._left), y(item._bounds._top), x(item._bounds._right),
+                                       y(item._bounds._bottom)};
+                return result.empty() ? std::nullopt : std::optional{result};
+            }
+        return std::nullopt;
     }
 
     elt::pt wnd_scene::pixels(elt::ptf pos) const {
@@ -61,9 +81,14 @@ namespace elt::runtime {
             return;
         const window_text_measurer text_metrics(_wnd, eff);
         _scene.layout(viewport, &text_metrics);
+        _input.reconcile();
         _layout_area = viewport;
         _layout_scale = eff;
         _layout_rev = current_rev;
+    }
+
+    void wnd_scene::layout_current() {
+        layout(bounds());
     }
 
     void wnd_scene::paint(gfx::painter &target, elt::rect area) {
@@ -73,19 +98,10 @@ namespace elt::runtime {
         {
             const gfx::clip_guard clip(target, content);
             gfx::scaled_painter scaled(target, effective_scale(), {area._left, area._top + top_px});
-            _scene.paint(scaled);
+            _scene.paint(scaled, _input.visuals());
         }
         if (custom())
             make_frame(area).paint(target, _wnd.title(), _armed);
-    }
-
-    void wnd_scene::apply(ui::input_result result) {
-        if (result._click)
-            _scene.dispatch_click(*result._click);
-        if (result._change)
-            _scene.dispatch_value(*result._change);
-        if (result._handled)
-            _wnd.req_redraw();
     }
 
     void wnd_scene::act(ui::wnd_action action) {
@@ -113,7 +129,8 @@ namespace elt::runtime {
         if (event._phase == wnd_ev::ptr_phase::cancel) {
             const auto had_frame_action = _armed.has_value();
             _armed.reset();
-            apply(_scene.pointer(ptr_phase::cancel));
+            if (_input.dispatch(_input.pointer(ptr_phase::cancel)))
+                _wnd.req_redraw();
             if (had_frame_action)
                 _wnd.req_redraw();
             return;
@@ -122,7 +139,7 @@ namespace elt::runtime {
         if (event._phase == wnd_ev::ptr_phase::down && custom()) {
             _armed = make_frame(area).action_at(pos._x, pos._y);
             if (_armed) {
-                _scene.hover(std::nullopt);
+                _input.hover(std::nullopt);
                 _wnd.req_redraw();
                 return;
             }
@@ -143,24 +160,26 @@ namespace elt::runtime {
         const int top_px = content_top_px(area);
         const elt::rect content{area._left, area._top + top_px, area._right, area._bottom};
         const elt::pt logical_pos = _wnd.to_ui(event._pos, {content._left, content._top});
-        if (_scene.hover(content.contains(pos) ? std::optional{logical_pos} : std::nullopt))
+        if (_input.hover(content.contains(pos) ? std::optional{logical_pos} : std::nullopt))
             _wnd.req_redraw();
         if (phase == ptr_phase::down && !content.contains(pos))
             return;
-        apply(_scene.pointer(phase, logical_pos));
+        if (_input.dispatch(_input.pointer(phase, logical_pos)))
+            _wnd.req_redraw();
     }
 
     void wnd_scene::route(const ui::wnd_event &event) {
         if (const auto *mouse = std::get_if<wnd_ev::ptr>(&event))
             pointer(*mouse);
         else if (std::holds_alternative<wnd_ev::ptr_leave>(event)) {
-            if (_scene.hover(std::nullopt))
+            if (_input.hover(std::nullopt))
                 _wnd.req_redraw();
         } else if (const auto *key = std::get_if<wnd_ev::key>(&event)) {
             layout(bounds());
-            apply(_scene.key(key->_input));
+            if (_input.dispatch(_input.key(key->_input)))
+                _wnd.req_redraw();
         } else if (const auto *focus = std::get_if<wnd_ev::focus>(&event)) {
-            if (_scene.window_focus(focus->_focused))
+            if (_input.focus(focus->_focused))
                 _wnd.req_redraw();
         }
     }

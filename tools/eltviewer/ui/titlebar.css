@@ -1,0 +1,29 @@
+.title-mark { color: var(--paper); }
+.title-paper { background-color: var(--paper); }
+.title-line, .title-divider { background-color: var(--line); }
+.title-line { height: 1px; }
+.title-badge { color: var(--accent); }
+.title-brand { font-family: "Space Grotesk"; font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); }
+.title-text, .title-value, .title-option { font-family: "Space Mono"; font-size: 11px; text-align: left; }
+.title-text { color: var(--muted); }
+.title-value, .title-option { color: var(--ink); }
+.title-button { font-size: 16px; color: var(--muted); border-radius: 2px; background-color: var(--paper); }
+.title-maximize { font-size: 14px; }
+.title-disabled { color: #747686; }
+.title-hot, .title-action-hot { background-color: var(--raised); }
+.title-action-hot { color: var(--ink); }
+.title-close-hot { background-color: #ffdad6; color: #93000a; }
+.title-control, .title-cycle, .title-menu { border-width: 1px; border-color: var(--line); }
+.title-control, .title-cycle { border-radius: 4px; }
+.title-control { background-color: var(--chrome); }
+.title-focus { border-color: var(--accent); }
+.title-arrow { width: 16px; height: 16px; color: #6b7280; }
+.title-preset, .title-cycle { font-family: "Space Mono"; font-size: 11px; text-align: center; }
+.title-auto { font-family: Ubuntu; font-weight: 500; }
+.title-preset { border-radius: 2px; border-width: 0; background-color: transparent; color: var(--muted); }
+.title-selected { border-width: 1px; border-color: var(--line); }
+.title-selected, .title-cycle, .title-menu { background-color: var(--paper); }
+.title-selected, .title-cycle, .title-preset-hot { color: var(--ink); }
+.title-option { height: 24px; background-color: transparent; }
+.title-current { background-color: var(--choice); }
+.title-inset { width: 1px; height: 1px; }

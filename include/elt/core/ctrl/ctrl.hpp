@@ -31,6 +31,11 @@ namespace elt::core {
                 return false;
             }
 
+            // A host scene lays out/paints this control but leaves its descendants to another scene.
+            virtual bool scene_boundary() const noexcept {
+                return false;
+            }
+
         protected:
             void mark_dirty(dirty_flag impact = dirty_flag::layout | dirty_flag::paint) noexcept {
                 if (!_revisions)

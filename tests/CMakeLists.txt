@@ -88,8 +88,19 @@ if(ELATE_ENABLE_REACT)
     target_sources(elt_tests PRIVATE fixtures/react/color_picker.cpp)
     add_test(NAME elate.react.color_picker COMMAND elt_tests elate.react.color_picker "${picker_bundle}")
     target_sources(elt_tests PRIVATE fixtures/react/viewer_declarations.cpp)
+    set(viewer_ui "${PROJECT_SOURCE_DIR}/tools/eltviewer/ui")
+    file(GLOB workbench_sources CONFIGURE_DEPENDS "${viewer_ui}/*.css" "${viewer_ui}/*.jsx"
+        "${viewer_ui}/*-symbols.js" "${viewer_ui}/titlebar-layout.js")
+    set(workbench_bundle "${CMAKE_CURRENT_BINARY_DIR}/test-workbench.js")
+    add_custom_command(OUTPUT "${workbench_bundle}"
+        COMMAND "${host_elt}" build "${viewer_ui}/workbench.jsx" -o "${workbench_bundle}"
+        DEPENDS "${host_elt}" ${workbench_sources} VERBATIM)
+    add_custom_target(elt_test_workbench_bundle DEPENDS "${workbench_bundle}")
+    add_dependencies(elt_tests elt_test_workbench_bundle)
+    add_test(NAME elate.viewer.workbench_css
+        COMMAND elt_tests elate.viewer.declaration_layout "${workbench_bundle}")
     add_test(NAME elate.viewer.declaration_layout
-        COMMAND elt_tests elate.viewer.declaration_layout "${PROJECT_SOURCE_DIR}/tools/eltviewer/ui/workbench.js")
+        COMMAND elt_tests elate.viewer.declaration_layout "${viewer_ui}/workbench.js")
     set(bundle "${CMAKE_CURRENT_BINARY_DIR}/counter.js")
     elate_react_fixture(elt_test_bundle app.jsx "${bundle}")
     add_test(NAME elate.react.counter COMMAND elt_tests elate.react.counter "${bundle}")
@@ -101,7 +112,8 @@ if(ELATE_ENABLE_REACT)
                     -P "${PROJECT_SOURCE_DIR}/cmake/embed_text.cmake"
             DEPENDS "${bundle}" "${PROJECT_SOURCE_DIR}/cmake/embed_text.cmake" VERBATIM)
         target_sources(elt_tests PRIVATE
-            desktop/counter_fixture.cpp desktop/counter_backend.cpp desktop/counter_wnd.cpp "${embedded}")
+            desktop/counter_fixture.cpp desktop/counter_backend.cpp desktop/counter_wnd.cpp
+            desktop/multi_window.cpp "${embedded}")
         target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP)
         if(WIN32)
@@ -151,6 +163,7 @@ if(ELATE_ENABLE_REACT)
             add_desktop_counter_test(counter custom)
             add_desktop_counter_test(counter_system system)
             add_desktop_counter_test(counter_none none)
+            add_desktop_counter_test(multi_window multi)
         endif()
     endif()
 endif()

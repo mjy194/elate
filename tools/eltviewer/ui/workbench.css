@@ -1,0 +1,35 @@
+:root {
+  --paper: #ffffff;
+  --chrome: #f3f2fe;
+  --line: #c4c5d7;
+  --ink: #1a1b23;
+  --muted: #434655;
+  --accent: #0037b0;
+  --choice: #c9e6ff;
+  --raised: #ededf9;
+  --cyan: #006591;
+  --on-choice: #004666;
+  --green: #15803d;
+  --string: #5c1900;
+  --error: #ba1a1a;
+}
+
+.scale-controls { gap: 4px; }
+.scale-button {
+  height: 26px; font-family: "Space Mono"; font-size: 11px; text-align: center;
+  color: var(--ink); background-color: var(--paper);
+  border-width: 1px; border-color: var(--line); border-radius: 4px;
+}
+.status-bar { height: 24px; background-color: var(--paper); }
+.status-divider { height: 1px; background-color: var(--line); }
+.status-row { height: 23px; padding: 0px 14px 0px 10px; gap: 7px; }
+.status-indicator { width: 5px; padding: 9px 0px 0px 0px; }
+.status-dot { width: 5px; height: 5px; }
+.status-label { height: 23px; font-size: 11px; color: var(--muted); }
+.status-message { flex-grow: 1; text-align: left; }
+.status-hint { width: 166px; text-align: right; }
+.status-dot-waiting { background-color: var(--muted); }
+.status-dot-ready { background-color: var(--green); }
+.status-dot-error { background-color: var(--error); }
+.status-ready { color: var(--green); }
+.status-error { color: var(--error); }
