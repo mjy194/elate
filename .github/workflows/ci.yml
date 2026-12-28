@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  linux-x11:
+    name: Linux X11
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CCACHE_DIR: ${{ runner.temp }}/ccache
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install build and X11 test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            ccache \
+            pkg-config \
+            libx11-dev \
+            libxft-dev \
+            libxtst-dev \
+            libxi-dev \
+            xvfb \
+            xauth
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-linux-x11-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-linux-x11-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-
+            ccache-linux-x11-
+
+      - name: Configure CMake
+        run: |
+          ccache --zero-stats
+          cmake -S . -B build -G Ninja \
+            -DBUILD_TESTING=ON \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build all targets
+        run: |
+          cmake --build build
+          ccache --show-stats
+
+      - name: Run CTest
+        run: |
+          test_list="$(ctest --test-dir build -N)"
+          printf '%s\n' "$test_list"
+          for required_test in elate.viewer.titlebar_layout elate.x11.screen_pick elate.x11.viewer_open; do
+            if ! printf '%s\n' "$test_list" | grep -Eq ":[[:space:]]+${required_test}$"; then
+              echo "Missing required CTest case: ${required_test}" >&2
+              exit 1
+            fi
+          done
+          ctest --test-dir build --output-on-failure
+
+  windows-win32:
+    name: Windows Win32
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      SCCACHE_DIR: ${{ runner.temp }}\sccache
+      SCCACHE_CACHE_SIZE: 500M
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup MSVC developer command prompt
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Ninja and sccache
+        run: choco install -y --no-progress ninja sccache
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\sccache
+          key: sccache-windows-win32-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            sccache-windows-win32-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-
+            sccache-windows-win32-
+
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=cl `
+            -DCMAKE_CXX_COMPILER=cl `
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
+            -DBUILD_TESTING=ON
+
+      - name: Build all targets
+        run: |
+          cmake --build build
+          sccache --show-stats
+          sccache --stop-server
+
+      - name: Run CTest
+        run: |
+          $testList = ctest --test-dir build -N
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testList
+          if (-not ($testList | Select-String -Pattern ':\s+elate\.viewer\.titlebar_layout$')) {
+            Write-Error 'Missing required CTest case: elate.viewer.titlebar_layout'
+            exit 1
+          }
+          ctest --test-dir build --output-on-failure
+
+  strict-naming:
+    name: Strict Naming
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install clang-tidy and X11 development packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            pkg-config \
+            libx11-dev \
+            libxft-dev \
+            libxtst-dev \
+            libxi-dev \
+            xvfb \
+            clang-tidy-20
+
+      - name: Configure CMake with strict naming
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DBUILD_TESTING=ON \
+            -DELATE_STRICT_NAMING=ON \
+            -DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20
+
+      - name: Build with clang-tidy naming checks
+        run: cmake --build build
