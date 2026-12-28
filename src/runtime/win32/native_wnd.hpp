@@ -3,7 +3,6 @@
 #include <windows.h>
 
 #include <elt/ui/wnd.hpp>
-#include <exception>
 #include <functional>
 #include <optional>
 
@@ -28,8 +27,6 @@ namespace elt::runtime::win32 {
 
             void set_owner(HWND);
 
-            void rethrow_callback_error() const;
-
             static RECT client(HWND hwnd);
 
         private:
@@ -39,7 +36,7 @@ namespace elt::runtime::win32 {
             handler _handler;
             wnd_decor _decorations;
             hit_test _hit;
-            std::exception_ptr _error;
+            bool _in_size_move{};
     };
 
 }  // namespace elt::runtime::win32

@@ -15,6 +15,12 @@ namespace elt::test::desktop {
 }
 #endif
 
+#ifdef ELATE_TEST_WIN32_CALLBACK_ERROR
+namespace elt::test::desktop {
+    int run_win32_callback_error();
+}
+#endif
+
 namespace {
     struct test_case {
             std::string_view _name;
@@ -39,6 +45,10 @@ int main(int argc, char **argv) {
 #ifdef ELATE_TEST_X11_PICK
     if (argc == 2 && std::string_view(argv[1]) == "elate.x11.screen_pick")
         return elt::test::desktop::run_screen_pick();
+#endif
+#ifdef ELATE_TEST_WIN32_CALLBACK_ERROR
+    if (argc == 2 && std::string_view(argv[1]) == "elate.win32.callback_error")
+        return elt::test::desktop::run_win32_callback_error();
 #endif
 #ifdef ELATE_TEST_JSX_COMPILER
     if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.jsx_compiler")

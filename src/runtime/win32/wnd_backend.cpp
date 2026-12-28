@@ -145,6 +145,7 @@ namespace elt::runtime {
                     cancel(w);
                     if (!DestroyWindow(w)) {
                         _closing = false;
+                        check();
                         throw std::runtime_error("could not close Win32 window");
                     }
                     check();
@@ -158,8 +159,10 @@ namespace elt::runtime {
                     _closing = true;
                     cancel_screen_pick();
                     cancel(w);
-                    if (!DestroyWindow(w))
+                    if (!DestroyWindow(w)) {
+                        check();
                         throw std::runtime_error("could not release Win32 window presentation");
+                    }
                     check();
                 }
 
@@ -297,8 +300,7 @@ namespace elt::runtime {
                 }
 
                 void check() const {
-                    if (_native)
-                        _native->rethrow_callback_error();
+                    win32::rethrow_callback_error();
                 }
 
                 bool action(bool allowed, int command) {
