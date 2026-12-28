@@ -62,11 +62,11 @@ namespace elt::runtime::win32 {
     }
 
     void native_wnd::set_owner(HWND owner) {
-        if (!_handle)
+        if (!_handle || GetWindow(_handle, GW_OWNER) == owner)
             return;
         SetLastError(ERROR_SUCCESS);
-        if (!SetWindowLongPtrW(_handle, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(owner)) &&
-            GetLastError() != ERROR_SUCCESS)
+        SetWindowLongPtrW(_handle, GWLP_HWNDPARENT, reinterpret_cast<LONG_PTR>(owner));
+        if (GetWindow(_handle, GW_OWNER) != owner)
             throw std::runtime_error("could not set Win32 owned window owner");
     }
 
