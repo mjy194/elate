@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <utility>
 #include <win32/native_wnd.hpp>
+#include <win32/uiloop.hpp>
 
 namespace elt::runtime::win32 {
     namespace {
@@ -43,22 +44,20 @@ namespace elt::runtime::win32 {
         if (_decorations == wnd_decor::custom &&
             (!SetWindowLongPtrW(_handle, GWL_STYLE, GetWindowLongPtrW(_handle, GWL_STYLE) & ~WS_CAPTION) ||
              !SetWindowPos(_handle, nullptr, 0, 0, 0, 0,
-                           SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED) ||
-             _error)) {
+                           SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED))) {
             DestroyWindow(_handle);
             rethrow_callback_error();
             throw std::runtime_error("Could not apply the custom window frame");
+        }
+        if (has_callback_error()) {
+            DestroyWindow(_handle);
+            rethrow_callback_error();
         }
     }
 
     native_wnd::~native_wnd() {
         if (_handle)
             DestroyWindow(_handle);
-    }
-
-    void native_wnd::rethrow_callback_error() const {
-        if (_error)
-            std::rethrow_exception(_error);
     }
 
     void native_wnd::set_owner(HWND owner) {
@@ -82,17 +81,21 @@ namespace elt::runtime::win32 {
         if (msg == WM_NCDESTROY) {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
             self->_handle = nullptr;
+            self->_in_size_move = false;
             const auto result = DefWindowProcW(hwnd, msg, wp, lp);
             try {
-                if (!self->_error && self->_handler)
+                if (!has_callback_error() && self->_handler)
                     self->_handler(hwnd, msg, wp, lp);
             } catch (...) {
-                self->_error = std::current_exception();
-                PostQuitMessage(1);
+                capture_callback_error(std::current_exception());
             }
             return result;
         }
-        if (self->_error)
+        if (msg == WM_ENTERSIZEMOVE)
+            self->_in_size_move = true;
+        else if (msg == WM_EXITSIZEMOVE)
+            self->_in_size_move = false;
+        if (has_callback_error())
             return DefWindowProcW(hwnd, msg, wp, lp);
         try {
             if (self->_decorations == wnd_decor::custom) {
@@ -143,8 +146,9 @@ namespace elt::runtime::win32 {
                     return *result;
             }
         } catch (...) {
-            self->_error = std::current_exception();
-            PostQuitMessage(1);
+            capture_callback_error(std::current_exception());
+            if (self->_in_size_move && msg != WM_CANCELMODE)
+                SendMessageW(hwnd, WM_CANCELMODE, 0, 0);
             return msg == WM_CREATE ? -1 : 0;
         }
         return msg == WM_DPICHANGED ? 0 : DefWindowProcW(hwnd, msg, wp, lp);

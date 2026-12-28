@@ -432,6 +432,13 @@ namespace elt {
                     throw std::logic_error("app must run on its UI thread");
             }
 
+            void clear_retired() {
+                const auto retired = std::move(_retired_backends);
+                for (const auto &backend : retired)
+                    if (backend)
+                        backend->check_events();
+            }
+
             bool alive() {
                 std::erase_if(_windows, [](const entry &item) {
                     if (item._lifetime.expired())
@@ -440,7 +447,7 @@ namespace elt {
                         item._state->_backend->check_events();
                     return item._state->_closed;
                 });
-                _retired_backends.clear();
+                clear_retired();
                 return !_windows.empty();
             }
 
@@ -486,7 +493,7 @@ namespace elt {
                         item._tasks->_run_tasks();
                 }
                 _due.clear();
-                _retired_backends.clear();
+                clear_retired();
             }
 
             void flush() {
@@ -497,7 +504,7 @@ namespace elt {
                     if (item.live() && item._state->has_frame_work(*item._tasks))
                         item._state->flush_frame(*item._tasks);
                 }
-                _retired_backends.clear();
+                clear_retired();
             }
 
             bool pending() const {

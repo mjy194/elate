@@ -2,9 +2,15 @@
 
 #include <windows.h>
 
+#include <exception>
+
 #include "../uiloop.hpp"
 
 namespace elt::runtime::win32 {
+    bool has_callback_error() noexcept;
+    void capture_callback_error(std::exception_ptr error) noexcept;
+    void rethrow_callback_error();
+
     class dpi_scope {
         public:
             dpi_scope() : _previous(SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)) {}
