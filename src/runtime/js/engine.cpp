@@ -112,6 +112,10 @@ namespace elt::js {
     }
 
     context::~context() {
+        if (_runtime._module_loader == this) {
+            _runtime._module_loader = nullptr;
+            JS_SetModuleLoaderFunc(_runtime._ptr, nullptr, nullptr, nullptr);
+        }
         JS_FreeContext(_ptr);
     }
 
@@ -275,7 +279,27 @@ namespace elt::js {
         const auto entry = _mods.find(graph._entry);
         if (entry == _mods.end())
             throw std::invalid_argument("Missing Elate entry module");
-        JS_SetModuleLoaderFunc(JS_GetRuntime(_ptr), nullptr, load_module, this);
+        struct module_loader_guard {
+                runtime &_runtime;
+                context *_owner;
+                context *_previous;
+
+                module_loader_guard(runtime &rt, context *owner) noexcept
+                    : _runtime(rt), _owner(owner), _previous(rt._module_loader) {
+                    _runtime._module_loader = _owner;
+                    JS_SetModuleLoaderFunc(_runtime._ptr, nullptr, context::load_module, _owner);
+                }
+
+                ~module_loader_guard() {
+                    if (_runtime._module_loader == _owner) {
+                        _runtime._module_loader = _previous;
+                        JS_SetModuleLoaderFunc(_runtime._ptr, nullptr, _previous ? context::load_module : nullptr,
+                                               _previous);
+                    }
+                }
+        };
+
+        const module_loader_guard loader(_runtime, this);
         const auto flags = JS_EVAL_TYPE_MODULE | (compile_only ? JS_EVAL_FLAG_COMPILE_ONLY : 0);
         return adopt(JS_Eval(_ptr, entry->second.c_str(), entry->second.size(), entry->first.c_str(), flags));
     }
@@ -335,14 +359,26 @@ namespace elt::js {
             throw std::invalid_argument("native JS getter cannot be empty");
         if (_callbacks.size() >= static_cast<std::size_t>(std::numeric_limits<int>::max()))
             throw std::length_error("too many native JS callbacks");
+        const auto target = check(object);
         const auto op = -static_cast<int>(_callbacks.size()) - 1;
         _callbacks.push_back(std::move(callback));
         try {
+            struct scoped_atom {
+                    JSContext *_ctx;
+                    JSAtom _atom;
+
+                    ~scoped_atom() {
+                        if (_atom != JS_ATOM_NULL)
+                            JS_FreeAtom(_ctx, _atom);
+                    }
+            };
+
             auto getter = adopt(JS_NewCFunctionMagic(_ptr, trampoline, name, 0, JS_CFUNC_generic_magic, op));
-            const auto atom = JS_NewAtom(_ptr, name);
-            const auto result = JS_DefinePropertyGetSet(_ptr, check(object), atom, getter.release(), JS_UNDEFINED,
+            const scoped_atom atom{_ptr, JS_NewAtom(_ptr, name)};
+            if (atom._atom == JS_ATOM_NULL)
+                fail();
+            const auto result = JS_DefinePropertyGetSet(_ptr, target, atom._atom, getter.release(), JS_UNDEFINED,
                                                         JS_PROP_CONFIGURABLE | JS_PROP_ENUMERABLE);
-            JS_FreeAtom(_ptr, atom);
             if (result < 0)
                 fail();
         } catch (...) {
