@@ -21,3 +21,4 @@ CheckOptions:
   readability-identifier-naming.MemberPrefix: '_'
   readability-identifier-naming.ClassMemberCase: lower_case
   readability-identifier-naming.ClassMemberPrefix: '_'
+  readability-identifier-naming.ClassConstantCase: lower_case
