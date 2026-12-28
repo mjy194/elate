@@ -493,6 +493,20 @@ int elt::test::run_react_counter(std::string_view path) {
             const auto enter = guest_input->key({key_code::enter, key_phase::down});
             check(enter._handled && !enter._click, "nested onKeyDown did not suppress the default click");
             nested.evaluate("if (globalThis.nestedKey !== 'Enter') throw Error('missing nested key')");
+            const auto check_key = [&](key_code code, key_mods mods, std::string_view expected) {
+                const auto res = guest_input->key({code, key_phase::down, mods});
+                check(res._handled, "symbol key was not delivered to React onKeyDown");
+                nested.evaluate("if (globalThis.nestedKey !== '" + std::string(expected) +
+                                "') throw Error('unexpected React key: ' + globalThis.nestedKey)");
+            };
+            check_key(key_code::hash, {._shift = true}, "#");
+            check_key(key_code::percent, {._shift = true}, "%");
+            check_key(key_code::paren_left, {._shift = true}, "(");
+            check_key(key_code::paren_right, {._shift = true}, ")");
+            check_key(key_code::digit_3, {._shift = true}, "3");
+            check_key(key_code::digit_5, {._shift = true}, "5");
+            check_key(key_code::digit_9, {._shift = true}, "9");
+            check_key(key_code::digit_0, {._shift = true}, "0");
             const auto original_node = records[0]._node;
             const auto original_generation = records[0]._generation;
             nested.evaluate("updateNestedWindow('Renamed', 'owned')");

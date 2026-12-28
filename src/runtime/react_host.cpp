@@ -400,15 +400,7 @@ namespace elt::runtime {
                     return false;
                 using enum input::key_code;
                 std::string key;
-                if (event._code == digit_3 && event._mods._shift)
-                    key = "#";
-                else if (event._mods._shift && event._code == digit_5)
-                    key = "%";
-                else if (event._mods._shift && event._code == digit_9)
-                    key = "(";
-                else if (event._mods._shift && event._code == digit_0)
-                    key = ")";
-                else if (const auto letter = input::ascii_key(event._code)) {
+                if (const auto letter = input::ascii_key(event._code)) {
                     const auto c = *letter;
                     key = event._mods._shift && c >= 'a' && c <= 'z' ? static_cast<char>(c - ('a' - 'A')) : c;
                 } else {
