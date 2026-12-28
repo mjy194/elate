@@ -431,6 +431,194 @@ namespace {
         second.evaluate("globalThis.okSecond = 2;");
     }
 
+    void verify_reentrant_native_callbacks() {
+        js::runtime rt;
+        js::context ctx(rt);
+        auto global = ctx.global();
+        const std::string expected_fn(128, 'f');
+        const std::string expected_getter(128, 'g');
+
+        ctx.define(global.view(), "reenterFn", 0, [&ctx, &global, captured = expected_fn](js::args) {
+            for (int i = 0; i < 64; ++i) {
+                const auto fn_name = "dynFn" + std::to_string(i);
+                const auto getter_name = "dynGetter" + std::to_string(i);
+                ctx.define(global.view(), fn_name.c_str(), 0, [&ctx, i](js::args) {
+                    return ctx.integer(i);
+                });
+                ctx.define_getter(global.view(), getter_name.c_str(), [&ctx, i](js::args) {
+                    return ctx.integer(i + 100);
+                });
+            }
+            return ctx.string(captured);
+        });
+
+        ctx.define_getter(global.view(), "reenterGetter", [&ctx, &global, captured = expected_getter](js::args) {
+            for (int i = 64; i < 128; ++i) {
+                const auto fn_name = "dynFn" + std::to_string(i);
+                const auto getter_name = "dynGetter" + std::to_string(i);
+                ctx.define(global.view(), fn_name.c_str(), 0, [&ctx, i](js::args) {
+                    return ctx.integer(i);
+                });
+                ctx.define_getter(global.view(), getter_name.c_str(), [&ctx, i](js::args) {
+                    return ctx.integer(i + 100);
+                });
+            }
+            return ctx.string(captured);
+        });
+
+        const auto fn_val = ctx.evaluate_value("reenterFn()");
+        const auto getter_val = ctx.evaluate_value("reenterGetter");
+        const auto fn_result = ctx.to_string(fn_val.view());
+        const auto getter_result = ctx.to_string(getter_val.view());
+        require(fn_result == expected_fn && getter_result == expected_getter,
+                "re-entrant native callback or getter corrupted captured state");
+        ctx.evaluate(R"(
+            if (dynFn0() !== 0 || dynFn63() !== 63 || dynFn127() !== 127)
+                throw Error('re-entrantly defined native function mismatch');
+            if (dynGetter0 !== 100 || dynGetter63 !== 163 || dynGetter127 !== 227)
+                throw Error('re-entrantly defined native getter mismatch');
+        )");
+    }
+
+    void verify_module_loader_lifetime() {
+        {
+            js::runtime rt;
+            js::context survivor(rt);
+            {
+                js::context loader_ctx(rt);
+                loader_ctx.evaluate_modules({
+                    "entry.js",
+                    {
+                        {"dep.js", "export const value = 41;"},
+                        {"entry.js", "import { value } from 'dep.js'; globalThis.loaded = value + 1;"},
+                    },
+                });
+                const auto loaded = loader_ctx.evaluate_value("globalThis.loaded");
+                require(loader_ctx.to_int32(loaded.view()) == 42, "initial module graph did not evaluate");
+            }
+            // loader_ctx is destroyed; triggering module resolution on survivor must not dereference a dangling loader.
+            survivor.evaluate(
+                "globalThis.importErr = ''; import('dep.js').catch(e => { globalThis.importErr = String(e); });");
+            while (rt.has_jobs())
+                rt.run_job();
+            const auto import_err = survivor.evaluate_value("globalThis.importErr");
+            require(!survivor.to_string(import_err.view()).empty(),
+                    "dynamic import after loader context destruction did not reject cleanly");
+
+            // Survivor must still be able to evaluate its own module graph.
+            survivor.evaluate_modules({
+                "main.js",
+                {
+                    {"helper.js", "export const n = 7;"},
+                    {"main.js", "import { n } from 'helper.js'; globalThis.survivorLoaded = n * 6;"},
+                },
+            });
+            const auto survivor_loaded = survivor.evaluate_value("globalThis.survivorLoaded");
+            require(survivor.to_int32(survivor_loaded.view()) == 42,
+                    "survivor context failed to load its own module graph");
+        }
+
+        // Verify loader is also cleared when module_entry throws.
+        {
+            js::runtime rt;
+            js::context survivor(rt);
+            {
+                js::context failing(rt);
+                bool failed = false;
+                try {
+                    failing.evaluate_modules({
+                        "entry.js",
+                        {
+                            {"entry.js", "import { x } from 'missing.js'; globalThis.v = x;"},
+                        },
+                    });
+                } catch (const std::runtime_error &) {
+                    failed = true;
+                }
+                require(failed, "missing module import did not throw");
+            }
+            survivor.evaluate(
+                "globalThis.importErr = ''; import('entry.js').catch(e => { globalThis.importErr = String(e); });");
+            while (rt.has_jobs())
+                rt.run_job();
+            const auto import_err = survivor.evaluate_value("globalThis.importErr");
+            require(!survivor.to_string(import_err.view()).empty(),
+                    "dynamic import after failed module context destruction did not reject cleanly");
+        }
+
+        // Verify destroying a sibling context during active module evaluation does not clear the active loader.
+        {
+            js::runtime rt;
+            auto sibling = std::make_unique<js::context>(rt);
+            js::context active(rt);
+            auto global = active.global();
+            active.define(global.view(), "dropSibling", 0, [&active, &sibling](js::args) {
+                sibling.reset();
+                return active.undefined();
+            });
+            active.evaluate_modules({
+                "entry.js",
+                {
+                    {"dep.js", "dropSibling(); export const ok = 99;"},
+                    {"entry.js", "import { ok } from 'dep.js'; globalThis.afterDrop = ok;"},
+                },
+            });
+            const auto after_drop = active.evaluate_value("globalThis.afterDrop");
+            require(!sibling && active.to_int32(after_drop.view()) == 99,
+                    "destroying a sibling context disrupted active module evaluation");
+        }
+    }
+
+    void verify_define_getter_error_cleanup() {
+        js::runtime rt;
+        js::context first(rt);
+        js::context second(rt);
+        auto foreign_same_rt = second.object();
+        bool rejected_same_rt = false;
+        try {
+            first.define_getter(foreign_same_rt.view(), "leakedSameRt", [&first](js::args) {
+                return first.integer(1);
+            });
+        } catch (const std::invalid_argument &) {
+            rejected_same_rt = true;
+        }
+        require(rejected_same_rt, "define_getter accepted an object from a sibling context");
+
+        {
+            js::runtime other_rt;
+            js::context other(other_rt);
+            auto foreign_other_rt = other.object();
+            bool rejected_other_rt = false;
+            try {
+                first.define_getter(foreign_other_rt.view(), "leakedOtherRt", [&first](js::args) {
+                    return first.integer(2);
+                });
+            } catch (const std::invalid_argument &) {
+                rejected_other_rt = true;
+            }
+            require(rejected_other_rt, "define_getter accepted an object from another runtime");
+        }
+
+        auto non_object = first.null();
+        bool rejected_non_object = false;
+        try {
+            first.define_getter(non_object.view(), "blockedGetter", [&first](js::args) {
+                return first.integer(3);
+            });
+        } catch (const std::runtime_error &) {
+            rejected_non_object = true;
+        }
+        require(rejected_non_object, "define_getter unexpectedly succeeded on a non-object");
+
+        auto global = first.global();
+        first.define_getter(global.view(), "validGetter", [&first](js::args) {
+            return first.integer(77);
+        });
+        const auto valid_getter = first.evaluate_value("validGetter");
+        require(first.to_int32(valid_getter.view()) == 77,
+                "context was left unusable after failed define_getter calls");
+    }
+
     void verify_embedded_view() {
         runtime::react_view view;
         require(!view.ready() && view.frame().empty() && !view.next_task_delay(), "new view is not empty");
@@ -538,6 +726,9 @@ int elt::test::run_js_embedding() {
         verify_event_teardown();
         verify_event_close_during_dispatch();
         verify_multi_context_isolation();
+        verify_reentrant_native_callbacks();
+        verify_module_loader_lifetime();
+        verify_define_getter_error_cleanup();
         verify_embedded_view();
         verify_old_host();
         verify_platform_primitives();

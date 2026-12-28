@@ -5,15 +5,15 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <deque>
 #include <elt/build/bundle.hpp>
+#include <functional>
 #include <map>
 #include <memory>
-#include <functional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 namespace elt::js {
     class context;
@@ -104,6 +104,7 @@ namespace elt::js {
             void enter_top_level() noexcept;
             JSRuntime *_ptr;
             unsigned _active_calls{};
+            context *_module_loader{};
     };
 
     class args {
@@ -215,7 +216,7 @@ namespace elt::js {
             JSContext *_ptr;
             void *_host{};
             value (*_dispatch)(void *, args, int){};
-            std::vector<native_callback> _callbacks;
+            std::deque<native_callback> _callbacks;
             unsigned _native_depth{};
             std::map<std::string, std::string, std::less<>> _mods;
     };
