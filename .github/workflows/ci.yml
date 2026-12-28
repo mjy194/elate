@@ -19,12 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      CCACHE_DIR: ${{ runner.temp }}/ccache
       CCACHE_COMPRESS: 'true'
       CCACHE_MAXSIZE: 500M
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Configure ccache directory
+        run: echo "CCACHE_DIR=${RUNNER_TEMP}/ccache" >> "$GITHUB_ENV"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -84,11 +86,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     env:
-      SCCACHE_DIR: ${{ runner.temp }}\sccache
       SCCACHE_CACHE_SIZE: 500M
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Configure sccache directory
+        run: Add-Content -Path $env:GITHUB_ENV -Value "SCCACHE_DIR=$env:RUNNER_TEMP\sccache"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -123,8 +127,15 @@ jobs:
       - name: Build all targets
         run: |
           cmake --build build
-          sccache --show-stats
-          sccache --stop-server
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Show sccache stats and stop server
+        if: always()
+        run: |
+          if (Get-Command sccache -ErrorAction SilentlyContinue) {
+            sccache --show-stats
+            sccache --stop-server
+          }
 
       - name: Run CTest
         run: |
