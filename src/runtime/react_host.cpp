@@ -944,6 +944,7 @@ namespace elt::runtime {
                         if (!_ctx.is_object(bag))
                             throw std::invalid_argument("setProps requires an object");
                         const auto type = _uitree.type_of(id);
+                        const bool is_window = _uitree.type_name(id) == "window";
                         const auto props = _ctx.own_properties(bag);
                         const bool theme_refresh = _inspecting && _ctx.to_bool(arg[2]);
                         const auto authored = arg[3];
@@ -961,8 +962,13 @@ namespace elt::runtime {
                         pending.reserve(props.size());
                         for (std::size_t i = 0; i < props.size(); ++i) {
                             auto prop_name = props.name(i);
-                            if (_uitree.type_name(id) == "window" &&
-                                (prop_name == "windowTitle" || prop_name == "windowMode")) {
+                            if (is_window && (prop_name == "windowTitle" || prop_name == "windowMode")) {
+                                auto raw = props.get(bag, i);
+                                auto value = _ctx.to_string(raw.view());
+                                if (prop_name == "windowMode" && value != "embedded" && value != "owned")
+                                    throw std::invalid_argument("invalid nested Window mode");
+                                if (!_uitree.inspect(id))
+                                    throw std::invalid_argument("stale or foreign Elate control");
                                 const auto it = std::find_if(_window_records.begin(), _window_records.end(),
                                                              [id](const auto &item) {
                                                                  return item._node == id;
@@ -970,16 +976,12 @@ namespace elt::runtime {
                                 if (it == _window_records.end())
                                     throw std::logic_error("nested Window record is missing");
                                 auto &record = *it;
-                                auto raw = props.get(bag, i);
-                                const auto value = _ctx.to_string(raw.view());
                                 if (prop_name == "windowTitle")
-                                    record._title = value;
-                                else if (value != "embedded" && value != "owned")
-                                    throw std::invalid_argument("invalid nested Window mode");
+                                    record._title = std::move(value);
                                 else {
                                     if (record._mode != value)
                                         record._closed = false;
-                                    record._mode = value;
+                                    record._mode = std::move(value);
                                 }
                                 ++record._generation;
                                 continue;

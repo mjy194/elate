@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <chrono>
 #include <elt/gfx/display_list.hpp>
 #include <elt/runtime/react_host.hpp>
@@ -528,6 +529,96 @@ namespace {
         require(live.click(id) && live.uitree().inspect(id)->_text == "after",
                 "old host stopped responding after failure");
     }
+
+    void verify_reentrant_window_set_props() {
+        runtime::react_host host;
+        host.evaluate(R"(
+            const bridge = globalThis.__elateReactHost;
+            const target = bridge.create('window');
+            bridge.move(bridge.root, target);
+
+            // Re-entrant getter and toString() forcing _window_records reallocation.
+            const props = {};
+            Object.defineProperty(props, 'windowTitle', {
+                enumerable: true,
+                get() {
+                    for (let i = 0; i < 64; ++i)
+                        bridge.create('window');
+                    return 'Reallocated Title';
+                }
+            });
+            Object.defineProperty(props, 'windowMode', {
+                enumerable: true,
+                get() {
+                    return {
+                        toString() {
+                            for (let i = 0; i < 64; ++i)
+                                bridge.create('window');
+                            return 'owned';
+                        }
+                    };
+                }
+            });
+            bridge.setProps(target, props);
+
+            // Re-entrant windowTitle getter that removes the target window mid-setProps.
+            const doomedTitle = bridge.create('window');
+            bridge.move(bridge.root, doomedTitle);
+            let removedTitleError = false;
+            try {
+                const bag = {};
+                Object.defineProperty(bag, 'windowTitle', {
+                    enumerable: true,
+                    get() {
+                        bridge.remove(bridge.root, doomedTitle);
+                        return 'Removed Title';
+                    }
+                });
+                bridge.setProps(doomedTitle, bag);
+            } catch (e) {
+                removedTitleError = String(e).includes('stale or foreign Elate control');
+            }
+            if (!removedTitleError)
+                throw Error('setProps did not reject window removed during windowTitle getter');
+
+            // Re-entrant windowMode getter that removes the target window mid-setProps.
+            const doomedMode = bridge.create('window');
+            bridge.move(bridge.root, doomedMode);
+            let removedModeError = false;
+            try {
+                const bag = {};
+                Object.defineProperty(bag, 'windowMode', {
+                    enumerable: true,
+                    get() {
+                        bridge.remove(bridge.root, doomedMode);
+                        return 'owned';
+                    }
+                });
+                bridge.setProps(doomedMode, bag);
+            } catch (e) {
+                removedModeError = String(e).includes('stale or foreign Elate control');
+            }
+            if (!removedModeError)
+                throw Error('setProps did not reject window removed during windowMode getter');
+
+            // Invalid windowMode still throws the validation error.
+            let invalidModeError = false;
+            try {
+                bridge.setProps(target, {windowMode: 'floating'});
+            } catch (e) {
+                invalidModeError = String(e).includes('invalid nested Window mode');
+            }
+            if (!invalidModeError)
+                throw Error('setProps did not reject invalid windowMode');
+        )");
+        const auto target_id = host.uitree().inspect(host.root())->_children.at(0);
+        const auto records = host.window_records();
+        const auto it = std::find_if(records.begin(), records.end(), [target_id](const auto &record) {
+            return record._node == target_id;
+        });
+        require(it != records.end() && it->_title == "Reallocated Title" && it->_mode == "owned",
+                "re-entrant windowTitle/windowMode setProps lost updates after reallocation");
+    }
 }  // namespace
 
 int elt::test::run_js_embedding() {
@@ -540,6 +631,7 @@ int elt::test::run_js_embedding() {
         verify_multi_context_isolation();
         verify_embedded_view();
         verify_old_host();
+        verify_reentrant_window_set_props();
         verify_platform_primitives();
         verify_instance_messages();
         verify_ui_scale();

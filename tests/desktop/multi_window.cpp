@@ -631,6 +631,113 @@ namespace {
         require(app.run() == 0 && runs == 1 && closed == 1, "owned window skipped or duplicated embedded tasks");
     }
 
+    void verify_attach_during_flush() {
+        // Case 1: attach an owned window during another window's redraw callback in flush().
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {240, 160});
+            wnd child(parent, rect{20, 20, 140, 100});
+            child.detach(parent);
+            bool attached = false;
+            auto redraw = parent.on<ev::redraw>([&](const auto &) {
+                if (!attached) {
+                    attached = true;
+                    child.attach(parent, {20, 20, 140, 100});
+                    parent.req_close();
+                }
+            });
+            child.show();
+            parent.show();
+            require(app.run() == 0 && attached && child.mode() == ui::wnd_mode::embedded,
+                    "attaching an owned window during redraw failed");
+        }
+        // Case 2: attach an owned window during another window's _paint callback in flush().
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> child;
+            bool attached = false;
+            runtime::wnd_tasks paint_tasks;
+            paint_tasks._paint = [&](gfx::painter &, rect) {
+                if (!attached) {
+                    attached = true;
+                    child->attach(*parent, {20, 20, 140, 100});
+                    parent->req_close();
+                }
+            };
+            parent.emplace(app, std::move(paint_tasks), ui::wnd_decor::none, ui::wnd_hooks{}, szf{240, 160});
+            child.emplace(*parent, rect{20, 20, 140, 100});
+            child->detach(*parent);
+            child->show();
+            parent->show();
+            require(app.run() == 0 && attached && child->mode() == ui::wnd_mode::embedded,
+                    "attaching an owned window during paint failed");
+        }
+    }
+
+    void verify_destroy_during_dispatch() {
+        // Destroy during close_req in _hooks._on_event: must not UAF in ~reset_request or emit subscriptions.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {200, 140});
+            std::optional<wnd> child;
+            bool destroyed = false;
+            ui::wnd_hooks hooks;
+            hooks._on_event = [&](const ui::wnd_event &event) {
+                if (std::holds_alternative<ev::close_req>(event)) {
+                    destroyed = true;
+                    child.reset();
+                    parent.req_close();
+                }
+            };
+            child.emplace(parent, rect{10, 10, 100, 80}, runtime::wnd_tasks{}, std::move(hooks));
+            auto sub = child->on<ev::close_req>([](const auto &) {
+                throw std::runtime_error("subscription ran after _hooks._on_event destroyed the window");
+            });
+            child->req_close();
+            parent.show();
+            require(app.run() == 0 && destroyed && !child.has_value(),
+                    "destroying a window in close_req hook failed");
+        }
+        // Destroy during close_req in _subscriptions.emit: must not UAF in ~reset_request or post-emit checks.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {200, 140});
+            std::optional<wnd> child;
+            bool destroyed = false;
+            child.emplace(parent, rect{10, 10, 100, 80});
+            auto sub = child->on<ev::close_req>([&](const auto &) {
+                destroyed = true;
+                child.reset();
+                parent.req_close();
+            });
+            child->req_close();
+            parent.show();
+            require(app.run() == 0 && destroyed && !child.has_value(),
+                    "destroying a window in close_req subscription failed");
+        }
+        // Destroy during general event in _hooks._on_event: must not emit subscriptions on freed impl.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {200, 140});
+            std::optional<wnd> child;
+            bool destroyed = false;
+            ui::wnd_hooks hooks;
+            hooks._on_event = [&](const ui::wnd_event &event) {
+                if (std::holds_alternative<ev::metrics_changed>(event)) {
+                    destroyed = true;
+                    child.reset();
+                }
+            };
+            child.emplace(parent, rect{10, 10, 100, 80}, runtime::wnd_tasks{}, std::move(hooks));
+            auto sub = child->on<ev::metrics_changed>([](const auto &) {
+                throw std::runtime_error("subscription ran after event hook destroyed the window");
+            });
+            child->set_bounds({10, 10, 140, 100});
+            require(destroyed && !child.has_value(), "destroying a window in event hook failed");
+        }
+    }
+
     void verify_embedded() {
         using core::input::key_code;
         constexpr color background{30, 40, 50}, nested{20, 180, 100}, overlay{200, 80, 40};
@@ -758,6 +865,8 @@ int test_multi_window() {
     verify_react_owned_close_request();
     verify_parent_cycles_rejected();
     verify_owned_descendant_tasks();
+    verify_attach_during_flush();
+    verify_destroy_during_dispatch();
 
     elt::app app;
     auto first = wnd::create(app, "elt.window.configure('Elate First', 'none', 320, 200)");
