@@ -536,6 +536,8 @@ namespace elt {
     void wnd::impl::retire_backend() {
         if (auto owner = _app.lock())
             owner->_retired_backends.push_back(std::move(_backend));
+        else
+            _backend.reset();
     }
 
     app::app() : _impl(std::make_shared<impl>(nullptr)) {}
