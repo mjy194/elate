@@ -26,7 +26,7 @@ namespace elt::viewer {
                               bool search_focus, bool pick, int scroll, bool committing,
                               runtime::react_host *host, std::optional<inspect_id> hover,
                               source_location location, source_rows rows, indent_fn indent, visible_fn visible,
-                              measure_fn measure, std::string_view source_text) const {
+                              measure_fn measure) const {
                 const auto num = [](auto value) { return std::to_string(value); };
                 const auto yes = [](bool value) { return value ? "true" : "false"; };
                 const auto search = elements.search();

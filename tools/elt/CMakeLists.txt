@@ -1,6 +1,6 @@
 add_executable(elt_cli main.cpp)
 set_target_properties(elt_cli PROPERTIES OUTPUT_NAME elt)
-target_link_libraries(elt_cli PRIVATE Elate::elt)
+target_link_libraries(elt_cli PRIVATE Elate::elt elate_warnings)
 if(WIN32)
     target_link_libraries(elt_cli PRIVATE shell32)
     target_compile_definitions(elt_cli PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)

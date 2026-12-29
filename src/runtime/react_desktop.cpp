@@ -119,8 +119,7 @@ namespace elt::runtime {
                 return true;
             }
 
-            void retain_hidden_children(core::node_id parent, ui::wnd &container, wnd_scene &surface,
-                                        std::span<const react_window_record> records,
+            void retain_hidden_children(core::node_id parent, std::span<const react_window_record> records,
                                         std::set<core::node_id> &retained) {
                 for (const auto &record : records) {
                     if (record._parent_window != parent || record._closed)
@@ -132,7 +131,7 @@ namespace elt::runtime {
                     auto &child = *it->second->_window;
                     if (child.mode() == ui::wnd_mode::embedded) {
                         child.hide();
-                        retain_hidden_children(record._node, child, *it->second->_adapter, records, retained);
+                        retain_hidden_children(record._node, records, retained);
                     } else
                         sync_children(record._node, child, *it->second->_adapter, records, retained);
                 }
@@ -153,7 +152,7 @@ namespace elt::runtime {
                     if (!bounds) {
                         retained.insert(record._node);
                         if (child.mode() == ui::wnd_mode::embedded)
-                            retain_hidden_children(record._node, child, *entry._adapter, records, retained);
+                            retain_hidden_children(record._node, records, retained);
                         else
                             sync_children(record._node, child, *entry._adapter, records, retained);
                         continue;

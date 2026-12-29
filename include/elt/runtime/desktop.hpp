@@ -11,6 +11,6 @@ namespace elt::runtime {
     using desktop_hooks [[deprecated("use elt::runtime::wnd_tasks")]] = wnd_tasks;
 
     // Compatibility entry point for a standalone window. Use elt::app for multiple windows.
-    int run_desktop(ui::wnd &, const desktop_hooks & = {});
+    int run_desktop(ui::wnd &, const wnd_tasks & = {});
 
 }  // namespace elt::runtime
