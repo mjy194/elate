@@ -49,6 +49,7 @@ target_sources(elt PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/jsx.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/bundle.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/link.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/validate.cpp"
     $<TARGET_OBJECTS:elate_compiler_parser>)
 target_include_directories(elt PRIVATE "${asset_dir}")
 target_include_directories(elt SYSTEM PRIVATE "${vendor}/tree-sitter/include")

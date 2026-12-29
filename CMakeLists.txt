@@ -4,9 +4,19 @@ project(Elate VERSION 0.1.0 LANGUAGES C CXX)
 option(BUILD_SHARED_LIBS "Build libelt as a shared library" OFF)
 option(ELATE_BUILD_VIEWER "Build the native React Elements inspector" ON)
 option(ELATE_ENABLE_REACT "Build the QuickJS host (default: enabled for eltviewer)" "${ELATE_BUILD_VIEWER}")
+set(elate_default_compiler OFF)
+if(ELATE_ENABLE_REACT OR ELATE_BUILD_VIEWER)
+    set(elate_default_compiler ON)
+endif()
+option(ELATE_BUILD_COMPILER "Build the JSX/JS bundler compiler and elt CLI" "${elate_default_compiler}")
 option(BUILD_TESTING "Build and register Elate tests" OFF)
 option(ELATE_STRICT_NAMING "Fail the C++ build on clang-tidy naming violations" OFF)
 set(ELATE_HOST_ELT "" CACHE FILEPATH "Native elt CLI for generating assets when cross-compiling")
+
+if(ELATE_BUILD_VIEWER AND NOT ELATE_BUILD_COMPILER)
+    message(FATAL_ERROR
+        "ELATE_BUILD_VIEWER=ON requires ELATE_BUILD_COMPILER=ON (eltviewer uses the in-tree JSX compiler and elt CLI)")
+endif()
 
 # Viewer source strings are UTF-8 regardless of the Windows user's code page.
 if(MSVC)
@@ -45,7 +55,6 @@ add_library(elt
     src/ui/style/stylesheet.cpp
     src/ui/style/style_engine.cpp
     src/runtime/uiloop.cpp)
-target_sources(elt PRIVATE src/runtime/js/engine.cpp src/runtime/js/api_bridge.cpp)
 add_library(Elate::elt ALIAS elt)
 target_compile_features(elt PUBLIC cxx_std_20)
 target_include_directories(elt
@@ -112,14 +121,23 @@ if(elate_has_desktop)
     target_sources(elt PRIVATE src/runtime/desktop.cpp src/runtime/embedded_wnd.cpp src/runtime/wnd_scene.cpp)
 endif()
 
-# The bundler validates JS with the vendored compiler only; the React host is optional.
-add_subdirectory(3rdparty/quickjs)
-target_link_libraries(elt PRIVATE elate_quickjs)
-add_subdirectory(src/compiler)
-add_subdirectory(tools/elt)
+if(ELATE_ENABLE_REACT OR ELATE_BUILD_COMPILER)
+    add_subdirectory(3rdparty/quickjs)
+    target_link_libraries(elt PRIVATE elate_quickjs)
+endif()
+
+if(ELATE_BUILD_COMPILER)
+    add_subdirectory(src/compiler)
+    add_subdirectory(tools/elt)
+endif()
 
 if(ELATE_ENABLE_REACT)
-    target_sources(elt PRIVATE src/runtime/react_host.cpp src/runtime/react_panel.cpp src/runtime/react_view.cpp)
+    target_sources(elt PRIVATE
+        src/runtime/js/engine.cpp
+        src/runtime/js/api_bridge.cpp
+        src/runtime/react_host.cpp
+        src/runtime/react_panel.cpp
+        src/runtime/react_view.cpp)
     if(elate_has_desktop)
         target_sources(elt PRIVATE src/runtime/react_desktop.cpp)
     endif()
