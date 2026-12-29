@@ -29,6 +29,16 @@
 
 - 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（兼容 LLVM 18+，配置阶段会运行 `clang-tidy --verify-config` 校验 `.clang-tidy`；如需指定特定版本，可通过 `-DELATE_CLANG_TIDY=...` 覆盖）。
 - 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
+  - Linux 无头单元测试（无需 X11/Xvfb，通过测试专用模拟窗口后端覆盖核心控件、图形、运行时适配器与查看器控制器）：
+    ```sh
+    cmake -S . -B build-headless -G Ninja -DBUILD_TESTING=ON -DELATE_ENABLE_X11=OFF -DELATE_ENABLE_REACT=OFF
+    cmake --build build-headless
+    ctest --test-dir build-headless --output-on-failure
+
+    cmake -S . -B build-headless-react -G Ninja -DBUILD_TESTING=ON -DELATE_ENABLE_X11=OFF -DELATE_ENABLE_REACT=ON
+    cmake --build build-headless-react
+    ctest --test-dir build-headless-react --output-on-failure
+    ```
   - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON

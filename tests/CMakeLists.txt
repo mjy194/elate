@@ -9,10 +9,18 @@ add_executable(elt_tests
     wnd_event.cpp
     event.cpp
     geom.cpp
-    text_ellipsis.cpp)
+    text_ellipsis.cpp
+    gradient_field.cpp
+    slider.cpp
+    gradient.cpp
+    paint_style.cpp
+    viewer_geometry.cpp)
 
 target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
-target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
+target_include_directories(elt_tests PRIVATE
+    "${PROJECT_SOURCE_DIR}/src"
+    "${PROJECT_SOURCE_DIR}/src/runtime"
+    "${PROJECT_SOURCE_DIR}/tools/eltviewer")
 
 # CTest starts a fresh process for every case, even though they use one binary.
 foreach(test_name IN ITEMS
@@ -27,17 +35,45 @@ foreach(test_name IN ITEMS
     elate.ui.wnd_event
     elate.core.typed_event
     elate.core.geom
-    elate.render.text_ellipsis)
+    elate.render.text_ellipsis
+    elate.ui.gradient_field
+    elate.ui.slider
+    elate.gfx.gradient
+    elate.ui.paint_style
+    elate.viewer.preview_geometry)
     add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
 endforeach()
 
+if(NOT elate_has_desktop)
+    target_compile_definitions(elt_tests PRIVATE ELATE_TEST_MOCK_BACKEND)
+    target_sources(elt_tests PRIVATE
+        "${PROJECT_SOURCE_DIR}/src/runtime/desktop.cpp"
+        "${PROJECT_SOURCE_DIR}/src/runtime/embedded_wnd.cpp"
+        "${PROJECT_SOURCE_DIR}/src/runtime/wnd_scene.cpp"
+        mock_wnd_backend.cpp
+        embedded_wnd.cpp
+        wnd_scene.cpp)
+    add_test(NAME elate.runtime.embedded_wnd COMMAND elt_tests elate.runtime.embedded_wnd)
+    add_test(NAME elate.runtime.wnd_scene COMMAND elt_tests elate.runtime.wnd_scene)
+endif()
+
 if(ELATE_ENABLE_REACT)
     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_REACT)
-    target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp
-        fixtures/react/standard_bundle.cpp)
+    target_sources(elt_tests PRIVATE
+        fixtures/react/main.cpp
+        fixtures/react/js_embedding.cpp
+        fixtures/react/standard_bundle.cpp
+        react_panel.cpp)
     target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/runtime")
     target_include_directories(elt_tests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/quickjs")
     add_test(NAME elate.react.js_embedding COMMAND elt_tests elate.react.js_embedding)
+    add_test(NAME elate.runtime.react_panel COMMAND elt_tests elate.runtime.react_panel)
+    if(NOT elate_has_desktop)
+        target_sources(elt_tests PRIVATE
+            "${PROJECT_SOURCE_DIR}/src/runtime/react_desktop.cpp"
+            react_desktop.cpp)
+        add_test(NAME elate.runtime.react_desktop COMMAND elt_tests elate.runtime.react_desktop)
+    endif()
     target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     # Node-only unit checks are optional; production builds and executable fixtures use elt.
     find_program(ELATE_TEST_NODE node)
@@ -46,13 +82,17 @@ if(ELATE_ENABLE_REACT)
         add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
             "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
     endif()
-    if(ELATE_BUILD_VIEWER AND (WIN32 OR elate_has_x11))
+    if(ELATE_BUILD_COMPILER)
         set(viewer_sources "${PROJECT_SOURCE_DIR}/tools/eltviewer")
-        target_sources(elt_tests PRIVATE fixtures/react/jsx_compiler.cpp "${viewer_sources}/jsx_builder.cpp")
+        target_sources(elt_tests PRIVATE
+            fixtures/react/jsx_compiler.cpp
+            viewer_controllers.cpp
+            "${viewer_sources}/jsx_builder.cpp")
         target_include_directories(elt_tests PRIVATE "${viewer_sources}")
-        target_compile_definitions(elt_tests PRIVATE ELATE_TEST_JSX_COMPILER)
+        target_compile_definitions(elt_tests PRIVATE ELATE_TEST_JSX_COMPILER ELATE_TEST_VIEWER_CONTROLLERS)
         add_test(NAME elate.viewer.jsx_compiler COMMAND elt_tests elate.viewer.jsx_compiler)
-        set_tests_properties(elate.viewer.jsx_compiler PROPERTIES TIMEOUT 30)
+        add_test(NAME elate.viewer.controllers COMMAND elt_tests elate.viewer.controllers)
+        set_tests_properties(elate.viewer.jsx_compiler elate.viewer.controllers PROPERTIES TIMEOUT 30)
     endif()
     if(CMAKE_CROSSCOMPILING)
         if(NOT ELATE_HOST_ELT)

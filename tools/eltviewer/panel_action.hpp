@@ -4,8 +4,12 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
+
+#include "elements_controller.hpp"
 
 namespace elt::viewer {
 
