@@ -5,6 +5,10 @@
 #include <elt/wnd.hpp>
 #include <memory>
 
+namespace elt::runtime {
+    int run_desktop(ui::wnd &, const wnd_tasks &);
+}  // namespace elt::runtime
+
 namespace elt {
     // One UI thread, one event queue and one loop. Windows register on construction;
     // the caller owns them and may create additional windows from UI callbacks.

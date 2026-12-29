@@ -3,7 +3,7 @@
 #include <elt/core/geom.hpp>
 #include <elt/gfx/font.hpp>
 #include <elt/gfx/painter.hpp>
-#include <elt/ui/wnd.hpp>
+#include <elt/wnd.hpp>
 
 #include "uiloop.hpp"
 

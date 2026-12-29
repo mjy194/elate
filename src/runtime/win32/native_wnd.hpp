@@ -2,7 +2,7 @@
 
 #include <windows.h>
 
-#include <elt/ui/wnd.hpp>
+#include <elt/wnd.hpp>
 #include <functional>
 #include <optional>
 

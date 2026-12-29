@@ -4,7 +4,7 @@
 #include <array>
 #include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
-#include <elt/ui/wnd.hpp>
+#include <elt/ui/wnd_types.hpp>
 #include <optional>
 
 namespace elt::ui {

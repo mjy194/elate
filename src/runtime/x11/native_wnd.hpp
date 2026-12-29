@@ -2,7 +2,7 @@
 
 #include <X11/Xlib.h>
 
-#include <elt/ui/wnd.hpp>
+#include <elt/wnd.hpp>
 #include <functional>
 
 namespace elt::runtime::x11 {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/gfx/font.hpp>
-#include <elt/ui/wnd.hpp>
+#include <elt/wnd.hpp>
 
 namespace elt::runtime {
 

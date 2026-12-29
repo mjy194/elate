@@ -29,7 +29,7 @@ C++ 直接用 `elt::ui::wnd wnd;` 创建隐藏窗口，默认自绘、客户区�
 窗口持有 QuickJS 与控件场景的绑定。窗口打开后 `<Window>` 仍可动态更新 `title`（同步更新原生与自绘标题栏），但装饰模式与初始尺寸仅在创建时生效。
 `show()` 不启动事件循环；`elt::run(wnd)`
 借用主窗口，在实际关闭后返回。没有全局注册。
-窗口事件定义于 `<elt/ui/event/wnd.hpp>`。保留 `on<T>()` 的返回值才能持续接收，
+窗口事件定义于 `<elt/ui/event/wnd.hpp>`，与平台无关的纯窗口值类型（`ui::wnd_mode`、`ui::wnd_state`、`ui::wnd_decor`、`ui::wnd_hit`、`ui::wnd_caps`、`ui::wnd_hooks`）定义于 `<elt/ui/wnd_types.hpp>`；窗口宿主类 `elt::wnd`（`elt::ui::wnd` 别名）与 `elt::run(wnd &)` 位于顶层门面头文件 `<elt/wnd.hpp>`。保留 `on<T>()` 的返回值才能持续接收，
 销毁订阅即退订。每个窗口独立派发。输入仍由库路由到控件；事件订阅不替换这个过程。
 `event::wnd::key` 不承载字符或 IME 文本。
 

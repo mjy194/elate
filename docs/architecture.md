@@ -128,7 +128,7 @@ Win32 通过原生命中测试驱动拖动和缩放；X11 通过窗口管理器�
 
 ## 公共窗口接口
 
-见 [wnd 接口与验收边界](wnd.md)。`ui::wnd` 暴露窗口生命周期、状态、能力和带逻辑坐标的
+见 [wnd 接口与验收边界](wnd.md)。平台无关的纯窗口值类型（`wnd_mode`、`wnd_state`、`wnd_decor`、`wnd_hit`、`wnd_caps`、`wnd_hooks`）定义于 `<elt/ui/wnd_types.hpp>`，供 `ui::frame` 等 UI 组件在不引入 Runtime 头文件的情况下使用；与 Runtime 绑定的窗口宿主 `elt::wnd`（保留 `elt::ui::wnd` 兼容）与 `elt::run` 声明在顶层门面头文件 `<elt/wnd.hpp>` 中，与 `<elt/app.hpp>` 并列。`elt::wnd` 暴露窗口生命周期、状态、能力和带逻辑坐标的
 事件；`elt::app` 统一驱动窗口和帧准备，`runtime::run_desktop()` 保留为单窗口兼容入口。Windows 的同步非客户区查询留在窗口过程。
 
 ## 帧准备与呈现
