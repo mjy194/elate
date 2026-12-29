@@ -1,6 +1,7 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
+#include <limits>
 #include <memory>
 #include <render/x11/painter.hpp>
 #include <stdexcept>
@@ -85,9 +86,55 @@ namespace elt::test::desktop {
             "\xe8\xbf\x99\xe6\x98\xaf\xe4\xb8\x80\xe4\xb8\xaa\xe9\x9d\x9e\xe5\xb8\xb8\xe9\x95\xbf\xe7\x9a\x84\xe6\xa0"
             "\x87\xe9\xa2\x98";
 
-        // Verify measure_text remains unelided.
+        // Verify drawing entry points safely no-op before any offscreen buffer exists.
+        painter.fill({0, 0, 20, 20}, black);
+        painter.stroke_rect({0, 0, 20, 20}, black, 2);
+        painter.draw_line({0, 0}, {20, 20}, black, 2);
+        painter.draw_text(rect_left, "NoBuffer", black, elt::gfx::text_align::left, font);
+        painter.draw_text(rect_alpha, "NoBufferAlpha", semi_black, elt::gfx::text_align::left, font);
+        bool drew_empty = false;
+        painter.paint(0, height, [&](elt::render::x11::painter &) {
+            drew_empty = true;
+        });
+        painter.paint(width, -1, [&](elt::render::x11::painter &) {
+            drew_empty = true;
+        });
+        expect(!drew_empty, "paint with non-positive dimensions should not invoke draw callback");
+        XSync(display.get(), False);
+
+        // Verify measure_text remains unelided and falls back to scale 1.0 for non-finite/non-positive scales.
         const auto measured = painter.measure_text(long_ascii, font, 1.0f);
         expect(measured._size._w > rect_left.width(), "measure_text should return full unelided width");
+        expect(measured._size._h > 0 && measured._ascent > 0, "measure_text should return positive height and ascent");
+        const float invalid_scales[] = {
+            std::numeric_limits<float>::infinity(),
+            -std::numeric_limits<float>::infinity(),
+            std::numeric_limits<float>::quiet_NaN(),
+            0.0f,
+            -2.0f,
+        };
+        for (const float invalid_scale : invalid_scales) {
+            const auto fallback_metrics = painter.measure_text(long_ascii, font, invalid_scale);
+            expect(fallback_metrics._size == measured._size && fallback_metrics._ascent == measured._ascent,
+                   "measure_text should fall back to scale 1.0 for non-finite or non-positive scales");
+        }
+
+        // Verify rare/unassigned CJK ideographs do not pollute the fallback cache for subsequent common ideographs.
+        const elt::gfx::font_desc cjk_font{17};
+        const std::string_view rare_ideograph = "\xe9\xbf\xbf";  // U+9FFF
+        const std::string_view mixed_cjk =
+            "\xe9\xbf\xbf\xe4\xb8\xad\xe6\x96\x87\xe6\xb5\x8b\xe8\xaf\x95";  // U+9FFF + 中文测试
+        const std::string_view common_cjk = "\xe4\xb8\xad\xe6\x96\x87\xe6\xb5\x8b\xe8\xaf\x95";
+        const auto rare_metrics = painter.measure_text(rare_ideograph, cjk_font, 1.0f);
+        const auto mixed_metrics = painter.measure_text(mixed_cjk, cjk_font, 1.0f);
+        const auto after_rare_metrics = painter.measure_text(common_cjk, cjk_font, 1.0f);
+        elt::render::x11::painter fresh_painter(display.get(), window);
+        const auto fresh_cjk_metrics = fresh_painter.measure_text(common_cjk, cjk_font, 1.0f);
+        expect(rare_metrics._size._h > 0 && mixed_metrics._size._w > 0,
+               "measure_text should handle rare and mixed CJK text without crashing");
+        expect(after_rare_metrics._size == fresh_cjk_metrics._size &&
+                   after_rare_metrics._ascent == fresh_cjk_metrics._ascent,
+               "rare CJK ideograph must not poison fallback cache for common CJK ideographs");
 
         painter.paint(width, height, [&](elt::render::x11::painter &p) {
             p.fill({0, 0, width, height}, white);

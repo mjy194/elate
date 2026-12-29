@@ -344,7 +344,7 @@ namespace elt::render::gdi {
     gfx::text_metrics measure_text(std::string_view utf8, gfx::font_desc font, float scale) {
         if (utf8.empty())
             return {};
-        const double safe_scale = scale > 0.0f ? static_cast<double>(scale) : 1.0;
+        const double safe_scale = std::isfinite(scale) && scale > 0.0f ? static_cast<double>(scale) : 1.0;
         const double scaled_size = std::round(static_cast<double>(std::max(1, font._size_dp)) * safe_scale);
         font._size_dp = static_cast<int>(std::clamp(scaled_size, 1.0, 4096.0));
         const auto n = static_cast<int>(utf8.size());
