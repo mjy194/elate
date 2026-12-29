@@ -153,6 +153,7 @@ endif()
 
 if(ELATE_ENABLE_REACT OR ELATE_BUILD_COMPILER)
     add_subdirectory(3rdparty/quickjs)
+    target_sources(elt PRIVATE src/runtime/js/engine.cpp)
     target_link_libraries(elt PRIVATE elate_quickjs)
 endif()
 
@@ -163,7 +164,6 @@ endif()
 
 if(ELATE_ENABLE_REACT)
     target_sources(elt PRIVATE
-        src/runtime/js/engine.cpp
         src/runtime/js/api_bridge.cpp
         src/runtime/react_host.cpp
         src/runtime/react_panel.cpp

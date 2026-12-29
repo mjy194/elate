@@ -4,8 +4,8 @@
 #include <map>
 #include <set>
 
+#include "js/engine.hpp"
 #include "syntax.hpp"
-#include "validate.hpp"
 
 namespace elt::compiler {
     namespace {
@@ -464,9 +464,11 @@ namespace elt::compiler {
             // Tree-sitter accepts syntax trees with some ECMAScript early errors.
             // Compile the linked input graph and the actual emitted script before publishing either a
             // library result or a CLI output. No script, module initialization, or filesystem loader runs.
-            check_modules(graph);
+            js::runtime js_runtime;
+            js::context js_context(js_runtime);
+            js_context.check_modules(graph);
             auto script = emit(modules, ids.at(graph._entry));
-            check_script(script);
+            js_context.check_script(script);
             return {std::move(script), {}};
         } catch (const diagnostic_error &e) {
             return {{}, {e._value}};
