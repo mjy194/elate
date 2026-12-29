@@ -388,6 +388,18 @@ namespace {
                        "C++ stylesheet parser accepted trailing malformed CSS");
         expect_invalid([&] { static_cast<void>(compile_stylesheet("[data-theme=\"dark\"] { --x: #000; }", "bad.css")); },
                        "legacy data-theme selector should not be accepted");
+        expect_invalid(
+            [&] {
+                static_cast<void>(compile_stylesheet(":root { --size: 4; } .a { padding: var(--size)px; }", "bad.css"));
+            },
+            "C++ stylesheet parser accepted invalid spacing variable separator");
+        const auto multi_token = compile_stylesheet(
+            ":root { --pad-pair: 4px 8px; --pad-h: 12px; }\n"
+            ".a { padding: var(--pad-pair); margin: var(--pad-pair) var(--pad-h); }",
+            "spacing.css");
+        check(multi_token.find("\"property\":\"padding\",\"value\":\"4 8\"") != std::string::npos &&
+                  multi_token.find("\"property\":\"margin\",\"value\":\"4 8 12\"") != std::string::npos,
+              "C++ stylesheet parser did not expand multi-token spacing variables");
         const auto merged = elt::ui::style::compile_stylesheets({
             {":root { --accent: #111111; } .card { color: var(--accent); }", "base.css"},
             {":root { --accent: #222222; }", "override.css"},
@@ -461,6 +473,18 @@ namespace {
         check(engine.resolve(inline_only, true)._trace_json == before_clear_trace &&
                   engine.resolve(inline_only, true)._values.at("backgroundColor") == prop_value{*parse_color("#010203")},
               "clearing stylesheets removed a pure inline style or trace");
+
+        expect_invalid(
+            [&] { engine.load_stylesheet(":root { --size: 4; } .card { padding: var(--size)px; }", "bad-sep.css"); },
+            "style_engine accepted invalid spacing variable separator");
+        engine.replace_stylesheets(
+            {{":root { --pad-pair: 4px 8px; --pad-h: 12px; } .card { padding: var(--pad-pair); margin: var(--pad-pair) "
+              "var(--pad-h); }",
+              "spacing.css"}});
+        const auto multi_resolved = engine.resolve(class_only, false);
+        check(multi_resolved._values.at("padding") == prop_value{elt::insets{4, 8, 4, 8}} &&
+                  multi_resolved._values.at("margin") == prop_value{elt::insets{4, 8, 12, 8}},
+              "style_engine did not expand multi-token spacing variables");
     }
 
     void verify_icon_outline() {
