@@ -120,12 +120,14 @@ namespace elt::js {
 
                     template <class event_t>
                     binding &event(std::string_view name, core::event_target source) {
-                        return event<event_t>(name, source, [](context &ctx, const event_t &e) {
-                            if constexpr (std::is_empty_v<event_t>)
+                        if constexpr (std::is_empty_v<event_t>)
+                            return event<event_t>(name, source, [](context &ctx, const event_t &) {
                                 return ctx.object();
-                            else
+                            });
+                        else
+                            return event<event_t>(name, source, [](context &ctx, const event_t &e) {
                                 return to_js(ctx, e);
-                        });
+                            });
                     }
 
                     registration release();
