@@ -1,16 +1,9 @@
-#include <X11/Xlib.h>
-#include <X11/Xutil.h>
-#include <X11/keysym.h>
-#include <signal.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
 #include <chrono>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
-#include <memory>
+#include <optional>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -22,27 +15,31 @@ namespace elt::test::desktop {
     namespace {
         namespace fs = std::filesystem;
         using namespace std::chrono_literals;
-        constexpr std::string_view viewer_title = "Elate Viewer", picker_title = "Open React preview";
+        constexpr std::string_view viewer_title = "Elate Viewer";
         constexpr gfx::color initial{42, 112, 71}, after_cancel{131, 60, 143}, after_failure{37, 95, 158},
             recovered{162, 42, 65}, script_fill{24, 63, 76};
 
+        fs::path make_temp_dir() {
+            const auto base = fs::temp_directory_path();
+            std::random_device rd;
+            std::mt19937_64 rng(rd());
+            for (int attempt = 0; attempt < 64; ++attempt) {
+                const auto candidate = base / ("elate-viewer-open-" + std::to_string(rng()));
+                std::error_code error;
+                if (fs::create_directory(candidate, error) && !error)
+                    return candidate;
+            }
+            throw std::runtime_error("could not create Viewer test project");
+        }
+
         struct fixture {
                 fs::path _dir;
-                pid_t _child = -1;
+                std::optional<child_process> _child;
 
-                fixture() {
-                    auto pattern = (fs::temp_directory_path() / "elate-viewer-open.XXXXXX").string();
-                    const auto *path = mkdtemp(pattern.data());
-                    if (!path)
-                        throw std::runtime_error("could not create Viewer test project");
-                    _dir = path;
-                }
+                fixture() : _dir(make_temp_dir()) {}
 
                 ~fixture() {
-                    if (_child > 0) {
-                        kill(_child, SIGTERM);
-                        waitpid(_child, nullptr, 0);
-                    }
+                    _child.reset();
                     std::error_code error;
                     fs::remove_all(_dir, error);
                 }
@@ -60,14 +57,7 @@ namespace elt::test::desktop {
                 }
 
                 void launch(const char *viewer) {
-                    const auto entry = _dir / "01-app.jsx";
-                    _child = fork();
-                    if (_child == 0) {
-                        execl(viewer, viewer, entry.c_str(), static_cast<const char *>(nullptr));
-                        _exit(127);
-                    }
-                    if (_child < 0)
-                        throw std::runtime_error("could not start Viewer test");
+                    _child.emplace(fs::path(viewer), _dir / "01-app.jsx");
                 }
         };
 
@@ -79,54 +69,6 @@ namespace elt::test::desktop {
                 std::this_thread::sleep_for(20ms);
             } while (std::chrono::steady_clock::now() < deadline);
             throw std::runtime_error(error);
-        }
-
-        Window find(Display *display, std::string_view title) {
-            // A closing modal can disappear between XQueryTree and the attribute query.
-            XGrabServer(display);
-
-            struct server_lock {
-                    Display *_display;
-
-                    ~server_lock() {
-                        XUngrabServer(_display);
-                        XFlush(_display);
-                    }
-            } lock{display};
-
-            Window root{}, parent{}, *windows{};
-            unsigned count{};
-            if (!XQueryTree(display, DefaultRootWindow(display), &root, &parent, &windows, &count))
-                return None;
-            const std::unique_ptr<Window, decltype(&XFree)> cleanup(windows, XFree);
-            for (unsigned i = 0; i < count; ++i) {
-                char *name{};
-                XFetchName(display, windows[i], &name);
-                const std::unique_ptr<char, decltype(&XFree)> storage(name, XFree);
-                XWindowAttributes attributes{};
-                if (name && title == name && XGetWindowAttributes(display, windows[i], &attributes) &&
-                    attributes.map_state == IsViewable)
-                    return windows[i];
-            }
-            return None;
-        }
-
-        void press(Display *display, Window window, KeySym key, unsigned mods = 0) {
-            XEvent event{};
-            event.xkey.display = display;
-            event.xkey.window = window;
-            event.xkey.root = DefaultRootWindow(display);
-            event.xkey.state = mods;
-            event.xkey.keycode = XKeysymToKeycode(display, key);
-            event.xkey.same_screen = True;
-            event.type = KeyPress;
-            if (!event.xkey.keycode || !XSendEvent(display, window, False, KeyPressMask, &event))
-                throw std::runtime_error("could not send Viewer test key");
-            if (mods) {
-                event.type = KeyRelease;
-                XSendEvent(display, window, False, KeyReleaseMask, &event);
-            }
-            XFlush(display);
         }
 
         void see(gfx::color color, const char *error) {
@@ -166,39 +108,15 @@ namespace elt::test::desktop {
             )");
             dpi_override dpi;
             dpi.set_dpi(96);
-            const std::unique_ptr<Display, decltype(&XCloseDisplay)> display(XOpenDisplay(nullptr), XCloseDisplay);
-            if (!display)
-                throw std::runtime_error("could not open X11 test display");
             project.launch(viewer);
-            auto *conn = display.get();
-            Window workbench{};
             wait_for(
                 [&] {
-                    return (workbench = find(conn, viewer_title)) != None;
+                    return viewable(viewer_title);
                 },
                 "Viewer was not mapped");
             see(initial, "initial JSX did not mount");
             const auto open = [&](std::string_view filename) {
-                press(conn, workbench, XK_o, ControlMask);
-                Window picker{};
-                wait_for(
-                    [&] {
-                        return (picker = find(conn, picker_title)) != None;
-                    },
-                    "picker was not mapped");
-                if (filename.empty()) {
-                    press(conn, picker, XK_Escape);
-                } else {
-                    press(conn, picker, XK_l, ControlMask);
-                    for (const auto ch : filename)
-                        press(conn, picker, static_cast<KeySym>(static_cast<unsigned char>(ch)));
-                    press(conn, picker, XK_Return);
-                }
-                wait_for(
-                    [&] {
-                        return find(conn, picker_title) == None;
-                    },
-                    "picker did not close");
+                open_file_dialog(viewer_title, filename.empty() ? fs::path{} : project._dir / filename);
             };
 
             open({});
@@ -225,11 +143,9 @@ namespace elt::test::desktop {
             if (!pixel(viewer_title, 200, 175, script_fill))
                 throw std::runtime_error("successful ordinary JS Open left the old JSX watcher active");
             close(viewer_title);
-            int status{};
-            if (waitpid(project._child, &status, 0) != project._child)
-                throw std::runtime_error("could not wait for Viewer to close");
-            project._child = -1;
-            if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+            const int status = project._child->wait_exit();
+            project._child.reset();
+            if (status != 0)
                 throw std::runtime_error("Viewer did not close normally");
             return 0;
         } catch (const std::exception &error) {

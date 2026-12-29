@@ -144,9 +144,11 @@ jobs:
           $testList = ctest --test-dir build -N
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $testList
-          if (-not ($testList | Select-String -Pattern ':\s+elate\.viewer\.titlebar_layout$')) {
-            Write-Error 'Missing required CTest case: elate.viewer.titlebar_layout'
-            exit 1
+          foreach ($requiredTest in @('elate.viewer.titlebar_layout', 'elate.win32.screen_pick', 'elate.win32.viewer_open')) {
+            if (-not ($testList | Select-String -Pattern ":\s+$([regex]::Escape($requiredTest))$")) {
+              Write-Error "Missing required CTest case: $requiredTest"
+              exit 1
+            }
           }
           ctest --test-dir build --output-on-failure
 
