@@ -25,6 +25,21 @@ endif()
 
 if(ELATE_STRICT_NAMING)
     find_program(ELATE_CLANG_TIDY NAMES clang-tidy REQUIRED)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/.clang-tidy")
+    execute_process(
+        COMMAND "${ELATE_CLANG_TIDY}" --verify-config
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        RESULT_VARIABLE elate_clang_tidy_config_result
+        OUTPUT_VARIABLE elate_clang_tidy_config_stdout
+        ERROR_VARIABLE elate_clang_tidy_config_stderr
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_STRIP_TRAILING_WHITESPACE)
+    if(NOT elate_clang_tidy_config_result EQUAL 0 OR NOT elate_clang_tidy_config_stderr STREQUAL "")
+        message(FATAL_ERROR
+            "ELATE_STRICT_NAMING=ON requires a valid .clang-tidy config for ${ELATE_CLANG_TIDY}, "
+            "but `--verify-config` failed (exit ${elate_clang_tidy_config_result}):\n"
+            "${elate_clang_tidy_config_stderr}\n${elate_clang_tidy_config_stdout}")
+    endif()
     set(CMAKE_CXX_CLANG_TIDY
         "${ELATE_CLANG_TIDY};--warnings-as-errors=readability-identifier-naming")
 endif()

@@ -2,7 +2,6 @@
 # Do not enable readability-braces-around-statements: single-statement branches may omit braces.
 Checks: '-*,readability-identifier-naming'
 HeaderFilterRegex: '(^|[/\\])(include[/\\]elt|src|tests|tools)[/\\]'
-ExcludeHeaderFilterRegex: '(^|[/\\])(3rdparty|node_modules|build[^/\\]*)[/\\]'
 CheckOptions:
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: lower_case

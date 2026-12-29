@@ -35,4 +35,4 @@ endfunction()
 
 elate_viewer_ui(color-tool color_tool_parts color_tool)
 elate_viewer_ui(workbench workbench_parts workbench)
-target_include_directories(eltviewer PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(eltviewer SYSTEM PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

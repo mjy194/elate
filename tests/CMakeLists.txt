@@ -119,7 +119,7 @@ if(ELATE_ENABLE_REACT)
         target_sources(elt_tests PRIVATE
             desktop/counter_fixture.cpp desktop/counter_backend.cpp desktop/counter_wnd.cpp
             desktop/multi_window.cpp "${embedded}")
-        target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+        target_include_directories(elt_tests SYSTEM PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP)
         if(WIN32)
             target_sources(elt_tests PRIVATE desktop/win32_driver.cpp desktop/win32_callback_error.cpp)

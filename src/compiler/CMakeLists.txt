@@ -51,6 +51,5 @@ target_sources(elt PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/link.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/validate.cpp"
     $<TARGET_OBJECTS:elate_compiler_parser>)
-target_include_directories(elt PRIVATE "${asset_dir}")
-target_include_directories(elt SYSTEM PRIVATE "${vendor}/tree-sitter/include")
+target_include_directories(elt SYSTEM PRIVATE "${asset_dir}" "${vendor}/tree-sitter/include")
 add_dependencies(elt elate_compiler_assets)
