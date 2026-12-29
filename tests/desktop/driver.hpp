@@ -1,7 +1,7 @@
 #pragma once
 
 #include <elt/gfx/painter.hpp>
-#include <elt/ui/wnd.hpp>
+#include <elt/wnd.hpp>
 #include <memory>
 #include <string_view>
 

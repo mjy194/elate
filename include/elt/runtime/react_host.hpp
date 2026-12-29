@@ -6,7 +6,7 @@
 #include <elt/runtime/react_source.hpp>
 #include <elt/ui/ctrl_scene.hpp>
 #include <elt/ui/input_router.hpp>
-#include <elt/ui/wnd.hpp>
+#include <elt/ui/wnd_types.hpp>
 #include <functional>
 #include <memory>
 #include <span>
