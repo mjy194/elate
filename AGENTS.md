@@ -27,7 +27,7 @@
 
 ## 验证
 
-- 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（`.clang-tidy` 使用 `ExcludeHeaderFilterRegex`，需 `clang-tidy` 19+；在 Ubuntu 24.04 上可通过 `-DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20` 指定）。
+- 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（兼容 LLVM 18+，配置阶段会运行 `clang-tidy --verify-config` 校验 `.clang-tidy`；如需指定特定版本，可通过 `-DELATE_CLANG_TIDY=...` 覆盖）。
 - 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
   - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
     ```sh
@@ -41,9 +41,9 @@
     cmake --build build
     ctest --test-dir build --output-on-failure
     ```
-  - 严格命名检查（Linux X11，安装 `clang-tidy-20` 及上述 X11 开发包与 `xvfb`）：
+  - 严格命名检查（Linux X11，安装 `clang-tidy` 18+ 及上述 X11 开发包与 `xvfb`）：
     ```sh
-    cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON -DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20
+    cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON
     cmake --build build-strict
     ```
 
