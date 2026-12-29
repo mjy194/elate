@@ -10,12 +10,14 @@ namespace elt::runtime {
             // Prepare/evaluate the candidate separately. Reject incomplete commits before replacing the live host.
             void mount(std::unique_ptr<react_host> candidate);
             void clear() noexcept;
+
             react_host *host() const noexcept {
                 return _host.get();
             }
+
             bool ready() const noexcept;
             std::optional<std::chrono::milliseconds> next_task_delay() const;
-            bool drain_ready_tasks(); // True when the tree or inspection snapshot changed.
+            bool drain_ready_tasks();  // True when the tree or inspection snapshot changed.
 
             // Local logical coordinates start at (0,0). A changed origin alone does not require layout.
             bool layout(elt::sz size, float scale, const gfx::text_measurer *measure = nullptr);

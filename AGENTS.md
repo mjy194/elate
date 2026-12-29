@@ -46,6 +46,10 @@
     cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON
     cmake --build build-strict
     ```
+  - 一键本地格式与严格命名检查（对受版本控制的一方 C++ 文件运行 `clang-format --dry-run --Werror`，再以 `-DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON -DELATE_WARNINGS_AS_ERRORS=ON` 配置并构建；可用 `CLANG_FORMAT` / `CLANG_TIDY` / `BUILD_DIR` 覆盖默认工具和构建目录）：
+    ```sh
+    ./scripts/check-format-lint.sh
+    ```
 
 - 涉及窗口、事件或绘制边界时，验收标准是同一份 Counter 上层代码在 Win32/X11 能打开窗口、点击加一、调整大小和关闭。关闭测试应能拒绝第一次请求、接受第二次，并只收到一次关闭通知。
 - 区分无窗口测试、交叉编译和真实 GUI 验证。只做文档变更时不用重编；不要把 README 的描述、公共头文件的声明或测试通过当成某个尚未接入接口的实现证明。

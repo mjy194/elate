@@ -1,10 +1,10 @@
 #pragma once
 
+#include <cstdint>
 #include <elt/core/node_id.hpp>
+#include <elt/core/uitree.hpp>
 #include <elt/runtime/react_host.hpp>
 #include <elt/runtime/react_source.hpp>
-#include <elt/core/uitree.hpp>
-#include <cstdint>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -51,9 +51,8 @@ namespace elt::viewer {
                         const auto *state = native_tree.inspect(id);
                         if (!state)
                             continue;
-                        const auto parent = state->_parent
-                                                ? std::optional{static_cast<inspect_id>(*state->_parent)}
-                                                : std::nullopt;
+                        const auto parent =
+                            state->_parent ? std::optional{static_cast<inspect_id>(*state->_parent)} : std::nullopt;
                         const auto name = native_tree.type_name(id);
                         add(static_cast<inspect_id>(id), parent, id,
                             parent ? (name.empty() ? "control" : std::string(name)) : "window");

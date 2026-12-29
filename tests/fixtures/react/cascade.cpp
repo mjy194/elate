@@ -105,10 +105,9 @@ int elt::test::run_cascade(const char *path) {
         const bool toggled_edge = host.change_style_source(button, "toggle:edge/paddingRight");
         const auto after_toggle_box = box(button);
         if (!toggled_edge || after_toggle_box._content_box._right != 52)
-            throw std::runtime_error("suppress only inspector side override: accepted=" +
-                                     std::to_string(toggled_edge) + " right=" +
-                                     std::to_string(after_toggle_box._content_box._right) + " trace=" +
-                                     std::string(host.style_sources(button)));
+            throw std::runtime_error("suppress only inspector side override: accepted=" + std::to_string(toggled_edge) +
+                                     " right=" + std::to_string(after_toggle_box._content_box._right) +
+                                     " trace=" + std::string(host.style_sources(button)));
         require(host.change_style_source(button, "delete:edge/paddingRight") && box(button)._content_box._right == 52,
                 "removing inspector side override did not fall back to rule");
 

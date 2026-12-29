@@ -45,6 +45,7 @@ namespace elt::test::desktop {
         const ::Window window = XCreateSimpleWindow(display.get(), DefaultRootWindow(display.get()), 0, 0, width,
                                                     height, 0, 0, WhitePixel(display.get(), screen));
         expect(window != None, "cannot create X11 test window");
+
         struct window_guard {
                 Display *_display;
                 ::Window _window;

@@ -33,8 +33,7 @@ namespace elt::ui::style {
             void replace_stylesheets(std::vector<stylesheet_input> sheets);
             void clear_stylesheets();
 
-            void set_node_styles(core::node_id id, std::string class_name,
-                                 std::vector<authored_decl> inline_decls,
+            void set_node_styles(core::node_id id, std::string class_name, std::vector<authored_decl> inline_decls,
                                  std::vector<authored_decl> attr_decls);
             void remove_node(core::node_id id);
 
@@ -44,6 +43,7 @@ namespace elt::ui::style {
             std::vector<core::node_id> class_nodes() const;
             std::vector<core::node_id> node_ids() const;
             bool has_node(core::node_id id) const noexcept;
+
             std::uint64_t revision() const noexcept {
                 return _revision;
             }

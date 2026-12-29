@@ -19,24 +19,24 @@
 #include <unordered_set>
 #include <utility>
 
-#include "color_tool.inc"
 #include "color_editor_state.hpp"
+#include "color_tool.inc"
 #include "elements_controller.hpp"
 #include "elements_panel_model.hpp"
 #include "file_dialog.hpp"
 #include "inspection_tree.hpp"
 #include "jsx_builder.hpp"
-#include "preview_session.hpp"
-#include "preview_geometry.hpp"
 #include "panel_action.hpp"
 #include "panel_surface.hpp"
+#include "preview_geometry.hpp"
+#include "preview_session.hpp"
 #include "sample_guard.hpp"
 #include "source_text.hpp"
 #include "source_view_controller.hpp"
 #include "styles_controller.hpp"
 #include "styles_panel_model.hpp"
-#include "titlebar_state.hpp"
 #include "titlebar_command.hpp"
+#include "titlebar_state.hpp"
 #include "ui_root.hpp"
 
 namespace elt::viewer {
@@ -45,9 +45,9 @@ namespace elt::viewer {
         using core::node_id;
         using core::input::key_code;
         constexpr int workbar = 44, bar = 31, row_h = 24, crumbs_h = 0, tabs_h = 35;
-        constexpr gfx::color chrome{243, 242, 254}, raised{237, 237, 249}, line{196, 197, 215},
-            ink{26, 27, 35}, muted{67, 70, 85}, cyan{0, 101, 145}, accent{0, 55, 176},
-            paper{255, 255, 255}, amber{180, 83, 9}, dot{196, 197, 215};
+        constexpr gfx::color chrome{243, 242, 254}, raised{237, 237, 249}, line{196, 197, 215}, ink{26, 27, 35},
+            muted{67, 70, 85}, cyan{0, 101, 145}, accent{0, 55, 176}, paper{255, 255, 255}, amber{180, 83, 9},
+            dot{196, 197, 215};
         constexpr std::array<int, 4> widths{390, 540, 720, 0};
         constexpr std::array<std::string_view, 4> width_labels{"390px", "540px", "720px", "自适应"};
         constexpr std::array<float, 5> dpis{1, 1.25f, 1.5f, 2, 3};
@@ -216,8 +216,12 @@ namespace elt::viewer {
         class inspector : private color_editor_state, private preview_session {
             public:
                 inspector(wnd &window, titlebar_layout &header, const std::filesystem::path &bundle)
-                    : preview_session(bundle), _window(window), _header(header), _title_surface(_title_ui),
-                      _elements_surface(_elements_ui), _styles_surface(_styles_ui) {
+                    : preview_session(bundle),
+                      _window(window),
+                      _header(header),
+                      _title_surface(_title_ui),
+                      _elements_surface(_elements_ui),
+                      _styles_surface(_styles_ui) {
                     load();
                 }
 
@@ -393,7 +397,7 @@ namespace elt::viewer {
                         if (!ready) {
                             caption(p, inset(frame, 18, 12),
                                     _view.host() ? "React commit incomplete. Press F5 to reload."
-                                          : "Open a trusted JSX source or JS bundle (Ctrl+O)",
+                                                 : "Open a trusted JSX source or JS bundle (Ctrl+O)",
                                     ink);
                         }
                         if (_view.ready() && _open)
@@ -430,8 +434,8 @@ namespace elt::viewer {
                         return;
                     }
                     if (input._code == key_code::k && input._mods._ctrl && input._mods._shift) {
-                        if (input._phase == core::input::key_phase::down && !input._repeat && _view.host() && _selected &&
-                            _open && !committing() && _pane == pane::styles) {
+                        if (input._phase == core::input::key_phase::down && !input._repeat && _view.host() &&
+                            _selected && _open && !committing() && _pane == pane::styles) {
                             if (const auto native = property_target(*_selected)) {
                                 auto list = properties(*native);
                                 for (std::size_t i = 0; i < list.size(); ++i)
@@ -491,8 +495,8 @@ namespace elt::viewer {
                         }
                         return;
                     }
-                    if (_open && _style_focus && !_titlebar._menu && !_titlebar._focus && !_search_focus && !_tree_focus &&
-                        !input._mods._alt && !input._mods._super) {
+                    if (_open && _style_focus && !_titlebar._menu && !_titlebar._focus && !_search_focus &&
+                        !_tree_focus && !input._mods._alt && !input._mods._super) {
                         _style_keyboard = true;
                         _styles_surface.key(input);
                         style_actions();
@@ -549,29 +553,38 @@ namespace elt::viewer {
                     const bool motion = event._phase == ev::ptr_phase::move;
                     if (motion || event._phase == ev::ptr_phase::down || event._phase == ev::ptr_phase::up)
                         update_chrome_hover(pos);
-                    if (!_styles.capture() && !_elements.pressed() && !_split_drag && !_panel_press && !_preview_press &&
-                        !_pan_start && title_pointer(event, pos))
+                    if (!_styles.capture() && !_elements.pressed() && !_split_drag && !_panel_press &&
+                        !_preview_press && !_pan_start && title_pointer(event, pos))
                         return;
                     if (event._phase == ev::ptr_phase::down && !_details.contains(pos))
                         _style_focus = false;
                     if (!_elements.pressed() && !_pan_start && !_split_drag) {
-                        const auto style_phase = event._phase == ev::ptr_phase::down ? ui::ptr_phase::down
-                                               : event._phase == ev::ptr_phase::up ? ui::ptr_phase::up
-                                               : event._phase == ev::ptr_phase::cancel ? ui::ptr_phase::cancel
-                                                                                       : ui::ptr_phase::move;
+                        const auto style_phase = event._phase == ev::ptr_phase::down     ? ui::ptr_phase::down
+                                                 : event._phase == ev::ptr_phase::up     ? ui::ptr_phase::up
+                                                 : event._phase == ev::ptr_phase::cancel ? ui::ptr_phase::cancel
+                                                                                         : ui::ptr_phase::move;
                         if (_styles_panel.pointer(
                                 style_phase, event._btn == ev::btn::none || event._btn == ev::btn::left,
-                                _open && _details.contains(pos), _split_drag, splitter().contains(pos),
-                                _preview_press, _panel_press.has_value(), pos, _styles_surface, _styles,
-                                [this] { return _style_indicators != declaration_indicators(); },
-                                [this] { _style_focus = false; },
+                                _open && _details.contains(pos), _split_drag, splitter().contains(pos), _preview_press,
+                                _panel_press.has_value(), pos, _styles_surface, _styles,
+                                [this] {
+                                    return _style_indicators != declaration_indicators();
+                                },
+                                [this] {
+                                    _style_focus = false;
+                                },
                                 [this] {
                                     _style_keyboard = false;
                                     _style_focus = true;
                                     _tree_focus = _search_focus = false;
                                     _styles_surface.focus(true);
                                 },
-                                [this] { style_actions(); }, [this] { _window.req_redraw(); }))
+                                [this] {
+                                    style_actions();
+                                },
+                                [this] {
+                                    _window.req_redraw();
+                                }))
                             return;
                     }
                     if (_pan_start || event._btn == ev::btn::middle) {
@@ -610,22 +623,28 @@ namespace elt::viewer {
                             return;
                         }
                     }
-                    const bool elements_inside = _open && _tree.contains(pos) && !_titlebar._menu &&
-                                                 !splitter().contains(pos);
+                    const bool elements_inside =
+                        _open && _tree.contains(pos) && !_titlebar._menu && !splitter().contains(pos);
                     const auto elements_phase = event._phase == ev::ptr_phase::down ? ui::ptr_phase::down
                                                 : event._phase == ev::ptr_phase::up ? ui::ptr_phase::up
                                                                                     : ui::ptr_phase::move;
-                    if (_elements.pointer(elements_phase, pos, elements_inside, _panel_press || _preview_press,
-                                          _elements_surface,
-                                          [this] {
-                                              _tree_focus = true;
-                                              _search_focus = false;
-                                              blur_title();
-                                              preview_hover(std::nullopt);
-                                          },
-                                          [this, pos] { update_hover(pos); },
-                                          [this] { elements_actions(); },
-                                          [this] { _window.req_redraw(); })) {
+                    if (_elements.pointer(
+                            elements_phase, pos, elements_inside, _panel_press || _preview_press, _elements_surface,
+                            [this] {
+                                _tree_focus = true;
+                                _search_focus = false;
+                                blur_title();
+                                preview_hover(std::nullopt);
+                            },
+                            [this, pos] {
+                                update_hover(pos);
+                            },
+                            [this] {
+                                elements_actions();
+                            },
+                            [this] {
+                                _window.req_redraw();
+                            })) {
                         return;
                     }
                     if (event._phase == ev::ptr_phase::down) {
@@ -697,7 +716,8 @@ namespace elt::viewer {
                 void pointer_leave() {
                     title_hover(std::nullopt);
                     _styles_surface.hover(std::nullopt);
-                    const bool redraw = _elements_surface.hover(std::nullopt) || _pointer.has_value() || _hover.has_value();
+                    const bool redraw =
+                        _elements_surface.hover(std::nullopt) || _pointer.has_value() || _hover.has_value();
                     _pointer.reset();
                     _hover.reset();
                     preview_hover(std::nullopt);
@@ -822,8 +842,7 @@ namespace elt::viewer {
                     const int width = gfx::unscale_coord(render_extent()._w, _scale);
                     auto &heading = _device_header;
                     if (heading._width == width && heading._dpi == _dpi_index && heading._scale == _scale &&
-                        heading._ui_scale == _window.ui_scale() &&
-                        heading._title == title)
+                        heading._ui_scale == _window.ui_scale() && heading._title == title)
                         return;
                     heading._title = title;
                     heading._width = width;
@@ -919,7 +938,8 @@ namespace elt::viewer {
                         _open ? (_stacked ? _full.width() : std::min(_preferred_panel, _full.width() * 3 / 5)) : 0;
                     const int preview_width = _stacked ? _full.width() : _full._right - width;
                     const int desired = widths[_width_index];
-                    const int height = _view.host() ? static_cast<int>(std::lround(_view.host()->window_client_sz()._h)) : 480;
+                    const int height =
+                        _view.host() ? static_cast<int>(std::lround(_view.host()->window_client_sz()._h)) : 480;
                     const int width_inside_border = desired ? desired - 2 : preview_width - card_gutter * 2 - 2;
                     _viewport = {0, 0, std::max(1, width_inside_border), height};
                     arrange_device_header();
@@ -1016,8 +1036,8 @@ namespace elt::viewer {
                 }
 
                 void shift(int delta) {
-                    _scroll = std::clamp(_scroll + delta,
-                                         0, std::max(0, static_cast<int>(_elements.rows().size()) - visible()));
+                    _scroll = std::clamp(_scroll + delta, 0,
+                                         std::max(0, static_cast<int>(_elements.rows().size()) - visible()));
                 }
 
                 const inspect_node *inspect(inspect_id id) const {
@@ -1247,8 +1267,8 @@ namespace elt::viewer {
                     } else if (current >= 0) {
                         const auto id = rows[current]._id;
                         if (const auto *state = inspect(id)) {
-                            const bool expanded = !_elements.search().empty() ||
-                                                  _elements.branch_expanded(id, rows[current]._depth);
+                            const bool expanded =
+                                !_elements.search().empty() || _elements.branch_expanded(id, rows[current]._depth);
                             if (input._code == left) {
                                 if (!state->_children.empty() && expanded && _elements.search().empty())
                                     toggle_branch(id);
@@ -1525,22 +1545,23 @@ namespace elt::viewer {
                         return b ? "true" : "false";
                     };
                     const auto card = workbench_rect(_viewport);
-                    const auto stage = _preview.empty() ? std::string{"null"} :
-                        "{\"left\":" + std::to_string(card._left) + ",\"right\":" + std::to_string(card._right) +
-                        ",\"top\":" + std::to_string(card._top) + ",\"width\":" + std::to_string(_preview.width()) +
-                        ",\"bottom\":" + std::to_string(_preview._bottom) + "}";
-                    const auto snapshot = "{" + _title_metrics + ",\"windowWidth\":" + std::to_string(_full.width()) +
-                                           ",\"windowHeight\":" + std::to_string(_full.height()) +
-                                           ",\"stage\":" + stage + ",\"panelLeft\":" + std::to_string(_panel._left) +
-                                           ",\"uiPercent\":" + std::to_string(std::lround(_window.ui_scale() * 100)) +
-                                           ",\"building\":" + truth(_building) + ",\"error\":" + truth(_status_error) +
-                                           ",\"loaded\":" + truth(_view.host() != nullptr) + ",\"pick\":" + truth(_pick) +
-                                           ",\"status\":" + json_string(_status) +
-                                           ",\"widthIndex\":" + std::to_string(_width_index) +
-                                           ",\"dpiIndex\":" + std::to_string(_dpi_index) +
-                                           ",\"minimize\":" + truth(caps._minimize) +
-                                          ",\"maximize\":" + truth(caps._maximize) +
-                                          ",\"maximized\":" + truth(_window.state() == ui::wnd_state::maximized) + "}";
+                    const auto stage = _preview.empty() ? std::string{"null"}
+                                                        : "{\"left\":" + std::to_string(card._left) +
+                                                              ",\"right\":" + std::to_string(card._right) +
+                                                              ",\"top\":" + std::to_string(card._top) +
+                                                              ",\"width\":" + std::to_string(_preview.width()) +
+                                                              ",\"bottom\":" + std::to_string(_preview._bottom) + "}";
+                    const auto snapshot =
+                        "{" + _title_metrics + ",\"windowWidth\":" + std::to_string(_full.width()) +
+                        ",\"windowHeight\":" + std::to_string(_full.height()) + ",\"stage\":" + stage +
+                        ",\"panelLeft\":" + std::to_string(_panel._left) +
+                        ",\"uiPercent\":" + std::to_string(std::lround(_window.ui_scale() * 100)) +
+                        ",\"building\":" + truth(_building) + ",\"error\":" + truth(_status_error) +
+                        ",\"loaded\":" + truth(_view.host() != nullptr) + ",\"pick\":" + truth(_pick) +
+                        ",\"status\":" + json_string(_status) + ",\"widthIndex\":" + std::to_string(_width_index) +
+                        ",\"dpiIndex\":" + std::to_string(_dpi_index) + ",\"minimize\":" + truth(caps._minimize) +
+                        ",\"maximize\":" + truth(caps._maximize) +
+                        ",\"maximized\":" + truth(_window.state() == ui::wnd_state::maximized) + "}";
                     const runtime::window_text_measurer measure(_window, _scale);
                     _title_ui.draw(p, _full, &measure, "titlebar", snapshot);
                     title_actions();
@@ -1554,47 +1575,47 @@ namespace elt::viewer {
                         if (!command)
                             continue;
                         switch (command->_kind) {
-                        case titlebar_command_kind::ui_scale:
-                            _window.set_ui_scale(command->_percent / 100.0f);
-                            break;
-                        case titlebar_command_kind::menu:
-                            _titlebar._menu = command->_menu_open;
-                            if (_titlebar._menu)
-                                _header._drag = {};
-                            break;
-                        case titlebar_command_kind::open:
-                            open_bundle();
-                            break;
-                        case titlebar_command_kind::reload:
-                            load();
-                            break;
-                        case titlebar_command_kind::close:
-                            _window.req_close();
-                            break;
-                        case titlebar_command_kind::minimize:
-                            if (_window.caps()._minimize)
-                            static_cast<void>(_window.req_minimize());
-                            break;
-                        case titlebar_command_kind::maximize:
-                            if (_window.caps()._maximize) {
-                            if (_window.state() == ui::wnd_state::maximized)
-                                static_cast<void>(_window.req_restore());
-                            else
-                                static_cast<void>(_window.req_maximize());
-                            }
-                            break;
-                        case titlebar_command_kind::dpi:
-                            _dpi_index = command->_index;
-                            _pan = {};
-                            geometry();
-                            preview_hover(std::nullopt);
-                            break;
-                        case titlebar_command_kind::width:
-                            _width_index = command->_index;
-                            _pan = {};
-                            geometry();
-                            preview_hover(std::nullopt);
-                            break;
+                            case titlebar_command_kind::ui_scale:
+                                _window.set_ui_scale(command->_percent / 100.0f);
+                                break;
+                            case titlebar_command_kind::menu:
+                                _titlebar._menu = command->_menu_open;
+                                if (_titlebar._menu)
+                                    _header._drag = {};
+                                break;
+                            case titlebar_command_kind::open:
+                                open_bundle();
+                                break;
+                            case titlebar_command_kind::reload:
+                                load();
+                                break;
+                            case titlebar_command_kind::close:
+                                _window.req_close();
+                                break;
+                            case titlebar_command_kind::minimize:
+                                if (_window.caps()._minimize)
+                                    static_cast<void>(_window.req_minimize());
+                                break;
+                            case titlebar_command_kind::maximize:
+                                if (_window.caps()._maximize) {
+                                    if (_window.state() == ui::wnd_state::maximized)
+                                        static_cast<void>(_window.req_restore());
+                                    else
+                                        static_cast<void>(_window.req_maximize());
+                                }
+                                break;
+                            case titlebar_command_kind::dpi:
+                                _dpi_index = command->_index;
+                                _pan = {};
+                                geometry();
+                                preview_hover(std::nullopt);
+                                break;
+                            case titlebar_command_kind::width:
+                                _width_index = command->_index;
+                                _pan = {};
+                                geometry();
+                                preview_hover(std::nullopt);
+                                break;
                         }
                     }
                 }
@@ -1797,214 +1818,243 @@ namespace elt::viewer {
                             gfx::text_align::right);
                 }
 
-// Members of the Viewer controller. The inspected app and this React panel have separate
-// runtimes; only immutable presentation data and checked intents cross that boundary.
-const runtime::react_source_location *selected_source() const {
-    return _source_view.location(_elements.tree(), _selected);
-}
+                // Members of the Viewer controller. The inspected app and this React panel have separate
+                // runtimes; only immutable presentation data and checked intents cross that boundary.
+                const runtime::react_source_location *selected_source() const {
+                    return _source_view.location(_elements.tree(), _selected);
+                }
 
-int source_rows() const {
-    return _source_view.rows(_tree.height());
-}
+                int source_rows() const {
+                    return _source_view.rows(_tree.height());
+                }
 
-void move_source(int lines, int columns) {
-    _source_view.move(_elements.tree(), *_view.host(), _selected, lines, columns, _tree.height());
-}
+                void move_source(int lines, int columns) {
+                    _source_view.move(_elements.tree(), *_view.host(), _selected, lines, columns, _tree.height());
+                }
 
-void open_source(inspect_id id) {
-    if (!_view.host() || !_source_view.open(_elements.tree(), *_view.host(), id, _selected, _tree.width(), _tree.height()))
-        return;
-    _search_focus = false;
-    _tree_focus = true;
-    _hover.reset();
-}
+                void open_source(inspect_id id) {
+                    if (!_view.host() || !_source_view.open(_elements.tree(), *_view.host(), id, _selected,
+                                                            _tree.width(), _tree.height()))
+                        return;
+                    _search_focus = false;
+                    _tree_focus = true;
+                    _hover.reset();
+                }
 
-bool elements_key(const core::input::key_event &input) {
-    if (!_open || !_tree_focus || _search_focus)
-        return false;
-    using enum key_code;
-    const bool downstroke = input._phase == core::input::key_phase::down;
-    if (downstroke) {
-        if (input._code == tab)
-            _elements.set_tab_focus(true);
-        else if (input._code != space && input._code != enter)
-            _elements.set_tab_focus(false);
-    }
-    if (_source_view.node()) {
-        if (downstroke) {
-            switch (input._code) {
-                case escape:
-                case backspace:
-                    _source_view.close();
-                    break;
-                case up:
-                    move_source(-1, 0);
-                    break;
-                case down:
-                    move_source(1, 0);
-                    break;
-                case page_up:
-                    move_source(-source_rows(), 0);
-                    break;
-                case page_down:
-                    move_source(source_rows(), 0);
-                    break;
-                case left:
-                    move_source(0, -8);
-                    break;
-                case right:
-                    move_source(0, 8);
-                    break;
-                case home:
-                    move_source(-32768, -262144);
-                    break;
-                case end:
-                    move_source(32768, 0);
-                    break;
-                default:
-                    break;
-            }
-        }
-        if (_source_view.node() && (input._code == tab || input._code == enter || input._code == space)) {
-            _elements_surface.key(input);
-            elements_actions();
-        }
-        _window.req_redraw();
-        return true;
-    }
-    if (input._code == enter && input._mods._ctrl && _selected) {
-        if (downstroke && !input._repeat)
-            open_source(*_selected);
-        _window.req_redraw();
-        return true;
-    }
-    if (input._code == tab || input._code == enter || input._code == space) {
-        // A previously clicked native button can still own focus. Once the tree cursor moves,
-        // Space/Enter must not revive its old node. Ctrl+Enter targets the current selection above.
-        if (input._code != tab && !_elements.tab_focus())
-            return true;
-        const bool handled = _elements_surface.key(input);
-        elements_actions();
-        if (handled)
-            _window.req_redraw();
-        return handled;
-    }
-    return false;
-}
+                bool elements_key(const core::input::key_event &input) {
+                    if (!_open || !_tree_focus || _search_focus)
+                        return false;
+                    using enum key_code;
+                    const bool downstroke = input._phase == core::input::key_phase::down;
+                    if (downstroke) {
+                        if (input._code == tab)
+                            _elements.set_tab_focus(true);
+                        else if (input._code != space && input._code != enter)
+                            _elements.set_tab_focus(false);
+                    }
+                    if (_source_view.node()) {
+                        if (downstroke) {
+                            switch (input._code) {
+                                case escape:
+                                case backspace:
+                                    _source_view.close();
+                                    break;
+                                case up:
+                                    move_source(-1, 0);
+                                    break;
+                                case down:
+                                    move_source(1, 0);
+                                    break;
+                                case page_up:
+                                    move_source(-source_rows(), 0);
+                                    break;
+                                case page_down:
+                                    move_source(source_rows(), 0);
+                                    break;
+                                case left:
+                                    move_source(0, -8);
+                                    break;
+                                case right:
+                                    move_source(0, 8);
+                                    break;
+                                case home:
+                                    move_source(-32768, -262144);
+                                    break;
+                                case end:
+                                    move_source(32768, 0);
+                                    break;
+                                default:
+                                    break;
+                            }
+                        }
+                        if (_source_view.node() &&
+                            (input._code == tab || input._code == enter || input._code == space)) {
+                            _elements_surface.key(input);
+                            elements_actions();
+                        }
+                        _window.req_redraw();
+                        return true;
+                    }
+                    if (input._code == enter && input._mods._ctrl && _selected) {
+                        if (downstroke && !input._repeat)
+                            open_source(*_selected);
+                        _window.req_redraw();
+                        return true;
+                    }
+                    if (input._code == tab || input._code == enter || input._code == space) {
+                        // A previously clicked native button can still own focus. Once the tree cursor moves,
+                        // Space/Enter must not revive its old node. Ctrl+Enter targets the current selection above.
+                        if (input._code != tab && !_elements.tab_focus())
+                            return true;
+                        const bool handled = _elements_surface.key(input);
+                        elements_actions();
+                        if (handled)
+                            _window.req_redraw();
+                        return handled;
+                    }
+                    return false;
+                }
 
-void elements_actions() {
-    _elements_panel.dispatch(_elements_surface.actions(), _elements_epoch, _elements, !_view.ready(),
-                             [this](const elements_action &action) {
-        if (action._kind == elements_action::kind::back) {
-            _source_view.close();
-        } else if (action._kind == elements_action::kind::search) {
-            _search_focus = true;
-        } else if (action._kind == elements_action::kind::pick) {
-            _pick = !_pick;
-            _hover.reset();
-        } else {
-            const auto id = static_cast<inspect_id>(action._id);
-            if (action._kind == elements_action::kind::select)
-                select(id);
-            else if (action._kind == elements_action::kind::branch)
-                toggle_branch(id);
-            else if (action._kind == elements_action::kind::source)
-                open_source(id);
-        }
-    });
-}
+                void elements_actions() {
+                    _elements_panel.dispatch(_elements_surface.actions(), _elements_epoch, _elements, !_view.ready(),
+                                             [this](const elements_action &action) {
+                                                 if (action._kind == elements_action::kind::back) {
+                                                     _source_view.close();
+                                                 } else if (action._kind == elements_action::kind::search) {
+                                                     _search_focus = true;
+                                                 } else if (action._kind == elements_action::kind::pick) {
+                                                     _pick = !_pick;
+                                                     _hover.reset();
+                                                 } else {
+                                                     const auto id = static_cast<inspect_id>(action._id);
+                                                     if (action._kind == elements_action::kind::select)
+                                                         select(id);
+                                                     else if (action._kind == elements_action::kind::branch)
+                                                         toggle_branch(id);
+                                                     else if (action._kind == elements_action::kind::source)
+                                                         open_source(id);
+                                                 }
+                                             });
+                }
 
-std::string elements_model() const {
-    return _elements_model.build(
-        _elements, _source_view, _selected, _elements_epoch, _tree.width(), _tree.height(), _search_focus, _pick,
-        _scroll, committing(), _view.host(), _hover,
-        [this] { return selected_source(); },
-        [this] { return source_rows(); },
-        [this](const tree_row &row) { return indent(row); },
-        [this] { return visible(); },
-        [this](std::string_view text) { return _window.measure_text(text, code, _scale)._size._w; });
-}
+                std::string elements_model() const {
+                    return _elements_model.build(
+                        _elements, _source_view, _selected, _elements_epoch, _tree.width(), _tree.height(),
+                        _search_focus, _pick, _scroll, committing(), _view.host(), _hover,
+                        [this] {
+                            return selected_source();
+                        },
+                        [this] {
+                            return source_rows();
+                        },
+                        [this](const tree_row &row) {
+                            return indent(row);
+                        },
+                        [this] {
+                            return visible();
+                        },
+                        [this](std::string_view text) {
+                            return _window.measure_text(text, code, _scale)._size._w;
+                        });
+                }
 
-void draw_elements(gfx::painter &p) {
-    if (!_tree.empty()) {
-        const runtime::window_text_measurer measure(_window, _scale);
-        _elements_surface.draw(p, _tree, &measure, "elements", elements_model());
-    }
-    draw_details(p);
-}
+                void draw_elements(gfx::painter &p) {
+                    if (!_tree.empty()) {
+                        const runtime::window_text_measurer measure(_window, _scale);
+                        _elements_surface.draw(p, _tree, &measure, "elements", elements_model());
+                    }
+                    draw_details(p);
+                }
 
                 std::string node_label(node_id id) const {
                     return "#" + std::to_string(static_cast<std::uint64_t>(id));
                 }
 
-// Included inside inspector. The model is read-only; mutations only accept current-selection tokens.
-std::string style_token() const {
-    return styles_panel_model::token(_scene_epoch, _selected);
-}
+                // Included inside inspector. The model is read-only; mutations only accept current-selection tokens.
+                std::string style_token() const {
+                    return styles_panel_model::token(_scene_epoch, _selected);
+                }
 
-std::pair<std::string, std::string> declaration_indicators() const {
-    return styles_panel_model::indicators(_open, _pointer, _color.has_value(), style_view(), _style_focus,
-                                          _style_keyboard, _pane == pane::styles, _styles_surface, _details);
-}
+                std::pair<std::string, std::string> declaration_indicators() const {
+                    return styles_panel_model::indicators(_open, _pointer, _color.has_value(), style_view(),
+                                                          _style_focus, _style_keyboard, _pane == pane::styles,
+                                                          _styles_surface, _details);
+                }
 
-std::string style_model() const {
-    return _styles_model.build(
-        _scene_epoch, _selected, committing(), _view.host(), _pane == pane::computed ? "Computed" : "Styles",
-        _styles.ack(), _styles.error(), _color.has_value(), _color ? _color->_name : std::string_view{},
-        _style_indicators.first, _style_indicators.second, _details.width(), _styles,
-        [this](inspect_id id) { return property_target(id); },
-        [this](inspect_id id) -> std::string_view { return inspect(id)->_name; },
-        [this](inspect_id id) { return box_json(id); },
-        [this](inspect_id id) { return computed_rows(id); },
-        [this](node_id id, const runtime::live_property &prop) { return property_label(id, prop); });
-}
+                std::string style_model() const {
+                    return _styles_model.build(
+                        _scene_epoch, _selected, committing(), _view.host(),
+                        _pane == pane::computed ? "Computed" : "Styles", _styles.ack(), _styles.error(),
+                        _color.has_value(), _color ? _color->_name : std::string_view{}, _style_indicators.first,
+                        _style_indicators.second, _details.width(), _styles,
+                        [this](inspect_id id) {
+                            return property_target(id);
+                        },
+                        [this](inspect_id id) -> std::string_view {
+                            return inspect(id)->_name;
+                        },
+                        [this](inspect_id id) {
+                            return box_json(id);
+                        },
+                        [this](inspect_id id) {
+                            return computed_rows(id);
+                        },
+                        [this](node_id id, const runtime::live_property &prop) {
+                            return property_label(id, prop);
+                        });
+                }
 
-void style_actions() {
-    _styles_panel.dispatch(
-        _styles_surface.actions(), style_token(), _view.host(),
-        _selected ? property_target(*_selected) : std::nullopt, committing(), _styles,
-        [this](node_id target, const runtime::live_property &prop) { open_color(target, prop); },
-        [this](std::string_view tab) {
-            close_color(false);
-            _pane = tab == "Styles" ? pane::styles : pane::computed;
-            _style_offset = 0;
-            _styles.error().clear();
-        });
-}
+                void style_actions() {
+                    _styles_panel.dispatch(
+                        _styles_surface.actions(), style_token(), _view.host(),
+                        _selected ? property_target(*_selected) : std::nullopt, committing(), _styles,
+                        [this](node_id target, const runtime::live_property &prop) {
+                            open_color(target, prop);
+                        },
+                        [this](std::string_view tab) {
+                            close_color(false);
+                            _pane = tab == "Styles" ? pane::styles : pane::computed;
+                            _style_offset = 0;
+                            _styles.error().clear();
+                        });
+                }
 
-void draw_details(gfx::painter &p) {
-    if (_details.empty())
-        return;
-    p.fill(_details, paper);
-    p.fill({_details._left, _details._top, _details._left + 1, _details._bottom}, line);
-    auto area = _details;
-    ++area._left;
-    const runtime::window_text_measurer measure(_window, _scale);
-    _style_indicators = declaration_indicators();
-    _styles_surface.draw(p, area, &measure, "styles", style_model(), tabs_h, &_style_offset);
-    // Resizing, scrolling or replacing the selection may move the focused declaration without a pointer event.
-    if (_style_indicators != declaration_indicators())
-        _window.req_redraw();
-    if (_scroll_to_picker && _color) {
-        _scroll_to_picker = false;
-        if (const auto r = _styles_surface.bounds("picker-anchor")) {
-            const int movement = std::min(r->_top - style_view()._top, r->_bottom - style_view()._bottom);
-            _style_offset = std::clamp(_style_offset + std::max(0, movement), 0, _styles_surface.scroll_limit());
-            _window.req_redraw();
-        }
-    }
-}
+                void draw_details(gfx::painter &p) {
+                    if (_details.empty())
+                        return;
+                    p.fill(_details, paper);
+                    p.fill({_details._left, _details._top, _details._left + 1, _details._bottom}, line);
+                    auto area = _details;
+                    ++area._left;
+                    const runtime::window_text_measurer measure(_window, _scale);
+                    _style_indicators = declaration_indicators();
+                    _styles_surface.draw(p, area, &measure, "styles", style_model(), tabs_h, &_style_offset);
+                    // Resizing, scrolling or replacing the selection may move the focused declaration without a pointer
+                    // event.
+                    if (_style_indicators != declaration_indicators())
+                        _window.req_redraw();
+                    if (_scroll_to_picker && _color) {
+                        _scroll_to_picker = false;
+                        if (const auto r = _styles_surface.bounds("picker-anchor")) {
+                            const int movement =
+                                std::min(r->_top - style_view()._top, r->_bottom - style_view()._bottom);
+                            _style_offset =
+                                std::clamp(_style_offset + std::max(0, movement), 0, _styles_surface.scroll_limit());
+                            _window.req_redraw();
+                        }
+                    }
+                }
 
-std::optional<elt::rect> box_model_hover_rect() const {
-    if (!_open || !_view.ready() || !_selected || _color)
-        return std::nullopt;
-    if (auto r = _styles_surface.bounds("box-model")) {
-        *r = r->intersect(style_view());
-        if (!r->empty())
-            return r;
-    }
-    return std::nullopt;
-}
+                std::optional<elt::rect> box_model_hover_rect() const {
+                    if (!_open || !_view.ready() || !_selected || _color)
+                        return std::nullopt;
+                    if (auto r = _styles_surface.bounds("box-model")) {
+                        *r = r->intersect(style_view());
+                        if (!r->empty())
+                            return r;
+                    }
+                    return std::nullopt;
+                }
 
                 std::vector<std::pair<std::string_view, std::string>> computed_rows(inspect_id id) const {
                     std::vector<std::pair<std::string_view, std::string>> rows;
@@ -2016,7 +2066,8 @@ std::optional<elt::rect> box_model_hover_rect() const {
                             const auto kind = kind_name(tree, *native);
                             if (kind == "column" || kind == "row")
                                 rows.emplace_back("flexDirection", std::string(kind));
-                            if (const auto *grid = dynamic_cast<const ui::grid *>(_view.host()->uitree().control(*native)))
+                            if (const auto *grid =
+                                    dynamic_cast<const ui::grid *>(_view.host()->uitree().control(*native)))
                                 rows.emplace_back("columns", std::to_string(grid->columns()));
                             if (const auto *object = ui::as_ui_ctrl(_view.host()->uitree().control(*native)))
                                 rows.emplace_back("borderWidth", std::to_string(object->style()._border_width) + " dp");
@@ -2074,8 +2125,8 @@ std::optional<elt::rect> box_model_hover_rect() const {
                 std::optional<elt::pt> _pan_start;
                 pane _pane{pane::styles};
                 std::optional<elt::pt> _panel_press;
-                bool _tree_pending{true}, _search_focus{}, _open{true}, _pick{}, _preview_press{},
-                    _tree_focus{}, _split_drag{};
+                bool _tree_pending{true}, _search_focus{}, _open{true}, _pick{}, _preview_press{}, _tree_focus{},
+                    _split_drag{};
         };
     }  // namespace
 
@@ -2086,9 +2137,15 @@ std::optional<elt::rect> box_model_hover_rect() const {
         // Task callbacks start only in app.run(), after the controller has been constructed.
         inspector *controller = nullptr;
         runtime::wnd_tasks tasks;
-        tasks._next_task = [&] { return controller->delay(); };
-        tasks._run_tasks = [&] { controller->tasks(); };
-        tasks._paint = [&](auto &p, auto area) { controller->draw(p, area); };
+        tasks._next_task = [&] {
+            return controller->delay();
+        };
+        tasks._run_tasks = [&] {
+            controller->tasks();
+        };
+        tasks._paint = [&](auto &p, auto area) {
+            controller->draw(p, area);
+        };
         wnd window(app, std::move(tasks), ui::wnd_decor::custom,
                    {{},
                     [&](elt::ptf pos) {

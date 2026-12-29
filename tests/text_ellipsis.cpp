@@ -117,7 +117,9 @@ int elt::test::run_text_ellipsis() {
     expect(is_valid_utf8(elided_emoji_one), "elided 1-emoji must be valid UTF-8");
 
     // Mixed ASCII + CJK + Emoji ("A你🚀B" = 8 + 16 + 20 + 8 = 52).
-    const std::string_view mixed = "A\xe4\xbd\xa0\xf0\x9f\x9a\x80" "B";
+    const std::string_view mixed =
+        "A\xe4\xbd\xa0\xf0\x9f\x9a\x80"
+        "B";
     // max_width = 36 => "A你" (24) + "..." (12) = 36.
     const auto elided_mixed = elide_utf8_end(mixed, 36, mock_width);
     expect(elided_mixed == "A\xe4\xbd\xa0...", "mixed UTF-8 should elide cleanly at boundary");

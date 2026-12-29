@@ -1,8 +1,7 @@
-#include <elt/runtime/react_view.hpp>
-
 #include <cmath>
 #include <elt/gfx/painter.hpp>
 #include <elt/runtime/react_panel.hpp>
+#include <elt/runtime/react_view.hpp>
 #include <stdexcept>
 
 namespace elt::runtime {

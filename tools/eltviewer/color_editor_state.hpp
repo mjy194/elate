@@ -1,14 +1,15 @@
 #pragma once
 
-#include <elt/core/node_id.hpp>
-#include <elt/core/color.hpp>
-#include <elt/runtime/react_host.hpp>
-#include "sample_guard.hpp"
 #include <cstdint>
+#include <elt/core/color.hpp>
+#include <elt/core/node_id.hpp>
+#include <elt/runtime/react_host.hpp>
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "sample_guard.hpp"
 
 namespace elt::viewer {
 

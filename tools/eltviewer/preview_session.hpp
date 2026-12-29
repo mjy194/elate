@@ -65,7 +65,8 @@ namespace elt::viewer {
                     if (_jsx_pending->has_inspection_tree() || (root && !root->_children.empty()))
                         return {std::exchange(_jsx_pending, std::unique_ptr<runtime::react_host>{}), {}, false};
                     if (!_jsx_pending->next_task_delay() || clock::now() >= _jsx_mount_deadline)
-                        throw std::runtime_error("No Elate view mounted. Call render(...) from elate/react in the entry.");
+                        throw std::runtime_error(
+                            "No Elate view mounted. Call render(...) from elate/react in the entry.");
                     return {};
                 } catch (const std::exception &error) {
                     _jsx_pending.reset();

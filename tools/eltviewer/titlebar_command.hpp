@@ -17,7 +17,7 @@ namespace elt::viewer {
     };
 
     inline std::optional<titlebar_command> parse_titlebar_command(std::string_view name, std::string_view value,
-                                                                   std::size_t dpi_count, std::size_t width_count) {
+                                                                  std::size_t dpi_count, std::size_t width_count) {
         if (name == "menu")
             return titlebar_command{titlebar_command_kind::menu, 0, value == "1"};
         if (name == "open")
@@ -38,9 +38,9 @@ namespace elt::viewer {
                 return std::nullopt;
             return titlebar_command{titlebar_command_kind::ui_scale, 0, false, percent};
         }
-        const auto kind = name == "dpi" ? titlebar_command_kind::dpi
+        const auto kind = name == "dpi"     ? titlebar_command_kind::dpi
                           : name == "width" ? titlebar_command_kind::width
-                                             : titlebar_command_kind::menu;
+                                            : titlebar_command_kind::menu;
         if (name != "dpi" && name != "width")
             return std::nullopt;
         std::size_t index{};

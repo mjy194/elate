@@ -113,11 +113,10 @@ namespace elt::ui::style {
         if (filename.size() > 512)
             throw std::invalid_argument("stylesheet filename is too long");
         auto backup = _sheets;
-        const auto existing = filename.empty()
-                                  ? _sheets.end()
-                                  : std::find_if(_sheets.begin(), _sheets.end(), [&](const auto &sheet) {
-                                        return sheet._filename == filename && sheet._built_in == built_in;
-                                    });
+        const auto existing =
+            filename.empty() ? _sheets.end() : std::find_if(_sheets.begin(), _sheets.end(), [&](const auto &sheet) {
+                return sheet._filename == filename && sheet._built_in == built_in;
+            });
         if (existing != _sheets.end())
             existing->_source = std::move(source);
         else
@@ -166,8 +165,7 @@ namespace elt::ui::style {
     }
 
     void style_engine::set_node_styles(core::node_id id, std::string class_name,
-                                       std::vector<authored_decl> inline_decls,
-                                       std::vector<authored_decl> attr_decls) {
+                                       std::vector<authored_decl> inline_decls, std::vector<authored_decl> attr_decls) {
         if (class_name.size() > 4096)
             throw std::invalid_argument("className is too long");
         auto &record = _nodes[id];
@@ -217,10 +215,17 @@ namespace elt::ui::style {
             }
         }
         for (const auto &decl : node._inline_decls)
-            rows.push_back({"inline/" + decl._property, "inline", "JSX style", decl._property, {}, {}, 0, decl._raw,
-                            decl._value});
+            rows.push_back(
+                {"inline/" + decl._property, "inline", "JSX style", decl._property, {}, {}, 0, decl._raw, decl._value});
         for (const auto &decl : node._attrs)
-            rows.push_back({"prop/" + decl._property, "attribute", "JSX property", decl._property, {}, {}, 0, decl._raw,
+            rows.push_back({"prop/" + decl._property,
+                            "attribute",
+                            "JSX property",
+                            decl._property,
+                            {},
+                            {},
+                            0,
+                            decl._raw,
                             decl._value});
         return rows;
     }
@@ -364,8 +369,7 @@ namespace elt::ui::style {
                     state_str = "overridden";
 
                 json += "{\"key\":" + json_quote(row._key) + ",\"property\":" + json_quote(row._property) +
-                        ",\"value\":" + json_prop_value(row._property, row._value) +
-                        ",\"raw\":" + json_quote(row._raw);
+                        ",\"value\":" + json_prop_value(row._property, row._value) + ",\"raw\":" + json_quote(row._raw);
                 if (!row._css.empty())
                     json += ",\"css\":" + json_quote(row._css);
                 json += ",\"kind\":" + json_quote(row._kind) + ",\"origin\":" + json_quote(row._origin);
@@ -438,9 +442,9 @@ namespace elt::ui::style {
             const auto edges = core::parse_spacing(command.substr(split + 1));
             if (!edges)
                 return false;
-            set_override("spacing/" + std::string(property),
-                         override_entry{std::string(property), std::nullopt, group_sig(property),
-                                        compact_spacing(*edges)});
+            set_override(
+                "spacing/" + std::string(property),
+                override_entry{std::string(property), std::nullopt, group_sig(property), compact_spacing(*edges)});
             ++_revision;
             return true;
         }
@@ -487,8 +491,8 @@ namespace elt::ui::style {
         } else if (op == "toggle" && node._masks.contains(key)) {
             node._masks.erase(key);
         } else {
-            node._masks.insert_or_assign(
-                key, mask_entry{op == "delete" ? "deleted" : "disabled", row_sig(row_it->second)});
+            node._masks.insert_or_assign(key,
+                                         mask_entry{op == "delete" ? "deleted" : "disabled", row_sig(row_it->second)});
         }
         ++_revision;
         return true;

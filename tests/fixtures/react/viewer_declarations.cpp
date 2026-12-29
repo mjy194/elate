@@ -154,7 +154,8 @@ int elt::test::run_viewer_declarations(const char *path) {
               "viewer titlebar message");
         scene.layout({0, 0, 1200, 200});
         check(style("preset-1")._border_width == 1 && style("preset-0")._border_width == 0 &&
-                  style("maximize")._font_size == 14, "titlebar preset or icon CSS");
+                  style("maximize")._font_size == 14,
+              "titlebar preset or icon CSS");
         check(host.send_message(R"(event:["hover","close"])"), "titlebar hover event");
         scene.layout({0, 0, 1200, 200});
         check(style("close")._background == color{255, 218, 214}, "close button hover CSS");
@@ -163,9 +164,11 @@ int elt::test::run_viewer_declarations(const char *path) {
         check(style("close")._background == color{255, 255, 255}, "close button hover did not reset");
         check(control(host, "status-message")._bounds._left == 622 &&
                   control(host, "status-message")._bounds._top == 177 &&
-                  style("status-message")._foreground == color{186, 26, 26}, "build error status placement or color");
+                  style("status-message")._foreground == color{186, 26, 26},
+              "build error status placement or color");
         check(control(host, "scale-down")._bounds == rect{512, 72, 544, 98} &&
-                  control(host, "scale-up")._bounds == rect{512, 132, 544, 158}, "scale button placement");
+                  control(host, "scale-up")._bounds == rect{512, 132, 544, 158},
+              "scale button placement");
         actions.clear();
         release({520, 78}, {520, 110});
         release({520, 100}, {520, 100});
@@ -179,7 +182,8 @@ int elt::test::run_viewer_declarations(const char *path) {
               "viewer elements message");
         scene.layout({0, 0, 400, 300});
         check(style("elements-branch-1")._foreground == color{0, 70, 102} &&
-                  control(host, "elements-row-1")._bounds.height() == 24, "selected Elements row CSS");
+                  control(host, "elements-row-1")._bounds.height() == 24,
+              "selected Elements row CSS");
         return 0;
     } catch (const std::exception &error) {
         std::cerr << error.what() << '\n';

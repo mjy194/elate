@@ -58,8 +58,8 @@ namespace elt::viewer {
                 return _root.tag_at(position);
             }
 
-            void draw(gfx::painter &painter, elt::rect area, const gfx::text_measurer *measure,
-                      std::string_view part, const std::string &model, int pinned = 0, int *scroll = nullptr) {
+            void draw(gfx::painter &painter, elt::rect area, const gfx::text_measurer *measure, std::string_view part,
+                      const std::string &model, int pinned = 0, int *scroll = nullptr) {
                 _root.draw(painter, area, measure, part, model, pinned, scroll);
             }
 

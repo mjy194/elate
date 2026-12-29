@@ -43,10 +43,10 @@ namespace elt::ui::style {
             }
             if (std::string_view(value).find_first_of(" \t\r\n") != std::string_view::npos)
                 return std::nullopt;
-            const auto side = suffix == "-top"    ? "Top"
-                              : suffix == "-right" ? "Right"
-                              : suffix == "-bottom"? "Bottom"
-                              : suffix == "-left"  ? "Left"
+            const auto side = suffix == "-top"      ? "Top"
+                              : suffix == "-right"  ? "Right"
+                              : suffix == "-bottom" ? "Bottom"
+                              : suffix == "-left"   ? "Left"
                                                     : nullptr;
             if (!side)
                 return std::nullopt;
@@ -90,8 +90,8 @@ namespace elt::ui::style {
             const auto color = core::parse_color(value);
             if (!color)
                 return std::nullopt;
-            const auto native = property == "background-color" ? "backgroundColor"
-                                : property == "border-color"   ? "borderColor"
+            const auto native = property == "background-color"            ? "backgroundColor"
+                                : property == "border-color"              ? "borderColor"
                                 : property == "-elate-hover-border-color" ? "hoverBorderColor"
                                                                           : "color";
             return css_value{native, *color};
@@ -108,8 +108,8 @@ namespace elt::ui::style {
         if (property == "font-size")
             return length("fontSize", value, 256);
         if (property == "font-family") {
-            if (value.size() >= 2 && ((value.front() == '\'' && value.back() == '\'') ||
-                                      (value.front() == '"' && value.back() == '"')))
+            if (value.size() >= 2 &&
+                ((value.front() == '\'' && value.back() == '\'') || (value.front() == '"' && value.back() == '"')))
                 value = value.substr(1, value.size() - 2);
             if (value == "system-ui" || value == "Space Mono" || value == "Space Grotesk" || value == "Ubuntu")
                 return css_value{"fontFamily", std::string(value)};
