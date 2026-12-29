@@ -1,13 +1,20 @@
-#include "css_parser.hpp"
-
 #include <algorithm>
-#include <array>
 #include <charconv>
+#include <cstddef>
+#include <elt/core/color.hpp>
+#include <elt/core/geom.hpp>
 #include <elt/ui/style/style_engine.hpp>
+#include <functional>
+#include <iterator>
 #include <map>
 #include <set>
 #include <stdexcept>
+#include <system_error>
+#include <tuple>
 #include <type_traits>
+#include <variant>
+
+#include "css_parser.hpp"
 
 namespace elt::ui::style {
     namespace {

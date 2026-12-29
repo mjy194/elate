@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <elt/core/color.hpp>
 #include <elt/ui/style/css_value.hpp>
 #include <functional>
 #include <map>
@@ -9,6 +10,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
+#include <variant>
 
 namespace elt::ui::style {
     namespace {
