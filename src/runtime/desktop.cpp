@@ -89,10 +89,15 @@ namespace elt::ui {
             return;
         if (_closing && std::holds_alternative<wnd_ev::closed>(event))
             return;
+        const auto lifetime = _subscriptions.target();
         if (std::holds_alternative<wnd_ev::closed>(event)) {
             _closing = true;
             close_children(true);
+            if (lifetime.expired())
+                return;
             release_input(true);
+            if (lifetime.expired())
+                return;
             if (_presentation)
                 _presentation->close();
             if (_backend) {
@@ -104,7 +109,7 @@ namespace elt::ui {
         }
         if (std::holds_alternative<wnd_ev::metrics_changed>(event)) {
             update_metrics();
-            if (_closed)
+            if (lifetime.expired() || _closed)
                 return;
         }
         if (std::holds_alternative<wnd_ev::metrics_changed>(event) ||
@@ -117,27 +122,41 @@ namespace elt::ui {
             {
                 struct reset_request {
                         impl &_state;
+                        core::event_target _lifetime;
 
                         ~reset_request() {
+                            if (_lifetime.expired())
+                                return;
                             _state._asking_close = false;
                             _state._close_after_request = false;
                         }
-                } guard{*this};
+                } guard{*this, lifetime};
 
                 _asking_close = true;
-                if (_hooks._on_event)
-                    _hooks._on_event(event);
+                if (const auto on_event = _hooks._on_event) {
+                    on_event(event);
+                    if (lifetime.expired())
+                        return;
+                }
                 const auto handled = _subscriptions.emit(std::get<wnd_ev::close_req>(event));
+                if (lifetime.expired())
+                    return;
                 close_requested = _close_after_request || (!handled && !_hooks._on_event);
             }
             if (close_requested)
                 request_close_now();
             return;
         }
-        if (_route_event)
-            _route_event(event);
-        if (_hooks._on_event)
-            _hooks._on_event(event);
+        if (const auto route_event = _route_event) {
+            route_event(event);
+            if (lifetime.expired())
+                return;
+        }
+        if (const auto on_event = _hooks._on_event) {
+            on_event(event);
+            if (lifetime.expired())
+                return;
+        }
         std::visit(
             [this](const auto &value) {
                 _subscriptions.emit(value);
@@ -498,10 +517,9 @@ namespace elt {
             }
 
             void flush() {
-                // Painting may append windows and reallocate the registry. Visit only this batch.
-                const auto count = _windows.size();
-                for (std::size_t i = 0; i < count; ++i) {
-                    const auto item = _windows[i];
+                // Painting may append or demote windows. Visit only this batch snapshot.
+                const auto batch = _windows;
+                for (const auto &item : batch) {
                     if (item.live() && item._state->has_frame_work(*item._tasks))
                         item._state->flush_frame(*item._tasks);
                 }
