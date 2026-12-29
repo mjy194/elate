@@ -488,6 +488,14 @@ namespace elt::runtime {
                         case WM_DPICHANGED:
                             refresh(w);
                             return std::nullopt;
+#ifdef ELATE_ENABLE_WIN32_TEST_DPI_HOOK
+                        case win32::test_dpi_changed: {
+                            RECT rect{};
+                            if (GetWindowRect(w, &rect))
+                                SendMessageW(w, WM_DPICHANGED, wp, reinterpret_cast<LPARAM>(&rect));
+                            return 0;
+                        }
+#endif
                         case WM_SETFOCUS:
                             _hooks._event(wnd_ev::focus{true});
                             return std::nullopt;

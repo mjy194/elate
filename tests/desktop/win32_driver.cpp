@@ -160,11 +160,8 @@ namespace elt::test::desktop {
                 wchar_t cls[64]{};
                 if (!GetClassNameW(hwnd, cls, 64) || std::wcscmp(cls, L"ElateNativeWindow") != 0)
                     return TRUE;
-                RECT rect{};
-                if (GetWindowRect(hwnd, &rect)) {
-                    const auto next_dpi = static_cast<WORD>(lp);
-                    SendMessageW(hwnd, WM_DPICHANGED, MAKEWPARAM(next_dpi, next_dpi), reinterpret_cast<LPARAM>(&rect));
-                }
+                const auto next_dpi = static_cast<WORD>(lp);
+                PostMessageW(hwnd, runtime::win32::test_dpi_changed, MAKEWPARAM(next_dpi, next_dpi), 0);
                 return TRUE;
             },
             static_cast<LPARAM>(dpi));
