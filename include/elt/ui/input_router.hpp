@@ -8,7 +8,7 @@ namespace elt::ui {
 
     struct input_result {
             bool _handled{};
-            std::optional<core::node_id> _click;
+            std::optional<core::node_id> _click{};
             std::optional<core::event::ctrl::value_change> _change{};
     };
 

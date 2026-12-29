@@ -11,7 +11,7 @@ add_executable(elt_tests
     geom.cpp
     text_ellipsis.cpp)
 
-target_link_libraries(elt_tests PRIVATE Elate::elt)
+target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
 target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
 
 # CTest starts a fresh process for every case, even though they use one binary.

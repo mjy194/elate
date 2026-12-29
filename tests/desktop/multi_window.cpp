@@ -551,11 +551,20 @@ namespace {
             }
         };
         child = std::make_unique<wnd>(parent, rect{20, 20, 180, 130}, std::move(parent_tasks));
+        child->set_title("Elate Owned Roundtrip");
         auto closed_subscription = child->on<ev::closed>([&](const auto &) {
             ++closed;
         });
+        auto child_ptr = child->on<ev::ptr>([&](const auto &event) {
+            if (child->mode() == ui::wnd_mode::owned && event._phase == ev::ptr_phase::up)
+                child->set_title("Updated");
+        });
         auto child_frame = child->on<ev::redraw>([&](const auto &) {
             if (child->mode() == ui::wnd_mode::owned && !clicked) {
+                if (!driver::viewable(child->title())) {
+                    child->req_redraw();
+                    return;
+                }
                 clicked = true;
                 const auto pos = child->to_physical({12, 12});
                 driver::button(child->title(), true, pos._x, pos._y);
@@ -863,6 +872,7 @@ int test_multi_window() {
     verify_react_owned_self_removal();
     verify_react_owned_descendant_reparent();
     verify_react_owned_close_request();
+    verify_owned_roundtrip();
     verify_parent_cycles_rejected();
     verify_owned_descendant_tasks();
     verify_attach_during_flush();

@@ -1,5 +1,5 @@
 add_executable(eltviewer main.cpp viewer.cpp file_dialog.cpp jsx_builder.cpp)
-target_link_libraries(eltviewer PRIVATE Elate::elt)
+target_link_libraries(eltviewer PRIVATE Elate::elt elate_warnings)
 if(WIN32)
     target_compile_definitions(eltviewer PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     target_link_libraries(eltviewer PRIVATE shell32 comdlg32)
