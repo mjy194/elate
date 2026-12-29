@@ -79,6 +79,39 @@ namespace elt::runtime {
             }
         }
 
+        std::optional<input::key_code> symbol_key_code(WPARAM vk, LPARAM lp) {
+            BYTE state[256]{};
+            if (!GetKeyboardState(state))
+                return std::nullopt;
+            const bool ctrl = (state[VK_CONTROL] & 0x80) != 0;
+            const bool alt = (state[VK_MENU] & 0x80) != 0;
+            if (ctrl && !alt)
+                return std::nullopt;
+            const UINT scan = static_cast<UINT>((static_cast<unsigned long>(lp) >> 16) & 0xFFu);
+            wchar_t chars[4]{};
+            constexpr UINT preserve_keyboard_state = 0x4u;
+            if (ToUnicode(static_cast<UINT>(vk), scan, state, chars, 4, preserve_keyboard_state) != 1)
+                return std::nullopt;
+            switch (chars[0]) {
+                case L'#':
+                    return input::key_code::hash;
+                case L'%':
+                    return input::key_code::percent;
+                case L'(':
+                    return input::key_code::paren_left;
+                case L')':
+                    return input::key_code::paren_right;
+                default:
+                    return std::nullopt;
+            }
+        }
+
+        std::optional<input::key_code> resolve_key_code(WPARAM vk, LPARAM lp) {
+            if (const auto symbol = symbol_key_code(vk, lp))
+                return symbol;
+            return key_code(vk);
+        }
+
         bool key_down(int vk) {
             return (GetKeyState(vk) & 0x8000) != 0;
         }
@@ -316,14 +349,19 @@ namespace elt::runtime {
                     return {x / _scale, y / _scale};
                 }
 
-                void refresh(HWND w) {
-                    const auto pixels = win32::native_wnd::client(w);
-                    const auto dpi = GetDpiForWindow(w);
-                    const auto next_scale = dpi ? dpi / 96.0f : 1.0f;
-                    const elt::szf next_sz{pixels.right / next_scale, pixels.bottom / next_scale};
-                    const wnd_state next_state = IsIconic(w)   ? wnd_state::minimized
+                void refresh(HWND w, bool size_minimized = false) {
+                    const bool minimized = size_minimized || IsIconic(w) != FALSE;
+                    const wnd_state next_state = minimized     ? wnd_state::minimized
                                                  : IsZoomed(w) ? wnd_state::maximized
                                                                : wnd_state::normal;
+                    float next_scale = _scale;
+                    elt::szf next_sz = _size;
+                    if (!minimized) {
+                        const auto pixels = win32::native_wnd::client(w);
+                        const auto dpi = GetDpiForWindow(w);
+                        next_scale = dpi ? dpi / 96.0f : 1.0f;
+                        next_sz = {pixels.right / next_scale, pixels.bottom / next_scale};
+                    }
                     const auto style = GetWindowLongPtrW(w, GWL_STYLE);
                     const wnd_caps next_caps{(style & WS_MINIMIZEBOX) != 0, (style & WS_MAXIMIZEBOX) != 0,
                                              _decor != wnd_decor::none, (style & WS_THICKFRAME) != 0};
@@ -420,6 +458,8 @@ namespace elt::runtime {
                             _hooks._event(wnd_ev::close_req{});
                             return 0;
                         case WM_SIZE:
+                            refresh(w, wp == SIZE_MINIMIZED);
+                            return std::nullopt;
                         case WM_STYLECHANGED:
                         case WM_DPICHANGED:
                             refresh(w);
@@ -465,7 +505,7 @@ namespace elt::runtime {
                             return 0;
                         case WM_KEYDOWN:
                         case WM_KEYUP:
-                            if (const auto key = key_code(wp)) {
+                            if (const auto key = resolve_key_code(wp, lp)) {
                                 const bool down = msg == WM_KEYDOWN;
                                 _hooks._event(
                                     wnd_ev::key{{*key,
