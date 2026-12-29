@@ -3,6 +3,7 @@
 #include <X11/Xutil.h>
 
 #include "../opacity.hpp"
+#include "text_ellipsis.hpp"
 
 #ifdef ELATE_HAS_XFT
 #include <X11/Xft/Xft.h>
@@ -445,38 +446,42 @@ namespace elt::render::x11 {
             clip_rect = clip_rect.intersect(_clips.back());
         if (clip_rect.empty())
             return;
-        const auto count = static_cast<int>(utf8.size());
         XRectangle clip{static_cast<short>(clip_rect._left), static_cast<short>(clip_rect._top),
                         static_cast<unsigned short>(clip_rect.width()),
                         static_cast<unsigned short>(clip_rect.height())};
 #ifdef ELATE_HAS_XFT
         if (_xft && _xft->_draw) {
-            const auto runs = _xft->measure_runs(utf8, font);
+            std::string elided;
+            auto runs = _xft->measure_runs(utf8, font);
             if (runs._first._font) {
-                int text_x = r._left;
-                if (align == gfx::text_align::center)
-                    text_x = r._left + (r.width() - runs._advance) / 2;
-                else if (align == gfx::text_align::right)
-                    text_x = r._right - runs._advance;
-                const int baseline = r._top + (r.height() + runs._ascent - runs._descent) / 2;
-                XRenderColor render_color{static_cast<unsigned short>(rgb._red * 257u),
-                                          static_cast<unsigned short>(rgb._green * 257u),
-                                          static_cast<unsigned short>(rgb._blue * 257u), 0xffffu};
-                XftColor color{};
-                if (XftColorAllocValue(_display, _visual, _xft->_colormap, &render_color, &color)) {
-                    XftDrawSetClipRectangles(_xft->_draw, 0, 0, &clip, 1);
-                    const auto draw_run = [&](const xft_state::text_run &run) {
-                        XftDrawStringUtf8(_xft->_draw, &color, run._font, text_x, baseline,
-                                          reinterpret_cast<const FcChar8 *>(run._bytes.data()),
-                                          static_cast<int>(run._bytes.size()));
-                        text_x += run._advance;
-                    };
-                    draw_run(runs._first);
-                    for (const auto &run : runs._remaining)
-                        draw_run(run);
-                    XftDrawSetClip(_xft->_draw, nullptr);
-                    XftColorFree(_display, _visual, _xft->_colormap, &color);
-                    return;
+                if (runs._advance > r.width()) {
+                    elided = elide_utf8_end(utf8, r.width(), [&](std::string_view candidate) {
+                        return _xft->measure_runs(candidate, font)._advance;
+                    });
+                    runs = _xft->measure_runs(elided, font);
+                }
+                if (runs._first._font) {
+                    int text_x = align_text_x(r, runs._advance, align);
+                    const int baseline = r._top + (r.height() + runs._ascent - runs._descent) / 2;
+                    XRenderColor render_color{static_cast<unsigned short>(rgb._red * 257u),
+                                              static_cast<unsigned short>(rgb._green * 257u),
+                                              static_cast<unsigned short>(rgb._blue * 257u), 0xffffu};
+                    XftColor color{};
+                    if (XftColorAllocValue(_display, _visual, _xft->_colormap, &render_color, &color)) {
+                        XftDrawSetClipRectangles(_xft->_draw, 0, 0, &clip, 1);
+                        const auto draw_run = [&](const xft_state::text_run &run) {
+                            XftDrawStringUtf8(_xft->_draw, &color, run._font, text_x, baseline,
+                                              reinterpret_cast<const FcChar8 *>(run._bytes.data()),
+                                              static_cast<int>(run._bytes.size()));
+                            text_x += run._advance;
+                        };
+                        draw_run(runs._first);
+                        for (const auto &run : runs._remaining)
+                            draw_run(run);
+                        XftDrawSetClip(_xft->_draw, nullptr);
+                        XftColorFree(_display, _visual, _xft->_colormap, &color);
+                        return;
+                    }
                 }
             }
         }
@@ -488,15 +493,20 @@ namespace elt::render::x11 {
             return;
         XSetForeground(_display, _gc, pixel(rgb));
         XSetFont(_display, _gc, core->fid);
-        const auto text_width = XTextWidth(core, utf8.data(), count);
-        int text_x = r._left;
-        if (align == gfx::text_align::center)
-            text_x = r._left + (r.width() - text_width) / 2;
-        else if (align == gfx::text_align::right)
-            text_x = r._right - text_width;
+        std::string elided;
+        std::string_view drawn = utf8;
+        auto text_width = XTextWidth(core, drawn.data(), static_cast<int>(drawn.size()));
+        if (text_width > r.width()) {
+            elided = elide_utf8_end(utf8, r.width(), [&](std::string_view candidate) {
+                return XTextWidth(core, candidate.data(), static_cast<int>(candidate.size()));
+            });
+            drawn = elided;
+            text_width = XTextWidth(core, drawn.data(), static_cast<int>(drawn.size()));
+        }
+        const int text_x = align_text_x(r, text_width, align);
         const auto baseline = r._top + (r.height() + core->ascent - core->descent) / 2;
         XSetClipRectangles(_display, _gc, 0, 0, &clip, 1, Unsorted);
-        XDrawString(_display, _buffer, _gc, text_x, baseline, utf8.data(), count);
+        XDrawString(_display, _buffer, _gc, text_x, baseline, drawn.data(), static_cast<int>(drawn.size()));
         apply_clip();
     }
 

@@ -8,10 +8,11 @@ add_executable(elt_tests
     display_list.cpp
     wnd_event.cpp
     event.cpp
-    geom.cpp)
+    geom.cpp
+    text_ellipsis.cpp)
 
 target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
-target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/runtime")
+target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
 
 # CTest starts a fresh process for every case, even though they use one binary.
 foreach(test_name IN ITEMS
@@ -25,7 +26,8 @@ foreach(test_name IN ITEMS
     elate.gfx.display_list
     elate.ui.wnd_event
     elate.core.typed_event
-    elate.core.geom)
+    elate.core.geom
+    elate.render.text_ellipsis)
     add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
 endforeach()
 
@@ -158,6 +160,11 @@ if(ELATE_ENABLE_REACT)
                 endif()
                 set(test_platform x11)
                 set(test_prefix "${ELATE_XVFB_RUN}" -a)
+                target_compile_definitions(elt_tests PRIVATE ELATE_TEST_X11_DRAW_TEXT)
+                target_sources(elt_tests PRIVATE desktop/x11_draw_text.cpp)
+                add_test(NAME elate.x11.draw_text COMMAND "${ELATE_XVFB_RUN}" -a
+                    $<TARGET_FILE:elt_tests> elate.x11.draw_text)
+                set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
             endif()
         endif()
         if(test_platform)
