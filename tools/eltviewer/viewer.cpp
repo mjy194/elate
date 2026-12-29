@@ -44,19 +44,16 @@ namespace elt::viewer {
         namespace ev = ui::event::wnd;
         using core::node_id;
         using core::input::key_code;
-        constexpr int workbar = 44, bar = 31, row_h = 24, crumbs_h = 0, tabs_h = 35, style_row_h = 24;
-        constexpr gfx::color chrome{243, 242, 254}, panel{255, 255, 255}, raised{237, 237, 249}, line{196, 197, 215},
+        constexpr int workbar = 44, bar = 31, row_h = 24, crumbs_h = 0, tabs_h = 35;
+        constexpr gfx::color chrome{243, 242, 254}, raised{237, 237, 249}, line{196, 197, 215},
             ink{26, 27, 35}, muted{67, 70, 85}, cyan{0, 101, 145}, accent{0, 55, 176},
-            paper{255, 255, 255}, lilac{92, 25, 0}, amber{180, 83, 9},
-            dot{196, 197, 215}, changed{255, 241, 212}, margin_box{249, 204, 157}, padding_box{195, 208, 139},
-            content_box{140, 182, 192}, outline{116, 118, 134}, on_choice{0, 70, 102};
+            paper{255, 255, 255}, amber{180, 83, 9}, dot{196, 197, 215};
         constexpr std::array<int, 4> widths{390, 540, 720, 0};
         constexpr std::array<std::string_view, 4> width_labels{"390px", "540px", "720px", "自适应"};
         constexpr std::array<float, 5> dpis{1, 1.25f, 1.5f, 2, 3};
         constexpr std::array<std::string_view, 5> dpi_labels{"1x (96)", "1.25x (120)", "1.5x (144)", "2x (192)",
                                                              "3x (288)"};
-        constexpr gfx::font_desc regular{12}, label{12, gfx::font_weight::bold},
-            title{15, gfx::font_weight::bold}, code{11, gfx::font_weight::normal, gfx::font_family::code};
+        constexpr gfx::font_desc regular{12}, code{11, gfx::font_weight::normal, gfx::font_family::code};
         constexpr int card_gutter = 24, card_radius = 6, tree_indent = 13, stack_width = 1024;
         constexpr int device_padding = 12, device_code_line = 16, device_code_advance = 7;
         constexpr gfx::color tag_dimensions{204, 215, 239};
@@ -163,7 +160,7 @@ namespace elt::viewer {
             }
             constexpr int edge = 2;
             const auto inner = inset(box, edge, edge);
-            const auto line = [&](int y) {
+            const auto draw_line = [&](int y) {
                 const int outer_pad = round_inset(box, radius, y);
                 if (y < inner._top || y >= inner._bottom || inner.empty()) {
                     p.fill({box._left + outer_pad, y, box._right - outer_pad, y + 1}, color);
@@ -175,8 +172,8 @@ namespace elt::viewer {
             };
             const int cap = std::min(std::max(radius, edge), box.height() / 2);
             for (int y = 0; y < cap; ++y) {
-                line(box._top + y);
-                line(box._bottom - 1 - y);
+                draw_line(box._top + y);
+                draw_line(box._bottom - 1 - y);
             }
             if (box._top + cap < box._bottom - cap) {
                 p.fill({box._left, box._top + cap, std::min(box._left + edge, box._right), box._bottom - cap}, color);
@@ -198,37 +195,6 @@ namespace elt::viewer {
                 p.fill({box._left, y, box._left + 1, bottom}, color);
                 p.fill({box._right - 1, y, box._right, bottom}, color);
             }
-        }
-
-        std::string jsx_text(std::string_view value) {
-            std::string result;
-            for (const char ch : value)
-                switch (ch) {
-                    case '&':
-                        result += "&amp;";
-                        break;
-                    case '<':
-                        result += "&lt;";
-                        break;
-                    case '>':
-                        result += "&gt;";
-                        break;
-                    case '{':
-                        result += "&#123;";
-                        break;
-                    case '}':
-                        result += "&#125;";
-                        break;
-                    case '\r':
-                    case '\n':
-                    case '\t':
-                        result += ' ';
-                        break;
-                    default:
-                        result += ch;
-                        break;
-                }
-            return result;
         }
 
         std::string dims(int width, int height) {
@@ -1956,8 +1922,7 @@ std::string elements_model() const {
         [this] { return source_rows(); },
         [this](const tree_row &row) { return indent(row); },
         [this] { return visible(); },
-        [this](std::string_view text) { return _window.measure_text(text, code, _scale)._size._w; },
-        {});
+        [this](std::string_view text) { return _window.measure_text(text, code, _scale)._size._w; });
 }
 
 void draw_elements(gfx::painter &p) {

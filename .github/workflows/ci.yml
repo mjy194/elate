@@ -61,6 +61,7 @@ jobs:
           ccache --zero-stats
           cmake -S . -B build -G Ninja \
             -DBUILD_TESTING=ON \
+            -DELATE_WARNINGS_AS_ERRORS=ON \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
@@ -122,7 +123,8 @@ jobs:
             -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_C_COMPILER_LAUNCHER=sccache `
             -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
-            -DBUILD_TESTING=ON
+            -DBUILD_TESTING=ON `
+            -DELATE_WARNINGS_AS_ERRORS=ON
 
       - name: Build all targets
         run: |

@@ -359,7 +359,7 @@ namespace {
               "text-align did not normalize");
         check(value("grid-template-columns", "repeat(3, 1fr)") == elt::ui::style::css_value{"columns", 3},
               "grid columns did not normalize");
-        for (const auto [property, raw] : {std::pair{"width", "-1px"}, std::pair{"font-weight", "450"},
+        for (const auto &[property, raw] : {std::pair{"width", "-1px"}, std::pair{"font-weight", "450"},
                                            std::pair{"text-align", "justify"},
                                            std::pair{"grid-template-columns", "repeat(0, 1fr)"},
                                            std::pair{"padding-left", "1 2"}})
