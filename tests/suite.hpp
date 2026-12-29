@@ -14,6 +14,7 @@ namespace elt::test {
     int run_wnd_event();
     int run_typed_event();
     int run_geom();
+    int run_text_ellipsis();
     int run_js_embedding();
     int run_standard_bundle(const char *path);
     int run_jsx_compiler();
