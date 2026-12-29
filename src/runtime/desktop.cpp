@@ -80,7 +80,8 @@ namespace elt::ui {
                                                   _present_pending = true;
                                               }});
         _backend->title(_title);
-        _backend->set_owner(owner);
+        if (owner)
+            _backend->set_owner(owner);
     }
 
     void wnd::impl::dispatch(const wnd_event &event) {

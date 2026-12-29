@@ -27,7 +27,25 @@
 
 ## 验证
 
-- 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`。
+- 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（`.clang-tidy` 使用 `ExcludeHeaderFilterRegex`，需 `clang-tidy` 19+；在 Ubuntu 24.04 上可通过 `-DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20` 指定）。
+- 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
+  - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+    ```sh
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    ```
+  - Windows Win32 构建与 CTest（在 MSVC Developer Command Prompt / PowerShell 中，需 `ninja` 和 `node`）：
+    ```sh
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    ```
+  - 严格命名检查（Linux X11，安装 `clang-tidy-20` 及上述 X11 开发包与 `xvfb`）：
+    ```sh
+    cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON -DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20
+    cmake --build build-strict
+    ```
 
 - 涉及窗口、事件或绘制边界时，验收标准是同一份 Counter 上层代码在 Win32/X11 能打开窗口、点击加一、调整大小和关闭。关闭测试应能拒绝第一次请求、接受第二次，并只收到一次关闭通知。
 - 区分无窗口测试、交叉编译和真实 GUI 验证。只做文档变更时不用重编；不要把 README 的描述、公共头文件的声明或测试通过当成某个尚未接入接口的实现证明。
