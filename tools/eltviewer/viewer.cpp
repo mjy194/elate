@@ -160,7 +160,7 @@ namespace elt::viewer {
             }
             constexpr int edge = 2;
             const auto inner = inset(box, edge, edge);
-            const auto line = [&](int y) {
+            const auto draw_line = [&](int y) {
                 const int outer_pad = round_inset(box, radius, y);
                 if (y < inner._top || y >= inner._bottom || inner.empty()) {
                     p.fill({box._left + outer_pad, y, box._right - outer_pad, y + 1}, color);
@@ -172,8 +172,8 @@ namespace elt::viewer {
             };
             const int cap = std::min(std::max(radius, edge), box.height() / 2);
             for (int y = 0; y < cap; ++y) {
-                line(box._top + y);
-                line(box._bottom - 1 - y);
+                draw_line(box._top + y);
+                draw_line(box._bottom - 1 - y);
             }
             if (box._top + cap < box._bottom - cap) {
                 p.fill({box._left, box._top + cap, std::min(box._left + edge, box._right), box._bottom - cap}, color);
