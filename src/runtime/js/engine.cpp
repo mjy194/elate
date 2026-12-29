@@ -253,13 +253,17 @@ namespace elt::js {
     }
 
     JSModuleDef *context::load_module(JSContext *ctx, const char *name, void *opaque) noexcept {
-        const auto &modules = static_cast<context *>(opaque)->_mods;
-        const auto source = modules.find(name);
-        if (source == modules.end()) {
+        const auto *modules = static_cast<context *>(opaque)->_active_mods;
+        if (!modules) {
             JS_ThrowReferenceError(ctx, "Module is not in this Elate module graph: %s", name);
             return nullptr;
         }
-        const auto result = JS_Eval(ctx, source->second.c_str(), source->second.size(), name,
+        const auto source = modules->find(name);
+        if (source == modules->end()) {
+            JS_ThrowReferenceError(ctx, "Module is not in this Elate module graph: %s", name);
+            return nullptr;
+        }
+        const auto result = JS_Eval(ctx, source->second->c_str(), source->second->size(), name,
                                     JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
         if (JS_IsException(result))
             return nullptr;
@@ -268,29 +272,35 @@ namespace elt::js {
         return module;
     }
 
-    value context::module_entry(build::mod_graph graph, bool compile_only) {
+    value context::module_entry(const build::mod_graph &graph, bool compile_only) {
         _runtime.enter_top_level();
         const call_guard active(_runtime._active_calls);
-        if (!_mods.empty())
+        if (!compile_only && _has_modules)
             throw std::logic_error("A module graph is already installed in this host");
-        for (auto &module : graph._mods)
-            if (!_mods.emplace(std::move(module._id), std::move(module._src)).second)
+        module_map modules;
+        for (const auto &module : graph._mods)
+            if (!modules.emplace(module._id, &module._src).second)
                 throw std::invalid_argument("Duplicate Elate module");
-        const auto entry = _mods.find(graph._entry);
-        if (entry == _mods.end())
+        const auto entry = modules.find(graph._entry);
+        if (entry == modules.end())
             throw std::invalid_argument("Missing Elate entry module");
+        if (!compile_only)
+            _has_modules = true;
         struct module_loader_guard {
                 runtime &_runtime;
                 context *_owner;
                 context *_previous;
+                const module_map *_previous_mods;
 
-                module_loader_guard(runtime &rt, context *owner) noexcept
-                    : _runtime(rt), _owner(owner), _previous(rt._module_loader) {
+                module_loader_guard(runtime &rt, context *owner, const module_map *mods) noexcept
+                    : _runtime(rt), _owner(owner), _previous(rt._module_loader), _previous_mods(owner->_active_mods) {
+                    _owner->_active_mods = mods;
                     _runtime._module_loader = _owner;
                     JS_SetModuleLoaderFunc(_runtime._ptr, nullptr, context::load_module, _owner);
                 }
 
                 ~module_loader_guard() {
+                    _owner->_active_mods = _previous_mods;
                     if (_runtime._module_loader == _owner) {
                         _runtime._module_loader = _previous;
                         JS_SetModuleLoaderFunc(_runtime._ptr, nullptr, _previous ? context::load_module : nullptr,
@@ -299,17 +309,17 @@ namespace elt::js {
                 }
         };
 
-        const module_loader_guard loader(_runtime, this);
+        const module_loader_guard loader(_runtime, this, &modules);
         const auto flags = JS_EVAL_TYPE_MODULE | (compile_only ? JS_EVAL_FLAG_COMPILE_ONLY : 0);
-        return adopt(JS_Eval(_ptr, entry->second.c_str(), entry->second.size(), entry->first.c_str(), flags));
+        return adopt(JS_Eval(_ptr, entry->second->c_str(), entry->second->size(), graph._entry.c_str(), flags));
     }
 
-    void context::check_modules(build::mod_graph graph) {
-        auto result = module_entry(std::move(graph), true);
+    void context::check_modules(const build::mod_graph &graph) {
+        auto result = module_entry(graph, true);
     }
 
     void context::evaluate_modules(build::mod_graph graph) {
-        auto promise = module_entry(std::move(graph), false);
+        auto promise = module_entry(graph, false);
         if (JS_PromiseState(_ptr, promise._raw) == JS_PROMISE_REJECTED) {
             JS_Throw(_ptr, JS_PromiseResult(_ptr, promise._raw));
             fail();

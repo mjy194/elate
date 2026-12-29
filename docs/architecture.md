@@ -40,7 +40,8 @@ Viewer 使用同一个 `elt::runtime::react_host` 类型、控件场景与原生
 预览及命中通过同一个独立 DPI 坐标转换，工具栏继续使用系统 DPI。
 `runtime/wnd_scene` 把窗口输入、DPI、标题栏和布局绘制接到控件场景，
 启用 React 时，`react_host` 通过 `src/runtime/js/` 下的私有 `elt::js` 层接入 QuickJS；
-库不依赖 Viewer 或测试夹具。QuickJS 继续按 C 编译；C API 只在私有封装里使用，
+开启 `ELATE_BUILD_COMPILER` 时，编译器同样通过该私有封装层执行只编译校验，而不引入 React 宿主或 UI 运行时文件。
+库不依赖 Viewer 或测试夹具。QuickJS 继续按 C 编译；C API 只在 `src/runtime/js/` 私有封装里使用，
 控件树、计时器调度和 React 提交逻辑留在宿主。
 
 `js::value` 独占一个引擎引用，只能移动；`js::value_view` 只用于短期借用。

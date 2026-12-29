@@ -570,6 +570,89 @@ namespace {
         }
     }
 
+    void verify_compile_only_checks() {
+        js::runtime rt;
+        js::context survivor(rt);
+
+        {
+            js::context validator(rt);
+            const build::mod_graph valid_graph{
+                "entry.js",
+                {
+                    {"dep.js", "globalThis.depRan = true; export const answer = 42;"},
+                    {"entry.js",
+                     "import { answer } from 'dep.js'; globalThis.entryRan = true; throw new Error(String(answer));"},
+                },
+            };
+            validator.check_modules(valid_graph);
+            validator.check_script("globalThis.scriptRan = true; throw new Error('must not run');");
+
+            const auto side_effects = validator.evaluate_value(
+                "Boolean(globalThis.depRan || globalThis.entryRan || globalThis.scriptRan)");
+            require(!validator.to_bool(side_effects.view()), "compile-only check executed user code");
+
+            bool syntax_script_failed = false;
+            try {
+                validator.check_script("const x = 1; const x = 2;");
+            } catch (const std::runtime_error &e) {
+                syntax_script_failed = std::string_view(e.what()).find("SyntaxError") != std::string_view::npos;
+            }
+            require(syntax_script_failed, "check_script did not report SyntaxError");
+
+            bool syntax_module_failed = false;
+            try {
+                const build::mod_graph bad_syntax{"entry.js", {{"entry.js", "const y = 1; const y = 2;"}}};
+                validator.check_modules(bad_syntax);
+            } catch (const std::runtime_error &e) {
+                syntax_module_failed = std::string_view(e.what()).find("SyntaxError") != std::string_view::npos;
+            }
+            require(syntax_module_failed, "check_modules did not report SyntaxError");
+
+            bool duplicate_failed = false;
+            try {
+                const build::mod_graph duplicate{
+                    "entry.js",
+                    {
+                        {"entry.js", "export const a = 1;"},
+                        {"entry.js", "export const b = 2;"},
+                    },
+                };
+                validator.check_modules(duplicate);
+            } catch (const std::invalid_argument &e) {
+                duplicate_failed = std::string_view(e.what()) == "Duplicate Elate module";
+            }
+            require(duplicate_failed, "check_modules did not reject duplicate module ID");
+
+            bool missing_entry_failed = false;
+            try {
+                const build::mod_graph missing_entry{"missing.js", {{"entry.js", "export const a = 1;"}}};
+                validator.check_modules(missing_entry);
+            } catch (const std::invalid_argument &e) {
+                missing_entry_failed = std::string_view(e.what()) == "Missing Elate entry module";
+            }
+            require(missing_entry_failed, "check_modules did not reject missing entry module");
+
+            bool missing_dep_failed = false;
+            try {
+                const build::mod_graph missing_dep{"entry.js", {{"entry.js", "import { x } from 'absent.js';"}}};
+                validator.check_modules(missing_dep);
+            } catch (const std::runtime_error &e) {
+                missing_dep_failed =
+                    std::string_view(e.what()).find("Module is not in this Elate module graph") != std::string_view::npos;
+            }
+            require(missing_dep_failed, "check_modules did not reject missing imported module");
+        }
+
+        // Verify no dangling module loader remains after check_modules contexts are destroyed.
+        survivor.evaluate(
+            "globalThis.importErr = ''; import('dep.js').catch(e => { globalThis.importErr = String(e); });");
+        while (rt.has_jobs())
+            rt.run_job();
+        const auto import_err = survivor.evaluate_value("globalThis.importErr");
+        require(!survivor.to_string(import_err.view()).empty(),
+                "dynamic import after check_modules context destruction did not reject cleanly");
+    }
+
     void verify_define_getter_error_cleanup() {
         js::runtime rt;
         js::context first(rt);
@@ -819,6 +902,7 @@ int elt::test::run_js_embedding() {
         verify_multi_context_isolation();
         verify_reentrant_native_callbacks();
         verify_module_loader_lifetime();
+        verify_compile_only_checks();
         verify_define_getter_error_cleanup();
         verify_embedded_view();
         verify_old_host();

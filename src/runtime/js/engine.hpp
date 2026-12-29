@@ -181,7 +181,7 @@ namespace elt::js {
             void evaluate_modules(build::mod_graph graph);
             // Parse and compile without executing user code. The module resolver only sees graph contents.
             void check_script(std::string_view source);
-            void check_modules(build::mod_graph graph);
+            void check_modules(const build::mod_graph &graph);
             void call(value_view fn);
             void call(value_view fn, value_view argument);
             value invoke(value_view fn, value_view argument);
@@ -206,7 +206,9 @@ namespace elt::js {
 
             struct pending_exception {};
 
-            value module_entry(build::mod_graph graph, bool compile_only);
+            using module_map = std::map<std::string_view, const std::string *, std::less<>>;
+
+            value module_entry(const build::mod_graph &graph, bool compile_only);
             static JSModuleDef *load_module(JSContext *ctx, const char *name, void *opaque) noexcept;
             static JSValue trampoline(JSContext *ctx, JSValueConst, int argc, JSValueConst *argv, int op) noexcept;
             [[noreturn]] void fail();
@@ -218,7 +220,8 @@ namespace elt::js {
             value (*_dispatch)(void *, args, int){};
             std::deque<native_callback> _callbacks;
             unsigned _native_depth{};
-            std::map<std::string, std::string, std::less<>> _mods;
+            const module_map *_active_mods{};
+            bool _has_modules{};
     };
 
     // The payload owns no engine references. A custom handoff can defer native mutation
