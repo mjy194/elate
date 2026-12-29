@@ -675,6 +675,67 @@ namespace {
         }
     }
 
+    void verify_attach_during_owned_event() {
+        elt::app app;
+        wnd parent(app, ui::wnd_decor::none, {}, {240, 160});
+        parent.set_title("Elate Reentrant Attach Parent");
+        wnd child(parent, rect{20, 20, 140, 100});
+        child.set_title("Elate Reentrant Attach Child");
+        child.detach(parent);
+        require(child.mode() == ui::wnd_mode::owned, "detach did not switch child to owned mode");
+
+        bool sent = false;
+        bool attached = false;
+        auto ptr = child.on<ev::ptr>([&](const ev::ptr &event) {
+            if (event._phase == ev::ptr_phase::down && !attached) {
+                attached = true;
+                child.attach(parent, {30, 40, 150, 120});
+                parent.req_close();
+            }
+        });
+        auto redraw = child.on<ev::redraw>([&](const auto &) {
+            if (!sent && child.mode() == ui::wnd_mode::owned) {
+                sent = true;
+                const auto pos = child.to_physical({20, 20});
+                driver::button(child.title(), true, pos._x, pos._y);
+                driver::button(child.title(), false, pos._x, pos._y);
+            }
+        });
+        child.show();
+        parent.show();
+        require(app.run() == 0 && sent && attached && child.mode() == ui::wnd_mode::embedded &&
+                    child.bounds() == rect{30, 40, 150, 120},
+                "attaching an owned window during its own pointer event failed");
+    }
+
+    void verify_detach_rollback() {
+        driver::dpi_override dpi;
+        if (!dpi.active())
+            return;
+        dpi.set_dpi(96);
+        elt::app app;
+        wnd parent(app, ui::wnd_decor::none, {}, {240, 160});
+        const rect original_bounds{30, 40, 190, 140};
+        wnd child(parent, original_bounds);
+        require(child.mode() == ui::wnd_mode::embedded && child.bounds() == original_bounds &&
+                    std::fabs(child.scale() - 1.0f) < 0.001f,
+                "embedded child did not start with expected bounds and scale");
+
+        bool threw = false;
+        auto metrics = child.on<ev::metrics_changed>([](const auto &) {
+            throw std::runtime_error("injected detach metrics failure");
+        });
+        dpi.set_dpi(192);
+        try {
+            child.detach(parent);
+        } catch (const std::runtime_error &) {
+            threw = true;
+        }
+        require(threw && child.mode() == ui::wnd_mode::embedded && child.bounds() == original_bounds &&
+                    std::fabs(child.scale() - 1.0f) < 0.001f,
+                "detach failure did not roll back embedded mode, bounds, and scale");
+    }
+
     void verify_destroy_during_dispatch() {
         // Destroy during close_req in _hooks._on_event: must not UAF in ~reset_request or emit subscriptions.
         {
@@ -866,6 +927,8 @@ int test_multi_window() {
     verify_parent_cycles_rejected();
     verify_owned_descendant_tasks();
     verify_attach_during_flush();
+    verify_attach_during_owned_event();
+    verify_detach_rollback();
     verify_destroy_during_dispatch();
 
     elt::app app;

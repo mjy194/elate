@@ -96,6 +96,7 @@ namespace elt::ui {
             }))
             throw std::logic_error("cannot detach a window with owned descendants");
         const auto bounds = state._bounds;
+        const auto old_device_scale = state._device_scale;
         const auto parent_scale = state._parent->scale();
         auto *old_parent = state._parent;
         state.release_input(true);
@@ -111,7 +112,6 @@ namespace elt::ui {
             state.create_backend(decor, {static_cast<float>(bounds.width()), static_cast<float>(bounds.height())},
                                  target.root()._backend.get());
             state._bounds = {0, 0, bounds.width(), bounds.height()};
-            state._backend->set_owner(target.root()._backend.get());
             state._presentation->close();
             state._presentation.reset();
             state._presentation = std::make_unique<core::event_scope>();
@@ -129,6 +129,8 @@ namespace elt::ui {
             state._backend.reset();
             if (!state._presentation)
                 state._presentation = std::make_unique<core::event_scope>();
+            state._bounds = bounds;
+            state._device_scale = old_device_scale;
             state._owned = false;
             state._owned_owner = {};
             std::erase_if(target._children, [&](const impl::ref &entry) {
@@ -165,7 +167,7 @@ namespace elt::ui {
         ++state._attachment_generation;
         state._presentation->close();
         state._backend->release();
-        state._backend.reset();
+        state.retire_backend();
         if (!state._app.expired() && state._app_owner)
             state._app_owner->demote(*this);
         if (old_parent)
