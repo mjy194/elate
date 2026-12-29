@@ -66,6 +66,7 @@ add_library(elt
     src/ui/layout/ctrl_scene.cpp
     src/ui/layout/input_router.cpp
     src/ui/style/paint_style.cpp
+    src/ui/style/css_parser.cpp
     src/ui/style/css_value.cpp
     src/ui/style/stylesheet.cpp
     src/ui/style/style_engine.cpp
