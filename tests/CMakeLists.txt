@@ -31,6 +31,21 @@ foreach(test_name IN ITEMS
     add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
 endforeach()
 
+set(elate_omitted_tests)
+set(elate_warn_only_omitted_tests)
+
+function(elate_record_omitted_test test_name reason)
+    set(entries "${elate_omitted_tests}")
+    list(APPEND entries "${test_name} (${reason})")
+    set(elate_omitted_tests "${entries}" PARENT_SCOPE)
+endfunction()
+
+function(elate_record_warn_only_omitted_test test_name reason)
+    set(entries "${elate_warn_only_omitted_tests}")
+    list(APPEND entries "${test_name} (${reason})")
+    set(elate_warn_only_omitted_tests "${entries}" PARENT_SCOPE)
+endfunction()
+
 if(ELATE_ENABLE_REACT)
     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_REACT)
     target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp
@@ -45,6 +60,8 @@ if(ELATE_ENABLE_REACT)
     if(ELATE_TEST_NODE)
         add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
             "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
+    else()
+        elate_record_omitted_test(elate.viewer.titlebar_layout "missing node (ELATE_TEST_NODE)")
     endif()
     if(ELATE_BUILD_VIEWER AND (WIN32 OR elate_has_x11))
         set(viewer_sources "${PROJECT_SOURCE_DIR}/tools/eltviewer")
@@ -53,6 +70,16 @@ if(ELATE_ENABLE_REACT)
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_JSX_COMPILER)
         add_test(NAME elate.viewer.jsx_compiler COMMAND elt_tests elate.viewer.jsx_compiler)
         set_tests_properties(elate.viewer.jsx_compiler PROPERTIES TIMEOUT 30)
+    else()
+        set(elate_jsx_compiler_missing)
+        if(NOT ELATE_BUILD_VIEWER)
+            list(APPEND elate_jsx_compiler_missing "ELATE_BUILD_VIEWER=ON")
+        endif()
+        if(NOT (WIN32 OR elate_has_x11))
+            list(APPEND elate_jsx_compiler_missing "desktop backend (Win32 or X11)")
+        endif()
+        string(JOIN ", " elate_jsx_compiler_missing_str ${elate_jsx_compiler_missing})
+        elate_record_omitted_test(elate.viewer.jsx_compiler "missing ${elate_jsx_compiler_missing_str}")
     endif()
     if(CMAKE_CROSSCOMPILING)
         if(NOT ELATE_HOST_ELT)
@@ -73,6 +100,9 @@ if(ELATE_ENABLE_REACT)
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/standard-js"
                     "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler"
                     -P "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler/run.cmake")
+    else()
+        elate_record_warn_only_omitted_test(elate.build.standard_js
+            "skipped when CMAKE_CROSSCOMPILING=ON")
     endif()
     function(elate_react_fixture target entry output)
         add_custom_command(OUTPUT "${output}"
@@ -161,6 +191,19 @@ if(ELATE_ENABLE_REACT)
                         "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
                         $<TARGET_FILE:elt_tests> desktop-screen-pick)
                     set_tests_properties(elate.x11.screen_pick PROPERTIES TIMEOUT 20)
+                else()
+                    set(elate_screen_pick_missing)
+                    if(NOT ELATE_XTEST_HEADERS)
+                        list(APPEND elate_screen_pick_missing "X11/extensions/XTest.h (libxtst-dev)")
+                    endif()
+                    if(NOT ELATE_XI_HEADERS)
+                        list(APPEND elate_screen_pick_missing "X11/extensions/XInput.h (libxi-dev)")
+                    endif()
+                    if(NOT ELATE_XTEST_LIBRARY)
+                        list(APPEND elate_screen_pick_missing "libXtst (libxtst-dev)")
+                    endif()
+                    string(JOIN ", " elate_screen_pick_missing_str ${elate_screen_pick_missing})
+                    elate_record_omitted_test(elate.x11.screen_pick "missing ${elate_screen_pick_missing_str}")
                 endif()
                 if(ELATE_BUILD_VIEWER)
                     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP_VIEWER_OPEN)
@@ -169,6 +212,8 @@ if(ELATE_ENABLE_REACT)
                         "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
                         $<TARGET_FILE:elt_tests> desktop-viewer-open "$<TARGET_FILE:eltviewer>")
                     set_tests_properties(elate.x11.viewer_open PROPERTIES TIMEOUT 25)
+                else()
+                    elate_record_omitted_test(elate.x11.viewer_open "missing ELATE_BUILD_VIEWER=ON")
                 endif()
                 set(test_platform x11)
                 set(test_prefix "${ELATE_XVFB_RUN}" -a)
@@ -177,6 +222,23 @@ if(ELATE_ENABLE_REACT)
                 add_test(NAME elate.x11.draw_text COMMAND "${ELATE_XVFB_RUN}" -a
                     $<TARGET_FILE:elt_tests> elate.x11.draw_text)
                 set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
+            else()
+                foreach(x11_test_name IN ITEMS
+                    elate.x11.screen_pick
+                    elate.x11.viewer_open
+                    elate.x11.draw_text
+                    elate.x11.counter_backend
+                    elate.x11.counter
+                    elate.x11.counter_system
+                    elate.x11.counter_none
+                    elate.x11.multi_window)
+                    if(x11_test_name STREQUAL "elate.x11.viewer_open" AND NOT ELATE_BUILD_VIEWER)
+                        elate_record_omitted_test("${x11_test_name}"
+                            "missing xvfb-run (ELATE_XVFB_RUN) and ELATE_BUILD_VIEWER=ON")
+                    else()
+                        elate_record_omitted_test("${x11_test_name}" "missing xvfb-run (ELATE_XVFB_RUN)")
+                    endif()
+                endforeach()
             endif()
         endif()
         if(test_platform)
@@ -192,5 +254,48 @@ if(ELATE_ENABLE_REACT)
             add_desktop_counter_test(counter_none none)
             add_desktop_counter_test(multi_window multi)
         endif()
+    else()
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            if(NOT ELATE_ENABLE_X11)
+                set(elate_desktop_missing_reason "ELATE_ENABLE_X11=OFF")
+            else()
+                set(elate_desktop_missing_reason "missing X11 desktop backend (libx11-dev)")
+            endif()
+            foreach(x11_test_name IN ITEMS
+                elate.x11.screen_pick
+                elate.x11.viewer_open
+                elate.x11.draw_text
+                elate.x11.counter_backend
+                elate.x11.counter
+                elate.x11.counter_system
+                elate.x11.counter_none
+                elate.x11.multi_window)
+                elate_record_omitted_test("${x11_test_name}" "${elate_desktop_missing_reason}")
+            endforeach()
+        else()
+            elate_record_omitted_test("desktop counter tests" "missing desktop backend (elate_has_desktop=OFF)")
+        endif()
+    endif()
+else()
+    elate_record_omitted_test("React, viewer, and desktop tests" "ELATE_ENABLE_REACT=OFF")
+endif()
+
+if(ELATE_REQUIRE_ALL_TESTS)
+    if(elate_warn_only_omitted_tests)
+        string(JOIN "\n  - " elate_warn_only_summary ${elate_warn_only_omitted_tests})
+        message(WARNING
+            "Some Elate tests were omitted due to cross-compilation:\n  - ${elate_warn_only_summary}")
+    endif()
+    if(elate_omitted_tests)
+        string(JOIN "\n  - " elate_omitted_summary ${elate_omitted_tests})
+        message(FATAL_ERROR
+            "ELATE_REQUIRE_ALL_TESTS=ON cannot proceed because required test dependencies are missing:\n  - ${elate_omitted_summary}")
+    endif()
+else()
+    set(elate_all_omitted_tests ${elate_omitted_tests} ${elate_warn_only_omitted_tests})
+    if(elate_all_omitted_tests)
+        string(JOIN "\n  - " elate_omitted_summary ${elate_all_omitted_tests})
+        message(WARNING
+            "Some Elate tests were omitted (configure with -DELATE_REQUIRE_ALL_TESTS=ON to fail on missing test dependencies):\n  - ${elate_omitted_summary}")
     endif()
 endif()

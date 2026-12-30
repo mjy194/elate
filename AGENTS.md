@@ -29,7 +29,13 @@
 
 - 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（兼容 LLVM 18+，配置阶段会运行 `clang-tidy --verify-config` 校验 `.clang-tidy`；如需指定特定版本，可通过 `-DELATE_CLANG_TIDY=...` 覆盖）。
 - 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
-  - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+  - Linux X11 严格测试模式（推荐用于完整验证与 CI，要求全部测试依赖齐备，缺失任意依赖在配置阶段直接以 `FATAL_ERROR` 失败；需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+    ```sh
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    ```
+  - Linux X11 默认（宽松）测试模式（`ELATE_REQUIRE_ALL_TESTS=OFF`，适用于未安装全部可选 X11/Node 工具的本地环境；配置阶段会输出 `WARNING` 摘要列出所有被省略的测试及其缺失依赖）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
     cmake --build build
