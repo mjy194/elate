@@ -3,13 +3,13 @@
 
 #include "suite.hpp"
 
-#ifdef ELATE_TEST_X11_VIEWER_OPEN
+#ifdef ELATE_TEST_DESKTOP_VIEWER_OPEN
 namespace elt::test::desktop {
     int run_viewer_open(const char *viewer);
 }
 #endif
 
-#ifdef ELATE_TEST_X11_PICK
+#ifdef ELATE_TEST_DESKTOP_PICK
 namespace elt::test::desktop {
     int run_screen_pick();
 }
@@ -44,12 +44,12 @@ namespace {
 }  // namespace
 
 int main(int argc, char **argv) {
-#ifdef ELATE_TEST_X11_VIEWER_OPEN
-    if (argc == 3 && std::string_view(argv[1]) == "elate.x11.viewer_open")
+#ifdef ELATE_TEST_DESKTOP_VIEWER_OPEN
+    if (argc == 3 && std::string_view(argv[1]) == "desktop-viewer-open")
         return elt::test::desktop::run_viewer_open(argv[2]);
 #endif
-#ifdef ELATE_TEST_X11_PICK
-    if (argc == 2 && std::string_view(argv[1]) == "elate.x11.screen_pick")
+#ifdef ELATE_TEST_DESKTOP_PICK
+    if (argc == 2 && std::string_view(argv[1]) == "desktop-screen-pick")
         return elt::test::desktop::run_screen_pick();
 #endif
 #ifdef ELATE_TEST_X11_DRAW_TEXT

@@ -34,12 +34,16 @@
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
+    # 仅运行全部 X11 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/draw_text）：
+    ctest --test-dir build -R "^elate\.x11\." --output-on-failure
     ```
   - Windows Win32 构建与 CTest（在 MSVC Developer Command Prompt / PowerShell 中，需 `ninja` 和 `node`）：
     ```sh
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
+    # 仅运行全部 Win32 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/callback_error）：
+    ctest --test-dir build -R "^elate\.win32\." --output-on-failure
     ```
   - 严格命名检查（Linux X11，安装 `clang-tidy` 18+ 及上述 X11 开发包与 `xvfb`）：
     ```sh
