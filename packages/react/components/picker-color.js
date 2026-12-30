@@ -20,7 +20,8 @@ function fromRgb(r,g,b,a,oldHue) {
 }
 export function format(color, mode) {
   const {h,s,v,a}=color;
-  const alpha = a < 1 ? ' / '+ Number((Math.round(a*255)/255).toFixed(3)) : '';
+  const alphaByte = Math.round(unit(a) * 255);
+  const alpha = alphaByte < 255 ? ' / ' + Number((alphaByte / 255).toFixed(3)) : '';
   if(mode==='RGB') return 'rgb('+rgbOf(color).map(n=>Math.round(n*255)).join(' ')+alpha+')';
   if(mode==='HSL') {
     const l=v*(1-s/2), sl=l===0||l===1 ? 0 : (v-l)/Math.min(l,1-l);
