@@ -39,7 +39,13 @@
     cmake --build build-headless-react
     ctest --test-dir build-headless-react --output-on-failure
     ```
-  - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+  - Linux X11 严格测试模式（推荐用于完整验证与 CI，要求全部测试依赖齐备，缺失任意依赖在配置阶段直接以 `FATAL_ERROR` 失败；需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+    ```sh
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    ```
+  - Linux X11 默认（宽松）测试模式（`ELATE_REQUIRE_ALL_TESTS=OFF`，适用于未安装全部可选 X11/Node 工具的本地环境；配置阶段会输出 `WARNING` 摘要列出所有被省略的测试及其缺失依赖）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
     cmake --build build
