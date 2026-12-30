@@ -3,9 +3,13 @@
 #include <elt/app.hpp>
 #include <elt/core/event/queue.hpp>
 #include <elt/wnd.hpp>
+#include <functional>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
+#include <utility>
 
 #include "counter_test.hpp"
 #include "driver.hpp"
@@ -18,6 +22,26 @@ namespace {
     void require(bool pass, const char *message) {
         if (!pass)
             throw std::runtime_error(message);
+    }
+
+    wnd make_watchdog(wnd &parent, std::string_view label, std::function<std::string()> detail = {},
+                      std::chrono::milliseconds timeout = std::chrono::milliseconds{5000}) {
+        const auto deadline = std::chrono::steady_clock::now() + timeout;
+        runtime::wnd_tasks tasks;
+        tasks._next_task = [deadline]() -> std::optional<std::chrono::milliseconds> {
+            const auto now = std::chrono::steady_clock::now();
+            if (now >= deadline)
+                return std::chrono::milliseconds::zero();
+            const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now);
+            return remaining.count() > 0 ? remaining : std::chrono::milliseconds{1};
+        };
+        tasks._run_tasks = [name = std::string(label), info = std::move(detail)] {
+            std::string message = "multi_window timeout in " + name;
+            if (info)
+                message += ": " + info();
+            throw std::runtime_error(message);
+        };
+        return wnd(parent, rect{0, 0, 1, 1}, std::move(tasks));
     }
 
     void verify_task_batch() {
@@ -224,6 +248,10 @@ namespace {
                 parent.req_close();
             }
         });
+        auto watchdog = make_watchdog(parent, "verify_embedded_react", [&] {
+            return "clicked=" + std::to_string(clicked) + " updated=" + std::to_string(updated) +
+                   " child_title=" + std::string(child.title());
+        });
         child.show();
         parent.show();
         require(app.run() == 0 && updated && parent.title() == "Elate Embedded Host", "embedded React task failed");
@@ -258,6 +286,10 @@ namespace {
             const auto pos = parent.to_physical({40, 40});
             driver::button(parent.title(), true, pos._x, pos._y);
         });
+        auto watchdog = make_watchdog(parent, "verify_embedded_capture_cancel", [&] {
+            return "injected=" + std::to_string(injected) + " cancelled=" + std::to_string(cancelled) +
+                   " left=" + std::to_string(left);
+        });
         child.show();
         parent.show();
         require(app.run() == 0 && injected && cancelled == 1 && left == 1,
@@ -289,6 +321,9 @@ namespace {
             const auto pos = parent.to_physical({40, 40});
             driver::button(parent.title(), true, pos._x, pos._y);
             driver::button(parent.title(), false, pos._x, pos._y);
+        });
+        auto watchdog = make_watchdog(parent, "verify_embedded_move_clears_hover", [&] {
+            return "injected=" + std::to_string(injected) + " left=" + std::to_string(left);
         });
         child.show();
         parent.show();
@@ -323,6 +358,9 @@ namespace {
             const auto pos = parent.to_physical({110, 30});
             driver::button(parent.title(), true, pos._x, pos._y);
             driver::button(parent.title(), false, pos._x, pos._y);
+        });
+        auto watchdog = make_watchdog(parent, "verify_sibling_hover_survives_hide", [&] {
+            return "injected=" + std::to_string(injected) + " right_leaves=" + std::to_string(right_leaves);
         });
         left.show();
         right.show();
@@ -373,16 +411,9 @@ namespace {
         int parent_frames = 0;
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             ++parent_frames;
-            if (!click_sent && parent_frames > 1) {
-                click_sent = true;
-                const auto point = parent.to_physical({20, 52});
-                driver::button(parent.title(), true, point._x, point._y);
-                driver::button(parent.title(), false, point._x, point._y);
-            } else if (click_sent && !collapsed_click_sent) {
-                collapsed_click_sent = true;
-                const auto point = parent.to_physical({20, 52});
-                driver::button(parent.title(), true, point._x, point._y);
-                driver::button(parent.title(), false, point._x, point._y);
+            if (parent.title() == "Outer Reattached") {
+                changed = true;
+                parent.req_close();
             } else if (parent.title() == "Outer Detached" && !owned_click_sent) {
                 if (!driver::viewable("Detached")) {
                     if (++visibility_checks > 12) {
@@ -395,10 +426,23 @@ namespace {
                 driver::button("Detached", true, 12, 12);
                 driver::button("Detached", false, 12, 12);
                 owned_click_sent = true;
-            } else if (parent.title() == "Outer Reattached") {
-                changed = true;
-                parent.req_close();
+            } else if (!click_sent && parent_frames > 1) {
+                click_sent = true;
+                const auto point = parent.to_physical({20, 52});
+                driver::button(parent.title(), true, point._x, point._y);
+                driver::button(parent.title(), false, point._x, point._y);
+            } else if (click_sent && !collapsed_click_sent) {
+                collapsed_click_sent = true;
+                const auto point = parent.to_physical({20, 52});
+                driver::button(parent.title(), true, point._x, point._y);
+                driver::button(parent.title(), false, point._x, point._y);
             }
+        });
+        auto watchdog = make_watchdog(parent, "verify_nested_react_window_host", [&] {
+            return "frames=" + std::to_string(parent_frames) + " click_sent=" + std::to_string(click_sent) +
+                   " collapsed_click_sent=" + std::to_string(collapsed_click_sent) +
+                   " owned_click_sent=" + std::to_string(owned_click_sent) + " changed=" + std::to_string(changed) +
+                   " title=" + std::string(parent.title());
         });
         parent.show();
         const auto result = app.run();
@@ -432,10 +476,17 @@ namespace {
                     driver::button("Self removal owned", false, 20, 20);
                 } else if (++attempts > 12)
                     parent.req_close();
+                else
+                    parent.req_redraw();
             } else if (!driver::viewable("Self removal owned")) {
                 removed = true;
                 parent.req_close();
             }
+        });
+        auto watchdog = make_watchdog(parent, "verify_react_owned_self_removal", [&] {
+            return "clicked=" + std::to_string(clicked) + " removed=" + std::to_string(removed) +
+                   " attempts=" + std::to_string(attempts) +
+                   " viewable=" + std::to_string(driver::viewable("Self removal owned"));
         });
         parent.show();
         require(app.run() == 0 && clicked && removed,
@@ -485,6 +536,10 @@ namespace {
                 parent.req_close();
             }
         });
+        auto watchdog = make_watchdog(parent, "verify_react_owned_descendant_reparent", [&] {
+            return "phase=" + std::to_string(phase) + " preserved=" + std::to_string(preserved) +
+                   " retries=" + std::to_string(retries);
+        });
         parent.show();
         const auto result = app.run();
         if (result != 0 || phase != 2 || !preserved || failed)
@@ -508,16 +563,19 @@ namespace {
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             if (!requested && driver::viewable("React owned close")) {
                 requested = true;
+                attempts = 0;
                 driver::close("React owned close");
             } else if (requested && !driver::viewable("React owned close")) {
                 accepted = true;
                 parent.req_close();
-            } else if (requested) {
-                if (++attempts > 12)
-                    parent.req_close();
-                else
-                    parent.req_redraw();
-            }
+            } else if (++attempts > 12)
+                parent.req_close();
+            else
+                parent.req_redraw();
+        });
+        auto watchdog = make_watchdog(parent, "verify_react_owned_close_request", [&] {
+            return "requested=" + std::to_string(requested) + " accepted=" + std::to_string(accepted) +
+                   " attempts=" + std::to_string(attempts);
         });
         parent.show();
         require(app.run() == 0 && requested && accepted, "native close request for a React owned Window was ignored");
@@ -570,6 +628,10 @@ namespace {
                 driver::button(child->title(), true, pos._x, pos._y);
                 driver::button(child->title(), false, pos._x, pos._y);
             }
+        });
+        auto watchdog = make_watchdog(parent, "verify_owned_roundtrip", [&] {
+            return "phase=" + std::to_string(phase) + " clicked=" + std::to_string(clicked) +
+                   " closed=" + std::to_string(closed) + " child_title=" + std::string(child->title());
         });
         child->show();
         parent.show();
@@ -709,6 +771,9 @@ namespace {
                 driver::button(child.title(), true, pos._x, pos._y);
                 driver::button(child.title(), false, pos._x, pos._y);
             }
+        });
+        auto watchdog = make_watchdog(parent, "verify_attach_during_owned_event", [&] {
+            return "sent=" + std::to_string(sent) + " attached=" + std::to_string(attached);
         });
         child.show();
         parent.show();
@@ -1193,6 +1258,10 @@ namespace {
             }
             driver::close(parent.title());  // Native queue barrier after each input batch.
         });
+        auto watchdog = make_watchdog(parent, "verify_embedded", [&] {
+            return "batches=" + std::to_string(batches) + " requests=" + std::to_string(requests) +
+                   " child_requests=" + std::to_string(child_requests) + " input=" + input + " closed=" + closed;
+        });
         child.show();
         grand.show();
         top.show();
@@ -1272,6 +1341,11 @@ int test_multi_window() {
     });
     auto second_done = second.on<ev::closed>([&](const auto &) {
         ++second_closed;
+    });
+    auto watchdog = make_watchdog(second, "test_multi_window", [&] {
+        return "requests=" + std::to_string(requests) + " closing=" + std::to_string(closing) +
+               " clicked=" + std::to_string(clicked) + " first_closed=" + std::to_string(first_closed) +
+               " second_closed=" + std::to_string(second_closed) + " second_title=" + std::string(second.title());
     });
     first.show();
     second.show();

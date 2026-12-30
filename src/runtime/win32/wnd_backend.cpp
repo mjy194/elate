@@ -463,16 +463,18 @@ namespace elt::runtime {
                     if (down) {
                         if (_buttons & bit)
                             return;
+                        bool captured = GetCapture() == w;
                         if (!_buttons) {
                             SetCapture(w);
                             if (alive.expired())
                                 return;
+                            captured = GetCapture() == w;
                         }
                         _buttons |= bit;
                         _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::down, pos, btn});
                         if (alive.expired())
                             return;
-                        if (_buttons && GetCapture() != w)
+                        if (captured && _buttons && GetCapture() != w)
                             cancel(w);
                     } else if (_buttons & bit) {
                         _buttons &= ~bit;
