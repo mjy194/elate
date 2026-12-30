@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cwchar>
 #include <elt/core/event/scope.hpp>
+#include <memory>
 #include <stdexcept>
 #include <utility>
 
@@ -154,7 +155,10 @@ namespace elt::runtime {
                         [this](HWND, int x, int y) {
                             if (!_ready)
                                 return wnd_hit::client;
+                            const std::weak_ptr<bool> alive = _alive;
                             const auto hit = _hooks._hit(logical(x, y));
+                            if (alive.expired())
+                                return wnd_hit::client;
                             return (hit == wnd_hit::drag ? _caps._move : _caps._resize) ? hit : wnd_hit::client;
                         });
                     const auto w = handle();
@@ -176,6 +180,7 @@ namespace elt::runtime {
 
                 ~win32_wnd_backend() override {
                     _ready = false;
+                    _alive.reset();
                     drop_pick_surface();
                     _native.reset();
                 }
@@ -183,7 +188,7 @@ namespace elt::runtime {
                 void show() override {
                     if (const auto w = handle())
                         ShowWindow(w, SW_SHOWNORMAL);
-                    check();
+                    win32::rethrow_callback_error();
                 }
 
                 void req_close() override {
@@ -197,30 +202,41 @@ namespace elt::runtime {
                     const auto w = handle();
                     if (!w || _closing)
                         return;
+                    const std::weak_ptr<bool> alive = _alive;
                     _closing = true;
                     cancel_screen_pick();
+                    if (alive.expired())
+                        return;
                     cancel(w);
+                    if (alive.expired())
+                        return;
                     if (!DestroyWindow(w)) {
-                        _closing = false;
-                        check();
+                        if (!alive.expired())
+                            _closing = false;
+                        win32::rethrow_callback_error();
                         throw std::runtime_error("could not close Win32 window");
                     }
-                    check();
+                    win32::rethrow_callback_error();
                 }
 
                 void release() override {
                     const auto w = handle();
                     if (!w)
                         return;
+                    const std::weak_ptr<bool> alive = _alive;
                     _release = true;
                     _closing = true;
                     cancel_screen_pick();
+                    if (alive.expired())
+                        return;
                     cancel(w);
+                    if (alive.expired())
+                        return;
                     if (!DestroyWindow(w)) {
-                        check();
+                        win32::rethrow_callback_error();
                         throw std::runtime_error("could not release Win32 window presentation");
                     }
-                    check();
+                    win32::rethrow_callback_error();
                 }
 
                 void set_owner(wnd_backend *owner) override {
@@ -306,7 +322,7 @@ namespace elt::runtime {
                     if (const auto w = handle(); w && !_closing) {
                         InvalidateRect(w, nullptr, FALSE);
                         UpdateWindow(w);
-                        check();
+                        win32::rethrow_callback_error();
                     }
                 }
 
@@ -365,7 +381,7 @@ namespace elt::runtime {
                     if (!allowed || !w || _closing)
                         return false;
                     ShowWindow(w, command);
-                    check();
+                    win32::rethrow_callback_error();
                     return true;
                 }
 
@@ -397,8 +413,12 @@ namespace elt::runtime {
                     _caps = next_caps;
                     if (!_ready)
                         return;
-                    if (metrics_changed)
+                    const std::weak_ptr<bool> alive = _alive;
+                    if (metrics_changed) {
                         _hooks._event(wnd_ev::metrics_changed{});
+                        if (alive.expired())
+                            return;
+                    }
                     if (handle() && state_changed)
                         _hooks._event(wnd_ev::state_changed{});
                 }
@@ -406,12 +426,20 @@ namespace elt::runtime {
                 void cancel(HWND w) {
                     if (!_buttons)
                         return;
+                    const std::weak_ptr<bool> alive = _alive;
                     const auto buttons = std::exchange(_buttons, 0u);
-                    if (GetCapture() == w)
+                    const auto pos = _last_pos;
+                    if (GetCapture() == w) {
                         ReleaseCapture();
+                        if (alive.expired())
+                            return;
+                    }
                     for (auto btn : {wnd_ev::btn::left, wnd_ev::btn::middle, wnd_ev::btn::right}) {
-                        if (buttons & mask(btn))
-                            _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::cancel, _last_pos, btn});
+                        if (buttons & mask(btn)) {
+                            _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::cancel, pos, btn});
+                            if (alive.expired())
+                                return;
+                        }
                     }
                 }
 
@@ -430,33 +458,47 @@ namespace elt::runtime {
                                                                                     : wnd_ev::btn::right;
                     const bool down = msg == WM_LBUTTONDOWN || msg == WM_MBUTTONDOWN || msg == WM_RBUTTONDOWN;
                     const auto bit = mask(btn);
+                    const std::weak_ptr<bool> alive = _alive;
+                    const auto pos = _last_pos;
                     if (down) {
                         if (_buttons & bit)
                             return;
                         bool captured = GetCapture() == w;
                         if (!_buttons) {
                             SetCapture(w);
+                            if (alive.expired())
+                                return;
                             captured = GetCapture() == w;
                         }
                         _buttons |= bit;
-                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::down, _last_pos, btn});
+                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::down, pos, btn});
+                        if (alive.expired())
+                            return;
                         if (captured && _buttons && GetCapture() != w)
                             cancel(w);
                     } else if (_buttons & bit) {
                         _buttons &= ~bit;
-                        if (!_buttons && GetCapture() == w)
+                        if (!_buttons && GetCapture() == w) {
                             ReleaseCapture();
-                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::up, _last_pos, btn});
+                            if (alive.expired())
+                                return;
+                        }
+                        _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::up, pos, btn});
                     }
                 }
 
                 std::optional<LRESULT> message(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
                     if (!_ready)
                         return std::nullopt;
+                    const std::weak_ptr<bool> alive = _alive;
                     if (msg == WM_NCDESTROY) {
                         _closing = true;
                         cancel_screen_pick();
+                        if (alive.expired())
+                            return 0;
                         cancel(w);
+                        if (alive.expired())
+                            return 0;
                         if (!_release)
                             _hooks._event(wnd_ev::closed{});
                         return 0;
@@ -472,8 +514,11 @@ namespace elt::runtime {
                             return 0;
                         }
                         if (msg == win32::pick_cancel || msg == WM_CANCELMODE || msg == WM_DISPLAYCHANGE ||
-                            msg == WM_KILLFOCUS || (msg == WM_ACTIVATEAPP && !wp))
+                            msg == WM_KILLFOCUS || (msg == WM_ACTIVATEAPP && !wp)) {
                             cancel_screen_pick();
+                            if (alive.expired() || _closing)
+                                return std::nullopt;
+                        }
                         if (msg == WM_KEYDOWN || msg == WM_KEYUP || msg == WM_CHAR) {
                             if (msg == WM_KEYDOWN && wp == VK_ESCAPE)
                                 cancel_screen_pick();
@@ -504,6 +549,8 @@ namespace elt::runtime {
                             return std::nullopt;
                         case WM_KILLFOCUS:
                             cancel(w);
+                            if (alive.expired() || _closing)
+                                return std::nullopt;
                             if (handle())
                                 _hooks._event(wnd_ev::focus{false});
                             return std::nullopt;
@@ -585,6 +632,7 @@ namespace elt::runtime {
                 bool _tracking_pointer{};
                 std::uint64_t _pick_request{};
                 HWND _pick_surface{};
+                std::shared_ptr<bool> _alive = std::make_shared<bool>(true);
                 std::unique_ptr<win32::native_wnd> _native;
         };
 
