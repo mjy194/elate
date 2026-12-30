@@ -6,7 +6,9 @@
 #include <dwmapi.h>
 #include <windowsx.h>
 
+#include <atomic>
 #include <cmath>
+#include <cwchar>
 #include <elt/core/event/scope.hpp>
 #include <stdexcept>
 #include <utility>
@@ -116,6 +118,28 @@ namespace elt::runtime {
             return (GetKeyState(vk) & 0x8000) != 0;
         }
 
+#ifdef ELATE_ENABLE_WIN32_TEST_DPI_HOOK
+        std::atomic<unsigned> test_dpi{0};
+
+        UINT window_dpi(HWND w) noexcept {
+            if (const auto dpi = test_dpi.load(std::memory_order_acquire))
+                return dpi;
+            wchar_t buffer[16]{};
+            const DWORD count = GetEnvironmentVariableW(L"ELATE_TEST_DPI", buffer, 16);
+            if (count > 0 && count < 16) {
+                wchar_t *end = nullptr;
+                const unsigned long value = std::wcstoul(buffer, &end, 10);
+                if (end && *end == L'\0' && value > 0 && value <= 960)
+                    return static_cast<UINT>(value);
+            }
+            return GetDpiForWindow(w);
+        }
+#else
+        UINT window_dpi(HWND w) noexcept {
+            return GetDpiForWindow(w);
+        }
+#endif
+
         class win32_wnd_backend final : public wnd_backend {
             public:
                 win32_wnd_backend(wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks)
@@ -136,7 +160,7 @@ namespace elt::runtime {
                     const auto w = handle();
                     const auto client = win32::native_wnd::client(w);
                     RECT outer{};
-                    const auto dpi_value = GetDpiForWindow(w);
+                    const auto dpi_value = window_dpi(w);
                     _scale = dpi_value ? dpi_value / 96.0f : 1.0f;
                     if (!GetWindowRect(w, &outer) ||
                         !SetWindowPos(w, nullptr, 0, 0,
@@ -358,7 +382,7 @@ namespace elt::runtime {
                     elt::szf next_sz = _size;
                     if (!minimized) {
                         const auto pixels = win32::native_wnd::client(w);
-                        const auto dpi = GetDpiForWindow(w);
+                        const auto dpi = window_dpi(w);
                         next_scale = dpi ? dpi / 96.0f : 1.0f;
                         next_sz = {pixels.right / next_scale, pixels.bottom / next_scale};
                     }
@@ -464,6 +488,14 @@ namespace elt::runtime {
                         case WM_DPICHANGED:
                             refresh(w);
                             return std::nullopt;
+#ifdef ELATE_ENABLE_WIN32_TEST_DPI_HOOK
+                        case win32::test_dpi_changed: {
+                            RECT rect{};
+                            if (GetWindowRect(w, &rect))
+                                SendMessageW(w, WM_DPICHANGED, wp, reinterpret_cast<LPARAM>(&rect));
+                            return 0;
+                        }
+#endif
                         case WM_SETFOCUS:
                             _hooks._event(wnd_ev::focus{true});
                             return std::nullopt;
@@ -566,4 +598,16 @@ namespace elt::runtime {
     std::unique_ptr<wnd_backend> make_wnd_backend(ui::wnd_decor decor, elt::szf client_sz, wnd_backend_hooks hooks) {
         return std::make_unique<win32_wnd_backend>(decor, client_sz, std::move(hooks));
     }
+
+#ifdef ELATE_ENABLE_WIN32_TEST_DPI_HOOK
+    namespace win32 {
+        unsigned test_dpi_override() noexcept {
+            return test_dpi.load(std::memory_order_acquire);
+        }
+
+        void set_test_dpi_override(unsigned dpi) noexcept {
+            test_dpi.store(dpi, std::memory_order_release);
+        }
+    }  // namespace win32
+#endif
 }  // namespace elt::runtime
