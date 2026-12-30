@@ -2,6 +2,7 @@
 
 #include <elt/gfx/painter.hpp>
 #include <elt/wnd.hpp>
+#include <filesystem>
 #include <memory>
 #include <string_view>
 
@@ -16,6 +17,46 @@ namespace elt::test::desktop {
     void close(std::string_view title);
     bool viewable(std::string_view title);
     bool pixel(std::string_view title, int x, int y, gfx::color expected);
+    void open_file_dialog(std::string_view owner_title, const std::filesystem::path &path);
+
+    class child_process {
+        public:
+            child_process(const std::filesystem::path &executable, const std::filesystem::path &argument);
+            ~child_process();
+            child_process(const child_process &) = delete;
+            child_process &operator=(const child_process &) = delete;
+
+            int wait_exit();
+
+        private:
+            struct state;
+            std::unique_ptr<state> _state;
+    };
+
+    enum class mouse_button {
+        left,
+        right,
+    };
+
+    class color_swatch_target {
+        public:
+            color_swatch_target(elt::rect outer, gfx::color outer_color, elt::rect inner, gfx::color inner_color);
+            ~color_swatch_target();
+            color_swatch_target(const color_swatch_target &) = delete;
+            color_swatch_target &operator=(const color_swatch_target &) = delete;
+
+            void click(int x, int y, mouse_button button);
+            void press_escape();
+            bool input_captured() const;
+            bool click_leaked();
+            void verify_fail_closed(wnd &window);
+            bool capture_released() const;
+            bool received_click();
+
+        private:
+            struct state;
+            std::unique_ptr<state> _state;
+    };
 
     class dpi_override {
         public:
