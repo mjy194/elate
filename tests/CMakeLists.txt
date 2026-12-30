@@ -60,8 +60,14 @@ if(ELATE_ENABLE_REACT)
     if(ELATE_TEST_NODE)
         add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
             "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
+        add_test(NAME elate.react.unit
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/packages/react"
+            COMMAND "${ELATE_TEST_NODE}"
+            --import ./tests/register-react-runtime.mjs
+            --test "tests/*.test.mjs")
     else()
         elate_record_omitted_test(elate.viewer.titlebar_layout "missing node (ELATE_TEST_NODE)")
+        elate_record_omitted_test(elate.react.unit "missing node (ELATE_TEST_NODE)")
     endif()
     if(ELATE_BUILD_VIEWER AND (WIN32 OR elate_has_x11))
         set(viewer_sources "${PROJECT_SOURCE_DIR}/tools/eltviewer")
@@ -178,6 +184,7 @@ if(ELATE_ENABLE_REACT)
             target_link_libraries(elt_tests PRIVATE X11::X11)
             find_program(ELATE_XVFB_RUN xvfb-run)
             if(ELATE_XVFB_RUN)
+                # Keep Xvfb alive across sequential Display open/close cycles in multi-window tests.
                 set(elate_xvfb_cmd "${ELATE_XVFB_RUN}" -a -s "-screen 0 1280x1024x24 -noreset")
                 # Optional test-only injection into a private Xvfb; never a runtime dependency.
                 find_path(ELATE_XTEST_HEADERS X11/extensions/XTest.h HINTS "${X11_X11_INCLUDE_PATH}")
