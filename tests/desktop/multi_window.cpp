@@ -1013,7 +1013,7 @@ namespace {
             parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
             parent->set_title("Elate Destroy Route Focus Out");
             auto parent_focus = parent->on<ev::focus>([&](const ev::focus &event) {
-                if (!event._focused) {
+                if (injected && !event._focused) {
                     destroyed = true;
                     parent.reset();
                 }
