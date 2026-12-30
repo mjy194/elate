@@ -417,6 +417,57 @@ namespace {
         check(merged.find("#222222") != std::string::npos && merged.find("base.css") != std::string::npos &&
                   merged.find("override.css") == std::string::npos,
               "multiple stylesheet merge did not use the last variable value while preserving rule source");
+
+        const auto cols_defined = compile_stylesheet(
+            ":root { --cols: repeat(4, 1fr); }\n"
+            ".grid { grid-template-columns: var(--cols, repeat(2, 1fr)); }",
+            "grid_defined.css");
+        check(cols_defined.find("\"property\":\"columns\",\"value\":4") != std::string::npos,
+              "defined variable with parenthesized fallback did not resolve cleanly");
+
+        const auto cols_fallback =
+            compile_stylesheet(".grid { grid-template-columns: var(--cols, repeat(2, 1fr)); }", "grid_fallback.css");
+        check(cols_fallback.find("\"property\":\"columns\",\"value\":2") != std::string::npos,
+              "undefined variable with parenthesized fallback did not resolve cleanly");
+
+        const auto nested_fallback = compile_stylesheet(
+            ":root { --cols: repeat(5, 1fr); }\n"
+            ".a { grid-template-columns: var(--missing, var(--cols, repeat(2, 1fr))); }\n"
+            ".b { grid-template-columns: var(--missing, var(--also-missing, repeat(3, 1fr))); }",
+            "nested_fallback.css");
+        check(nested_fallback.find("\"property\":\"columns\",\"value\":5") != std::string::npos &&
+                  nested_fallback.find("\"property\":\"columns\",\"value\":3") != std::string::npos,
+              "nested var() fallbacks or distinct fallbacks for the same undefined variable failed");
+
+        expect_invalid(
+            [&] {
+                static_cast<void>(
+                    compile_stylesheet(".grid { grid-template-columns: var(--cols, repeat(2, 1fr); }", "unclosed.css"));
+            },
+            "unclosed parenthesis in var() fallback was not rejected");
+
+        {
+            std::string dag = ":root { --v0: 1px;";
+            for (int i = 1; i <= 30; ++i)
+                dag += " --v" + std::to_string(i) + ": var(--v" + std::to_string(i - 1) + ") var(--v" +
+                       std::to_string(i - 1) + ");";
+            dag += " } .boom { width: var(--v30); }";
+            expect_invalid(
+                [&] {
+                    static_cast<void>(compile_stylesheet(dag, "dag.css"));
+                },
+                "exponential 30-level acyclic variable chain was not rejected by length limit");
+        }
+
+        {
+            std::string sequential = ":root { --zero: 0; } .wide { width: ";
+            for (int i = 0; i < 70; ++i)
+                sequential += "var(--zero)";
+            sequential += "42px; }";
+            const auto resolved = compile_stylesheet(sequential, "sequential.css");
+            check(resolved.find("\"property\":\"width\",\"value\":42") != std::string::npos,
+                  "more than 64 sequential var() references in one declaration should not trip nesting depth limit");
+        }
     }
 
     void verify_style_engine() {

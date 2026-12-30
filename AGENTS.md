@@ -29,17 +29,27 @@
 
 - 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（兼容 LLVM 18+，配置阶段会运行 `clang-tidy --verify-config` 校验 `.clang-tidy`；如需指定特定版本，可通过 `-DELATE_CLANG_TIDY=...` 覆盖）。
 - 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
-  - Linux X11 构建与全部 CTest（需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+  - Linux X11 严格测试模式（推荐用于完整验证与 CI，要求全部测试依赖齐备，缺失任意依赖在配置阶段直接以 `FATAL_ERROR` 失败；需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
+    ```sh
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON
+    cmake --build build
+    ctest --test-dir build --output-on-failure
+    ```
+  - Linux X11 默认（宽松）测试模式（`ELATE_REQUIRE_ALL_TESTS=OFF`，适用于未安装全部可选 X11/Node 工具的本地环境；配置阶段会输出 `WARNING` 摘要列出所有被省略的测试及其缺失依赖）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
+    # 仅运行全部 X11 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/draw_text）：
+    ctest --test-dir build -R "^elate\.x11\." --output-on-failure
     ```
   - Windows Win32 构建与 CTest（在 MSVC Developer Command Prompt / PowerShell 中，需 `ninja` 和 `node`）：
     ```sh
     cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
+    # 仅运行全部 Win32 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/callback_error）：
+    ctest --test-dir build -R "^elate\.win32\." --output-on-failure
     ```
   - 严格命名检查（Linux X11，安装 `clang-tidy` 18+ 及上述 X11 开发包与 `xvfb`）：
     ```sh
