@@ -39,6 +39,10 @@
     cmake --build build-headless-react
     ctest --test-dir build-headless-react --output-on-failure
     ```
+  - `packages/react/` 独立 JavaScript 单元测试（零依赖，直接加载内置 `3rdparty/react-runtime/`，无需 `npm ci`；安装 `node` 时 CTest 也会作为 `elate.react.unit` 运行）：
+    ```sh
+    npm --prefix packages/react test
+    ```
   - Linux X11 严格测试模式（推荐用于完整验证与 CI，要求全部测试依赖齐备，缺失任意依赖在配置阶段直接以 `FATAL_ERROR` 失败；需 `ninja-build`、`pkg-config`、`libx11-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON

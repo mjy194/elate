@@ -2,6 +2,9 @@
   "name": "elate-react-dev",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "node --import ./tests/register-react-runtime.mjs --test \"tests/*.test.mjs\""
+  },
   "dependencies": {
     "react": "19.2.3",
     "react-reconciler": "0.33.0"

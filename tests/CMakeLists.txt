@@ -96,8 +96,14 @@ if(ELATE_ENABLE_REACT)
     if(ELATE_TEST_NODE)
         add_test(NAME elate.viewer.titlebar_layout COMMAND "${ELATE_TEST_NODE}"
             "${PROJECT_SOURCE_DIR}/tools/eltviewer/tests/titlebar-layout.mjs")
+        add_test(NAME elate.react.unit
+            WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/packages/react"
+            COMMAND "${ELATE_TEST_NODE}"
+            --import ./tests/register-react-runtime.mjs
+            --test "tests/*.test.mjs")
     else()
         elate_record_omitted_test(elate.viewer.titlebar_layout "missing node (ELATE_TEST_NODE)")
+        elate_record_omitted_test(elate.react.unit "missing node (ELATE_TEST_NODE)")
     endif()
     if(ELATE_BUILD_COMPILER)
         set(viewer_sources "${PROJECT_SOURCE_DIR}/tools/eltviewer")
