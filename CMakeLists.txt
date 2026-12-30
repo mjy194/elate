@@ -140,7 +140,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
             if(ELATE_ENABLE_XFT)
                 find_package(PkgConfig QUIET)
                 if(PkgConfig_FOUND)
-                    pkg_check_modules(ELATE_XFT QUIET IMPORTED_TARGET xft)
+                    pkg_check_modules(ELATE_XFT QUIET IMPORTED_TARGET xft xrender)
                 endif()
                 if(TARGET PkgConfig::ELATE_XFT)
                     set_source_files_properties(src/render/x11/painter.cpp PROPERTIES
