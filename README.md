@@ -85,7 +85,7 @@ Viewer 中点 Styles 的**色块**打开面板，点旁边的数值仍可直接�
 只构建库可设 `-DELATE_BUILD_VIEWER=OFF`；在新的构建目录中这也会默认关闭 React。
 已有 CMake 缓存可同时指定 `-DELATE_ENABLE_REACT=OFF`。
 Counter 不再是示例程序，只作为 `elt_tests` 中的 React 和桌面回归夹具。
-用 `-DBUILD_TESTING=ON` 编译测试。启用 React 测试需要 Node/npm 并先运行上面的 `npm ci`；Linux 桌面测试需要 Xvfb。纯 C++ 应用仍可链接 `Elate::elt`，详见 [窗口接口](docs/wnd.md)。
+用 `-DBUILD_TESTING=ON` 编译测试。React 夹具直接使用内置编译链与 `3rdparty/react-runtime/`，无需 `npm ci`；安装 Node 时 CTest 会一并运行 `packages/react/` 零依赖单元测试（也可在 `packages/react/` 目录直接执行 `npm test`）。Linux 桌面测试需要 Xvfb。纯 C++ 应用仍可链接 `Elate::elt`，详见 [窗口接口](docs/wnd.md)。
 
 ## C++ public names
 

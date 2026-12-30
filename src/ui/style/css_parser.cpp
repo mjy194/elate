@@ -69,58 +69,93 @@ namespace elt::ui::style {
             return result;
         }
 
-        std::string resolve_var(std::string_view value, const std::map<std::string, std::string, std::less<>> &vars,
-                                std::set<std::string, std::less<>> &visiting, int depth = 0) {
-            if (depth > 64)
-                throw std::invalid_argument("Excessively nested Elate CSS variable");
-            const auto start = value.find("var(");
-            if (start == value.npos)
-                return std::string(value);
-            const auto end = value.find(')', start + 4);
-            if (end == value.npos || value.find("var(", start + 4) < end)
-                throw std::invalid_argument("Unsupported nested Elate CSS variable expression");
-            const auto inside = trim(value.substr(start + 4, end - start - 4));
-            const auto comma = inside.find(',');
-            const auto name = trim(inside.substr(0, comma));
-            if (!variable_name(name))
-                throw std::invalid_argument("Invalid Elate CSS variable name");
-            const auto found = vars.find(name);
-            const auto fallback = comma == inside.npos ? std::string_view{} : trim(inside.substr(comma + 1));
-            if (found == vars.end() && fallback.empty())
-                throw std::invalid_argument("Undefined Elate CSS variable: " + std::string(name));
-            if (!visiting.insert(std::string(name)).second)
-                throw std::invalid_argument("Cyclic Elate CSS variable: " + std::string(name));
-            const auto replacement =
-                resolve_var(found == vars.end() ? fallback : std::string_view(found->second), vars, visiting, depth + 1);
-            visiting.erase(std::string(name));
-            return resolve_var(std::string(value.substr(0, start)) + replacement + std::string(value.substr(end + 1)),
-                               vars, visiting, depth + 1);
+        using var_map = std::map<std::string, std::string, std::less<>>;
+
+        constexpr std::size_t max_resolved_var_length = 64 * 1024;
+        constexpr int max_var_depth = 64;
+
+        std::size_t find_matching_paren(std::string_view value, std::size_t open_paren) {
+            if (open_paren >= value.size() || value[open_paren] != '(')
+                return std::string_view::npos;
+            int nesting = 0;
+            for (std::size_t i = open_paren; i < value.size(); ++i) {
+                if (value[i] == '(')
+                    ++nesting;
+                else if (value[i] == ')' && --nesting == 0)
+                    return i;
+            }
+            return std::string_view::npos;
         }
 
-        std::string resolve_spacing_vars(std::string_view value,
-                                         const std::map<std::string, std::string, std::less<>> &vars) {
+        void append_resolved_chunk(std::string &out, std::string_view chunk) {
+            if (chunk.size() > max_resolved_var_length - out.size())
+                throw std::invalid_argument("Expanded Elate CSS variable exceeds maximum length");
+            out.append(chunk);
+        }
+
+        std::string resolve_var(std::string_view value, const var_map &vars, var_map &resolved_cache,
+                                std::set<std::string, std::less<>> &visiting, int depth = 0) {
+            if (depth > max_var_depth)
+                throw std::invalid_argument("Excessively nested Elate CSS variable");
+            std::string out;
+            std::size_t cursor = 0;
+            while (cursor < value.size()) {
+                const auto start = value.find("var(", cursor);
+                if (start == value.npos) {
+                    append_resolved_chunk(out, value.substr(cursor));
+                    break;
+                }
+                append_resolved_chunk(out, value.substr(cursor, start - cursor));
+                const auto end = find_matching_paren(value, start + 3);
+                if (end == value.npos)
+                    throw std::invalid_argument("Unterminated Elate CSS variable expression");
+                const auto inside = trim(value.substr(start + 4, end - start - 4));
+                const auto comma = inside.find(',');
+                const auto name = trim(inside.substr(0, comma));
+                if (!variable_name(name))
+                    throw std::invalid_argument("Invalid Elate CSS variable name");
+                const auto found = vars.find(name);
+                const auto fallback = comma == inside.npos ? std::string_view{} : trim(inside.substr(comma + 1));
+                if (found == vars.end() && fallback.empty())
+                    throw std::invalid_argument("Undefined Elate CSS variable: " + std::string(name));
+                if (found != vars.end()) {
+                    if (const auto cached = resolved_cache.find(name); cached != resolved_cache.end()) {
+                        append_resolved_chunk(out, cached->second);
+                    } else {
+                        if (!visiting.insert(std::string(name)).second)
+                            throw std::invalid_argument("Cyclic Elate CSS variable: " + std::string(name));
+                        auto replacement = resolve_var(found->second, vars, resolved_cache, visiting, depth + 1);
+                        visiting.erase(std::string(name));
+                        const auto it = resolved_cache.emplace(std::string(name), std::move(replacement)).first;
+                        append_resolved_chunk(out, it->second);
+                    }
+                } else {
+                    if (!visiting.insert(std::string(name)).second)
+                        throw std::invalid_argument("Cyclic Elate CSS variable: " + std::string(name));
+                    const auto replacement = resolve_var(fallback, vars, resolved_cache, visiting, depth + 1);
+                    visiting.erase(std::string(name));
+                    append_resolved_chunk(out, replacement);
+                }
+                cursor = end + 1;
+            }
+            return out;
+        }
+
+        std::string resolve_spacing_vars(std::string_view value, const var_map &vars, var_map &resolved_cache) {
             std::vector<std::string> tokens;
             while (!trim(value).empty()) {
                 value = trim(value);
                 std::string token;
                 if (value.starts_with("var(")) {
-                    int nesting = 0;
-                    std::size_t end = 0;
-                    for (; end < value.size(); ++end) {
-                        if (value[end] == '(')
-                            ++nesting;
-                        else if (value[end] == ')' && --nesting == 0) {
-                            ++end;
-                            break;
-                        }
-                    }
-                    if (!end || nesting != 0)
+                    const auto close = find_matching_paren(value, 3);
+                    if (close == std::string_view::npos)
                         throw std::invalid_argument("Malformed Elate CSS spacing variable");
+                    const auto end = close + 1;
                     if (end < value.size() && value[end] != ' ' && value[end] != '\t' && value[end] != '\r' &&
                         value[end] != '\n')
                         throw std::invalid_argument("Invalid spacing variable separator");
                     std::set<std::string, std::less<>> visiting;
-                    token = resolve_var(value.substr(0, end), vars, visiting);
+                    token = resolve_var(value.substr(0, end), vars, resolved_cache, visiting);
                     value.remove_prefix(end);
                 } else {
                     const auto end = value.find_first_of(" \t\r\n");
@@ -259,6 +294,7 @@ namespace elt::ui::style {
         }
         std::vector<parsed_rule> compiled_rules;
         compiled_rules.reserve(raw_rules.size());
+        var_map resolved_cache;
         for (std::size_t rule_index = 0; rule_index < raw_rules.size(); ++rule_index) {
             const auto &src = raw_rules[rule_index];
             parsed_rule compiled;
@@ -276,8 +312,8 @@ namespace elt::ui::style {
                 std::set<std::string, std::less<>> visiting;
                 const bool is_spacing = property == "padding" || property == "margin" ||
                                         property.starts_with("padding-") || property.starts_with("margin-");
-                const auto resolved =
-                    is_spacing ? resolve_spacing_vars(raw, root_vars) : resolve_var(raw, root_vars, visiting);
+                const auto resolved = is_spacing ? resolve_spacing_vars(raw, root_vars, resolved_cache)
+                                                 : resolve_var(raw, root_vars, resolved_cache, visiting);
                 const auto parsed = parse_css_value(property, resolved);
                 if (!parsed)
                     throw std::invalid_argument("Invalid Elate CSS declaration: " + property + ": " + raw);

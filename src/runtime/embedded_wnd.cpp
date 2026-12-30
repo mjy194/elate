@@ -240,8 +240,11 @@ namespace elt::ui {
     void wnd::impl::compose(gfx::painter &target, rect area) {
         if (_children.empty())
             return;
+        const auto lifetime = _subscriptions.target();
         const auto children = _children;
         for (const auto &entry : children) {
+            if (lifetime.expired() || _closed)
+                return;
             auto *child = entry.get();
             if (!child || !child->_shown || (child->_backend && child->_owned))
                 continue;
@@ -251,6 +254,8 @@ namespace elt::ui {
                 continue;
             const rect local_area{0, 0, box.width(), box.height()};
             child->record(child->_tasks, local_area);
+            if (lifetime.expired() || _closed)
+                return;
             if (!entry.get() || child->pixels() != box)
                 continue;
             const gfx::clip_guard clip(target, visible);
@@ -310,23 +315,34 @@ namespace elt::ui {
 
     void wnd::impl::release_input(bool notify) {
         auto &owner = root();
+        const auto self_lifetime = _subscriptions.target();
+        const auto owner_lifetime = owner._subscriptions.target();
         clear_hover(notify);
+        if (self_lifetime.expired() || owner_lifetime.expired())
+            return;
         if (owner._capture.get() == this) {
             owner._capture = {};
             if (notify) {
                 const auto buttons = std::exchange(owner._buttons, 0u);
+                const auto last_pos = owner._last_pos;
                 owner._swallow_buttons |= buttons;
-                for (auto button : {ev::btn::left, ev::btn::middle, ev::btn::right})
-                    if (buttons & (1u << static_cast<unsigned>(button)))
-                        dispatch(ev::ptr{ev::ptr_phase::cancel, local(owner._last_pos), button});
+                for (auto button : {ev::btn::left, ev::btn::middle, ev::btn::right}) {
+                    if (buttons & (1u << static_cast<unsigned>(button))) {
+                        dispatch(ev::ptr{ev::ptr_phase::cancel, local(last_pos), button});
+                        if (self_lifetime.expired() || owner_lifetime.expired())
+                            return;
+                    }
+                }
             }
             // Keep the button mask until the backend delivers the matching up/cancel.
         }
+        if (owner_lifetime.expired())
+            return;
         if (owner._focus.get() == this) {
             owner._focus = {};
             if (notify && this != &owner) {
                 dispatch(ev::focus{false});
-                if (!owner._closing)
+                if (!owner_lifetime.expired() && !owner._closing && !owner._closed)
                     owner.dispatch(ev::focus{true});
             }
         }
@@ -337,6 +353,7 @@ namespace elt::ui {
         if (_closed)
             return true;
         if (const auto *p = std::get_if<ev::ptr>(&event)) {
+            const auto lifetime = _subscriptions.target();
             _last_pos = p->_pos;
             const auto bit = 1u << static_cast<unsigned>(p->_btn);
             if ((p->_phase == ev::ptr_phase::up || p->_phase == ev::ptr_phase::cancel) && (_swallow_buttons & bit)) {
@@ -362,12 +379,20 @@ namespace elt::ui {
                 _focus = selected;
                 if (previous != target) {
                     previous->dispatch(ev::focus{false});
-                    if (selected.get())
+                    if (lifetime.expired() || _closed)
+                        return true;
+                    if (selected.get()) {
                         target->dispatch(ev::focus{true});
+                        if (lifetime.expired() || _closed)
+                            return true;
+                    }
                 }
             }
-            if (auto *previous = _hover.get(); previous && previous != target)
+            if (auto *previous = _hover.get(); previous && previous != target) {
                 previous->dispatch(ev::ptr_leave{});
+                if (lifetime.expired() || _closed)
+                    return true;
+            }
             if (selected.get()) {
                 _hover = selected;
                 target->dispatch(ev::ptr{p->_phase, target->local(p->_pos), p->_btn});

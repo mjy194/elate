@@ -201,8 +201,11 @@ namespace elt::ui {
         const auto area = _backend->surface();
         if (_closed || !area)
             return;
+        const auto lifetime = _subscriptions.target();
         record(tasks, *area);
-        if (!_closed && std::exchange(_present_pending, false))
+        if (lifetime.expired() || _closed)
+            return;
+        if (std::exchange(_present_pending, false) && _backend)
             _backend->present();
     }
 
@@ -212,6 +215,7 @@ namespace elt::ui {
                 _waiting_for_commit = _parent != nullptr;
                 return;
             }
+            const auto lifetime = _subscriptions.target();
             _waiting_for_commit = false;
             _record_pending = false;
             const auto dpi_scale = scale();
@@ -220,7 +224,7 @@ namespace elt::ui {
                 return scale() != dpi_scale || (_backend ? _backend->surface() != area : _bounds != bounds);
             };
             dispatch(wnd_ev::redraw{});
-            if (_closed)
+            if (lifetime.expired() || _closed)
                 return;
             if (changed()) {
                 invalidate();
@@ -230,19 +234,27 @@ namespace elt::ui {
             next.fill(area, {255, 255, 255});
             {
                 struct end_record {
-                        bool &_flag;
+                        impl &_state;
+                        core::event_target _lifetime;
 
                         ~end_record() {
-                            _flag = false;
+                            if (_lifetime.expired())
+                                return;
+                            _state._recording = false;
                         }
-                } guard{_recording};
+                } guard{*this, lifetime};
 
                 _recording = true;
-                if (tasks._paint)
-                    tasks._paint(next, area);
+                if (const auto paint = tasks._paint) {
+                    paint(next, area);
+                    if (lifetime.expired())
+                        return;
+                }
                 if (!_close_after_record && !_closed)
                     compose(next, area);
             }
+            if (lifetime.expired())
+                return;
             if (std::exchange(_close_after_record, false)) {
                 request_close_now();
                 return;
@@ -293,7 +305,10 @@ namespace elt::ui {
             throw std::logic_error("hide requires an embedded window");
         if (_impl->_closed || !_impl->_shown)
             return;
+        const auto lifetime = _impl->_subscriptions.target();
         _impl->release_input(true);
+        if (lifetime.expired() || _impl->_closed)
+            return;
         _impl->_shown = false;
         if (_impl->_parent)
             _impl->_parent->invalidate();

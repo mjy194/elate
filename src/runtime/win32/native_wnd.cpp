@@ -4,6 +4,7 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <memory>
 #include <stdexcept>
 #include <utility>
 #include <win32/native_wnd.hpp>
@@ -78,14 +79,16 @@ namespace elt::runtime::win32 {
         }
         if (!self)
             return DefWindowProcW(hwnd, msg, wp, lp);
+        const std::weak_ptr<bool> alive = self->_alive;
         if (msg == WM_NCDESTROY) {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
             self->_handle = nullptr;
             self->_in_size_move = false;
+            const auto callback = self->_handler;
             const auto result = DefWindowProcW(hwnd, msg, wp, lp);
             try {
-                if (!has_callback_error() && self->_handler)
-                    self->_handler(hwnd, msg, wp, lp);
+                if (!has_callback_error() && callback)
+                    callback(hwnd, msg, wp, lp);
             } catch (...) {
                 capture_callback_error(std::current_exception());
             }
@@ -109,9 +112,10 @@ namespace elt::runtime::win32 {
                     return 0;
                 }
                 if (msg == WM_NCHITTEST && self->_hit) {
+                    const auto hit_callback = self->_hit;
                     POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
                     ScreenToClient(hwnd, &p);
-                    switch (self->_hit(hwnd, p.x, p.y)) {
+                    switch (hit_callback(hwnd, p.x, p.y)) {
                         case wnd_hit::drag:
                             return HTCAPTION;
                         case wnd_hit::left:
@@ -139,15 +143,19 @@ namespace elt::runtime::win32 {
                 const auto &r = *reinterpret_cast<const RECT *>(lp);
                 SetWindowPos(hwnd, nullptr, r.left, r.top, r.right - r.left, r.bottom - r.top,
                              SWP_NOZORDER | SWP_NOACTIVATE);
+                if (alive.expired())
+                    return 0;
                 InvalidateRect(hwnd, nullptr, FALSE);
             }
-            if (self->_handler) {
-                if (auto result = self->_handler(hwnd, msg, wp, lp))
+            if (const auto callback = self->_handler) {
+                if (auto result = callback(hwnd, msg, wp, lp))
                     return *result;
+                if (alive.expired())
+                    return 0;
             }
         } catch (...) {
             capture_callback_error(std::current_exception());
-            if (self->_in_size_move && msg != WM_CANCELMODE)
+            if (!alive.expired() && self->_in_size_move && msg != WM_CANCELMODE)
                 SendMessageW(hwnd, WM_CANCELMODE, 0, 0);
             return msg == WM_CREATE ? -1 : 0;
         }

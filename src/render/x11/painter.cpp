@@ -7,6 +7,7 @@
 
 #ifdef ELATE_HAS_XFT
 #include <X11/Xft/Xft.h>
+#include <X11/extensions/Xrender.h>
 #endif
 
 #include <algorithm>
@@ -35,7 +36,15 @@ namespace elt::render::x11 {
             std::vector<cached_font> _fonts;
 
             xft_state(Display *display, Visual *visual)
-                : _display(display), _visual(visual), _colormap(DefaultColormap(display, DefaultScreen(display))) {}
+                : _display(display), _visual(visual), _colormap(DefaultColormap(display, DefaultScreen(display))) {
+                // Register XRender before Xft initializes this Display: XAddExtension prepends
+                // hooks (LIFO), so Xft's close-display hook will run first and release cached
+                // glyphsets/pictures while XRender is still registered, avoiding a dangling
+                // XRenderExtensionInfo entry if a later XOpenDisplay reuses this Display address.
+                int event_base = 0;
+                int error_base = 0;
+                XRenderQueryExtension(_display, &event_base, &error_base);
+            }
 
             ~xft_state() {
                 if (_draw)
