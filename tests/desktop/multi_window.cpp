@@ -808,6 +808,291 @@ namespace {
         }
     }
 
+    void verify_destroy_during_frame_and_input() {
+        // Destroy top-level window during ev::redraw in record() / flush_frame().
+        {
+            elt::app app;
+            std::optional<wnd> window;
+            bool destroyed = false;
+            window.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{200, 140});
+            auto redraw = window->on<ev::redraw>([&](const auto &) {
+                destroyed = true;
+                window.reset();
+            });
+            window->show();
+            require(app.run() == 0 && destroyed && !window.has_value(),
+                    "destroying a top-level window during redraw failed");
+        }
+        // Destroy top-level window during tasks._paint in record() / ~end_record / flush_frame().
+        {
+            elt::app app;
+            std::optional<wnd> window;
+            bool destroyed = false;
+            runtime::wnd_tasks tasks;
+            tasks._paint = [&](gfx::painter &, rect) {
+                destroyed = true;
+                window.reset();
+            };
+            window.emplace(app, std::move(tasks), ui::wnd_decor::none, ui::wnd_hooks{}, szf{200, 140});
+            window->show();
+            require(app.run() == 0 && destroyed && !window.has_value(),
+                    "destroying a top-level window during paint failed");
+        }
+        // Destroy parent window during child record() inside compose().
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> first_child;
+            std::optional<wnd> second_child;
+            bool destroyed = false;
+            bool second_redrew = false;
+            parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{240, 160});
+            first_child.emplace(*parent, rect{10, 10, 100, 80});
+            second_child.emplace(*parent, rect{110, 10, 200, 80});
+            auto first_redraw = first_child->on<ev::redraw>([&](const auto &) {
+                destroyed = true;
+                parent.reset();
+            });
+            auto second_redraw = second_child->on<ev::redraw>([&](const auto &) {
+                second_redrew = true;
+            });
+            first_child->show();
+            second_child->show();
+            parent->show();
+            require(app.run() == 0 && destroyed && !second_redrew && !parent.has_value(),
+                    "destroying parent window during child compose/record failed");
+        }
+        // Destroy embedded child during hide() -> release_input() -> ev::ptr_leave.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {180, 120});
+            parent.set_title("Elate Destroy Hide Leave");
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool injected = false;
+            ui::wnd_hooks child_hooks;
+            child_hooks._on_event = [&](const ui::wnd_event &event) {
+                if (const auto *pointer = std::get_if<ev::ptr>(&event);
+                    pointer && pointer->_phase == ev::ptr_phase::down)
+                    child->hide();
+                else if (std::holds_alternative<ev::ptr_leave>(event)) {
+                    destroyed = true;
+                    child.reset();
+                    parent.req_close();
+                }
+            };
+            child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
+            auto redraw = parent.on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent.to_physical({40, 40});
+                driver::button(parent.title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent.show();
+            require(app.run() == 0 && injected && destroyed && !child.has_value(),
+                    "destroying embedded child during hide() ptr_leave failed");
+        }
+        // Destroy embedded child during hide() -> release_input() -> ev::ptr{cancel}.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {180, 120});
+            parent.set_title("Elate Destroy Hide Cancel");
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool injected = false;
+            ui::wnd_hooks child_hooks;
+            child_hooks._on_event = [&](const ui::wnd_event &event) {
+                if (const auto *pointer = std::get_if<ev::ptr>(&event)) {
+                    if (pointer->_phase == ev::ptr_phase::down)
+                        child->hide();
+                    else if (pointer->_phase == ev::ptr_phase::cancel) {
+                        destroyed = true;
+                        child.reset();
+                        parent.req_close();
+                    }
+                }
+            };
+            child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
+            auto redraw = parent.on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent.to_physical({40, 40});
+                driver::button(parent.title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent.show();
+            require(app.run() == 0 && injected && destroyed && !child.has_value(),
+                    "destroying embedded child during hide() ptr cancel failed");
+        }
+        // Destroy embedded child during hide() -> release_input() -> ev::focus{false};
+        // live root owner must still receive ev::focus{true}.
+        {
+            elt::app app;
+            wnd parent(app, ui::wnd_decor::none, {}, {180, 120});
+            parent.set_title("Elate Destroy Hide Focus Child");
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool parent_refocused = false;
+            bool injected = false;
+            auto parent_focus = parent.on<ev::focus>([&](const ev::focus &event) {
+                if (destroyed && event._focused) {
+                    parent_refocused = true;
+                    parent.req_close();
+                }
+            });
+            ui::wnd_hooks child_hooks;
+            child_hooks._on_event = [&](const ui::wnd_event &event) {
+                if (const auto *pointer = std::get_if<ev::ptr>(&event);
+                    pointer && pointer->_phase == ev::ptr_phase::down)
+                    child->hide();
+                else if (const auto *focus = std::get_if<ev::focus>(&event); focus && !focus->_focused) {
+                    destroyed = true;
+                    child.reset();
+                }
+            };
+            child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
+            auto redraw = parent.on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent.to_physical({40, 40});
+                driver::button(parent.title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent.show();
+            require(app.run() == 0 && injected && destroyed && parent_refocused && !child.has_value(),
+                    "destroying embedded child during hide() focus-out failed to refocus parent");
+        }
+        // Destroy root window during hide() -> release_input() -> ev::focus{false}.
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool parent_refocused = false;
+            bool injected = false;
+            parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
+            parent->set_title("Elate Destroy Hide Focus Root");
+            auto parent_focus = parent->on<ev::focus>([&](const ev::focus &event) {
+                if (destroyed && event._focused)
+                    parent_refocused = true;
+            });
+            ui::wnd_hooks child_hooks;
+            child_hooks._on_event = [&](const ui::wnd_event &event) {
+                if (const auto *pointer = std::get_if<ev::ptr>(&event);
+                    pointer && pointer->_phase == ev::ptr_phase::down)
+                    child->hide();
+                else if (const auto *focus = std::get_if<ev::focus>(&event); focus && !focus->_focused) {
+                    destroyed = true;
+                    parent.reset();
+                }
+            };
+            child.emplace(*parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
+            auto redraw = parent->on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent->to_physical({40, 40});
+                driver::button(parent->title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent->show();
+            require(app.run() == 0 && injected && destroyed && !parent_refocused && !parent.has_value(),
+                    "destroying root window during hide() focus-out failed");
+        }
+        // Destroy root window during route_input() -> ev::focus{false}.
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool injected = false;
+            parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
+            parent->set_title("Elate Destroy Route Focus Out");
+            auto parent_focus = parent->on<ev::focus>([&](const ev::focus &event) {
+                if (injected && !event._focused) {
+                    destroyed = true;
+                    parent.reset();
+                }
+            });
+            child.emplace(*parent, rect{20, 20, 140, 100});
+            auto redraw = parent->on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent->to_physical({40, 40});
+                driver::button(parent->title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent->show();
+            require(app.run() == 0 && injected && destroyed && !parent.has_value(),
+                    "destroying root window during route_input focus-out failed");
+        }
+        // Destroy root window during route_input() -> ev::focus{true}.
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> child;
+            bool destroyed = false;
+            bool injected = false;
+            parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
+            parent->set_title("Elate Destroy Route Focus In");
+            child.emplace(*parent, rect{20, 20, 140, 100});
+            auto child_focus = child->on<ev::focus>([&](const ev::focus &event) {
+                if (event._focused) {
+                    destroyed = true;
+                    parent.reset();
+                }
+            });
+            auto redraw = parent->on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto pos = parent->to_physical({40, 40});
+                driver::button(parent->title(), true, pos._x, pos._y);
+            });
+            child->show();
+            parent->show();
+            require(app.run() == 0 && injected && destroyed && !parent.has_value(),
+                    "destroying root window during route_input focus-in failed");
+        }
+        // Destroy root window during route_input() -> ev::ptr_leave.
+        {
+            elt::app app;
+            std::optional<wnd> parent;
+            std::optional<wnd> first_child;
+            std::optional<wnd> second_child;
+            bool destroyed = false;
+            bool injected = false;
+            parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{220, 120});
+            parent->set_title("Elate Destroy Route Leave");
+            first_child.emplace(*parent, rect{10, 10, 90, 90});
+            second_child.emplace(*parent, rect{110, 10, 190, 90});
+            auto first_leave = first_child->on<ev::ptr_leave>([&](const auto &) {
+                destroyed = true;
+                parent.reset();
+            });
+            auto redraw = parent->on<ev::redraw>([&](const auto &) {
+                if (injected)
+                    return;
+                injected = true;
+                const auto first_pos = parent->to_physical({40, 40});
+                const auto second_pos = parent->to_physical({140, 40});
+                driver::button(parent->title(), true, first_pos._x, first_pos._y);
+                driver::button(parent->title(), false, first_pos._x, first_pos._y);
+                driver::button(parent->title(), true, second_pos._x, second_pos._y);
+            });
+            first_child->show();
+            second_child->show();
+            parent->show();
+            require(app.run() == 0 && injected && destroyed && !parent.has_value(),
+                    "destroying root window during route_input ptr_leave failed");
+        }
+    }
+
     void verify_embedded() {
         using core::input::key_code;
         constexpr color background{30, 40, 50}, nested{20, 180, 100}, overlay{200, 80, 40};
@@ -940,6 +1225,7 @@ int test_multi_window() {
     verify_attach_during_owned_event();
     verify_detach_rollback();
     verify_destroy_during_dispatch();
+    verify_destroy_during_frame_and_input();
 
     elt::app app;
     auto first = wnd::create(app, "elt.window.configure('Elate First', 'none', 320, 200)");
