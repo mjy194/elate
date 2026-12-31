@@ -35,13 +35,13 @@
     ```
   - Linux X11 严格测试模式（推荐用于完整验证与 CI，要求全部测试依赖齐备，缺失任意依赖在配置阶段直接以 `FATAL_ERROR` 失败；需 `ninja-build`、`pkg-config`、`libx11-dev`、`libx11-xcb-dev`、`libxft-dev`、`libxtst-dev`、`libxi-dev`、`xvfb`、`xauth` 和 `node`）：
     ```sh
-    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_REQUIRE_ALL_TESTS=ON -DELATE_WARNINGS_AS_ERRORS=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
     ```
   - Linux X11 默认（宽松）测试模式（`ELATE_REQUIRE_ALL_TESTS=OFF`，适用于未安装全部可选 X11/Node 工具的本地环境；配置阶段会输出 `WARNING` 摘要列出所有被省略的测试及其缺失依赖）：
     ```sh
-    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON
+    cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
     # 仅运行全部 X11 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/draw_text）：
@@ -49,7 +49,7 @@
     ```
   - Windows Win32 构建与 CTest（在 MSVC Developer Command Prompt / PowerShell 中，需 `ninja` 和 `node`）：
     ```sh
-    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=ON
+    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON
     cmake --build build
     ctest --test-dir build --output-on-failure
     # 仅运行全部 Win32 桌面测试（含 counter_backend/counter/counter_system/counter_none/multi_window/screen_pick/viewer_open/callback_error）：
@@ -57,7 +57,7 @@
     ```
   - 严格命名检查（Linux X11，安装 `clang-tidy` 18+ 及上述 X11 开发包与 `xvfb`）：
     ```sh
-    cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON
+    cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON -DELATE_WARNINGS_AS_ERRORS=ON
     cmake --build build-strict
     ```
 
