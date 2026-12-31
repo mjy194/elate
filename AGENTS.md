@@ -29,6 +29,16 @@
 
 - 命名检查统一配置在 `.clang-tidy`，`.clangd` 在编辑器里显示同一套检查。需要把命名违规变成构建错误时，配置 CMake 时加 `-DELATE_STRICT_NAMING=ON`（兼容 LLVM 18+，配置阶段会运行 `clang-tidy --verify-config` 校验 `.clang-tidy`；如需指定特定版本，可通过 `-DELATE_CLANG_TIDY=...` 覆盖）。
 - 本地复现 CI 检查（与 `.github/workflows/ci.yml` 保持一致）：
+  - Linux 无头单元测试（无需 X11/Xvfb，通过测试专用模拟窗口后端覆盖核心控件、图形、运行时适配器与查看器控制器）：
+    ```sh
+    cmake -S . -B build-headless -G Ninja -DBUILD_TESTING=ON -DELATE_ENABLE_X11=OFF -DELATE_ENABLE_REACT=OFF
+    cmake --build build-headless
+    ctest --test-dir build-headless --output-on-failure
+
+    cmake -S . -B build-headless-react -G Ninja -DBUILD_TESTING=ON -DELATE_ENABLE_X11=OFF -DELATE_ENABLE_REACT=ON
+    cmake --build build-headless-react
+    ctest --test-dir build-headless-react --output-on-failure
+    ```
   - `packages/react/` 独立 JavaScript 单元测试（零依赖，直接加载内置 `3rdparty/react-runtime/`，无需 `npm ci`；安装 `node` 时 CTest 也会作为 `elate.react.unit` 运行）：
     ```sh
     npm --prefix packages/react test

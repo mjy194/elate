@@ -16,6 +16,16 @@ namespace elt::test {
     int run_geom();
     int run_text_ellipsis();
     int run_cjk_fallback_cache();
+    int run_gradient_field();
+    int run_slider();
+    int run_gradient();
+    int run_paint_style();
+    int run_viewer_geometry();
+    int run_embedded_wnd();
+    int run_wnd_scene();
+    int run_react_desktop();
+    int run_react_panel();
+    int run_viewer_controllers();
     int run_js_embedding();
     int run_standard_bundle(const char *path);
     int run_jsx_compiler();

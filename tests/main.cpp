@@ -48,10 +48,25 @@ namespace {
         {"elate.core.geom", elt::test::run_geom},
         {"elate.render.text_ellipsis", elt::test::run_text_ellipsis},
         {"elate.render.cjk_fallback_cache", elt::test::run_cjk_fallback_cache},
+        {"elate.ui.gradient_field", elt::test::run_gradient_field},
+        {"elate.ui.slider", elt::test::run_slider},
+        {"elate.gfx.gradient", elt::test::run_gradient},
+        {"elate.ui.paint_style", elt::test::run_paint_style},
+        {"elate.viewer.preview_geometry", elt::test::run_viewer_geometry},
     };
 }  // namespace
 
 int main(int argc, char **argv) {
+#ifdef ELATE_TEST_MOCK_BACKEND
+    if (argc == 2 && std::string_view(argv[1]) == "elate.runtime.embedded_wnd")
+        return elt::test::run_embedded_wnd();
+    if (argc == 2 && std::string_view(argv[1]) == "elate.runtime.wnd_scene")
+        return elt::test::run_wnd_scene();
+#ifdef ELATE_TEST_REACT
+    if (argc == 2 && std::string_view(argv[1]) == "elate.runtime.react_desktop")
+        return elt::test::run_react_desktop();
+#endif
+#endif
 #ifdef ELATE_TEST_DESKTOP_VIEWER_OPEN
     if (argc == 3 && std::string_view(argv[1]) == "desktop-viewer-open")
         return elt::test::desktop::run_viewer_open(argv[2]);
@@ -76,7 +91,13 @@ int main(int argc, char **argv) {
     if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.jsx_compiler")
         return elt::test::run_jsx_compiler();
 #endif
+#ifdef ELATE_TEST_VIEWER_CONTROLLERS
+    if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.controllers")
+        return elt::test::run_viewer_controllers();
+#endif
 #ifdef ELATE_TEST_REACT
+    if (argc == 2 && std::string_view(argv[1]) == "elate.runtime.react_panel")
+        return elt::test::run_react_panel();
     if (argc == 3 && std::string_view(argv[1]) == "elate.build.verify_script")
         return elt::test::run_standard_bundle(argv[2]);
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.cascade")
