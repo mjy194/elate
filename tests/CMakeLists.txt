@@ -9,7 +9,8 @@ add_executable(elt_tests
     wnd_event.cpp
     event.cpp
     geom.cpp
-    text_ellipsis.cpp)
+    text_ellipsis.cpp
+    cjk_fallback_cache.cpp)
 
 target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
 target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
@@ -27,7 +28,8 @@ foreach(test_name IN ITEMS
     elate.ui.wnd_event
     elate.core.typed_event
     elate.core.geom
-    elate.render.text_ellipsis)
+    elate.render.text_ellipsis
+    elate.render.cjk_fallback_cache)
     add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
 endforeach()
 
@@ -161,13 +163,17 @@ if(ELATE_ENABLE_REACT)
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP)
         if(WIN32)
             target_sources(elt_tests PRIVATE desktop/win32_driver.cpp desktop/win32_callback_error.cpp
-                desktop/screen_pick.cpp)
+                desktop/win32_measure_text.cpp desktop/screen_pick.cpp)
             target_compile_definitions(elt_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
-                ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_DESKTOP_PICK)
+                ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_WIN32_MEASURE_TEXT
+                ELATE_TEST_DESKTOP_PICK)
             target_link_libraries(elt_tests PRIVATE user32 gdi32)
             add_test(NAME elate.win32.callback_error
                 COMMAND $<TARGET_FILE:elt_tests> elate.win32.callback_error)
             set_tests_properties(elate.win32.callback_error PROPERTIES TIMEOUT 20)
+            add_test(NAME elate.win32.measure_text
+                COMMAND $<TARGET_FILE:elt_tests> elate.win32.measure_text)
+            set_tests_properties(elate.win32.measure_text PROPERTIES TIMEOUT 20)
             add_test(NAME elate.win32.screen_pick
                 COMMAND $<TARGET_FILE:elt_tests> desktop-screen-pick)
             set_tests_properties(elate.win32.screen_pick PROPERTIES TIMEOUT 20)

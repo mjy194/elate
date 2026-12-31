@@ -1,8 +1,11 @@
 #include "painter.hpp"
 
+#include <X11/Xlib-xcb.h>
 #include <X11/Xutil.h>
+#include <xcb/xcb.h>
 
 #include "../opacity.hpp"
+#include "cjk_fallback_cache.hpp"
 #include "text_ellipsis.hpp"
 
 #ifdef ELATE_HAS_XFT
@@ -11,19 +14,45 @@
 #endif
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
 
 namespace elt::render::x11 {
 
+    namespace {
+
+        Pixmap create_pixmap_checked(Display *display, ::Window window, int width, int height, unsigned depth) {
+            xcb_connection_t *const conn = XGetXCBConnection(display);
+            if (!conn)
+                return None;
+            XFlush(display);
+            const xcb_pixmap_t pixmap = xcb_generate_id(conn);
+            if (pixmap == static_cast<xcb_pixmap_t>(-1))
+                return None;
+            const xcb_void_cookie_t cookie = xcb_create_pixmap_checked(
+                conn, static_cast<std::uint8_t>(depth), pixmap, static_cast<xcb_drawable_t>(window),
+                static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height));
+            if (xcb_generic_error_t *const err = xcb_request_check(conn, cookie)) {
+                std::free(err);
+                return None;
+            }
+            if (xcb_connection_has_error(conn) != 0)
+                return None;
+            return static_cast<Pixmap>(pixmap);
+        }
+
+    }  // namespace
+
     struct painter::xft_state {
 #ifdef ELATE_HAS_XFT
             struct cached_font {
                     gfx::font_desc _desc;
-                    bool _cjk;
                     XftFont *_font;
             };
 
@@ -32,6 +61,7 @@ namespace elt::render::x11 {
             Colormap _colormap;
             XftDraw *_draw = nullptr;
             std::vector<cached_font> _fonts;
+            cjk_fallback_cache<XftFont *, 4> _cjk_fonts;
 
             xft_state(Display *display, Visual *visual)
                 : _display(display), _visual(visual), _colormap(DefaultColormap(display, DefaultScreen(display))) {
@@ -50,6 +80,9 @@ namespace elt::render::x11 {
                 for (const auto &entry : _fonts)
                     if (entry._font)
                         XftFontClose(_display, entry._font);
+                _cjk_fonts.clear([&](XftFont *font) {
+                    XftFontClose(_display, font);
+                });
             }
 
             void bind_buffer(Pixmap buffer) {
@@ -64,59 +97,61 @@ namespace elt::render::x11 {
             XftFont *font_for(gfx::font_desc desc, FcChar32 ideograph = 0) {
                 const bool cjk = ideograph != 0;
                 desc._size_dp = std::clamp(desc._size_dp, 1, 4096);
-                for (const auto &entry : _fonts)
-                    if (entry._desc == desc && entry._cjk == cjk)
-                        return entry._font;
-                _fonts.reserve(_fonts.size() + 1);
-                std::string suffix = ":pixelsize=" + std::to_string(desc._size_dp);
-                switch (desc._weight) {
-                    case gfx::font_weight::normal:
-                        break;
-                    case gfx::font_weight::medium:
-                        suffix += ":weight=medium";
-                        break;
-                    case gfx::font_weight::semibold:
-                        suffix += ":weight=semibold";
-                        break;
-                    case gfx::font_weight::bold:
-                        suffix += ":weight=bold";
-                        break;
-                }
                 const auto open = [&](std::string_view family) {
-                    const std::string spec = std::string(family) + suffix;
+                    std::string spec(family);
+                    spec += ":pixelsize=" + std::to_string(desc._size_dp);
+                    switch (desc._weight) {
+                        case gfx::font_weight::normal:
+                            break;
+                        case gfx::font_weight::medium:
+                            spec += ":weight=medium";
+                            break;
+                        case gfx::font_weight::semibold:
+                            spec += ":weight=semibold";
+                            break;
+                        case gfx::font_weight::bold:
+                            spec += ":weight=bold";
+                            break;
+                    }
                     return XftFontOpenName(_display, DefaultScreen(_display), spec.c_str());
                 };
-                std::string_view family = "sans-serif";
-                switch (desc._family) {
-                    case gfx::font_family::ui:
-                        break;
-                    case gfx::font_family::headline:
-                        family = "Space Grotesk,sans-serif";
-                        break;
-                    case gfx::font_family::code:
-                        family = "Space Mono,monospace";
-                        break;
-                    case gfx::font_family::label:
-                        family = "Ubuntu,sans-serif";
-                        break;
-                }
-                XftFont *loaded = nullptr;
-                if (!cjk)
-                    loaded = open(family);
-                else
-                    for (const auto fallback :
-                         {"Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", "sans-serif:lang=zh-cn"}) {
-                        auto *candidate = open(fallback);
-                        if (!candidate)
-                            continue;
-                        if (XftCharExists(_display, candidate, ideograph)) {
-                            loaded = candidate;
+                if (!cjk) {
+                    for (const auto &entry : _fonts)
+                        if (entry._desc == desc)
+                            return entry._font;
+                    _fonts.reserve(_fonts.size() + 1);
+                    std::string_view family = "sans-serif";
+                    switch (desc._family) {
+                        case gfx::font_family::ui:
                             break;
-                        }
-                        XftFontClose(_display, candidate);
+                        case gfx::font_family::headline:
+                            family = "Space Grotesk,sans-serif";
+                            break;
+                        case gfx::font_family::code:
+                            family = "Space Mono,monospace";
+                            break;
+                        case gfx::font_family::label:
+                            family = "Ubuntu,sans-serif";
+                            break;
                     }
-                _fonts.push_back({desc, cjk, loaded});
-                return loaded;
+                    auto *loaded = open(family);
+                    _fonts.push_back({desc, loaded});
+                    return loaded;
+                }
+                constexpr std::array<std::string_view, 4> fallbacks{
+                    "Noto Sans CJK SC",
+                    "Source Han Sans SC",
+                    "WenQuanYi Zen Hei",
+                    "sans-serif:lang=zh-cn",
+                };
+                return _cjk_fonts.resolve(
+                    desc, static_cast<std::uint32_t>(ideograph),
+                    [&](std::size_t index) {
+                        return open(fallbacks[index]);
+                    },
+                    [&](XftFont *font, std::uint32_t codepoint) {
+                        return XftCharExists(_display, font, static_cast<FcChar32>(codepoint)) != 0;
+                    });
             }
 
             struct text_run {
@@ -281,16 +316,22 @@ namespace elt::render::x11 {
     }
 
     void painter::paint(int width, int height, const std::function<void(painter &)> &draw) {
-        if (width <= 0 || height <= 0)
+        if (width <= 0 || height <= 0 || width > 0xffff || height > 0xffff)
             return;
         if (!_buffer || width != _width || height != _height) {
 #ifdef ELATE_HAS_XFT
             if (_xft)
                 _xft->bind_buffer(None);
 #endif
-            if (_buffer)
+            if (_buffer) {
                 XFreePixmap(_display, _buffer);
-            _buffer = XCreatePixmap(_display, _window, width, height, _depth);
+                _buffer = None;
+            }
+            _width = 0;
+            _height = 0;
+            _buffer = create_pixmap_checked(_display, _window, width, height, _depth);
+            if (_buffer == None)
+                return;
 #ifdef ELATE_HAS_XFT
             if (_xft)
                 _xft->bind_buffer(_buffer);
@@ -401,7 +442,7 @@ namespace elt::render::x11 {
     }
 
     void painter::fill(elt::rect r, rgb rgb) {
-        if (clipped_out() || r.empty() || !rgb._alpha)
+        if (!_buffer || clipped_out() || r.empty() || !rgb._alpha)
             return;
         if (rgb._alpha != 255) {
             composite(r, rgb);
@@ -426,7 +467,7 @@ namespace elt::render::x11 {
     }
 
     void painter::draw_line(elt::pt a, elt::pt b, rgb rgb, int width) {
-        if (clipped_out() || width <= 0 || !rgb._alpha)
+        if (!_buffer || clipped_out() || width <= 0 || !rgb._alpha)
             return;
         if (rgb._alpha != 255) {
             composite(line_bounds(a, b, width), rgb, [&] {
@@ -440,7 +481,7 @@ namespace elt::render::x11 {
     }
 
     void painter::draw_text(elt::rect r, std::string_view utf8, rgb rgb, gfx::text_align align, gfx::font_desc font) {
-        if (clipped_out() || r.empty() || utf8.empty() || !rgb._alpha)
+        if (!_buffer || clipped_out() || r.empty() || utf8.empty() || !rgb._alpha)
             return;
         if (rgb._alpha != 255) {
             composite(r, rgb, [&] {
