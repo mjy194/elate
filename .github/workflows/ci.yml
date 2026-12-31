@@ -184,3 +184,128 @@ jobs:
 
       - name: Build with clang-tidy naming checks
         run: cmake --build build
+
+  linux-feature-matrix:
+    name: Linux Feature Matrix (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: core-only
+            apt_packages: ninja-build ccache
+            setup_node: false
+            cmake_args: >-
+              -DELATE_BUILD_VIEWER=OFF
+              -DELATE_ENABLE_REACT=OFF
+              -DELATE_BUILD_COMPILER=OFF
+              -DELATE_ENABLE_X11=OFF
+            verify_no_xft: false
+            required_tests: >-
+              elate.core.uitree
+              elate.core.counter
+              elate.core.events
+              elate.core.prop_registry
+              elate.ui.ctrl
+              elate.ui.frame
+              elate.runtime.uiloop
+              elate.gfx.display_list
+              elate.ui.wnd_event
+              elate.core.typed_event
+              elate.core.geom
+              elate.render.text_ellipsis
+              elate.render.cjk_fallback_cache
+          - name: no-react-compiler
+            apt_packages: ninja-build ccache pkg-config libx11-dev libx11-xcb-dev xvfb xauth
+            setup_node: false
+            cmake_args: >-
+              -DELATE_BUILD_VIEWER=OFF
+              -DELATE_ENABLE_REACT=OFF
+              -DELATE_BUILD_COMPILER=ON
+              -DELATE_ENABLE_X11=ON
+            verify_no_xft: false
+            required_tests: >-
+              elate.build.standard_js
+              elate.x11.draw_text
+          - name: no-xft
+            apt_packages: ninja-build ccache pkg-config libx11-dev libx11-xcb-dev libxtst-dev libxi-dev xvfb xauth
+            setup_node: true
+            cmake_args: -DELATE_ENABLE_XFT=OFF
+            verify_no_xft: true
+            required_tests: elate.x11.draw_text
+          - name: no-x11
+            apt_packages: ninja-build ccache
+            setup_node: true
+            cmake_args: >-
+              -DELATE_BUILD_VIEWER=OFF
+              -DELATE_ENABLE_REACT=ON
+              -DELATE_ENABLE_X11=OFF
+            verify_no_xft: false
+            required_tests: >-
+              elate.build.standard_js
+              elate.react.js_embedding
+              elate.react.unit
+              elate.react.counter
+    env:
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure ccache directory
+        run: echo "CCACHE_DIR=${RUNNER_TEMP}/ccache" >> "$GITHUB_ENV"
+
+      - name: Setup Node.js
+        if: matrix.setup_node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install variant dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${{ matrix.apt_packages }}
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-linux-feature-${{ matrix.name }}-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-linux-feature-${{ matrix.name }}-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-
+            ccache-linux-feature-${{ matrix.name }}-
+
+      - name: Configure CMake
+        run: |
+          ccache --zero-stats
+          cmake -S . -B build -G Ninja \
+            -DBUILD_TESTING=ON \
+            -DELATE_WARNINGS_AS_ERRORS=ON \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            ${{ matrix.cmake_args }}
+          if [ "${{ matrix.verify_no_xft }}" = "true" ]; then
+            if grep -q "ELATE_HAS_XFT" build/build.ninja; then
+              echo "ELATE_HAS_XFT must not be defined in no-xft configuration" >&2
+              exit 1
+            fi
+          fi
+
+      - name: Build all targets
+        run: |
+          cmake --build build
+          ccache --show-stats
+
+      - name: Run CTest
+        run: |
+          test_list="$(ctest --test-dir build -N)"
+          printf '%s\n' "$test_list"
+          for required_test in ${{ matrix.required_tests }}; do
+            if ! printf '%s\n' "$test_list" | grep -Eq ":[[:space:]]+${required_test}$"; then
+              echo "Missing required CTest case: ${required_test}" >&2
+              exit 1
+            fi
+          done
+          ctest --test-dir build --output-on-failure

@@ -60,6 +60,28 @@
     cmake -S . -B build-strict -G Ninja -DBUILD_TESTING=ON -DELATE_STRICT_NAMING=ON
     cmake --build build-strict
     ```
+  - Linux 非默认特性开关矩阵（与 `.github/workflows/ci.yml` 中的 `linux-feature-matrix` 保持一致，均开启 `-DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON`）：
+    ```sh
+    # core-only（纯 C++ Core，仅需 ninja-build）：
+    cmake -S . -B build-core-only -G Ninja -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON \
+      -DELATE_BUILD_VIEWER=OFF -DELATE_ENABLE_REACT=OFF -DELATE_BUILD_COMPILER=OFF -DELATE_ENABLE_X11=OFF
+    cmake --build build-core-only && ctest --test-dir build-core-only --output-on-failure
+
+    # no-react-compiler（无 React 宿主，验证编译器与 X11 draw_text）：
+    cmake -S . -B build-no-react-compiler -G Ninja -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON \
+      -DELATE_BUILD_VIEWER=OFF -DELATE_ENABLE_REACT=OFF -DELATE_BUILD_COMPILER=ON -DELATE_ENABLE_X11=ON
+    cmake --build build-no-react-compiler && ctest --test-dir build-no-react-compiler --output-on-failure
+
+    # no-xft（禁用 Xft，验证 X11 核心字体 fixed 回退分支）：
+    cmake -S . -B build-no-xft -G Ninja -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON \
+      -DELATE_ENABLE_XFT=OFF
+    cmake --build build-no-xft && ctest --test-dir build-no-xft --output-on-failure
+
+    # no-x11（无桌面后端，验证 React 宿主与编译器）：
+    cmake -S . -B build-no-x11 -G Ninja -DBUILD_TESTING=ON -DELATE_WARNINGS_AS_ERRORS=ON \
+      -DELATE_BUILD_VIEWER=OFF -DELATE_ENABLE_REACT=ON -DELATE_ENABLE_X11=OFF
+    cmake --build build-no-x11 && ctest --test-dir build-no-x11 --output-on-failure
+    ```
 
 - 涉及窗口、事件或绘制边界时，验收标准是同一份 Counter 上层代码在 Win32/X11 能打开窗口、点击加一、调整大小和关闭。关闭测试应能拒绝第一次请求、接受第二次，并只收到一次关闭通知。
 - 区分无窗口测试、交叉编译和真实 GUI 验证。只做文档变更时不用重编；不要把 README 的描述、公共头文件的声明或测试通过当成某个尚未接入接口的实现证明。
