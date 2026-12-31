@@ -76,9 +76,11 @@ int main(int argc, char **argv) {
     if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.jsx_compiler")
         return elt::test::run_jsx_compiler();
 #endif
-#ifdef ELATE_TEST_REACT
+#ifdef ELATE_TEST_COMPILER
     if (argc == 3 && std::string_view(argv[1]) == "elate.build.verify_script")
         return elt::test::run_standard_bundle(argv[2]);
+#endif
+#ifdef ELATE_TEST_REACT
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.cascade")
         return elt::test::run_cascade(argv[2]);
     if (argc == 3 && std::string_view(argv[1]) == "elate.react.smart_box")

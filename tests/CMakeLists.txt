@@ -48,10 +48,71 @@ function(elate_record_warn_only_omitted_test test_name reason)
     set(elate_warn_only_omitted_tests "${entries}" PARENT_SCOPE)
 endfunction()
 
+set(elate_host_elt "")
+if(CMAKE_CROSSCOMPILING)
+    if(ELATE_HOST_ELT)
+        set(elate_host_elt "${ELATE_HOST_ELT}")
+    endif()
+elseif(ELATE_BUILD_COMPILER)
+    set(elate_host_elt "$<TARGET_FILE:elt_cli>")
+elseif(ELATE_HOST_ELT)
+    set(elate_host_elt "${ELATE_HOST_ELT}")
+endif()
+
+if(ELATE_BUILD_COMPILER OR (ELATE_ENABLE_REACT AND elate_host_elt))
+    target_compile_definitions(elt_tests PRIVATE ELATE_TEST_COMPILER)
+    target_sources(elt_tests PRIVATE fixtures/react/standard_bundle.cpp)
+    target_include_directories(elt_tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_include_directories(elt_tests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/quickjs")
+    if(NOT CMAKE_CROSSCOMPILING)
+        add_test(NAME elate.build.standard_js
+            COMMAND "${CMAKE_COMMAND}" "-DELT=${elate_host_elt}" "-DTESTS=$<TARGET_FILE:elt_tests>"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/standard-js"
+                    "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler/run.cmake")
+    else()
+        elate_record_warn_only_omitted_test(elate.build.standard_js
+            "skipped when CMAKE_CROSSCOMPILING=ON")
+    endif()
+endif()
+
+if(WIN32)
+    target_sources(elt_tests PRIVATE desktop/win32_driver.cpp desktop/win32_callback_error.cpp
+        desktop/win32_measure_text.cpp)
+    target_compile_definitions(elt_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
+        ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_WIN32_MEASURE_TEXT)
+    target_link_libraries(elt_tests PRIVATE user32 gdi32)
+    add_test(NAME elate.win32.callback_error
+        COMMAND $<TARGET_FILE:elt_tests> elate.win32.callback_error)
+    set_tests_properties(elate.win32.callback_error PROPERTIES TIMEOUT 20)
+    add_test(NAME elate.win32.measure_text
+        COMMAND $<TARGET_FILE:elt_tests> elate.win32.measure_text)
+    set_tests_properties(elate.win32.measure_text PROPERTIES TIMEOUT 20)
+elseif(elate_has_x11)
+    target_link_libraries(elt_tests PRIVATE X11::X11)
+    find_program(ELATE_XVFB_RUN xvfb-run)
+    if(ELATE_XVFB_RUN)
+        # Keep Xvfb alive across sequential Display open/close cycles in multi-window tests.
+        set(elate_xvfb_cmd "${ELATE_XVFB_RUN}" -a -s "-screen 0 1280x1024x24 -noreset")
+        target_compile_definitions(elt_tests PRIVATE ELATE_TEST_X11_DRAW_TEXT)
+        target_sources(elt_tests PRIVATE desktop/x11_draw_text.cpp)
+        add_test(NAME elate.x11.draw_text COMMAND ${elate_xvfb_cmd}
+            $<TARGET_FILE:elt_tests> elate.x11.draw_text)
+        set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
+    else()
+        elate_record_omitted_test(elate.x11.draw_text "missing xvfb-run (ELATE_XVFB_RUN)")
+    endif()
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    if(NOT ELATE_ENABLE_X11)
+        elate_record_omitted_test(elate.x11.draw_text "ELATE_ENABLE_X11=OFF")
+    else()
+        elate_record_omitted_test(elate.x11.draw_text "missing X11 desktop backend (libx11-dev)")
+    endif()
+endif()
+
 if(ELATE_ENABLE_REACT)
     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_REACT)
-    target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp
-        fixtures/react/standard_bundle.cpp)
+    target_sources(elt_tests PRIVATE fixtures/react/main.cpp fixtures/react/js_embedding.cpp)
     target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src/runtime")
     target_include_directories(elt_tests SYSTEM PRIVATE "${PROJECT_SOURCE_DIR}/3rdparty/quickjs")
     add_test(NAME elate.react.js_embedding COMMAND elt_tests elate.react.js_embedding)
@@ -90,28 +151,14 @@ if(ELATE_ENABLE_REACT)
         elate_record_omitted_test(elate.viewer.jsx_compiler "missing ${elate_jsx_compiler_missing_str}")
     endif()
     if(CMAKE_CROSSCOMPILING)
-        if(NOT ELATE_HOST_ELT)
+        if(NOT elate_host_elt)
             message(FATAL_ERROR "Cross-building React tests requires ELATE_HOST_ELT pointing to a matching native elt")
         endif()
-        set(host_elt "${ELATE_HOST_ELT}")
-    elseif(ELATE_BUILD_COMPILER)
-        set(host_elt "$<TARGET_FILE:elt_cli>")
-    elseif(ELATE_HOST_ELT)
-        set(host_elt "${ELATE_HOST_ELT}")
-    else()
+    elseif(NOT elate_host_elt)
         message(FATAL_ERROR
             "Native React tests require ELATE_BUILD_COMPILER=ON or ELATE_HOST_ELT pointing to a matching native elt")
     endif()
-    if(NOT CMAKE_CROSSCOMPILING)
-        add_test(NAME elate.build.standard_js
-            COMMAND "${CMAKE_COMMAND}" "-DELT=${host_elt}" "-DTESTS=$<TARGET_FILE:elt_tests>"
-                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/standard-js"
-                    "-DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler"
-                    -P "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/compiler/run.cmake")
-    else()
-        elate_record_warn_only_omitted_test(elate.build.standard_js
-            "skipped when CMAKE_CROSSCOMPILING=ON")
-    endif()
+    set(host_elt "${elate_host_elt}")
     function(elate_react_fixture target entry output)
         add_custom_command(OUTPUT "${output}"
             COMMAND "${host_elt}" build "${fixture}/${entry}" -o "${output}"
@@ -162,18 +209,8 @@ if(ELATE_ENABLE_REACT)
         target_include_directories(elt_tests SYSTEM PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP)
         if(WIN32)
-            target_sources(elt_tests PRIVATE desktop/win32_driver.cpp desktop/win32_callback_error.cpp
-                desktop/win32_measure_text.cpp desktop/screen_pick.cpp)
-            target_compile_definitions(elt_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
-                ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_WIN32_MEASURE_TEXT
-                ELATE_TEST_DESKTOP_PICK)
-            target_link_libraries(elt_tests PRIVATE user32 gdi32)
-            add_test(NAME elate.win32.callback_error
-                COMMAND $<TARGET_FILE:elt_tests> elate.win32.callback_error)
-            set_tests_properties(elate.win32.callback_error PROPERTIES TIMEOUT 20)
-            add_test(NAME elate.win32.measure_text
-                COMMAND $<TARGET_FILE:elt_tests> elate.win32.measure_text)
-            set_tests_properties(elate.win32.measure_text PROPERTIES TIMEOUT 20)
+            target_sources(elt_tests PRIVATE desktop/screen_pick.cpp)
+            target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP_PICK)
             add_test(NAME elate.win32.screen_pick
                 COMMAND $<TARGET_FILE:elt_tests> desktop-screen-pick)
             set_tests_properties(elate.win32.screen_pick PROPERTIES TIMEOUT 20)
@@ -187,11 +224,7 @@ if(ELATE_ENABLE_REACT)
             set(test_platform win32)
         elseif(elate_has_x11)
             target_sources(elt_tests PRIVATE desktop/x11_driver.cpp)
-            target_link_libraries(elt_tests PRIVATE X11::X11)
-            find_program(ELATE_XVFB_RUN xvfb-run)
             if(ELATE_XVFB_RUN)
-                # Keep Xvfb alive across sequential Display open/close cycles in multi-window tests.
-                set(elate_xvfb_cmd "${ELATE_XVFB_RUN}" -a -s "-screen 0 1280x1024x24 -noreset")
                 # Optional test-only injection into a private Xvfb; never a runtime dependency.
                 find_path(ELATE_XTEST_HEADERS X11/extensions/XTest.h HINTS "${X11_X11_INCLUDE_PATH}")
                 find_path(ELATE_XI_HEADERS X11/extensions/XInput.h HINTS "${X11_X11_INCLUDE_PATH}")
@@ -231,16 +264,10 @@ if(ELATE_ENABLE_REACT)
                 endif()
                 set(test_platform x11)
                 set(test_prefix ${elate_xvfb_cmd})
-                target_compile_definitions(elt_tests PRIVATE ELATE_TEST_X11_DRAW_TEXT)
-                target_sources(elt_tests PRIVATE desktop/x11_draw_text.cpp)
-                add_test(NAME elate.x11.draw_text COMMAND ${elate_xvfb_cmd}
-                    $<TARGET_FILE:elt_tests> elate.x11.draw_text)
-                set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
             else()
                 foreach(x11_test_name IN ITEMS
                     elate.x11.screen_pick
                     elate.x11.viewer_open
-                    elate.x11.draw_text
                     elate.x11.counter_backend
                     elate.x11.counter
                     elate.x11.counter_system
@@ -278,7 +305,6 @@ if(ELATE_ENABLE_REACT)
             foreach(x11_test_name IN ITEMS
                 elate.x11.screen_pick
                 elate.x11.viewer_open
-                elate.x11.draw_text
                 elate.x11.counter_backend
                 elate.x11.counter
                 elate.x11.counter_system
