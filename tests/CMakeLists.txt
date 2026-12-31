@@ -150,6 +150,24 @@ if(ELATE_ENABLE_REACT)
     elate_react_fixture(elt_test_bundle app.jsx "${bundle}")
     add_test(NAME elate.react.counter COMMAND elt_tests elate.react.counter "${bundle}")
 
+    set(elate_multi_window_groups
+        lifecycle
+        embedded
+        react_owned
+        owned_reparent
+        reentrant_destroy)
+    set(elate_x11_desktop_tests
+        elate.x11.screen_pick
+        elate.x11.viewer_open
+        elate.x11.draw_text
+        elate.x11.counter_backend
+        elate.x11.counter
+        elate.x11.counter_system
+        elate.x11.counter_none)
+    foreach(multi_group IN LISTS elate_multi_window_groups)
+        list(APPEND elate_x11_desktop_tests "elate.x11.multi_window_${multi_group}")
+    endforeach()
+
     if(elate_has_desktop)
         set(embedded "${CMAKE_CURRENT_BINARY_DIR}/counter_bundle.inc")
         add_custom_command(OUTPUT "${embedded}"
@@ -237,15 +255,7 @@ if(ELATE_ENABLE_REACT)
                     $<TARGET_FILE:elt_tests> elate.x11.draw_text)
                 set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
             else()
-                foreach(x11_test_name IN ITEMS
-                    elate.x11.screen_pick
-                    elate.x11.viewer_open
-                    elate.x11.draw_text
-                    elate.x11.counter_backend
-                    elate.x11.counter
-                    elate.x11.counter_system
-                    elate.x11.counter_none
-                    elate.x11.multi_window)
+                foreach(x11_test_name IN LISTS elate_x11_desktop_tests)
                     if(x11_test_name STREQUAL "elate.x11.viewer_open" AND NOT ELATE_BUILD_VIEWER)
                         elate_record_omitted_test("${x11_test_name}"
                             "missing xvfb-run (ELATE_XVFB_RUN) and ELATE_BUILD_VIEWER=ON")
@@ -266,7 +276,9 @@ if(ELATE_ENABLE_REACT)
             add_desktop_counter_test(counter custom)
             add_desktop_counter_test(counter_system system)
             add_desktop_counter_test(counter_none none)
-            add_desktop_counter_test(multi_window multi)
+            foreach(multi_group IN LISTS elate_multi_window_groups)
+                add_desktop_counter_test("multi_window_${multi_group}" "multi:${multi_group}")
+            endforeach()
         endif()
     else()
         if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -275,15 +287,7 @@ if(ELATE_ENABLE_REACT)
             else()
                 set(elate_desktop_missing_reason "missing X11 desktop backend (libx11-dev)")
             endif()
-            foreach(x11_test_name IN ITEMS
-                elate.x11.screen_pick
-                elate.x11.viewer_open
-                elate.x11.draw_text
-                elate.x11.counter_backend
-                elate.x11.counter
-                elate.x11.counter_system
-                elate.x11.counter_none
-                elate.x11.multi_window)
+            foreach(x11_test_name IN LISTS elate_x11_desktop_tests)
                 elate_record_omitted_test("${x11_test_name}" "${elate_desktop_missing_reason}")
             endforeach()
         else()

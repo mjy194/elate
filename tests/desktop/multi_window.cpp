@@ -4,6 +4,7 @@
 #include <elt/core/event/queue.hpp>
 #include <elt/wnd.hpp>
 #include <functional>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -24,25 +25,86 @@ namespace {
             throw std::runtime_error(message);
     }
 
-    wnd make_watchdog(wnd &parent, std::string_view label, std::function<std::string()> detail = {},
-                      std::chrono::milliseconds timeout = std::chrono::milliseconds{5000}) {
-        const auto deadline = std::chrono::steady_clock::now() + timeout;
-        runtime::wnd_tasks tasks;
-        tasks._next_task = [deadline]() -> std::optional<std::chrono::milliseconds> {
-            const auto now = std::chrono::steady_clock::now();
-            if (now >= deadline)
-                return std::chrono::milliseconds::zero();
-            const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now);
-            return remaining.count() > 0 ? remaining : std::chrono::milliseconds{1};
-        };
-        tasks._run_tasks = [name = std::string(label), info = std::move(detail)] {
-            std::string message = "multi_window timeout in " + name;
-            if (info)
-                message += ": " + info();
-            throw std::runtime_error(message);
-        };
-        return wnd(parent, rect{0, 0, 1, 1}, std::move(tasks));
+    void log_stage(std::string_view test_name, std::string_view stage, std::string_view detail = {}) {
+        std::cerr << "[multi_window][" << test_name << "] " << stage;
+        if (!detail.empty())
+            std::cerr << " (" << detail << ')';
+        std::cerr << std::endl;
     }
+
+    class phase_driver {
+        public:
+            phase_driver(wnd &owner, std::string_view test_name, std::string_view initial_stage,
+                         std::function<std::string()> detail = {}, std::function<void()> on_tick = {},
+                         std::chrono::milliseconds timeout = std::chrono::milliseconds{5000},
+                         std::chrono::milliseconds poll_interval = std::chrono::milliseconds{15})
+                : _test_name(test_name),
+                  _stage(initial_stage),
+                  _detail(std::move(detail)),
+                  _on_tick(on_tick ? std::move(on_tick) : std::function<void()>([&owner] {
+                               owner.req_redraw();
+                           })),
+                  _deadline(std::chrono::steady_clock::now() + timeout),
+                  _next_poll(std::chrono::steady_clock::now() + poll_interval),
+                  _poll_interval(poll_interval) {
+                log_stage(_test_name, _stage);
+                runtime::wnd_tasks tasks;
+                tasks._next_task = [this]() -> std::optional<std::chrono::milliseconds> {
+                    const auto now = std::chrono::steady_clock::now();
+                    if (now >= _deadline)
+                        return std::chrono::milliseconds::zero();
+                    auto target = _deadline;
+                    if (_poll_interval.count() > 0 && _next_poll < target)
+                        target = _next_poll;
+                    if (now >= target)
+                        return std::chrono::milliseconds::zero();
+                    const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(target - now);
+                    return remaining.count() > 0 ? remaining : std::chrono::milliseconds{1};
+                };
+                tasks._run_tasks = [this] {
+                    const auto now = std::chrono::steady_clock::now();
+                    if (now >= _deadline) {
+                        std::string message = "multi_window timeout in " + _test_name + " at stage '" + _stage + "'";
+                        if (_detail)
+                            message += ": " + _detail();
+                        log_stage(_test_name, "timeout", message);
+                        throw std::runtime_error(message);
+                    }
+                    if (_poll_interval.count() > 0 && now >= _next_poll) {
+                        _next_poll = now + _poll_interval;
+                        if (_on_tick)
+                            _on_tick();
+                    }
+                };
+                _host.emplace(owner, rect{0, 0, 1, 1}, std::move(tasks));
+            }
+
+            phase_driver(const phase_driver &) = delete;
+            phase_driver &operator=(const phase_driver &) = delete;
+
+            void set_stage(std::string_view stage, std::string_view detail = {}) {
+                if (_stage == stage && detail.empty())
+                    return;
+                _stage = stage;
+                if (_poll_interval.count() > 0)
+                    _next_poll = std::chrono::steady_clock::now() + _poll_interval;
+                log_stage(_test_name, _stage, detail);
+            }
+
+            [[nodiscard]] std::string_view stage() const noexcept {
+                return _stage;
+            }
+
+        private:
+            std::string _test_name;
+            std::string _stage;
+            std::function<std::string()> _detail;
+            std::function<void()> _on_tick;
+            std::chrono::steady_clock::time_point _deadline;
+            std::chrono::steady_clock::time_point _next_poll;
+            std::chrono::milliseconds _poll_interval;
+            std::optional<wnd> _host;
+    };
 
     void verify_task_batch() {
         core::event_queue queue, foreign;
@@ -237,20 +299,30 @@ namespace {
         )");
         require(child.client_sz() == szf{160, 98} && child.title() == "Guest", "guest replaced parent layout");
         bool clicked = false, updated = false;
+        phase_driver watchdog(
+            parent, "embedded_react", "wait_parent_viewable",
+            [&] {
+                return "clicked=" + std::to_string(clicked) + " updated=" + std::to_string(updated) +
+                       " viewable=" + std::to_string(driver::viewable(parent.title())) +
+                       " child_title=" + std::string(child.title());
+            },
+            [&] {
+                child.req_redraw();
+            });
         auto frame = child.on<ev::redraw>([&](const auto &) {
             if (!clicked) {
+                if (!driver::viewable(parent.title()))
+                    return;
                 clicked = true;
+                watchdog.set_stage("wait_child_updated");
                 const auto pos = parent.to_physical({48, 40});
                 driver::button(parent.title(), true, pos._x, pos._y);
                 driver::button(parent.title(), false, pos._x, pos._y);
-            } else if (child.title() == "Updated") {
+            } else if (!updated && child.title() == "Updated") {
                 updated = true;
+                watchdog.set_stage("closing");
                 parent.req_close();
             }
-        });
-        auto watchdog = make_watchdog(parent, "verify_embedded_react", [&] {
-            return "clicked=" + std::to_string(clicked) + " updated=" + std::to_string(updated) +
-                   " child_title=" + std::string(child.title());
         });
         child.show();
         parent.show();
@@ -265,13 +337,19 @@ namespace {
         int cancelled{};
         int left{};
         bool injected{};
+        phase_driver watchdog(parent, "embedded_capture_cancel", "wait_parent_viewable", [&] {
+            return "injected=" + std::to_string(injected) + " cancelled=" + std::to_string(cancelled) +
+                   " left=" + std::to_string(left) + " viewable=" + std::to_string(driver::viewable(parent.title()));
+        });
         ui::wnd_hooks child_hooks;
         child_hooks._on_event = [&](const ui::wnd_event &event) {
             if (const auto *pointer = std::get_if<ev::ptr>(&event)) {
-                if (pointer->_phase == ev::ptr_phase::down)
+                if (pointer->_phase == ev::ptr_phase::down) {
+                    watchdog.set_stage("hiding_captured_child");
                     child_ptr->hide();
-                else if (pointer->_phase == ev::ptr_phase::cancel) {
+                } else if (pointer->_phase == ev::ptr_phase::cancel) {
                     ++cancelled;
+                    watchdog.set_stage("cancel_received");
                     parent.req_close();
                 }
             } else if (std::holds_alternative<ev::ptr_leave>(event))
@@ -280,15 +358,12 @@ namespace {
         wnd child(parent, rect{20, 20, 140, 100}, {}, std::move(child_hooks));
         child_ptr = &child;
         auto redraw = parent.on<ev::redraw>([&](const auto &) {
-            if (injected)
+            if (injected || !driver::viewable(parent.title()))
                 return;
             injected = true;
+            watchdog.set_stage("button_down_sent");
             const auto pos = parent.to_physical({40, 40});
             driver::button(parent.title(), true, pos._x, pos._y);
-        });
-        auto watchdog = make_watchdog(parent, "verify_embedded_capture_cancel", [&] {
-            return "injected=" + std::to_string(injected) + " cancelled=" + std::to_string(cancelled) +
-                   " left=" + std::to_string(left);
         });
         child.show();
         parent.show();
@@ -303,27 +378,32 @@ namespace {
         wnd *child_ptr{};
         bool left{};
         bool injected{};
+        phase_driver watchdog(parent, "embedded_move_clears_hover", "wait_parent_viewable", [&] {
+            return "injected=" + std::to_string(injected) + " left=" + std::to_string(left) +
+                   " viewable=" + std::to_string(driver::viewable(parent.title()));
+        });
         ui::wnd_hooks hooks;
         hooks._on_event = [&](const ui::wnd_event &event) {
             if (std::holds_alternative<ev::ptr_leave>(event)) {
                 left = true;
+                watchdog.set_stage("leave_received");
                 parent.req_close();
             } else if (const auto *pointer = std::get_if<ev::ptr>(&event);
-                       pointer && pointer->_phase == ev::ptr_phase::up)
+                       pointer && pointer->_phase == ev::ptr_phase::up) {
+                watchdog.set_stage("moving_child");
                 child_ptr->set_bounds({100, 20, 160, 80});
+            }
         };
         wnd child(parent, rect{20, 20, 140, 100}, {}, std::move(hooks));
         child_ptr = &child;
         auto redraw = parent.on<ev::redraw>([&](const auto &) {
-            if (injected)
+            if (injected || !driver::viewable(parent.title()))
                 return;
             injected = true;
+            watchdog.set_stage("click_sent");
             const auto pos = parent.to_physical({40, 40});
             driver::button(parent.title(), true, pos._x, pos._y);
             driver::button(parent.title(), false, pos._x, pos._y);
-        });
-        auto watchdog = make_watchdog(parent, "verify_embedded_move_clears_hover", [&] {
-            return "injected=" + std::to_string(injected) + " left=" + std::to_string(left);
         });
         child.show();
         parent.show();
@@ -336,6 +416,10 @@ namespace {
         parent.set_title("Elate Sibling Hover Host");
         int right_leaves{};
         bool injected{};
+        phase_driver watchdog(parent, "sibling_hover_survives_hide", "wait_parent_viewable", [&] {
+            return "injected=" + std::to_string(injected) + " right_leaves=" + std::to_string(right_leaves) +
+                   " viewable=" + std::to_string(driver::viewable(parent.title()));
+        });
         wnd left(parent, {10, 10, 70, 70});
         wnd *right_ptr{};
         ui::wnd_hooks right_hooks;
@@ -344,6 +428,7 @@ namespace {
                 ++right_leaves;
             else if (const auto *pointer = std::get_if<ev::ptr>(&event);
                      pointer && pointer->_phase == ev::ptr_phase::up) {
+                watchdog.set_stage("hiding_siblings");
                 left.hide();
                 right_ptr->hide();
                 parent.req_close();
@@ -352,15 +437,13 @@ namespace {
         wnd right(parent, {90, 10, 150, 70}, {}, std::move(right_hooks));
         right_ptr = &right;
         auto redraw = parent.on<ev::redraw>([&](const auto &) {
-            if (injected)
+            if (injected || !driver::viewable(parent.title()))
                 return;
             injected = true;
+            watchdog.set_stage("click_sent");
             const auto pos = parent.to_physical({110, 30});
             driver::button(parent.title(), true, pos._x, pos._y);
             driver::button(parent.title(), false, pos._x, pos._y);
-        });
-        auto watchdog = make_watchdog(parent, "verify_sibling_hover_survives_hide", [&] {
-            return "injected=" + std::to_string(injected) + " right_leaves=" + std::to_string(right_leaves);
         });
         left.show();
         right.show();
@@ -406,49 +489,66 @@ namespace {
         bool collapsed_click_sent = false;
         bool owned_click_sent = false;
         bool changed = false;
-        bool visibility_failed = false;
-        int visibility_checks = 0;
         int parent_frames = 0;
+        std::chrono::steady_clock::time_point collapsed_click_earliest{};
+        phase_driver watchdog(parent, "nested_react_window_host", "wait_initial_ready", [&] {
+            return "frames=" + std::to_string(parent_frames) + " click_sent=" + std::to_string(click_sent) +
+                   " collapsed_click_sent=" + std::to_string(collapsed_click_sent) +
+                   " owned_click_sent=" + std::to_string(owned_click_sent) + " changed=" + std::to_string(changed) +
+                   " parent_viewable=" + std::to_string(driver::viewable(parent.title())) +
+                   " detached_viewable=" + std::to_string(driver::viewable("Detached")) +
+                   " title=" + std::string(parent.title());
+        });
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             ++parent_frames;
             if (parent.title() == "Outer Reattached") {
-                changed = true;
-                parent.req_close();
-            } else if (parent.title() == "Outer Detached" && !owned_click_sent) {
-                if (!driver::viewable("Detached")) {
-                    if (++visibility_checks > 12) {
-                        visibility_failed = true;
-                        parent.req_close();
-                    } else
-                        parent.req_redraw();
+                if (!changed) {
+                    changed = true;
+                    watchdog.set_stage("reattached_closing");
+                    parent.req_close();
+                }
+                return;
+            }
+            if (parent.title() == "Outer Detached") {
+                if (!owned_click_sent) {
+                    watchdog.set_stage("wait_detached_viewable");
+                    if (!driver::viewable("Detached"))
+                        return;
+                    owned_click_sent = true;
+                    watchdog.set_stage("wait_outer_reattached");
+                    driver::button("Detached", true, 12, 12);
+                    driver::button("Detached", false, 12, 12);
+                }
+                return;
+            }
+            if (!click_sent) {
+                if (parent_frames < 2) {
+                    parent.req_redraw();
                     return;
                 }
-                driver::button("Detached", true, 12, 12);
-                driver::button("Detached", false, 12, 12);
-                owned_click_sent = true;
-            } else if (!click_sent && parent_frames > 1) {
+                if (!driver::viewable(parent.title()))
+                    return;
                 click_sent = true;
+                collapsed_click_earliest = std::chrono::steady_clock::now() + std::chrono::milliseconds{25};
+                watchdog.set_stage("wait_collapsed_click");
                 const auto point = parent.to_physical({20, 52});
                 driver::button(parent.title(), true, point._x, point._y);
                 driver::button(parent.title(), false, point._x, point._y);
-            } else if (!click_sent) {
-                parent.req_redraw();
-            } else if (click_sent && !collapsed_click_sent) {
+                return;
+            }
+            if (!collapsed_click_sent) {
+                if (std::chrono::steady_clock::now() < collapsed_click_earliest)
+                    return;
                 collapsed_click_sent = true;
+                watchdog.set_stage("wait_outer_detached");
                 const auto point = parent.to_physical({20, 52});
                 driver::button(parent.title(), true, point._x, point._y);
                 driver::button(parent.title(), false, point._x, point._y);
             }
         });
-        auto watchdog = make_watchdog(parent, "verify_nested_react_window_host", [&] {
-            return "frames=" + std::to_string(parent_frames) + " click_sent=" + std::to_string(click_sent) +
-                   " collapsed_click_sent=" + std::to_string(collapsed_click_sent) +
-                   " owned_click_sent=" + std::to_string(owned_click_sent) + " changed=" + std::to_string(changed) +
-                   " title=" + std::string(parent.title());
-        });
         parent.show();
         const auto result = app.run();
-        require(result == 0 && collapsed_click_sent && owned_click_sent && changed && !visibility_failed,
+        require(result == 0 && collapsed_click_sent && owned_click_sent && changed,
                 "React Window subtree was not routed through embedded/owned presentations");
     }
 
@@ -469,26 +569,23 @@ namespace {
         )");
         bool clicked{};
         bool removed{};
-        int attempts{};
+        phase_driver watchdog(parent, "react_owned_self_removal", "wait_owned_viewable", [&] {
+            return "clicked=" + std::to_string(clicked) + " removed=" + std::to_string(removed) +
+                   " viewable=" + std::to_string(driver::viewable("Self removal owned"));
+        });
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             if (!clicked) {
-                if (driver::viewable("Self removal owned")) {
-                    clicked = true;
-                    driver::button("Self removal owned", true, 20, 20);
-                    driver::button("Self removal owned", false, 20, 20);
-                } else if (++attempts > 12)
-                    parent.req_close();
-                else
-                    parent.req_redraw();
-            } else if (!driver::viewable("Self removal owned")) {
+                if (!driver::viewable("Self removal owned"))
+                    return;
+                clicked = true;
+                watchdog.set_stage("wait_owned_removed");
+                driver::button("Self removal owned", true, 20, 20);
+                driver::button("Self removal owned", false, 20, 20);
+            } else if (!removed && !driver::viewable("Self removal owned")) {
                 removed = true;
+                watchdog.set_stage("removed_closing");
                 parent.req_close();
             }
-        });
-        auto watchdog = make_watchdog(parent, "verify_react_owned_self_removal", [&] {
-            return "clicked=" + std::to_string(clicked) + " removed=" + std::to_string(removed) +
-                   " attempts=" + std::to_string(attempts) +
-                   " viewable=" + std::to_string(driver::viewable("Self removal owned"));
         });
         parent.show();
         require(app.run() == 0 && clicked && removed,
@@ -517,36 +614,31 @@ namespace {
         )");
         int phase{};
         bool preserved{};
-        bool failed{};
-        int retries{};
+        phase_driver watchdog(parent, "react_owned_descendant_reparent", "wait_outer_owned", [&] {
+            return "phase=" + std::to_string(phase) + " preserved=" + std::to_string(preserved) +
+                   " outer_viewable=" + std::to_string(driver::viewable("Outer owned")) +
+                   " inner_viewable=" + std::to_string(driver::viewable("Inner owned"));
+        });
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             if (phase == 0) {
-                if (driver::viewable("Outer owned"))
+                if (driver::viewable("Outer owned")) {
                     phase = 1;
-                else
-                    parent.req_redraw();
+                    watchdog.set_stage("wait_outer_reattached");
+                }
             } else if (phase == 1) {
                 if (!driver::viewable("Outer owned")) {
                     preserved = driver::viewable("Inner owned");
-                    parent.req_close();
                     phase = 2;
-                } else
-                    parent.req_redraw();
+                    watchdog.set_stage("closing");
+                    parent.req_close();
+                }
             }
-            if (phase != 2 && ++retries > 3000) {
-                failed = true;
-                parent.req_close();
-            }
-        });
-        auto watchdog = make_watchdog(parent, "verify_react_owned_descendant_reparent", [&] {
-            return "phase=" + std::to_string(phase) + " preserved=" + std::to_string(preserved) +
-                   " retries=" + std::to_string(retries);
         });
         parent.show();
         const auto result = app.run();
-        if (result != 0 || phase != 2 || !preserved || failed)
+        if (result != 0 || phase != 2 || !preserved)
             throw std::runtime_error(std::string("owned descendant reparent failed: phase=") + std::to_string(phase) +
-                                     " preserved=" + std::to_string(preserved) + " failed=" + std::to_string(failed));
+                                     " preserved=" + std::to_string(preserved));
     }
 
     void verify_react_owned_close_request() {
@@ -561,23 +653,22 @@ namespace {
         )");
         bool requested{};
         bool accepted{};
-        int attempts{};
-        auto frame = parent.on<ev::redraw>([&](const auto &) {
-            if (!requested && driver::viewable("React owned close")) {
-                requested = true;
-                attempts = 0;
-                driver::close("React owned close");
-            } else if (requested && !driver::viewable("React owned close")) {
-                accepted = true;
-                parent.req_close();
-            } else if (++attempts > 12)
-                parent.req_close();
-            else
-                parent.req_redraw();
-        });
-        auto watchdog = make_watchdog(parent, "verify_react_owned_close_request", [&] {
+        phase_driver watchdog(parent, "react_owned_close_request", "wait_owned_viewable", [&] {
             return "requested=" + std::to_string(requested) + " accepted=" + std::to_string(accepted) +
-                   " attempts=" + std::to_string(attempts);
+                   " viewable=" + std::to_string(driver::viewable("React owned close"));
+        });
+        auto frame = parent.on<ev::redraw>([&](const auto &) {
+            if (!requested) {
+                if (!driver::viewable("React owned close"))
+                    return;
+                requested = true;
+                watchdog.set_stage("wait_owned_closed");
+                driver::close("React owned close");
+            } else if (!accepted && !driver::viewable("React owned close")) {
+                accepted = true;
+                watchdog.set_stage("closed_exiting");
+                parent.req_close();
+            }
         });
         parent.show();
         require(app.run() == 0 && requested && accepted, "native close request for a React owned Window was ignored");
@@ -591,6 +682,17 @@ namespace {
         bool clicked = false;
         runtime::wnd_tasks parent_tasks;
         int phase = 0;
+        phase_driver watchdog(
+            parent, "owned_roundtrip", "wait_detach",
+            [&] {
+                return "phase=" + std::to_string(phase) + " clicked=" + std::to_string(clicked) +
+                       " closed=" + std::to_string(closed) +
+                       " child_title=" + (child ? std::string(child->title()) : std::string("<null>"));
+            },
+            [&] {
+                if (child && child->mode() == ui::wnd_mode::owned && !clicked)
+                    child->req_redraw();
+            });
         parent_tasks._next_task = [&]() -> std::optional<std::chrono::milliseconds> {
             if (!phase)
                 return std::chrono::milliseconds::zero();
@@ -603,10 +705,12 @@ namespace {
                 child->detach(parent);
                 require(child->mode() == ui::wnd_mode::owned, "detach did not create an owned presentation");
                 phase = 1;
+                watchdog.set_stage("wait_owned_viewable");
             } else if (phase == 1 && child->title() == "Updated") {
                 child->attach(parent, {60, 40, 220, 150});
                 require(child->mode() == ui::wnd_mode::embedded, "attach did not restore embedding");
                 phase = 2;
+                watchdog.set_stage("reattached_closing");
                 parent.req_close();
             }
         };
@@ -616,24 +720,21 @@ namespace {
             ++closed;
         });
         auto child_ptr = child->on<ev::ptr>([&](const auto &event) {
-            if (child->mode() == ui::wnd_mode::owned && event._phase == ev::ptr_phase::up)
+            if (child->mode() == ui::wnd_mode::owned && event._phase == ev::ptr_phase::up) {
+                watchdog.set_stage("owned_click_handled");
                 child->set_title("Updated");
+            }
         });
         auto child_frame = child->on<ev::redraw>([&](const auto &) {
             if (child->mode() == ui::wnd_mode::owned && !clicked) {
-                if (!driver::viewable(child->title())) {
-                    child->req_redraw();
+                if (!driver::viewable(child->title()))
                     return;
-                }
                 clicked = true;
+                watchdog.set_stage("wait_owned_click_effect");
                 const auto pos = child->to_physical({12, 12});
                 driver::button(child->title(), true, pos._x, pos._y);
                 driver::button(child->title(), false, pos._x, pos._y);
             }
-        });
-        auto watchdog = make_watchdog(parent, "verify_owned_roundtrip", [&] {
-            return "phase=" + std::to_string(phase) + " clicked=" + std::to_string(clicked) +
-                   " closed=" + std::to_string(closed) + " child_title=" + std::string(child->title());
         });
         child->show();
         parent.show();
@@ -759,23 +860,34 @@ namespace {
 
         bool sent = false;
         bool attached = false;
+        phase_driver watchdog(
+            parent, "attach_during_owned_event", "wait_owned_viewable",
+            [&] {
+                return "sent=" + std::to_string(sent) + " attached=" + std::to_string(attached) +
+                       " viewable=" + std::to_string(driver::viewable(child.title()));
+            },
+            [&] {
+                if (!sent && child.mode() == ui::wnd_mode::owned)
+                    child.req_redraw();
+            });
         auto ptr = child.on<ev::ptr>([&](const ev::ptr &event) {
             if (event._phase == ev::ptr_phase::down && !attached) {
                 attached = true;
+                watchdog.set_stage("reattaching");
                 child.attach(parent, {30, 40, 150, 120});
                 parent.req_close();
             }
         });
         auto redraw = child.on<ev::redraw>([&](const auto &) {
             if (!sent && child.mode() == ui::wnd_mode::owned) {
+                if (!driver::viewable(child.title()))
+                    return;
                 sent = true;
+                watchdog.set_stage("click_sent");
                 const auto pos = child.to_physical({20, 20});
                 driver::button(child.title(), true, pos._x, pos._y);
                 driver::button(child.title(), false, pos._x, pos._y);
             }
-        });
-        auto watchdog = make_watchdog(parent, "verify_attach_during_owned_event", [&] {
-            return "sent=" + std::to_string(sent) + " attached=" + std::to_string(attached);
         });
         child.show();
         parent.show();
@@ -937,6 +1049,9 @@ namespace {
             std::optional<wnd> child;
             bool destroyed = false;
             bool injected = false;
+            phase_driver watchdog(parent, "destroy_hide_leave", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             ui::wnd_hooks child_hooks;
             child_hooks._on_event = [&](const ui::wnd_event &event) {
                 if (const auto *pointer = std::get_if<ev::ptr>(&event);
@@ -944,15 +1059,17 @@ namespace {
                     child->hide();
                 else if (std::holds_alternative<ev::ptr_leave>(event)) {
                     destroyed = true;
+                    watchdog.set_stage("child_destroyed");
                     child.reset();
                     parent.req_close();
                 }
             };
             child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
             auto redraw = parent.on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent.title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent.to_physical({40, 40});
                 driver::button(parent.title(), true, pos._x, pos._y);
             });
@@ -969,6 +1086,9 @@ namespace {
             std::optional<wnd> child;
             bool destroyed = false;
             bool injected = false;
+            phase_driver watchdog(parent, "destroy_hide_cancel", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             ui::wnd_hooks child_hooks;
             child_hooks._on_event = [&](const ui::wnd_event &event) {
                 if (const auto *pointer = std::get_if<ev::ptr>(&event)) {
@@ -976,6 +1096,7 @@ namespace {
                         child->hide();
                     else if (pointer->_phase == ev::ptr_phase::cancel) {
                         destroyed = true;
+                        watchdog.set_stage("child_destroyed");
                         child.reset();
                         parent.req_close();
                     }
@@ -983,9 +1104,10 @@ namespace {
             };
             child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
             auto redraw = parent.on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent.title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent.to_physical({40, 40});
                 driver::button(parent.title(), true, pos._x, pos._y);
             });
@@ -1004,9 +1126,14 @@ namespace {
             bool destroyed = false;
             bool parent_refocused = false;
             bool injected = false;
+            phase_driver watchdog(parent, "destroy_hide_focus_child", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed) +
+                       " parent_refocused=" + std::to_string(parent_refocused);
+            });
             auto parent_focus = parent.on<ev::focus>([&](const ev::focus &event) {
                 if (destroyed && event._focused) {
                     parent_refocused = true;
+                    watchdog.set_stage("parent_refocused");
                     parent.req_close();
                 }
             });
@@ -1017,14 +1144,16 @@ namespace {
                     child->hide();
                 else if (const auto *focus = std::get_if<ev::focus>(&event); focus && !focus->_focused) {
                     destroyed = true;
+                    watchdog.set_stage("child_destroyed");
                     child.reset();
                 }
             };
             child.emplace(parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
             auto redraw = parent.on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent.title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent.to_physical({40, 40});
                 driver::button(parent.title(), true, pos._x, pos._y);
             });
@@ -1043,6 +1172,9 @@ namespace {
             bool injected = false;
             parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
             parent->set_title("Elate Destroy Hide Focus Root");
+            phase_driver watchdog(*parent, "destroy_hide_focus_root", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             auto parent_focus = parent->on<ev::focus>([&](const ev::focus &event) {
                 if (destroyed && event._focused)
                     parent_refocused = true;
@@ -1054,14 +1186,16 @@ namespace {
                     child->hide();
                 else if (const auto *focus = std::get_if<ev::focus>(&event); focus && !focus->_focused) {
                     destroyed = true;
+                    watchdog.set_stage("parent_destroyed");
                     parent.reset();
                 }
             };
             child.emplace(*parent, rect{20, 20, 140, 100}, runtime::wnd_tasks{}, std::move(child_hooks));
             auto redraw = parent->on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent->title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent->to_physical({40, 40});
                 driver::button(parent->title(), true, pos._x, pos._y);
             });
@@ -1079,17 +1213,22 @@ namespace {
             bool injected = false;
             parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
             parent->set_title("Elate Destroy Route Focus Out");
+            phase_driver watchdog(*parent, "destroy_route_focus_out", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             auto parent_focus = parent->on<ev::focus>([&](const ev::focus &event) {
                 if (injected && !event._focused) {
                     destroyed = true;
+                    watchdog.set_stage("parent_destroyed");
                     parent.reset();
                 }
             });
             child.emplace(*parent, rect{20, 20, 140, 100});
             auto redraw = parent->on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent->title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent->to_physical({40, 40});
                 driver::button(parent->title(), true, pos._x, pos._y);
             });
@@ -1107,17 +1246,22 @@ namespace {
             bool injected = false;
             parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{180, 120});
             parent->set_title("Elate Destroy Route Focus In");
+            phase_driver watchdog(*parent, "destroy_route_focus_in", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             child.emplace(*parent, rect{20, 20, 140, 100});
             auto child_focus = child->on<ev::focus>([&](const ev::focus &event) {
                 if (event._focused) {
                     destroyed = true;
+                    watchdog.set_stage("parent_destroyed");
                     parent.reset();
                 }
             });
             auto redraw = parent->on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent->title()))
                     return;
                 injected = true;
+                watchdog.set_stage("button_down_sent");
                 const auto pos = parent->to_physical({40, 40});
                 driver::button(parent->title(), true, pos._x, pos._y);
             });
@@ -1136,16 +1280,21 @@ namespace {
             bool injected = false;
             parent.emplace(app, ui::wnd_decor::none, ui::wnd_hooks{}, szf{220, 120});
             parent->set_title("Elate Destroy Route Leave");
+            phase_driver watchdog(*parent, "destroy_route_leave", "wait_parent_viewable", [&] {
+                return "injected=" + std::to_string(injected) + " destroyed=" + std::to_string(destroyed);
+            });
             first_child.emplace(*parent, rect{10, 10, 90, 90});
             second_child.emplace(*parent, rect{110, 10, 190, 90});
             auto first_leave = first_child->on<ev::ptr_leave>([&](const auto &) {
                 destroyed = true;
+                watchdog.set_stage("parent_destroyed");
                 parent.reset();
             });
             auto redraw = parent->on<ev::redraw>([&](const auto &) {
-                if (injected)
+                if (injected || !driver::viewable(parent->title()))
                     return;
                 injected = true;
+                watchdog.set_stage("clicks_sent");
                 const auto first_pos = parent->to_physical({40, 40});
                 const auto second_pos = parent->to_physical({140, 40});
                 driver::button(parent->title(), true, first_pos._x, first_pos._y);
@@ -1242,10 +1391,17 @@ namespace {
             parent.close();
         });
         int batches = 0;
+        phase_driver watchdog(parent, "embedded", "wait_batch_1", [&] {
+            return "batches=" + std::to_string(batches) + " requests=" + std::to_string(requests) +
+                   " child_requests=" + std::to_string(child_requests) + " input=" + input + " closed=" + closed;
+        });
         auto frame = parent.on<ev::redraw>([&](const auto &) {
             if (batches != child_requests || batches >= 2)
                 return;
+            if (!driver::viewable(parent.title()))
+                return;
             const bool drag = ++batches == 2;
+            watchdog.set_stage(drag ? "batch_2_sent" : "batch_1_sent");
             const auto press = parent.to_physical({100, 80});
             const auto release = drag ? parent.to_physical({260, 160}) : press;
             driver::button(parent.title(), true, press._x, press._y);
@@ -1260,10 +1416,6 @@ namespace {
             }
             driver::close(parent.title());  // Native queue barrier after each input batch.
         });
-        auto watchdog = make_watchdog(parent, "verify_embedded", [&] {
-            return "batches=" + std::to_string(batches) + " requests=" + std::to_string(requests) +
-                   " child_requests=" + std::to_string(child_requests) + " input=" + input + " closed=" + closed;
-        });
         child.show();
         grand.show();
         top.show();
@@ -1271,87 +1423,135 @@ namespace {
         require(app.run() == 0 && requests == 2 && child_requests == 1 && closed == "TGCP",
                 "parent close did not notify descendants exactly once before their parent");
     }
+
+    void verify_dual_window_close_and_click() {
+        elt::app app;
+        auto first = wnd::create(app, "elt.window.configure('Elate First', 'none', 320, 200)");
+        auto second = wnd::create(app, R"(
+            elt.window.configure('Elate Second', 'none', 320, 200);
+            const host = globalThis.__elateReactHost;
+            const col = host.create('column');
+            const btn = host.create('button');
+            host.move(host.root, col);
+            host.move(col, btn);
+            host.onClick(btn, () => {
+                host.text(btn, 'Clicked');
+                elt.window.configure('Elate Clicked', 'none', 320, 200);
+            });
+        )");
+
+        int requests = 0, first_closed = 0, second_closed = 0;
+        bool closing = false, clicked = false;
+        phase_driver watchdog(
+            second, "dual_window_close_and_click", "wait_first_viewable",
+            [&] {
+                return "requests=" + std::to_string(requests) + " closing=" + std::to_string(closing) +
+                       " clicked=" + std::to_string(clicked) + " first_closed=" + std::to_string(first_closed) +
+                       " second_closed=" + std::to_string(second_closed) +
+                       " first_viewable=" + std::to_string(driver::viewable(first.title())) +
+                       " second_title=" + std::string(second.title());
+            },
+            [&] {
+                if (!first_closed && requests == 1)
+                    first.req_redraw();
+                second.req_redraw();
+            });
+        auto first_frame = first.on<ev::redraw>([&](const auto &) {
+            if (requests == 1) {
+                watchdog.set_stage("first_second_close_req");
+                first.req_close();
+            }
+        });
+        auto policy = first.on<ev::close_req>([&](const auto &) {
+            if (++requests == 1) {
+                watchdog.set_stage("first_close_refused");
+                first.req_redraw();
+            } else {
+                watchdog.set_stage("first_closing");
+                first.close();
+            }
+        });
+        auto first_done = first.on<ev::closed>([&](const auto &) {
+            ++first_closed;
+            require(requests == 2 && second.title() == "Elate Second", "wrong close order or window routing");
+            watchdog.set_stage("second_click_sent");
+            const auto pos = second.to_physical({24, 24});
+            driver::button(second.title(), true, pos._x, pos._y);
+            driver::button(second.title(), false, pos._x, pos._y);
+        });
+        auto second_frame = second.on<ev::redraw>([&](const auto &) {
+            if (!closing) {
+                if (!driver::viewable(first.title()))
+                    return;
+                closing = true;
+                watchdog.set_stage("first_close_sent");
+                driver::close(first.title());
+            } else if (!clicked && second.title() == "Elate Clicked") {
+                clicked = true;
+                watchdog.set_stage("second_closing");
+                second.req_close();
+            }
+        });
+        auto second_done = second.on<ev::closed>([&](const auto &) {
+            ++second_closed;
+        });
+        first.show();
+        second.show();
+        require(app.run() == 0 && clicked && first_closed == 1 && second_closed == 1,
+                "app did not drive both windows through their final frames and close notifications");
+    }
+
+    struct subtest_entry {
+            std::string_view _name;
+            std::string_view _group;
+            void (*_run)();
+    };
+
+    constexpr subtest_entry subtests[] = {
+        {"task_batch", "lifecycle", verify_task_batch},
+        {"shared_queue", "lifecycle", verify_shared_queue},
+        {"dynamic_windows", "lifecycle", verify_dynamic_windows},
+        {"window_handoff", "lifecycle", verify_window_handoff},
+        {"run_recovery", "lifecycle", verify_run_recovery},
+        {"dual_window_close_and_click", "lifecycle", verify_dual_window_close_and_click},
+        {"embedded_lifetime", "embedded", verify_embedded_lifetime},
+        {"embedded_capture_cancel", "embedded", verify_embedded_capture_cancel},
+        {"embedded_move_clears_hover", "embedded", verify_embedded_move_clears_hover},
+        {"sibling_hover_survives_hide", "embedded", verify_sibling_hover_survives_hide},
+        {"embedded", "embedded", verify_embedded},
+        {"embedded_react", "embedded", verify_embedded_react},
+        {"nested_react_window_host", "react_owned", verify_nested_react_window_host},
+        {"react_owned_self_removal", "react_owned", verify_react_owned_self_removal},
+        {"react_owned_descendant_reparent", "react_owned", verify_react_owned_descendant_reparent},
+        {"react_owned_close_request", "react_owned", verify_react_owned_close_request},
+        {"owned_roundtrip", "owned_reparent", verify_owned_roundtrip},
+        {"parent_cycles_rejected", "owned_reparent", verify_parent_cycles_rejected},
+        {"owned_descendant_tasks", "owned_reparent", verify_owned_descendant_tasks},
+        {"attach_during_flush", "owned_reparent", verify_attach_during_flush},
+        {"attach_during_owned_event", "owned_reparent", verify_attach_during_owned_event},
+        {"detach_rollback", "owned_reparent", verify_detach_rollback},
+        {"destroy_during_dispatch", "reentrant_destroy", verify_destroy_during_dispatch},
+        {"destroy_during_frame_and_input", "reentrant_destroy", verify_destroy_during_frame_and_input},
+    };
 }  // namespace
 
-int test_multi_window() {
-    verify_task_batch();
-    verify_shared_queue();
-    verify_dynamic_windows();
-    verify_window_handoff();
-    verify_run_recovery();
-    verify_embedded_lifetime();
-    verify_embedded_capture_cancel();
-    verify_embedded_move_clears_hover();
-    verify_sibling_hover_survives_hide();
-    verify_embedded();
-    verify_embedded_react();
-    verify_nested_react_window_host();
-    verify_react_owned_self_removal();
-    verify_react_owned_descendant_reparent();
-    verify_react_owned_close_request();
-    verify_owned_roundtrip();
-    verify_parent_cycles_rejected();
-    verify_owned_descendant_tasks();
-    verify_attach_during_flush();
-    verify_attach_during_owned_event();
-    verify_detach_rollback();
-    verify_destroy_during_dispatch();
-    verify_destroy_during_frame_and_input();
-
-    elt::app app;
-    auto first = wnd::create(app, "elt.window.configure('Elate First', 'none', 320, 200)");
-    auto second = wnd::create(app, R"(
-        elt.window.configure('Elate Second', 'none', 320, 200);
-        const host = globalThis.__elateReactHost;
-        const col = host.create('column');
-        const btn = host.create('button');
-        host.move(host.root, col);
-        host.move(col, btn);
-        host.onClick(btn, () => {
-            host.text(btn, 'Clicked');
-            elt.window.configure('Elate Clicked', 'none', 320, 200);
-        });
-    )");
-
-    int requests = 0, first_closed = 0, second_closed = 0;
-    bool closing = false, clicked = false;
-    auto first_frame = first.on<ev::redraw>([&](const auto &) {
-        if (requests == 1)
-            first.req_close();
-    });
-    auto policy = first.on<ev::close_req>([&](const auto &) {
-        if (++requests == 1)
-            first.req_redraw();
-        else
-            first.close();
-    });
-    auto first_done = first.on<ev::closed>([&](const auto &) {
-        ++first_closed;
-        require(requests == 2 && second.title() == "Elate Second", "wrong close order or window routing");
-        const auto pos = second.to_physical({24, 24});
-        driver::button(second.title(), true, pos._x, pos._y);
-        driver::button(second.title(), false, pos._x, pos._y);
-    });
-    auto second_frame = second.on<ev::redraw>([&](const auto &) {
-        if (!closing) {
-            closing = true;
-            driver::close(first.title());
-        } else if (!clicked && second.title() == "Elate Clicked") {
-            clicked = true;
-            second.req_close();
-        }
-    });
-    auto second_done = second.on<ev::closed>([&](const auto &) {
-        ++second_closed;
-    });
-    auto watchdog = make_watchdog(second, "test_multi_window", [&] {
-        return "requests=" + std::to_string(requests) + " closing=" + std::to_string(closing) +
-               " clicked=" + std::to_string(clicked) + " first_closed=" + std::to_string(first_closed) +
-               " second_closed=" + std::to_string(second_closed) + " second_title=" + std::string(second.title());
-    });
-    first.show();
-    second.show();
-    require(app.run() == 0 && clicked && first_closed == 1 && second_closed == 1,
-            "app did not drive both windows through their final frames and close notifications");
+int test_multi_window(std::string_view filter) {
+    const bool run_all = filter.empty() || filter == "all";
+    int matched = 0;
+    for (const auto &entry : subtests) {
+        if (!run_all && filter != entry._name && filter != entry._group)
+            continue;
+        ++matched;
+        log_stage(entry._name, "start", entry._group);
+        entry._run();
+        log_stage(entry._name, "pass", entry._group);
+    }
+    if (matched == 0) {
+        std::cerr << "Unknown multi_window test or group: " << filter << "\nAvailable subtests (group):\n";
+        for (const auto &entry : subtests)
+            std::cerr << "  " << entry._name << " (" << entry._group << ")\n";
+        std::cerr << std::flush;
+        return 2;
+    }
     return 0;
 }
