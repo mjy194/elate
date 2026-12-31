@@ -431,6 +431,8 @@ namespace {
                 const auto point = parent.to_physical({20, 52});
                 driver::button(parent.title(), true, point._x, point._y);
                 driver::button(parent.title(), false, point._x, point._y);
+            } else if (!click_sent) {
+                parent.req_redraw();
             } else if (click_sent && !collapsed_click_sent) {
                 collapsed_click_sent = true;
                 const auto point = parent.to_physical({20, 52});
