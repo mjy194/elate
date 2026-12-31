@@ -9,7 +9,8 @@ add_executable(elt_tests
     wnd_event.cpp
     event.cpp
     geom.cpp
-    text_ellipsis.cpp)
+    text_ellipsis.cpp
+    cjk_fallback_cache.cpp)
 
 target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
 target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
@@ -27,7 +28,8 @@ foreach(test_name IN ITEMS
     elate.ui.wnd_event
     elate.core.typed_event
     elate.core.geom
-    elate.render.text_ellipsis)
+    elate.render.text_ellipsis
+    elate.render.cjk_fallback_cache)
     add_test(NAME "${test_name}" COMMAND elt_tests "${test_name}")
 endforeach()
 

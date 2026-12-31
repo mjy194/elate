@@ -34,6 +34,16 @@ namespace elt::test::desktop {
             return leaks;
         }
 
+        int &x11_error_count() {
+            static int count = 0;
+            return count;
+        }
+
+        int record_unexpected_x11_error(Display *, XErrorEvent *) {
+            ++x11_error_count();
+            return 0;
+        }
+
     }  // namespace
 
     int run_x11_draw_text() {
@@ -87,6 +97,16 @@ namespace elt::test::desktop {
             "\x87\xe9\xa2\x98";
 
         // Verify drawing entry points safely no-op before any offscreen buffer exists.
+        x11_error_count() = 0;
+        const auto previous_error_handler = XSetErrorHandler(record_unexpected_x11_error);
+        struct error_handler_guard {
+                XErrorHandler _previous;
+
+                ~error_handler_guard() {
+                    XSetErrorHandler(_previous);
+                }
+        } error_guard{previous_error_handler};
+
         painter.fill({0, 0, 20, 20}, black);
         painter.stroke_rect({0, 0, 20, 20}, black, 2);
         painter.draw_line({0, 0}, {20, 20}, black, 2);
@@ -99,8 +119,41 @@ namespace elt::test::desktop {
         painter.paint(width, -1, [&](elt::render::x11::painter &) {
             drew_empty = true;
         });
-        expect(!drew_empty, "paint with non-positive dimensions should not invoke draw callback");
+        painter.paint(70000, height, [&](elt::render::x11::painter &) {
+            drew_empty = true;
+        });
+        expect(!drew_empty, "paint with invalid dimensions should not invoke draw callback");
+
+        // Verify server-side XCreatePixmap failure (BadAlloc) on initial paint is trapped cleanly.
+        bool drew_failed_alloc = false;
+        painter.paint(65535, 65535, [&](elt::render::x11::painter &) {
+            drew_failed_alloc = true;
+        });
+        expect(!drew_failed_alloc, "server-side XCreatePixmap BadAlloc must skip draw callback");
+        painter.fill({0, 0, 20, 20}, black);
+        painter.draw_text(rect_left, "AfterFailedAlloc", black, elt::gfx::text_align::left, font);
         XSync(display.get(), False);
+        expect(x11_error_count() == 0, "initial XCreatePixmap failure and post-failure draws must not leak X11 errors");
+
+        // Verify server-side XCreatePixmap failure (BadDrawable) on a destroyed window is trapped cleanly.
+        {
+            const ::Window doomed_window = XCreateSimpleWindow(display.get(), DefaultRootWindow(display.get()), 0, 0,
+                                                               32, 32, 0, 0, WhitePixel(display.get(), screen));
+            expect(doomed_window != None, "cannot create doomed X11 test window");
+            elt::render::x11::painter doomed_painter(display.get(), doomed_window);
+            XDestroyWindow(display.get(), doomed_window);
+            XSync(display.get(), False);
+            bool drew_doomed = false;
+            doomed_painter.paint(32, 32, [&](elt::render::x11::painter &) {
+                drew_doomed = true;
+            });
+            expect(!drew_doomed, "server-side XCreatePixmap BadDrawable must skip draw callback");
+            doomed_painter.fill({0, 0, 16, 16}, black);
+            XSync(display.get(), False);
+            expect(x11_error_count() == 0, "destroyed-window XCreatePixmap failure must not leak X11 errors");
+        }
+        XSync(display.get(), False);
+        expect(x11_error_count() == 0, "destroying painter after failed XCreatePixmap must not leak X11 errors");
 
         // Verify measure_text remains unelided and falls back to scale 1.0 for non-finite/non-positive scales.
         const auto measured = painter.measure_text(long_ascii, font, 1.0f);
@@ -187,6 +240,37 @@ namespace elt::test::desktop {
                "ultra-narrow rect leaked pixels outside bounds");
         expect(count_border_leak(image.get(), rect_cjk, bg_pixel) == 0, "CJK rect leaked pixels outside bounds");
         expect(count_border_leak(image.get(), rect_alpha, bg_pixel) == 0, "alpha rect leaked pixels outside bounds");
+
+        // Verify controlled server-side XCreatePixmap failure on resize from an existing valid buffer,
+        // followed by full recovery on a subsequent valid paint.
+        bool drew_failed_resize = false;
+        painter.paint(65535, 65535, [&](elt::render::x11::painter &) {
+            drew_failed_resize = true;
+        });
+        expect(!drew_failed_resize, "resize XCreatePixmap BadAlloc must skip draw callback");
+        painter.fill({0, 0, width, height}, black);
+        painter.draw_text(rect_left, "NoBufferAfterResizeFail", black, elt::gfx::text_align::left, font);
+        XSync(display.get(), False);
+        expect(x11_error_count() == 0, "resize XCreatePixmap failure must not leak X11 errors");
+
+        const elt::rect recovery_box{10, 10, 50, 50};
+        bool drew_recovery = false;
+        painter.paint(width, height, [&](elt::render::x11::painter &p) {
+            drew_recovery = true;
+            p.fill({0, 0, width, height}, white);
+            p.fill(recovery_box, black);
+        });
+        XSync(display.get(), False);
+        expect(drew_recovery, "painter must recover and invoke draw callback after a failed resize");
+        expect(x11_error_count() == 0, "recovery paint must not trigger any X11 errors");
+
+        std::unique_ptr<XImage, decltype(destroy_image)> recovered_image(
+            XGetImage(display.get(), window, 0, 0, width, height, AllPlanes, ZPixmap), destroy_image);
+        expect(recovered_image != nullptr, "XGetImage failed for recovery verification");
+        const unsigned long recovered_bg = XGetPixel(recovered_image.get(), 0, 0);
+        expect(count_ink_pixels(recovered_image.get(), recovery_box, recovered_bg) ==
+                   recovery_box.width() * recovery_box.height(),
+               "recovery paint should render full recovery box after prior Pixmap failure");
 
         return 0;
     }
