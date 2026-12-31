@@ -9,6 +9,7 @@
 #include <bitset>
 #include <cmath>
 #include <cstdlib>
+#include <memory>
 #include <string_view>
 #include <utility>
 
@@ -131,6 +132,10 @@ namespace elt::runtime {
                     _detectable_repeat = XkbSetDetectableAutoRepeat(_native.display(), True, &supported) && supported;
                 }
 
+                ~x11_wnd_backend() override {
+                    _alive.reset();
+                }
+
                 void show() override {
                     if (_native.alive())
                         _native.show();
@@ -144,9 +149,14 @@ namespace elt::runtime {
                 void close() override {
                     if (!_native.alive() || _closing)
                         return;
+                    const std::weak_ptr<bool> alive = _alive;
                     _closing = true;
                     cancel_screen_pick();
+                    if (alive.expired())
+                        return;
                     cancel();
+                    if (alive.expired())
+                        return;
                     _painter.reset();
                     _native.close();
                     _hooks._event(wnd_ev::closed{});
@@ -155,9 +165,14 @@ namespace elt::runtime {
                 void release() override {
                     if (!_native.alive() || _closing)
                         return;
+                    const std::weak_ptr<bool> alive = _alive;
                     _closing = true;
                     cancel_screen_pick();
+                    if (alive.expired())
+                        return;
                     cancel();
+                    if (alive.expired())
+                        return;
                     _painter.reset();
                     _native.close();
                 }
@@ -304,10 +319,16 @@ namespace elt::runtime {
                 }
 
                 void cancel() {
+                    const std::weak_ptr<bool> alive = _alive;
                     const auto buttons = std::exchange(_buttons, 0u);
-                    for (auto btn : {wnd_ev::btn::left, wnd_ev::btn::middle, wnd_ev::btn::right})
-                        if (buttons & mask(btn))
-                            _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::cancel, _last_pos, btn});
+                    const auto pos = _last_pos;
+                    for (auto btn : {wnd_ev::btn::left, wnd_ev::btn::middle, wnd_ev::btn::right}) {
+                        if (buttons & mask(btn)) {
+                            _hooks._event(wnd_ev::ptr{wnd_ev::ptr_phase::cancel, pos, btn});
+                            if (alive.expired())
+                                return;
+                        }
+                    }
                 }
 
                 void button(const XButtonEvent &event, bool down) {
@@ -328,7 +349,10 @@ namespace elt::runtime {
                         if (_buttons & bit)
                             return;
                         if (!_buttons && btn == wnd_ev::btn::left && _decor == wnd_decor::custom) {
+                            const std::weak_ptr<bool> alive = _alive;
                             const auto hit = _hooks._hit(_last_pos);
+                            if (alive.expired())
+                                return;
                             const bool allowed =
                                 hit == wnd_hit::drag ? _caps._move : hit != wnd_hit::client && _caps._resize;
                             if (allowed && _native.begin_interaction(hit, event))
@@ -456,6 +480,7 @@ namespace elt::runtime {
                 }
 
                 void dispatch(const XEvent &event) {
+                    const std::weak_ptr<bool> alive = _alive;
                     if (pick_input(event))
                         return;
                     if (_native.is_dpi_changed(event)) {
@@ -464,6 +489,8 @@ namespace elt::runtime {
                             _scale = next_scale;
                             _size = {static_cast<float>(_phys_w) / _scale, static_cast<float>(_phys_h) / _scale};
                             _hooks._event(wnd_ev::metrics_changed{});
+                            if (alive.expired())
+                                return;
                             if (_native.alive() && !_closing)
                                 _hooks._damage();
                         }
@@ -472,7 +499,11 @@ namespace elt::runtime {
                     if (event.type == DestroyNotify) {
                         _closing = true;
                         cancel_screen_pick();
+                        if (alive.expired())
+                            return;
                         cancel();
+                        if (alive.expired())
+                            return;
                         _painter.reset();
                         _hooks._event(wnd_ev::closed{});
                         return;
@@ -481,8 +512,11 @@ namespace elt::runtime {
                         _hooks._event(wnd_ev::close_req{});
                         return;
                     }
-                    if (_native.window_state_changed(event))
+                    if (_native.window_state_changed(event)) {
                         refresh();
+                        if (alive.expired())
+                            return;
+                    }
                     if (!_native.alive())
                         return;
                     switch (event.type) {
@@ -514,13 +548,19 @@ namespace elt::runtime {
                             if (event.xfocus.mode == NotifyNormal || event.xfocus.mode == NotifyWhileGrabbed) {
                                 _keys.reset();
                                 cancel_screen_pick();
+                                if (alive.expired())
+                                    return;
                                 cancel();
+                                if (alive.expired())
+                                    return;
                                 if (_native.alive())
                                     _hooks._event(wnd_ev::focus{false});
                             }
                             break;
                         case UnmapNotify:
                             cancel_screen_pick();
+                            if (alive.expired())
+                                return;
                             _keys.reset();
                             cancel();
                             break;
@@ -563,6 +603,7 @@ namespace elt::runtime {
                 std::uint64_t _pick_request{};
                 unsigned _pick_button{};
                 bool _picking{};
+                std::shared_ptr<bool> _alive = std::make_shared<bool>(true);
                 x11::native_wnd _native;
                 mutable std::unique_ptr<render::x11::painter> _painter;
         };

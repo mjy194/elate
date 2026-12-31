@@ -4,6 +4,7 @@
 
 #include <elt/wnd.hpp>
 #include <functional>
+#include <memory>
 #include <optional>
 
 namespace elt::runtime::win32 {
@@ -37,6 +38,7 @@ namespace elt::runtime::win32 {
             wnd_decor _decorations;
             hit_test _hit;
             bool _in_size_move{};
+            std::shared_ptr<bool> _alive = std::make_shared<bool>(true);
     };
 
 }  // namespace elt::runtime::win32

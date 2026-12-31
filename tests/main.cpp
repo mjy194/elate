@@ -27,6 +27,12 @@ namespace elt::test::desktop {
 }
 #endif
 
+#ifdef ELATE_TEST_WIN32_MEASURE_TEXT
+namespace elt::test::desktop {
+    int run_win32_measure_text();
+}
+#endif
+
 namespace {
     struct test_case {
             std::string_view _name;
@@ -41,6 +47,7 @@ namespace {
         {"elate.ui.wnd_event", elt::test::run_wnd_event}, {"elate.core.typed_event", elt::test::run_typed_event},
         {"elate.core.geom", elt::test::run_geom},
         {"elate.render.text_ellipsis", elt::test::run_text_ellipsis},
+        {"elate.render.cjk_fallback_cache", elt::test::run_cjk_fallback_cache},
         {"elate.ui.gradient_field", elt::test::run_gradient_field},
         {"elate.ui.slider", elt::test::run_slider},
         {"elate.gfx.gradient", elt::test::run_gradient},
@@ -75,6 +82,10 @@ int main(int argc, char **argv) {
 #ifdef ELATE_TEST_WIN32_CALLBACK_ERROR
     if (argc == 2 && std::string_view(argv[1]) == "elate.win32.callback_error")
         return elt::test::desktop::run_win32_callback_error();
+#endif
+#ifdef ELATE_TEST_WIN32_MEASURE_TEXT
+    if (argc == 2 && std::string_view(argv[1]) == "elate.win32.measure_text")
+        return elt::test::desktop::run_win32_measure_text();
 #endif
 #ifdef ELATE_TEST_JSX_COMPILER
     if (argc == 2 && std::string_view(argv[1]) == "elate.viewer.jsx_compiler")

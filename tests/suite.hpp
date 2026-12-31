@@ -15,6 +15,7 @@ namespace elt::test {
     int run_typed_event();
     int run_geom();
     int run_text_ellipsis();
+    int run_cjk_fallback_cache();
     int run_gradient_field();
     int run_slider();
     int run_gradient();

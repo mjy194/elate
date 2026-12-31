@@ -10,6 +10,7 @@ add_executable(elt_tests
     event.cpp
     geom.cpp
     text_ellipsis.cpp
+    cjk_fallback_cache.cpp
     gradient_field.cpp
     slider.cpp
     gradient.cpp
@@ -36,6 +37,7 @@ foreach(test_name IN ITEMS
     elate.core.typed_event
     elate.core.geom
     elate.render.text_ellipsis
+    elate.render.cjk_fallback_cache
     elate.ui.gradient_field
     elate.ui.slider
     elate.gfx.gradient
@@ -194,13 +196,17 @@ if(ELATE_ENABLE_REACT)
         target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP)
         if(WIN32)
             target_sources(elt_tests PRIVATE desktop/win32_driver.cpp desktop/win32_callback_error.cpp
-                desktop/screen_pick.cpp)
+                desktop/win32_measure_text.cpp desktop/screen_pick.cpp)
             target_compile_definitions(elt_tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
-                ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_DESKTOP_PICK)
+                ELATE_ENABLE_WIN32_TEST_DPI_HOOK ELATE_TEST_WIN32_CALLBACK_ERROR ELATE_TEST_WIN32_MEASURE_TEXT
+                ELATE_TEST_DESKTOP_PICK)
             target_link_libraries(elt_tests PRIVATE user32 gdi32)
             add_test(NAME elate.win32.callback_error
                 COMMAND $<TARGET_FILE:elt_tests> elate.win32.callback_error)
             set_tests_properties(elate.win32.callback_error PROPERTIES TIMEOUT 20)
+            add_test(NAME elate.win32.measure_text
+                COMMAND $<TARGET_FILE:elt_tests> elate.win32.measure_text)
+            set_tests_properties(elate.win32.measure_text PROPERTIES TIMEOUT 20)
             add_test(NAME elate.win32.screen_pick
                 COMMAND $<TARGET_FILE:elt_tests> desktop-screen-pick)
             set_tests_properties(elate.win32.screen_pick PROPERTIES TIMEOUT 20)
@@ -217,6 +223,8 @@ if(ELATE_ENABLE_REACT)
             target_link_libraries(elt_tests PRIVATE X11::X11)
             find_program(ELATE_XVFB_RUN xvfb-run)
             if(ELATE_XVFB_RUN)
+                # Keep Xvfb alive across sequential Display open/close cycles in multi-window tests.
+                set(elate_xvfb_cmd "${ELATE_XVFB_RUN}" -a -s "-screen 0 1280x1024x24 -noreset")
                 # Optional test-only injection into a private Xvfb; never a runtime dependency.
                 find_path(ELATE_XTEST_HEADERS X11/extensions/XTest.h HINTS "${X11_X11_INCLUDE_PATH}")
                 find_path(ELATE_XI_HEADERS X11/extensions/XInput.h HINTS "${X11_X11_INCLUDE_PATH}")
@@ -226,7 +234,7 @@ if(ELATE_ENABLE_REACT)
                     target_sources(elt_tests PRIVATE desktop/screen_pick.cpp)
                     target_include_directories(elt_tests SYSTEM PRIVATE "${ELATE_XTEST_HEADERS}" "${ELATE_XI_HEADERS}")
                     target_link_libraries(elt_tests PRIVATE "${ELATE_XTEST_LIBRARY}")
-                    add_test(NAME elate.x11.screen_pick COMMAND "${ELATE_XVFB_RUN}" -a
+                    add_test(NAME elate.x11.screen_pick COMMAND ${elate_xvfb_cmd}
                         "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
                         $<TARGET_FILE:elt_tests> desktop-screen-pick)
                     set_tests_properties(elate.x11.screen_pick PROPERTIES TIMEOUT 20)
@@ -247,7 +255,7 @@ if(ELATE_ENABLE_REACT)
                 if(ELATE_BUILD_VIEWER)
                     target_compile_definitions(elt_tests PRIVATE ELATE_TEST_DESKTOP_VIEWER_OPEN)
                     target_sources(elt_tests PRIVATE desktop/viewer_open.cpp)
-                    add_test(NAME elate.x11.viewer_open COMMAND "${ELATE_XVFB_RUN}" -a
+                    add_test(NAME elate.x11.viewer_open COMMAND ${elate_xvfb_cmd}
                         "${CMAKE_COMMAND}" -E env --unset=WAYLAND_DISPLAY XDG_SESSION_TYPE=x11
                         $<TARGET_FILE:elt_tests> desktop-viewer-open "$<TARGET_FILE:eltviewer>")
                     set_tests_properties(elate.x11.viewer_open PROPERTIES TIMEOUT 25)
@@ -255,10 +263,10 @@ if(ELATE_ENABLE_REACT)
                     elate_record_omitted_test(elate.x11.viewer_open "missing ELATE_BUILD_VIEWER=ON")
                 endif()
                 set(test_platform x11)
-                set(test_prefix "${ELATE_XVFB_RUN}" -a)
+                set(test_prefix ${elate_xvfb_cmd})
                 target_compile_definitions(elt_tests PRIVATE ELATE_TEST_X11_DRAW_TEXT)
                 target_sources(elt_tests PRIVATE desktop/x11_draw_text.cpp)
-                add_test(NAME elate.x11.draw_text COMMAND "${ELATE_XVFB_RUN}" -a
+                add_test(NAME elate.x11.draw_text COMMAND ${elate_xvfb_cmd}
                     $<TARGET_FILE:elt_tests> elate.x11.draw_text)
                 set_tests_properties(elate.x11.draw_text PROPERTIES TIMEOUT 20)
             else()
