@@ -183,6 +183,8 @@ if(ELATE_ENABLE_REACT)
                 add_test(NAME elate.win32.viewer_open
                     COMMAND $<TARGET_FILE:elt_tests> desktop-viewer-open "$<TARGET_FILE:eltviewer>")
                 set_tests_properties(elate.win32.viewer_open PROPERTIES TIMEOUT 25)
+            else()
+                elate_record_omitted_test(elate.win32.viewer_open "missing ELATE_BUILD_VIEWER=ON")
             endif()
             set(test_platform win32)
         elseif(elate_has_x11)

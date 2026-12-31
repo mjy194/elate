@@ -160,6 +160,9 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
                     set_source_files_properties(src/render/x11/painter.cpp PROPERTIES
                         COMPILE_DEFINITIONS ELATE_HAS_XFT=1)
                     target_link_libraries(elt PRIVATE PkgConfig::ELATE_XFT)
+                elseif(ELATE_REQUIRE_ALL_TESTS)
+                    message(FATAL_ERROR
+                        "Xft development files not found (required when ELATE_REQUIRE_ALL_TESTS=ON and ELATE_ENABLE_XFT=ON; install pkg-config and libxft-dev)")
                 else()
                     message(STATUS "Xft development files not found; X11 text falls back to core font 'fixed'")
                 endif()
