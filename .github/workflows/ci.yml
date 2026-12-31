@@ -157,15 +157,22 @@ jobs:
     name: Strict Naming
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 500M
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Configure ccache directory
+        run: echo "CCACHE_DIR=${RUNNER_TEMP}/ccache" >> "$GITHUB_ENV"
 
       - name: Install clang-tidy and X11 development packages
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             ninja-build \
+            ccache \
             pkg-config \
             libx11-dev \
             libx11-xcb-dev \
@@ -175,12 +182,27 @@ jobs:
             xvfb \
             clang-tidy-20
 
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-strict-naming-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-strict-naming-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-
+            ccache-strict-naming-
+
       - name: Configure CMake with strict naming
         run: |
+          ccache --zero-stats
           cmake -S . -B build -G Ninja \
             -DBUILD_TESTING=ON \
             -DELATE_STRICT_NAMING=ON \
-            -DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20
+            -DELATE_CLANG_TIDY=/usr/bin/clang-tidy-20 \
+            -DELATE_WARNINGS_AS_ERRORS=ON \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
       - name: Build with clang-tidy naming checks
-        run: cmake --build build
+        run: |
+          cmake --build build
+          ccache --show-stats
