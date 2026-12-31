@@ -71,8 +71,8 @@ namespace {
             int _ascent{};
     };
 
-    measured_text measure_with_cache(std::string_view utf8, font_desc desc,
-                                     cjk_fallback_cache<mock_font *, 4> &cache, mock_environment &env) {
+    measured_text measure_with_cache(std::string_view utf8, font_desc desc, cjk_fallback_cache<mock_font *, 4> &cache,
+                                     mock_environment &env) {
         measured_text total{};
         for (std::size_t i = 0; i < utf8.size();) {
             const auto lead = static_cast<unsigned char>(utf8[i]);
