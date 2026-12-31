@@ -41,6 +41,7 @@ jobs:
             ccache \
             pkg-config \
             libx11-dev \
+            libx11-xcb-dev \
             libxft-dev \
             libxtst-dev \
             libxi-dev \
@@ -167,6 +168,7 @@ jobs:
             ninja-build \
             pkg-config \
             libx11-dev \
+            libx11-xcb-dev \
             libxft-dev \
             libxtst-dev \
             libxi-dev \

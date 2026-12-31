@@ -1,11 +1,13 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 
+#include <atomic>
 #include <limits>
 #include <memory>
 #include <render/x11/painter.hpp>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 namespace elt::test::desktop {
 
@@ -34,19 +36,117 @@ namespace elt::test::desktop {
             return leaks;
         }
 
-        int &x11_error_count() {
-            static int count = 0;
+        std::atomic<int> &x11_error_count() {
+            static std::atomic<int> count{0};
             return count;
         }
 
-        int record_unexpected_x11_error(Display *, XErrorEvent *) {
-            ++x11_error_count();
+        std::atomic<Display *> &expected_error_display() {
+            static std::atomic<Display *> display{nullptr};
+            return display;
+        }
+
+        std::atomic<int> &expected_display_error_count() {
+            static std::atomic<int> count{0};
+            return count;
+        }
+
+        int record_unexpected_x11_error(Display *display, XErrorEvent *) {
+            if (display && display == expected_error_display().load(std::memory_order_acquire)) {
+                expected_display_error_count().fetch_add(1, std::memory_order_relaxed);
+                return 0;
+            }
+            x11_error_count().fetch_add(1, std::memory_order_relaxed);
             return 0;
+        }
+
+        void verify_concurrent_multi_display_error_isolation() {
+            std::unique_ptr<Display, decltype(&XCloseDisplay)> display_a(XOpenDisplay(nullptr), XCloseDisplay);
+            std::unique_ptr<Display, decltype(&XCloseDisplay)> display_b(XOpenDisplay(nullptr), XCloseDisplay);
+            expect(display_a != nullptr && display_b != nullptr,
+                   "cannot open two independent X11 displays for concurrent isolation test");
+
+            const int screen_a = DefaultScreen(display_a.get());
+            const ::Window window_a = XCreateSimpleWindow(display_a.get(), DefaultRootWindow(display_a.get()), 0, 0,
+                                                          64, 64, 0, 0, WhitePixel(display_a.get(), screen_a));
+            expect(window_a != None, "cannot create X11 test window on display A");
+            struct window_guard {
+                    Display *_display;
+                    ::Window _window;
+
+                    ~window_guard() {
+                        XDestroyWindow(_display, _window);
+                    }
+            } guard_a{display_a.get(), window_a};
+            XSync(display_a.get(), False);
+
+            elt::render::x11::painter painter_a(display_a.get(), window_a);
+            const elt::gfx::color white{255, 255, 255};
+
+            x11_error_count().store(0, std::memory_order_relaxed);
+            expected_display_error_count().store(0, std::memory_order_relaxed);
+            expected_error_display().store(display_b.get(), std::memory_order_release);
+            struct expected_display_reset {
+                    ~expected_display_reset() {
+                        expected_error_display().store(nullptr, std::memory_order_release);
+                    }
+            } reset_expected;
+
+            // Verify global Xlib error handler pointer is never swapped or disturbed.
+            const auto handler_before = XSetErrorHandler(record_unexpected_x11_error);
+            expect(handler_before == record_unexpected_x11_error,
+                   "global Xlib error handler must match installed handler before concurrent test");
+
+            constexpr int iterations = 40;
+            std::atomic<bool> start{false};
+            std::atomic<bool> worker_ok{true};
+
+            std::thread worker([&]() {
+                while (!start.load(std::memory_order_acquire))
+                    std::this_thread::yield();
+                for (int i = 0; i < iterations; ++i) {
+                    bool drew_failed = false;
+                    painter_a.paint(65535, 65535, [&](elt::render::x11::painter &) {
+                        drew_failed = true;
+                    });
+                    if (drew_failed)
+                        worker_ok.store(false, std::memory_order_relaxed);
+
+                    const int size = 32 + (i % 8);
+                    bool drew_valid = false;
+                    painter_a.paint(size, size, [&](elt::render::x11::painter &p) {
+                        drew_valid = true;
+                        p.fill({0, 0, size, size}, white);
+                    });
+                    if (!drew_valid)
+                        worker_ok.store(false, std::memory_order_relaxed);
+                }
+                XSync(display_a.get(), False);
+            });
+
+            start.store(true, std::memory_order_release);
+            for (int i = 0; i < iterations; ++i) {
+                // XFreePixmap(None) reliably produces BadPixmap on display B.
+                XFreePixmap(display_b.get(), None);
+                XSync(display_b.get(), False);
+            }
+            worker.join();
+
+            const auto handler_after = XSetErrorHandler(record_unexpected_x11_error);
+            expect(handler_after == record_unexpected_x11_error,
+                   "create_pixmap_checked must never swap or disturb the process-global Xlib error handler");
+            expect(worker_ok.load(std::memory_order_relaxed),
+                   "display A worker must skip draw on BadAlloc and succeed on valid pixmap resizes");
+            expect(x11_error_count().load(std::memory_order_relaxed) == 0,
+                   "display A pixmap failures must not leak errors to the process-global Xlib error handler");
+            expect(expected_display_error_count().load(std::memory_order_relaxed) == iterations,
+                   "display B X11 errors must never be swallowed or dropped during concurrent display A pixmap ops");
         }
 
     }  // namespace
 
     int run_x11_draw_text() {
+        expect(XInitThreads() != 0, "XInitThreads failed for draw_text test");
         std::unique_ptr<Display, decltype(&XCloseDisplay)> display(XOpenDisplay(nullptr), XCloseDisplay);
         expect(display != nullptr, "cannot open X11 display for draw_text test");
 
@@ -97,7 +197,7 @@ namespace elt::test::desktop {
             "\x87\xe9\xa2\x98";
 
         // Verify drawing entry points safely no-op before any offscreen buffer exists.
-        x11_error_count() = 0;
+        x11_error_count().store(0, std::memory_order_relaxed);
         const auto previous_error_handler = XSetErrorHandler(record_unexpected_x11_error);
         struct error_handler_guard {
                 XErrorHandler _previous;
@@ -271,6 +371,8 @@ namespace elt::test::desktop {
         expect(count_ink_pixels(recovered_image.get(), recovery_box, recovered_bg) ==
                    recovery_box.width() * recovery_box.height(),
                "recovery paint should render full recovery box after prior Pixmap failure");
+
+        verify_concurrent_multi_display_error_isolation();
 
         return 0;
     }

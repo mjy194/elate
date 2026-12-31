@@ -1,7 +1,8 @@
 #include "painter.hpp"
 
-#include <X11/Xproto.h>
+#include <X11/Xlib-xcb.h>
 #include <X11/Xutil.h>
+#include <xcb/xcb.h>
 
 #include "../opacity.hpp"
 #include "cjk_fallback_cache.hpp"
@@ -19,7 +20,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 
@@ -27,64 +27,24 @@ namespace elt::render::x11 {
 
     namespace {
 
-        struct pixmap_error_trap {
-                Display *_display = nullptr;
-                unsigned long _first_serial = 0;
-                unsigned long _last_serial = 0;
-                bool _failed = false;
-                XErrorHandler _previous = nullptr;
-        };
-
-        std::mutex &pixmap_trap_mutex() {
-            static std::mutex mutex;
-            return mutex;
-        }
-
-        pixmap_error_trap &active_pixmap_trap() {
-            static pixmap_error_trap trap;
-            return trap;
-        }
-
-        int handle_pixmap_create_error(Display *display, XErrorEvent *error) {
-            auto &trap = active_pixmap_trap();
-            if (display == trap._display && error->request_code == X_CreatePixmap &&
-                error->serial >= trap._first_serial &&
-                (trap._last_serial == 0 || error->serial < trap._last_serial)) {
-                trap._failed = true;
-                return 0;
-            }
-            if (trap._previous)
-                return trap._previous(display, error);
-            return 0;
-        }
-
         Pixmap create_pixmap_checked(Display *display, ::Window window, int width, int height, unsigned depth) {
-            const std::lock_guard<std::mutex> lock(pixmap_trap_mutex());
-            auto &trap = active_pixmap_trap();
-            trap._display = display;
-            trap._first_serial = NextRequest(display);
-            trap._last_serial = 0;
-            trap._failed = false;
-            trap._previous = XSetErrorHandler(handle_pixmap_create_error);
-
-            struct handler_guard {
-                    XErrorHandler _previous;
-
-                    ~handler_guard() {
-                        XSetErrorHandler(_previous);
-                        auto &state = active_pixmap_trap();
-                        state._display = nullptr;
-                        state._previous = nullptr;
-                    }
-            } guard{trap._previous};
-
-            const Pixmap created = XCreatePixmap(display, window, static_cast<unsigned>(width),
-                                                 static_cast<unsigned>(height), depth);
-            trap._last_serial = NextRequest(display);
-            XSync(display, False);
-            if (created == None || trap._failed)
+            xcb_connection_t *const conn = XGetXCBConnection(display);
+            if (!conn)
                 return None;
-            return created;
+            XFlush(display);
+            const xcb_pixmap_t pixmap = xcb_generate_id(conn);
+            if (pixmap == static_cast<xcb_pixmap_t>(-1))
+                return None;
+            const xcb_void_cookie_t cookie = xcb_create_pixmap_checked(
+                conn, static_cast<std::uint8_t>(depth), pixmap, static_cast<xcb_drawable_t>(window),
+                static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height));
+            if (xcb_generic_error_t *const err = xcb_request_check(conn, cookie)) {
+                std::free(err);
+                return None;
+            }
+            if (xcb_connection_has_error(conn) != 0)
+                return None;
+            return static_cast<Pixmap>(pixmap);
         }
 
     }  // namespace
