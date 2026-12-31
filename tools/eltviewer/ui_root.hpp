@@ -38,7 +38,10 @@ namespace elt::viewer {
     // message framing live in runtime::react_panel.
     class ui_root final {
         public:
-            ui_root() : _panel([] { return workbench_script(); }) {}
+            ui_root()
+                : _panel([] {
+                      return workbench_script();
+                  }) {}
 
             void draw(gfx::painter &painter, elt::rect area, const gfx::text_measurer *measure, std::string_view part,
                       const std::string &model, int pinned = 0, int *scroll = nullptr) {

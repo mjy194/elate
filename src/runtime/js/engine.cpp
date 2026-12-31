@@ -286,6 +286,7 @@ namespace elt::js {
             throw std::invalid_argument("Missing Elate entry module");
         if (!compile_only)
             _has_modules = true;
+
         struct module_loader_guard {
                 runtime &_runtime;
                 context *_owner;

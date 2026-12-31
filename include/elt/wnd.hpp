@@ -43,7 +43,7 @@ namespace elt::ui {
             wnd(wnd &parent, elt::rect bounds, runtime::wnd_tasks tasks = {}, wnd_hooks hooks = {});
             [[nodiscard]] wnd_mode mode() const noexcept;
             [[nodiscard]] elt::rect bounds() const noexcept;  // Embedded coordinates in the logical parent.
-            void set_bounds(elt::rect bounds);  // Embedded only; does not resize the native parent.
+            void set_bounds(elt::rect bounds);                // Embedded only; does not resize the native parent.
             // Reparents the same logical window; the host handle and mode change, not its content.
             void detach(wnd &owner, wnd_decor decor = wnd_decor::custom);
             void attach(wnd &parent, elt::rect bounds);
@@ -68,7 +68,7 @@ namespace elt::ui {
             wnd &operator=(const wnd &) = delete;
 
             void show();
-            void hide();  // Embedded windows only. Releases capture and removes the surface from composition.
+            void hide();       // Embedded windows only. Releases capture and removes the surface from composition.
             void req_close();  // Queues the same request as the native close button.
             void close();      // Idempotent; closes without asking again.
 

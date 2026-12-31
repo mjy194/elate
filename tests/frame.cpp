@@ -1,8 +1,8 @@
 #include <cmath>
-#include <elt/ui/layout/constraints.hpp>
-#include <vector>
 #include <elt/ui/frame.hpp>
+#include <elt/ui/layout/constraints.hpp>
 #include <stdexcept>
+#include <vector>
 
 #include "suite.hpp"
 
@@ -19,7 +19,9 @@ namespace {
             std::vector<int> _sizes;
 
             void fill(elt::rect, gfx::color) override {}
+
             void stroke_rect(elt::rect, gfx::color, int) override {}
+
             void draw_line(elt::pt, elt::pt, gfx::color, int) override {}
 
             void draw_text(elt::rect, std::string_view, gfx::color, gfx::text_align, gfx::font_desc font) override {
@@ -27,6 +29,7 @@ namespace {
             }
 
             void push_clip(elt::rect) override {}
+
             void pop_clip() noexcept override {}
     };
 }  // namespace
@@ -66,12 +69,12 @@ int elt::test::run_frame() {
             float _device;
             float _ui;
     };
+
     for (const auto [dev, ui] :
          {scale_case{1.0f, 1.0f}, scale_case{1.5f, 1.0f}, scale_case{1.5f, 1.25f}, scale_case{1.25f, 0.75f}}) {
         const unsigned dpi = static_cast<unsigned>(std::lround(dev * 96.0f));
-        const ui::frame chrome(static_cast<int>(std::lround(640.0f * dev)),
-                               static_cast<int>(std::lround(480.0f * dev)), ui::layout::scaled(32, dpi),
-                               {true, true, true, true}, false);
+        const ui::frame chrome(static_cast<int>(std::lround(640.0f * dev)), static_cast<int>(std::lround(480.0f * dev)),
+                               ui::layout::scaled(32, dpi), {true, true, true, true}, false);
         const int top_px = chrome.content_top();
         const float eff = dev * ui;
 

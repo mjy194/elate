@@ -4,9 +4,9 @@
 #include <charconv>
 #include <cmath>
 #include <cstdint>
+#include <elt/core/geom.hpp>
 #include <elt/core/prop.hpp>
 #include <elt/runtime/react_host.hpp>
-#include <elt/core/geom.hpp>
 #include <elt/ui/ctrl/ctrl.hpp>
 #include <functional>
 #include <map>
@@ -17,7 +17,6 @@
 #include <vector>
 
 #include "panel_action.hpp"
-#include <vector>
 
 namespace elt::viewer {
 
@@ -44,6 +43,7 @@ namespace elt::viewer {
             void clear_capture() noexcept {
                 _capture = false;
             }
+
             using override_map = std::map<std::pair<core::node_id, std::string>, core::prop_value>;
 
             override_map &disabled_overrides() noexcept {
@@ -78,8 +78,7 @@ namespace elt::viewer {
                 _ack = 0;
             }
 
-            bool apply(std::string_view command, std::string_view arg, runtime::react_host &host,
-                       core::node_id id,
+            bool apply(std::string_view command, std::string_view arg, runtime::react_host &host, core::node_id id,
                        const std::function<void(core::node_id, const runtime::live_property &)> &open_color) {
                 auto props = host.live_properties(id);
                 if (command == "delete" || command == "toggle") {
@@ -136,7 +135,8 @@ namespace elt::viewer {
                     if (value) {
                         if (it->_kind == core::prop_kind::spacing) {
                             const auto *edges = std::get_if<elt::insets>(&*value);
-                            const auto text = edges ? core::format_spacing(*edges) : std::to_string(std::get<int>(*value));
+                            const auto text =
+                                edges ? core::format_spacing(*edges) : std::to_string(std::get<int>(*value));
                             accepted = host.change_style_source(id, "spacing:" + std::string(name) + "\n" + text);
                         }
                         if (!accepted)
@@ -249,7 +249,8 @@ namespace elt::viewer {
                 if ((phase == ui::ptr_phase::down && splitter_hit) || split_drag ||
                     ((preview_press || panel_press) && !styles.capture()))
                     return false;
-                const bool changed = indicators_changed() || surface.hover(inside ? std::optional{position} : std::nullopt);
+                const bool changed =
+                    indicators_changed() || surface.hover(inside ? std::optional{position} : std::nullopt);
                 if (changed)
                     redraw();
                 if (phase == ui::ptr_phase::cancel) {
@@ -276,8 +277,7 @@ namespace elt::viewer {
 
             void dispatch(std::vector<std::pair<std::string, std::string>> pending, std::string_view token,
                           runtime::react_host *host, std::optional<core::node_id> native, bool committing,
-                          styles_controller &styles,
-                          color_handler open_color, tab_handler change_tab) const {
+                          styles_controller &styles, color_handler open_color, tab_handler change_tab) const {
                 if (!host)
                     return;
                 for (const auto &[command, payload] : pending) {

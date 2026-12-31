@@ -67,9 +67,10 @@ namespace elt::test::desktop {
                    "cannot open two independent X11 displays for concurrent isolation test");
 
             const int screen_a = DefaultScreen(display_a.get());
-            const ::Window window_a = XCreateSimpleWindow(display_a.get(), DefaultRootWindow(display_a.get()), 0, 0,
-                                                          64, 64, 0, 0, WhitePixel(display_a.get(), screen_a));
+            const ::Window window_a = XCreateSimpleWindow(display_a.get(), DefaultRootWindow(display_a.get()), 0, 0, 64,
+                                                          64, 0, 0, WhitePixel(display_a.get(), screen_a));
             expect(window_a != None, "cannot create X11 test window on display A");
+
             struct window_guard {
                     Display *_display;
                     ::Window _window;
@@ -78,6 +79,7 @@ namespace elt::test::desktop {
                         XDestroyWindow(_display, _window);
                     }
             } guard_a{display_a.get(), window_a};
+
             XSync(display_a.get(), False);
 
             elt::render::x11::painter painter_a(display_a.get(), window_a);
@@ -86,6 +88,7 @@ namespace elt::test::desktop {
             x11_error_count().store(0, std::memory_order_relaxed);
             expected_display_error_count().store(0, std::memory_order_relaxed);
             expected_error_display().store(display_b.get(), std::memory_order_release);
+
             struct expected_display_reset {
                     ~expected_display_reset() {
                         expected_error_display().store(nullptr, std::memory_order_release);
@@ -156,6 +159,7 @@ namespace elt::test::desktop {
         const ::Window window = XCreateSimpleWindow(display.get(), DefaultRootWindow(display.get()), 0, 0, width,
                                                     height, 0, 0, WhitePixel(display.get(), screen));
         expect(window != None, "cannot create X11 test window");
+
         struct window_guard {
                 Display *_display;
                 ::Window _window;
@@ -199,6 +203,7 @@ namespace elt::test::desktop {
         // Verify drawing entry points safely no-op before any offscreen buffer exists.
         x11_error_count().store(0, std::memory_order_relaxed);
         const auto previous_error_handler = XSetErrorHandler(record_unexpected_x11_error);
+
         struct error_handler_guard {
                 XErrorHandler _previous;
 

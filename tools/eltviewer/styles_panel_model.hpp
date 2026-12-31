@@ -1,18 +1,18 @@
 #pragma once
 
-#include "styles_controller.hpp"
-#include "panel_surface.hpp"
-#include <elt/core/geom.hpp>
-#include <elt/runtime/react_host.hpp>
 #include <algorithm>
 #include <cstdint>
+#include <elt/core/geom.hpp>
+#include <elt/runtime/react_host.hpp>
 #include <functional>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
-#include <elt/core/geom.hpp>
+
+#include "panel_surface.hpp"
+#include "styles_controller.hpp"
 
 namespace elt::viewer {
 
@@ -35,8 +35,8 @@ namespace elt::viewer {
                     if (const auto region = surface.focused_region("toggle-")) {
                         const auto &[tag, box] = *region;
                         return {hovered, "[" + std::to_string(box._left - details._left - 1) + "," +
-                                             std::to_string(box._top - details._top) + "," +
-                                             quote(tag.substr(7)) + "]"};
+                                             std::to_string(box._top - details._top) + "," + quote(tag.substr(7)) +
+                                             "]"};
                     }
                 }
                 return {hovered, "null"};
@@ -52,8 +52,8 @@ namespace elt::viewer {
                               runtime::react_host *host, std::string_view tab, std::uint64_t ack,
                               std::string_view error, bool color_open, std::string_view color_name,
                               std::string_view hover_row, std::string_view focus_box, int details_width,
-                              const styles_controller &styles, property_target target, inspect_name name,
-                              box_json box, computed_rows computed, property_label label) const {
+                              const styles_controller &styles, property_target target, inspect_name name, box_json box,
+                              computed_rows computed, property_label label) const {
                 const bool valid = selected && host && !committing && target(*selected).has_value();
                 const auto native = valid ? target(*selected) : std::nullopt;
                 const bool editable = native && *native != host->root();
@@ -63,9 +63,8 @@ namespace elt::viewer {
                 const auto token = std::to_string(scene_epoch) + "/" +
                                    (selected ? std::to_string(static_cast<std::uint64_t>(*selected)) : "-");
                 std::string model =
-                    "{\"token\":" + quote(token) + ",\"selected\":" + flag(valid) +
-                    ",\"editable\":" + flag(editable) + ",\"tab\":" + quote(tab) +
-                    ",\"ack\":" + std::to_string(ack) + ",\"error\":" + quote(error) +
+                    "{\"token\":" + quote(token) + ",\"selected\":" + flag(valid) + ",\"editable\":" + flag(editable) +
+                    ",\"tab\":" + quote(tab) + ",\"ack\":" + std::to_string(ack) + ",\"error\":" + quote(error) +
                     ",\"color\":" + flag(color_open) + ",\"colorName\":" + quote(color_name) +
                     ",\"label\":" + quote(valid ? name(*selected) : std::string_view{}) +
                     ",\"hoverRow\":" + quote(hover_row) + ",\"focusBox\":" + std::string(focus_box) +
@@ -84,10 +83,9 @@ namespace elt::viewer {
                                                                                    : "value";
                         model += "{\"name\":" + quote(prop._name) + ",\"kind\":" + quote(kind) +
                                  ",\"value\":" + quote(styles_controller::property_text(prop)) +
-                                 ",\"colorName\":" + quote(color_name) + ",\"label\":" +
-                                 quote(label(*native, prop)) + ",\"visible\":" +
-                                 flag(styles_controller::displayed_prop(prop)) + ",\"modified\":" +
-                                 flag(prop._modified);
+                                 ",\"colorName\":" + quote(color_name) + ",\"label\":" + quote(label(*native, prop)) +
+                                 ",\"visible\":" + flag(styles_controller::displayed_prop(prop)) +
+                                 ",\"modified\":" + flag(prop._modified);
                         if (auto it = styles.disabled_overrides().find({*native, std::string(prop._name)});
                             it != styles.disabled_overrides().end()) {
                             auto saved = prop;

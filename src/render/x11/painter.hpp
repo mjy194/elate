@@ -37,6 +37,7 @@ namespace elt::render::x11 {
             void blend_mask(elt::rect, std::span<const unsigned char>, gfx::color, gfx::color) override;
             void composite(elt::rect, rgb, const std::function<void()> &paint = {});
             struct xft_state;
+
             struct core_font {
                     int _size{};
                     XFontStruct *_font{};

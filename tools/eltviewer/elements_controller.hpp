@@ -1,11 +1,12 @@
 #pragma once
 
-#include "inspection_tree.hpp"
 #include <algorithm>
+#include <elt/ui/ctrl/ctrl.hpp>
+#include <functional>
 #include <string>
 #include <unordered_set>
-#include <functional>
-#include <elt/ui/ctrl/ctrl.hpp>
+
+#include "inspection_tree.hpp"
 
 namespace elt::viewer {
 
@@ -22,8 +23,7 @@ namespace elt::viewer {
             template <class surface_t>
             bool pointer(ui::ptr_phase phase, elt::pt position, bool inside, bool blocked, surface_t &surface,
                          const std::function<void()> &on_press, const std::function<void()> &on_move,
-                         const std::function<void()> &after_dispatch,
-                         const std::function<void()> &redraw) {
+                         const std::function<void()> &after_dispatch, const std::function<void()> &redraw) {
                 if (!_pressed && (!inside || blocked))
                     return false;
                 if (phase == ui::ptr_phase::move)
@@ -50,6 +50,7 @@ namespace elt::viewer {
             void cancel_press() noexcept {
                 _pressed = false;
             }
+
             bool tab_focus() const noexcept {
                 return _tab_focus;
             }
@@ -57,6 +58,7 @@ namespace elt::viewer {
             void set_tab_focus(bool value) noexcept {
                 _tab_focus = value;
             }
+
             bool refresh(const runtime::react_host &host) {
                 const bool changed = _tree.refresh(host);
                 if (changed)

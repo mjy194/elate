@@ -1,15 +1,16 @@
 #pragma once
 
-#include "elements_controller.hpp"
-#include "source_view_controller.hpp"
-#include <elt/runtime/react_host.hpp>
-#include "source_text.hpp"
 #include <algorithm>
 #include <cstdint>
+#include <elt/runtime/react_host.hpp>
 #include <functional>
 #include <map>
 #include <optional>
 #include <string>
+
+#include "elements_controller.hpp"
+#include "source_text.hpp"
+#include "source_view_controller.hpp"
 
 namespace elt::viewer {
 
@@ -23,17 +24,20 @@ namespace elt::viewer {
 
             std::string build(const elements_controller &elements, const source_view_controller &source_view,
                               std::optional<inspect_id> selected, std::uint64_t epoch, int width, int height,
-                              bool search_focus, bool pick, int scroll, bool committing,
-                              runtime::react_host *host, std::optional<inspect_id> hover,
-                              source_location location, source_rows rows, indent_fn indent, visible_fn visible,
-                              measure_fn measure) const {
-                const auto num = [](auto value) { return std::to_string(value); };
-                const auto yes = [](bool value) { return value ? "true" : "false"; };
+                              bool search_focus, bool pick, int scroll, bool committing, runtime::react_host *host,
+                              std::optional<inspect_id> hover, source_location location, source_rows rows,
+                              indent_fn indent, visible_fn visible, measure_fn measure) const {
+                const auto num = [](auto value) {
+                    return std::to_string(value);
+                };
+                const auto yes = [](bool value) {
+                    return value ? "true" : "false";
+                };
                 const auto search = elements.search();
                 const auto &tree = elements.tree();
                 std::string out = "{\"width\":" + num(width) + ",\"height\":" + num(height) +
-                                  ",\"epoch\":" + quote(num(epoch)) + ",\"selected\":" +
-                                  quote(selected ? num(static_cast<std::uint64_t>(*selected)) : "") +
+                                  ",\"epoch\":" + quote(num(epoch)) +
+                                  ",\"selected\":" + quote(selected ? num(static_cast<std::uint64_t>(*selected)) : "") +
                                   ",\"search\":" + quote(search) + ",\"searchFocus\":" + yes(search_focus) +
                                   ",\"react\":" + yes(tree.react()) + ",\"pick\":" + yes(pick);
                 const auto *loc = location();
@@ -45,7 +49,8 @@ namespace elt::viewer {
                         const int max_first = std::max(1, static_cast<int>(file->_starts.size()) - count + 1);
                         const int first = std::clamp(source_view.first(), 1, max_first);
                         out += ",\"source\":true,\"line\":" + num(loc->_line) + ",\"lines\":[";
-                        for (int line = first; line < first + count && line <= static_cast<int>(file->_starts.size()); ++line) {
+                        for (int line = first; line < first + count && line <= static_cast<int>(file->_starts.size());
+                             ++line) {
                             if (line != first)
                                 out += ',';
                             const auto columns = std::clamp(width / 4 + 20, 32, 1024);
@@ -62,8 +67,8 @@ namespace elt::viewer {
                                       ? std::max(12, static_cast<int>(1LL * track * visible_rows / count))
                                       : 0;
                 const int top = thumb ? static_cast<int>(1LL * (track - thumb) * scroll / (count - visible_rows)) : 0;
-                out += ",\"track\":" + num(track) + ",\"thumb\":" + num(thumb) +
-                       ",\"thumbTop\":" + num(top) + ",\"rows\":[";
+                out += ",\"track\":" + num(track) + ",\"thumb\":" + num(thumb) + ",\"thumbTop\":" + num(top) +
+                       ",\"rows\":[";
                 std::map<std::string, int, std::less<>> widths;
                 const auto measured = [&](std::string_view text) {
                     if (!widths.contains(text))
@@ -84,8 +89,9 @@ namespace elt::viewer {
                                ",\"indent\":" + num(indent(row)) + ",\"end\":" + yes(row._closing) +
                                ",\"hot\":" + yes(!row._closing && hover == row._id) +
                                ",\"sel\":" + yes(!row._closing && selected == row._id) +
-                               ",\"native\":" + yes(native != nullptr) + ",\"enabled\":" +
-                               yes(native && native->_enabled) + ",\"branch\":" + yes(!node._children.empty()) +
+                               ",\"native\":" + yes(native != nullptr) +
+                               ",\"enabled\":" + yes(native && native->_enabled) +
+                               ",\"branch\":" + yes(!node._children.empty()) +
                                ",\"open\":" + yes(search.size() || elements.branch_expanded(row._id, row._depth)) +
                                ",\"props\":[";
                         measured(node._name);

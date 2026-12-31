@@ -235,12 +235,14 @@ namespace elt::ui::style {
 
     std::vector<parsed_rule> compile_stylesheet_rules(const std::vector<stylesheet_input> &sheets) {
         std::map<std::string, std::string, std::less<>> root_vars;
+
         struct raw_rule {
                 std::vector<std::string> _selectors;
                 std::vector<std::pair<std::string, std::string>> _decls;
                 std::string _filename;
                 int _line{};
         };
+
         std::vector<raw_rule> raw_rules;
         for (const auto &sheet : sheets) {
             std::string clean(sheet._source);
@@ -270,24 +272,25 @@ namespace elt::ui::style {
                 const auto first_selector = selector_region.find_first_not_of(" \t\r\n\f");
                 const auto selector_text = trim(selector_region);
                 const auto line_offset = cursor + (first_selector == selector_region.npos ? 0 : first_selector);
-                const int line = 1 + static_cast<int>(std::count(
-                                         clean.begin(), clean.begin() + static_cast<std::ptrdiff_t>(line_offset), '\n'));
+                const int line =
+                    1 + static_cast<int>(
+                            std::count(clean.begin(), clean.begin() + static_cast<std::ptrdiff_t>(line_offset), '\n'));
                 const auto names = split_selectors(selector_text);
                 const bool variable_block = std::all_of(names.begin(), names.end(), [](const auto &name) {
                     return name == ":root";
                 });
                 if (variable_block) {
-                    const auto vars = parse_block_decls(std::string_view(clean).substr(open + 1, close - open - 1), true);
+                    const auto vars =
+                        parse_block_decls(std::string_view(clean).substr(open + 1, close - open - 1), true);
                     for (const auto &[key, value] : vars)
                         root_vars.insert_or_assign(key, value);
                 } else {
                     for (const auto &name : names)
                         if (!class_name_selector(name))
                             throw std::invalid_argument("Unsupported Elate CSS selector: " + name);
-                    raw_rules.push_back({names,
-                                         parse_block_decls(std::string_view(clean).substr(open + 1, close - open - 1),
-                                                           false),
-                                         sheet._filename, line});
+                    raw_rules.push_back(
+                        {names, parse_block_decls(std::string_view(clean).substr(open + 1, close - open - 1), false),
+                         sheet._filename, line});
                 }
                 cursor = close + 1;
             }

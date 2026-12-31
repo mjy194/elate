@@ -833,8 +833,7 @@ namespace {
             });
             child->req_close();
             parent.show();
-            require(app.run() == 0 && destroyed && !child.has_value(),
-                    "destroying a window in close_req hook failed");
+            require(app.run() == 0 && destroyed && !child.has_value(), "destroying a window in close_req hook failed");
         }
         // Destroy during close_req in _subscriptions.emit: must not UAF in ~reset_request or post-emit checks.
         {

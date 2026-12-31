@@ -8,8 +8,8 @@
 #include <string_view>
 #include <type_traits>
 
-#include "js/engine.hpp"
 #include "js/api_bridge.hpp"
+#include "js/engine.hpp"
 #include "suite.hpp"
 
 namespace {
@@ -57,7 +57,6 @@ namespace {
             js::value label(js::context &ctx) {
                 return ctx.string("sample");
             }
-
     };
 
     void verify_api_bridge_lifetime() {
@@ -76,7 +75,9 @@ namespace {
         os_binding.method("getValue", &sample_api::get);
         auto token_registration = os_binding.release();
         bridge.install();
-        ctx.evaluate("if (os.getValue() !== 42 || app.label !== 'sample') throw Error('registered API result mismatch'); globalThis.savedApiMethod = app.getValue; globalThis.savedTokenMethod = os.getValue;");
+        ctx.evaluate(
+            "if (os.getValue() !== 42 || app.label !== 'sample') throw Error('registered API result mismatch'); "
+            "globalThis.savedApiMethod = app.getValue; globalThis.savedTokenMethod = os.getValue;");
         token_registration = {};
         api_registration = {};
         bool unavailable = false;
@@ -172,7 +173,10 @@ namespace {
             auto api = std::make_unique<sample_api>();
             auto bridge = std::make_unique<js::api_bridge>(ctx, queue);
             auto token = bridge->bind("app", *api)
-                             .event<int>("changed", source.target(), [](js::context &ctx, int n) { return ctx.integer(n); })
+                             .event<int>("changed", source.target(),
+                                         [](js::context &ctx, int n) {
+                                             return ctx.integer(n);
+                                         })
                              .release();
             bridge->install();
             ctx.evaluate("let last = 0; app.changed.subscribe(n => last = n)");
@@ -195,7 +199,9 @@ namespace {
         core::event_queue queue;
         event_api api;
         js::api_bridge bridge(ctx, queue);
+
         struct ready {};
+
         auto app = bridge.bind("app", api);
         app.method("close", &event_api::close).event<ready>("ready", api._events.target());
         bool duplicate = false;
@@ -587,8 +593,8 @@ namespace {
             validator.check_modules(valid_graph);
             validator.check_script("globalThis.scriptRan = true; throw new Error('must not run');");
 
-            const auto side_effects = validator.evaluate_value(
-                "Boolean(globalThis.depRan || globalThis.entryRan || globalThis.scriptRan)");
+            const auto side_effects =
+                validator.evaluate_value("Boolean(globalThis.depRan || globalThis.entryRan || globalThis.scriptRan)");
             require(!validator.to_bool(side_effects.view()), "compile-only check executed user code");
 
             bool syntax_script_failed = false;
@@ -637,8 +643,8 @@ namespace {
                 const build::mod_graph missing_dep{"entry.js", {{"entry.js", "import { x } from 'absent.js';"}}};
                 validator.check_modules(missing_dep);
             } catch (const std::runtime_error &e) {
-                missing_dep_failed =
-                    std::string_view(e.what()).find("Module is not in this Elate module graph") != std::string_view::npos;
+                missing_dep_failed = std::string_view(e.what()).find("Module is not in this Elate module graph") !=
+                                     std::string_view::npos;
             }
             require(missing_dep_failed, "check_modules did not reject missing imported module");
         }

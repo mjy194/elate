@@ -99,8 +99,7 @@ namespace elt::ui {
                 return set_style(next);
             }
 
-            virtual elt::sz measure(ctrl_props, layout::constraints, layout::measure_ctx,
-                                    layout::children &) const = 0;
+            virtual elt::sz measure(ctrl_props, layout::constraints, layout::measure_ctx, layout::children &) const = 0;
 
             virtual void arrange(elt::rect, layout::children &) const {}
 

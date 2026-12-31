@@ -345,8 +345,7 @@ namespace {
         };
         check(value("width", "120px") == elt::ui::style::css_value{"width", 120},
               "CSS width did not normalize to the native property");
-        check(value("flex-grow", "3") == elt::ui::style::css_value{"grow", 3},
-              "flex-grow did not normalize to grow");
+        check(value("flex-grow", "3") == elt::ui::style::css_value{"grow", 3}, "flex-grow did not normalize to grow");
         check(value("padding", "1 2 3 4") == elt::ui::style::css_value{"padding", elt::insets{1, 2, 3, 4}},
               "CSS padding edges did not normalize");
         check(value("padding-left", "7dp") == elt::ui::style::css_value{"paddingLeft", 7},
@@ -359,10 +358,9 @@ namespace {
               "text-align did not normalize");
         check(value("grid-template-columns", "repeat(3, 1fr)") == elt::ui::style::css_value{"columns", 3},
               "grid columns did not normalize");
-        for (const auto &[property, raw] : {std::pair{"width", "-1px"}, std::pair{"font-weight", "450"},
-                                           std::pair{"text-align", "justify"},
-                                           std::pair{"grid-template-columns", "repeat(0, 1fr)"},
-                                           std::pair{"padding-left", "1 2"}})
+        for (const auto &[property, raw] :
+             {std::pair{"width", "-1px"}, std::pair{"font-weight", "450"}, std::pair{"text-align", "justify"},
+              std::pair{"grid-template-columns", "repeat(0, 1fr)"}, std::pair{"padding-left", "1 2"}})
             check(!value(property, raw), "invalid CSS declaration value accepted by C++");
     }
 
@@ -380,14 +378,26 @@ namespace {
                   compiled.find("\"property\":\"paddingLeft\",\"value\":11") != std::string::npos &&
                   compiled.find("\"file\":\"theme.css\"") != std::string::npos,
               "C++ stylesheet parser lost selectors, theme variables, canonical values or source metadata");
-        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { color: maize; }", "bad.css")); },
-                       "C++ stylesheet parser accepted invalid CSS value");
-        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { width: var(--missing); }", "bad.css")); },
-                       "C++ stylesheet parser accepted undefined variable");
-        expect_invalid([&] { static_cast<void>(compile_stylesheet(".a { color: #fff; } trailing", "bad.css")); },
-                       "C++ stylesheet parser accepted trailing malformed CSS");
-        expect_invalid([&] { static_cast<void>(compile_stylesheet("[data-theme=\"dark\"] { --x: #000; }", "bad.css")); },
-                       "legacy data-theme selector should not be accepted");
+        expect_invalid(
+            [&] {
+                static_cast<void>(compile_stylesheet(".a { color: maize; }", "bad.css"));
+            },
+            "C++ stylesheet parser accepted invalid CSS value");
+        expect_invalid(
+            [&] {
+                static_cast<void>(compile_stylesheet(".a { width: var(--missing); }", "bad.css"));
+            },
+            "C++ stylesheet parser accepted undefined variable");
+        expect_invalid(
+            [&] {
+                static_cast<void>(compile_stylesheet(".a { color: #fff; } trailing", "bad.css"));
+            },
+            "C++ stylesheet parser accepted trailing malformed CSS");
+        expect_invalid(
+            [&] {
+                static_cast<void>(compile_stylesheet("[data-theme=\"dark\"] { --x: #000; }", "bad.css"));
+            },
+            "legacy data-theme selector should not be accepted");
         expect_invalid(
             [&] {
                 static_cast<void>(compile_stylesheet(":root { --size: 4; } .a { padding: var(--size)px; }", "bad.css"));
@@ -442,8 +452,11 @@ namespace {
                 dag += " --v" + std::to_string(i) + ": var(--v" + std::to_string(i - 1) + ") var(--v" +
                        std::to_string(i - 1) + ");";
             dag += " } .boom { width: var(--v30); }";
-            expect_invalid([&] { static_cast<void>(compile_stylesheet(dag, "dag.css")); },
-                           "exponential 30-level acyclic variable chain was not rejected by length limit");
+            expect_invalid(
+                [&] {
+                    static_cast<void>(compile_stylesheet(dag, "dag.css"));
+                },
+                "exponential 30-level acyclic variable chain was not rejected by length limit");
         }
 
         {
@@ -485,8 +498,11 @@ namespace {
         resolved = engine.resolve(node, false);
         check(resolved._values.at("padding") == prop_value{elt::insets{8, 8, 8, 9}},
               "reloading same filename did not replace previous override sheet");
-        expect_invalid([&] { engine.load_stylesheet(".bad { color: invalid; }", "broken.css"); },
-                       "broken stylesheet was not rejected");
+        expect_invalid(
+            [&] {
+                engine.load_stylesheet(".bad { color: invalid; }", "broken.css");
+            },
+            "broken stylesheet was not rejected");
         resolved = engine.resolve(node, false);
         check(resolved._values.at("padding") == prop_value{elt::insets{8, 8, 8, 9}},
               "failed stylesheet load corrupted previously compiled rules");
@@ -500,12 +516,13 @@ namespace {
         const auto class_only = node_id{2};
         engine.set_node_styles(class_only, "card", {}, {});
         const auto class_resolved = engine.resolve(class_only, true);
-        if (!class_resolved._values.contains("padding") ||
-            class_resolved._values.at("padding") != prop_value{8})
+        if (!class_resolved._values.contains("padding") || class_resolved._values.at("padding") != prop_value{8})
             throw std::runtime_error("class-only node did not receive CSS style: " + class_resolved._trace_json);
-        expect_invalid([&] {
-            engine.replace_stylesheets({{".bad { color: invalid; }", "replacement.css"}});
-        }, "invalid replacement stylesheet was accepted");
+        expect_invalid(
+            [&] {
+                engine.replace_stylesheets({{".bad { color: invalid; }", "replacement.css"}});
+            },
+            "invalid replacement stylesheet was accepted");
         check(engine.resolve(class_only, false)._values.at("padding") == prop_value{8},
               "invalid replace changed previous stylesheet or resolved controls");
         engine.replace_stylesheets({{".card { padding: 10px; }", "new.css"}});
@@ -518,12 +535,15 @@ namespace {
         engine.set_node_styles(inline_only, {}, {{"backgroundColor", "#010203", *parse_color("#010203")}}, {});
         const auto before_clear_trace = engine.resolve(inline_only, true)._trace_json;
         engine.clear_stylesheets();
-        check(engine.resolve(inline_only, true)._trace_json == before_clear_trace &&
-                  engine.resolve(inline_only, true)._values.at("backgroundColor") == prop_value{*parse_color("#010203")},
-              "clearing stylesheets removed a pure inline style or trace");
+        check(
+            engine.resolve(inline_only, true)._trace_json == before_clear_trace &&
+                engine.resolve(inline_only, true)._values.at("backgroundColor") == prop_value{*parse_color("#010203")},
+            "clearing stylesheets removed a pure inline style or trace");
 
         expect_invalid(
-            [&] { engine.load_stylesheet(":root { --size: 4; } .card { padding: var(--size)px; }", "bad-sep.css"); },
+            [&] {
+                engine.load_stylesheet(":root { --size: 4; } .card { padding: var(--size)px; }", "bad-sep.css");
+            },
             "style_engine accepted invalid spacing variable separator");
         engine.replace_stylesheets(
             {{":root { --pad-pair: 4px 8px; --pad-h: 12px; } .card { padding: var(--pad-pair); margin: var(--pad-pair) "

@@ -382,9 +382,9 @@ namespace elt::test::desktop {
         const auto root = DefaultRootWindow(d);
         _state->_target = XCreateSimpleWindow(d, root, outer._left, outer._top, static_cast<unsigned>(outer.width()),
                                               static_cast<unsigned>(outer.height()), 0, 0, map_color(d, outer_color));
-        _state->_child = XCreateSimpleWindow(d, _state->_target, inner._left, inner._top,
-                                             static_cast<unsigned>(inner.width()),
-                                             static_cast<unsigned>(inner.height()), 0, 0, map_color(d, inner_color));
+        _state->_child =
+            XCreateSimpleWindow(d, _state->_target, inner._left, inner._top, static_cast<unsigned>(inner.width()),
+                                static_cast<unsigned>(inner.height()), 0, 0, map_color(d, inner_color));
         XSelectInput(d, _state->_target, ButtonPressMask | ButtonReleaseMask);
         XSelectInput(d, _state->_child, ButtonPressMask | ButtonReleaseMask);
         XMapWindow(d, _state->_child);

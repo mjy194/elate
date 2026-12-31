@@ -328,9 +328,9 @@ namespace elt::test::desktop {
                                           instance, &_state->_target_data);
         if (!_state->_target)
             throw std::runtime_error("could not create Win32 swatch target window");
-        _state->_child = CreateWindowExW(0, swatch_class_name, L"", WS_CHILD | WS_VISIBLE, inner._left, inner._top,
-                                         inner.width(), inner.height(), _state->_target, nullptr, instance,
-                                         &_state->_child_data);
+        _state->_child =
+            CreateWindowExW(0, swatch_class_name, L"", WS_CHILD | WS_VISIBLE, inner._left, inner._top, inner.width(),
+                            inner.height(), _state->_target, nullptr, instance, &_state->_child_data);
         if (!_state->_child)
             throw std::runtime_error("could not create Win32 swatch child window");
         ShowWindow(_state->_target, SW_SHOWNOACTIVATE);

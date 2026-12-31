@@ -1,8 +1,9 @@
 #pragma once
 
-#include "inspection_tree.hpp"
 #include <algorithm>
 #include <array>
+
+#include "inspection_tree.hpp"
 
 namespace elt::viewer {
 
@@ -10,7 +11,7 @@ namespace elt::viewer {
     class source_view_controller final {
         public:
             const runtime::react_source_location *location(const inspection_tree &tree,
-                                                            std::optional<inspect_id> selected) const {
+                                                           std::optional<inspect_id> selected) const {
                 const auto *node = selected ? tree.inspect(*selected) : nullptr;
                 return node && node->_source ? &*node->_source : nullptr;
             }
@@ -56,8 +57,8 @@ namespace elt::viewer {
                 return true;
             }
 
-            void move(const inspection_tree &tree, const runtime::react_host &host,
-                      std::optional<inspect_id> selected, int lines, int columns, int tree_height) {
+            void move(const inspection_tree &tree, const runtime::react_host &host, std::optional<inspect_id> selected,
+                      int lines, int columns, int tree_height) {
                 const auto *loc = location(tree, selected);
                 const auto *file = loc ? host.inspection_source(loc->_file) : nullptr;
                 if (!file) {

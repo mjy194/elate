@@ -2,9 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <elt/core/geom.hpp>
 #include <elt/gfx/painter.hpp>
-#include <cstddef>
 #include <span>
 
 namespace elt::viewer {
@@ -28,7 +28,7 @@ namespace elt::viewer {
                 const int available = gfx::scale_coord(preview.width(), window_scale);
                 const int border = std::max(1, gfx::scale_coord(1, window_scale));
                 const int left = available - size._w >= 2 * border ? (available - size._w) / 2
-                                                                    : gfx::scale_coord(gutter, window_scale);
+                                                                   : gfx::scale_coord(gutter, window_scale);
                 return {left + gfx::scale_coord(pan._x, window_scale),
                         gfx::scale_coord(44 + gutter + header_height + pan._y, window_scale)};
             }
@@ -46,7 +46,8 @@ namespace elt::viewer {
 
             static elt::rect viewport_px(elt::rect preview, elt::rect viewport, float render_scale, float window_scale,
                                          elt::pt pan, int header_height, int gutter) {
-                const auto origin = origin_px(preview, viewport, render_scale, window_scale, pan, header_height, gutter);
+                const auto origin =
+                    origin_px(preview, viewport, render_scale, window_scale, pan, header_height, gutter);
                 const auto size = render_extent(viewport, render_scale);
                 return {origin._x, origin._y, origin._x + size._w, origin._y + size._h};
             }
@@ -62,8 +63,8 @@ namespace elt::viewer {
                 if (body.contains(pixel)) {
                     const int border = std::max(1, gfx::scale_coord(1, window_scale));
                     const auto card = preview_card_px(body, window_scale, header_height);
-                    const elt::rect inner{card._left + border, card._top + border,
-                                          card._right - border, card._bottom - border};
+                    const elt::rect inner{card._left + border, card._top + border, card._right - border,
+                                          card._bottom - border};
                     const int pad = rounded_inset(inner, gfx::scale_coord(radius, window_scale) - border, pixel._y);
                     if (pixel._x < inner._left + pad || pixel._x >= inner._right - pad)
                         return {-1, -1};
@@ -74,12 +75,13 @@ namespace elt::viewer {
 
             static elt::rect workbench_rect(elt::rect area, elt::rect preview, elt::rect viewport, float render_scale,
                                             float window_scale, elt::pt pan, int header_height, int gutter) {
-                const auto origin = origin_px(preview, viewport, render_scale, window_scale, pan, header_height, gutter);
+                const auto origin =
+                    origin_px(preview, viewport, render_scale, window_scale, pan, header_height, gutter);
                 const auto convert = [&](int dp, int offset) {
                     return gfx::unscale_coord(gfx::scale_coord(dp, render_scale, offset), window_scale);
                 };
-                return {convert(area._left, origin._x), convert(area._top, origin._y),
-                        convert(area._right, origin._x), convert(area._bottom, origin._y)};
+                return {convert(area._left, origin._x), convert(area._top, origin._y), convert(area._right, origin._x),
+                        convert(area._bottom, origin._y)};
             }
 
         private:
