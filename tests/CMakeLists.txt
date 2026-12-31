@@ -12,7 +12,7 @@ add_executable(elt_tests
     text_ellipsis.cpp
     cjk_fallback_cache.cpp)
 
-target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings)
+target_link_libraries(elt_tests PRIVATE Elate::elt elate_warnings elate_sanitizers)
 target_include_directories(elt_tests PRIVATE "${PROJECT_SOURCE_DIR}/src" "${PROJECT_SOURCE_DIR}/src/runtime")
 
 # CTest starts a fresh process for every case, even though they use one binary.

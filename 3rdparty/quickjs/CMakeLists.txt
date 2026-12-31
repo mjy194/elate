@@ -15,3 +15,7 @@ endif()
 if(MSVC)
     target_compile_definitions(elate_quickjs PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
 endif()
+if(ELATE_ENABLE_SANITIZERS)
+    # Instrument QuickJS with ASan only; upstream signed left-shift UB in quickjs.c would halt strict UBSan.
+    target_compile_options(elate_quickjs PRIVATE -fsanitize=address -fno-omit-frame-pointer)
+endif()
