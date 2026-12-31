@@ -1,0 +1,5 @@
+# LeakSanitizer suppressions for known third-party system library one-time
+# initialization allocations on Linux X11 (Fontconfig/Xft).
+# Do not add first-party (elt:: / tests/) suppressions here.
+leak:libfontconfig
+leak:XftInit

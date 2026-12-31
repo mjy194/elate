@@ -13,6 +13,7 @@ option(BUILD_TESTING "Build and register Elate tests" OFF)
 option(ELATE_REQUIRE_ALL_TESTS "Fail CMake configuration when any test dependency is missing" OFF)
 option(ELATE_STRICT_NAMING "Fail the C++ build on clang-tidy naming violations" OFF)
 option(ELATE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors in Elate targets" OFF)
+option(ELATE_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
 set(ELATE_HOST_ELT "" CACHE FILEPATH "Native elt CLI for generating assets when cross-compiling")
 
 if(ELATE_REQUIRE_ALL_TESTS AND NOT BUILD_TESTING)
@@ -41,6 +42,21 @@ elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     if(ELATE_WARNINGS_AS_ERRORS)
         target_compile_options(elate_warnings INTERFACE -Werror)
     endif()
+endif()
+
+add_library(elate_sanitizers INTERFACE)
+if(ELATE_ENABLE_SANITIZERS)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" OR NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR
+            "ELATE_ENABLE_SANITIZERS=ON is only supported with GCC or Clang "
+            "(detected C compiler: ${CMAKE_C_COMPILER_ID}, C++ compiler: ${CMAKE_CXX_COMPILER_ID})")
+    endif()
+    target_compile_options(elate_sanitizers INTERFACE
+        -fsanitize=address,undefined
+        -fno-sanitize-recover=all
+        -fno-omit-frame-pointer)
+    target_link_options(elate_sanitizers INTERFACE
+        -fsanitize=address,undefined)
 endif()
 
 if(ELATE_STRICT_NAMING)
@@ -98,7 +114,7 @@ target_include_directories(elt
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src" "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime")
 set_target_properties(elt PROPERTIES CXX_EXTENSIONS OFF)
 find_package(Threads REQUIRED)
-target_link_libraries(elt PUBLIC Threads::Threads PRIVATE elate_warnings)
+target_link_libraries(elt PUBLIC Threads::Threads PRIVATE elate_warnings elate_sanitizers)
 
 set(elate_has_desktop OFF)
 set(elate_has_x11 OFF)

@@ -39,6 +39,20 @@
     cmake --build build
     ctest --test-dir build --output-on-failure
     ```
+  - Linux X11 ASan+UBSan 内存安全与未定义行为检查（需 GCC 或 Clang，使用 `RelWithDebInfo` 与 `tests/lsan.supp` 仅抑制系统 `libfontconfig`/`XftInit` 初始化分配，第三方 QuickJS 仅启用 ASan）：
+    ```sh
+    cmake -S . -B build-asan -G Ninja \
+      -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+      -DBUILD_TESTING=ON \
+      -DELATE_REQUIRE_ALL_TESTS=ON \
+      -DELATE_WARNINGS_AS_ERRORS=ON \
+      -DELATE_ENABLE_SANITIZERS=ON
+    cmake --build build-asan
+    ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 \
+    LSAN_OPTIONS="suppressions=${PWD}/tests/lsan.supp" \
+    UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
+    ctest --test-dir build-asan --output-on-failure
+    ```
   - Linux X11 默认（宽松）测试模式（`ELATE_REQUIRE_ALL_TESTS=OFF`，适用于未安装全部可选 X11/Node 工具的本地环境；配置阶段会输出 `WARNING` 摘要列出所有被省略的测试及其缺失依赖）：
     ```sh
     cmake -S . -B build -G Ninja -DBUILD_TESTING=ON

@@ -83,6 +83,82 @@ jobs:
           done
           ctest --test-dir build --output-on-failure
 
+  linux-asan-ubsan:
+    name: Linux ASan+UBSan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CCACHE_COMPRESS: 'true'
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure ccache directory
+        run: echo "CCACHE_DIR=${RUNNER_TEMP}/ccache" >> "$GITHUB_ENV"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install build and X11 test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            ccache \
+            pkg-config \
+            libx11-dev \
+            libx11-xcb-dev \
+            libxft-dev \
+            libxtst-dev \
+            libxi-dev \
+            xvfb \
+            xauth
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-linux-asan-ubsan-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-${{ github.sha }}
+          restore-keys: |
+            ccache-linux-asan-ubsan-${{ hashFiles('CMakeLists.txt', 'src/compiler/CMakeLists.txt', 'tests/CMakeLists.txt', 'tools/**/CMakeLists.txt', '3rdparty/quickjs/CMakeLists.txt') }}-
+            ccache-linux-asan-ubsan-
+
+      - name: Configure CMake
+        run: |
+          ccache --zero-stats
+          cmake -S . -B build-asan -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DBUILD_TESTING=ON \
+            -DELATE_REQUIRE_ALL_TESTS=ON \
+            -DELATE_WARNINGS_AS_ERRORS=ON \
+            -DELATE_ENABLE_SANITIZERS=ON \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build all targets
+        run: |
+          cmake --build build-asan
+          ccache --show-stats
+
+      - name: Run CTest
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          LSAN_OPTIONS: suppressions=${{ github.workspace }}/tests/lsan.supp
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          test_list="$(ctest --test-dir build-asan -N)"
+          printf '%s\n' "$test_list"
+          for required_test in elate.viewer.titlebar_layout elate.x11.screen_pick elate.x11.viewer_open elate.x11.multi_window; do
+            if ! printf '%s\n' "$test_list" | grep -Eq ":[[:space:]]+${required_test}$"; then
+              echo "Missing required CTest case: ${required_test}" >&2
+              exit 1
+            fi
+          done
+          ctest --test-dir build-asan --output-on-failure
+
   windows-win32:
     name: Windows Win32
     runs-on: windows-latest
